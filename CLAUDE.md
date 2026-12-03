@@ -13,7 +13,7 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 
 ## Stack
 - App: Expo SDK 58 (React Native 0.88, Nueva Arquitectura), TypeScript, Expo Router, TanStack Query, Zustand + MMKV, Reanimated 4, Skia, VisionCamera v5 + react-native-fast-tflite (MoveNet Lightning).
-- API: NestJS + Prisma + PostgreSQL, Socket.IO, zod (`nestjs-zod`).
+- API: NestJS + Prisma + PostgreSQL, zod (`nestjs-zod`). API en Vercel; base, archivos, jobs y tiempo real en Supabase (reglas en `docs/04-arquitectura.md` §5).
 - Monorepo pnpm: `apps/mobile`, `apps/api`, `packages/shared`.
 
 ## Reglas

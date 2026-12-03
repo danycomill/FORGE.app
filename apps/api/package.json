@@ -2,8 +2,12 @@
   "name": "api",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "postinstall": "prisma generate",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
@@ -32,6 +36,7 @@
     "prisma": "7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "swagger-ui-dist": "5.34.1",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },

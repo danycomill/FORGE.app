@@ -47,14 +47,22 @@ pnpm dev
 
 ## Cómo trabajamos
 
-Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI corre lint, typecheck, migraciones, tests y build en cada PR. Las credenciales van en `.env` (ignorado por git) o en Railway, nunca en el repo.
+Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI corre lint, typecheck, migraciones, tests y build en cada PR. Las credenciales van en `.env` (ignorado por git) o en Vercel, nunca en el repo.
 
-## Deploy en Railway
+## Deploy en Vercel y Supabase
 
-`railway.json` define build, migraciones previas a cada deploy y healthcheck. Para activarlo:
+**Supabase**
 
-1. Crear un proyecto con PostgreSQL y un servicio conectado a este repo, rama `main`, con la raíz del repo como directorio.
-2. Cargar las variables: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `NODE_ENV=production` y, si hace falta, `CORS_ORIGINS`.
-3. Generar el dominio público y abrir `/health`.
+1. Crear un proyecto en São Paulo (`sa-east-1`).
+2. Apagar la Data API en la configuración de API. La app solo habla con nuestra API; con la Data API prendida, las tablas sin RLS quedarían expuestas.
+3. En **Connect**, copiar las dos conexiones del pooler: transacción (6543) y sesión (5432).
 
-Railway define `PORT`. La versión de Node sale de `.nvmrc` y la de pnpm, de `packageManager`.
+**Vercel**
+
+1. Importar este repo con **Root Directory** `apps/api` y permitir archivos fuera de esa carpeta.
+2. Cargar las variables, solo en el entorno Production:
+   - `DATABASE_URL`: la conexión 6543, con `?uselibpqcompat=true&sslmode=require` al final.
+   - `DIRECT_URL`: la conexión 5432, con `?sslmode=require` al final.
+3. Desplegar y abrir `/health` y `/docs`.
+
+Cada merge a `main` compila, aplica las migraciones pendientes y publica. Si una migración falla, sigue en línea la versión anterior. Los previews no migran y necesitan una `DATABASE_URL` de otra base para arrancar. Reglas completas en [docs/04-arquitectura.md](docs/04-arquitectura.md) §5.

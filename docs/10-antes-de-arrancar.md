@@ -46,8 +46,8 @@ Créenlas el primer día. La de Apple puede tardar 24–48 h en aprobarse: regí
 | Expo / EAS | Builds y actualizaciones | Gratis con cupo mensual de builds (plan pago si se quedan cortos) |
 | Apple Developer Program | Instalar en iPhone y TestFlight | USD 99/año |
 | Google Play Console | Testing interno y publicación | USD 25, pago único |
-| Railway | API + Postgres | ~USD 5–20/mes en la beta |
-| Cloudflare R2 | Fotos | Gratis hasta 10 GB |
+| Vercel | API | Plan gratis solo para uso personal no comercial; revisar el plan pago antes de lanzar |
+| Supabase | Postgres, fotos, jobs y tiempo real | Plan gratis para empezar; pausa los proyectos inactivos |
 | Sentry | Errores | Gratis |
 | Figma | Diseño y Dev Mode | El plan que ya tengan |
 
