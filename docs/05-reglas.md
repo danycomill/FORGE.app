@@ -1,0 +1,41 @@
+# 05 · Reglas de la app
+
+> Cómo se calculan la racha, la temperatura, los récords, el check-in y los rankings.
+
+## 1. Racha y escudos
+- Cada usuario elige su **meta semanal** (de 3 a 6 días; por defecto 4). La semana va de lunes a domingo, en su zona horaria.
+- Un día **sin entrenar no corta la racha** mientras todavía se pueda cumplir la meta de esa semana.
+- Si una semana ya no se puede cumplir, se usa **1 escudo** y la semana queda **congelada** (los días sin entrenar se pintan con hielo).
+- Sin escudos, la racha vuelve a 0 ese día.
+- **Racha (días)** = días corridos desde que empezó la racha actual.
+- **Escudos:** se empieza con 1, se gana 1 cada 10 días entrenados, máximo 3.
+- Cuenta como día entrenado: un entreno terminado de al menos 10 minutos o un intento de cámara válido.
+
+## 2. Temperatura y niveles de metal
+- **Temperatura (°)** = 10 × racha + volumen de los últimos 7 días ÷ 100 + 20 × sesiones verificadas de los últimos 7 días. *(Fórmula inicial; se ajusta con datos de la beta.)*
+- **Niveles:** Hierro (< 500°) → Acero (500–1.499°) → Titanio (1.500–2.999°) → Obsidiana (≥ 3.000°).
+- **Estado dentro del nivel:** frío (primer tercio), caliente (segundo) y fundido (último). Ejemplo: "Acero fundido".
+- **"Titanio en 3 días"** = grados que faltan ÷ promedio diario de los últimos 7 días.
+
+## 3. Récords (PR)
+- Por ejercicio con peso: **peso máximo** levantado (cualquier cantidad de reps) y **1RM estimado** con Epley: `peso × (1 + reps / 30)`.
+- Por ejercicio de peso corporal: **reps máximas** en una serie; con cámara, `camera_reps` (verificado).
+- Una serie es PR si supera cualquiera de las marcas anteriores del ejercicio. El récord es **verificado** si la sesión tenía check-in o si vino de la cámara.
+- El muro de récords muestra el peso máximo de sentadilla, banca y peso muerto, su total y el percentil del atleta en su ciudad ("Top 8 %").
+
+## 4. Check-in por ubicación
+- Al empezar un entreno, la app pide la ubicación (solo en primer plano).
+- Si está a **≤ 150 m** de su gym o de cualquier gym cargado, la sesión queda **verificada** y asociada a ese gym.
+- Se guarda solo la distancia y el resultado, nunca coordenadas del usuario.
+- Solo las sesiones verificadas suman a los rankings públicos.
+
+## 5. Rankings (Ligas)
+- **Alcances:** Amigos (a quienes seguís + vos) · **Gym** · Ciudad · País · Mundo.
+- **Métricas:** racha actual · volumen de la semana · asistencia de la semana · banca · sentadilla · peso muerto · total · flexiones (cámara) · sentadillas (cámara) · ELO de duelos.
+- **Fuente:** solo sesiones verificadas e intentos de cámara no marcados como sospechosos.
+- **Movimiento semanal:** snapshot cada domingo a las 23:59; "Subiste 14 puestos" compara contra el último snapshot.
+- **Temporadas:** el banner existe en el MVP con una temporada fija; el reinicio cada 8 semanas con premios es Fase 2.
+
+---
+
+**Siguiente →** [06 · Cámara y duelos](06-camara-y-duelos.md)

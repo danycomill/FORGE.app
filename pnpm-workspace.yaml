@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Únicas dependencias autorizadas a correr scripts de instalación.
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - argon2
+  - esbuild
+  - prisma
+  - unrs-resolver
+
+ignoredBuiltDependencies:
+  - '@nestjs/core'
+  - '@parcel/watcher'
+  - '@scarf/scarf'

@@ -1,0 +1,37 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Salida de build y generados
+dist/
+coverage/
+*.tsbuildinfo
+apps/api/src/generated/
+
+# Entorno y credenciales (nunca en el repo)
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Expo / React Native (el proyecto nativo se genera con prebuild)
+.expo/
+expo-env.d.ts
+apps/mobile/android/
+apps/mobile/ios/
+
+# Logs, sistema y editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json

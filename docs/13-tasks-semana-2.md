@@ -1,0 +1,130 @@
+# 13 · Tasks · Semana 2 — Entrenar
+
+> **Demo del viernes:** Registrar un entreno completo desde una rutina, con check-in verificado y PRs.
+>
+> Si una task dice dos semanas (por ejemplo "2–3"), arranca en esta y termina en la siguiente. Qué significa cada campo: [07-cronograma.md](07-cronograma.md) §2.
+
+### T-08 · Modelo de datos, contratos compartidos y seeds
+**Dueño:** B · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 1 d · **Área:** API · **Depende de:** T-03, T-06 · **Figma:** —
+
+**Objetivo:** Todo el esquema del MVP y los contratos de la API listos el lunes de la semana 2, para que la app avance con datos simulados sin esperar al backend.
+
+**Incluye:**
+- Prisma con las tablas de [04-arquitectura.md](04-arquitectura.md) §3.
+- `packages/shared`: schemas zod y tipos de todos los endpoints de las semanas 2–4, aunque todavía no estén implementados.
+- Seed: ~80 ejercicios en español (grupo muscular, equipo, tipo de registro y `poseSupported` para flexiones, sentadillas y dominadas), gyms de ejemplo y usuarios demo solo para desarrollo.
+- Diagrama ER en `docs/notas/erd.md` (mermaid).
+
+**Criterios de aceptación:**
+- [ ] `pnpm db:migrate && pnpm db:seed` funciona en local y en staging.
+- [ ] La app compila importando todos los contratos de `packages/shared`.
+
+**Notas para Claude:** los contratos son la frontera entre Dev A y Dev B: cualquier cambio posterior se acuerda en el PR.
+
+### T-09 · API de entrenos, series y récords (PR)
+**Dueño:** B · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Entreno · **Depende de:** T-08 · **Figma:** 02, 08
+
+**Objetivo:** Guardar entrenos serie por serie sin perder datos y detectar récords.
+
+**Incluye:**
+- `POST /workouts` (iniciar, con `routineId`, `gymId` y ubicación opcionales), `GET /workouts/active`, `PUT /workouts/:id/sets/:clientId` (crear o editar, idempotente), `DELETE /workouts/:id/sets/:clientId`, `POST /workouts/:id/finish`, `DELETE /workouts/:id`, `GET /workouts/:id`, `GET /users/:id/workouts` (paginado).
+- `GET /exercises` (búsqueda y filtros) y `GET /exercises/:id/history` (última vez y mejor marca, para la columna "Anterior" y el Modo Fantasma).
+- Al terminar: duración, volumen (kg × reps), series, récords ([05-reglas.md](05-reglas.md) §3), actividad del día y post en el feed si `publish = true`.
+- `GET /me/records`.
+
+**Criterios de aceptación:**
+- [ ] Tests unitarios de volumen y detección de PR (empates y ejercicios de peso corporal incluidos).
+- [ ] Reenviar la misma serie (mismo `clientId`) no la duplica.
+- [ ] Terminar un entreno actualiza récords y actividad en una sola transacción.
+
+**Notas para Claude:** el cliente genera los `clientId` (UUID) para que la sincronización offline sea idempotente.
+
+### T-10 · Gyms y check-in por ubicación
+**Dueño:** B · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 0,75 d · **Área:** Entreno · **Depende de:** T-08 · **Figma:** 01, 02
+
+**Objetivo:** Que cada atleta pertenezca a un gym y que las sesiones hechas ahí queden verificadas.
+
+**Incluye:**
+- `GET /gyms?query=&near=lat,lng` (distancia haversine), `POST /gyms` (nombre, dirección, ciudad, país, lat, lng), `PUT /me/gym`.
+- Check-in según [05-reglas.md](05-reglas.md) §4.
+- Guardar solo la distancia y el resultado, nunca la ubicación cruda del usuario.
+
+**Criterios de aceptación:**
+- [ ] Crear, buscar y elegir gym funciona desde el onboarding (T-07).
+- [ ] Una sesión iniciada a 400 m no se verifica y a 50 m sí (tests).
+
+**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza.
+
+### T-11 · Entreno en vivo (Pantalla 02)
+**Dueño:** A · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 3 d · **Área:** Entreno · **Depende de:** T-04, T-08, T-09 · **Figma:** 02
+
+**Objetivo:** Registrar un entreno con una mano, más rápido que anotarlo en el celular.
+
+**Incluye:**
+- Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina.
+- Selector de ejercicios en bottom sheet con búsqueda y filtros.
+- `ExerciseCard` con `SetsTable` (anterior, kg, reps, ✓), agregar y borrar series, steppers rápidos.
+- Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano).
+- Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada.
+- Modo Fantasma con la mejor marca del ejercicio y tag "PR" en vivo al superarla.
+- Estado persistido en el teléfono (Zustand + MMKV) y sincronizado serie por serie con cola de reintentos.
+- "Terminar y publicar" → resumen → compartir (T-26, opcional).
+
+**Criterios de aceptación:**
+- [ ] Un entreno de 5 ejercicios se completa sin cortes en un Android real.
+- [ ] Si se mata la app a mitad de entreno, al abrirla se recupera tal cual.
+- [ ] Sin conexión las series se guardan y se sincronizan al volver la señal.
+- [ ] El tag PR aparece al superar la marca y coincide con lo que calcula el servidor.
+
+**Notas para Claude:** es la pantalla más usada de la app; priorizar velocidad de carga de datos sobre animaciones.
+
+### T-12 · API de rutinas
+**Dueño:** B · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 0,75 d · **Área:** Social · **Depende de:** T-08 · **Figma:** nuevas
+
+**Objetivo:** Las rutinas son el contenido central de la red social: se crean, se publican y se copian.
+
+**Incluye:**
+- CRUD de `/routines` (título, descripción, ejercicios con series × reps objetivo, notas).
+- `POST /routines/:id/publish` (crea un post), `POST /routines/:id/copy` (copia con referencia al original y contador de copias), `GET /users/:id/routines`.
+
+**Criterios de aceptación:**
+- [ ] Solo el autor edita o borra su rutina.
+- [ ] Copiar una rutina ajena la deja en "mis rutinas" y suma 1 al contador del original.
+
+**Notas para Claude:** —
+
+### T-13 · Rutinas en la app
+**Dueño:** A · **Semana:** 2–3 · **Prioridad:** P0 · **Estimación:** 1,5 d · **Área:** Social · **Depende de:** T-11, T-12 · **Figma:** nuevas
+
+**Objetivo:** Crear, ver, publicar y empezar rutinas.
+
+**Incluye:**
+- "Mis rutinas" (desde el "+" y desde el perfil), editor (agregar y ordenar ejercicios, series × reps) y detalle con autor y contador de copias.
+- Botones "Empezar rutina" (abre T-11 precargado), "Publicar" y "Guardar en mis rutinas".
+
+**Criterios de aceptación:**
+- [ ] Crear una rutina, publicarla, y que otro usuario la guarde y la empiece.
+
+**Notas para Claude:** reutilizar `ExerciseCard` en modo lectura.
+
+### T-14 · Motor de racha, escudos, temperatura y estadísticas
+**Dueño:** B · **Semana:** 2–3 · **Prioridad:** P0 · **Estimación:** 1,5 d · **Área:** Entreno · **Depende de:** T-09 · **Figma:** 01, 08
+
+**Objetivo:** Calcular lo que muestra Forja con reglas claras y testeadas.
+
+**Incluye:**
+- Racha y escudos según [05-reglas.md](05-reglas.md) §1; temperatura y niveles según [05-reglas.md](05-reglas.md) §2.
+- Job diario por zona horaria y evaluación idempotente al abrir la app.
+- `GET /me/forge`: racha, nivel, temperatura, días al próximo nivel, semana (7 celdas con estado e intensidad), escudos y meta.
+- `GET /users/:id/stats`: calendario anual, totales, récords de sentadilla, banca y peso muerto, total y percentil en su ciudad.
+- `GET /me/friends-training`: seguidos con un entreno activo y su última serie.
+
+**Criterios de aceptación:**
+- [ ] Tests de racha: semana cumplida, semana salvada con escudo, semana sin escudo (reinicio) y cambio de zona horaria.
+- [ ] `/me/forge` coincide con un caso calculado a mano.
+
+**Notas para Claude:** la regla vive en una función pura en `packages/shared` para que la app pueda previsualizarla.
+
+---
+
+**Siguiente →** [14 · Tasks · Semana 3](14-tasks-semana-3.md)
