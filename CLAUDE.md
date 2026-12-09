@@ -9,7 +9,7 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 - Reglas de negocio (racha, temperatura, récords, check-in, rankings): `docs/05-reglas.md`. Detección de pose, reglas de reps, duelos y anti-trampa: `docs/06-camara-y-duelos.md`.
 - Decisiones del equipo (tabs, racha, duelos, nombre, idioma, perfiles): `docs/10-antes-de-arrancar.md`.
 - `docs/16-design-system.md`: colores, tipografías, medidas y componentes extraídos del Figma. Las pantallas tienen que verse como el Figma.
-- Figma: archivo "PULSE — Gym app prototype (iPhone)", frames 01 a 09 (la app se llama FORGE en las pantallas).
+- Figma: archivo "PULSE — Gym app prototype (iPhone)", frames 01 a 09 (la app se llama FORGE en las pantallas). Es el único Figma válido (oscuro); el archivo "FORGE v2 · Light" no se usa.
 
 ## Stack
 - App: Expo SDK 58 (React Native 0.88, Nueva Arquitectura), TypeScript, Expo Router, TanStack Query, Zustand + MMKV, Reanimated 4, Skia, VisionCamera v5 + react-native-fast-tflite (MoveNet Lightning).

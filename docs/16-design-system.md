@@ -1,6 +1,6 @@
 # 16 · Design system (extraído del Figma)
 
-> **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota.
+> **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota. Es el Figma 1 y el único válido; el "FORGE v2 · Light" (claro, con Nutrición y registro con mapa) no se usa.
 > **Frame:** iPhone 393 × 852 pt. **Tema:** solo oscuro.
 > **Fuentes (confirmadas en el archivo):** **Unbounded** (display) y **Geist** (texto).
 > **Colores y medidas:** medidos sobre capturas del Figma a 100 %. Son muy cercanos pero **no exactos**: en la task T-04 se confirman con Dev Mode (o con el MCP de Figma) y se corrige este archivo si algo difiere.
