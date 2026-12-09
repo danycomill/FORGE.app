@@ -248,7 +248,7 @@ export const radius = { cell: 8, input: 10, card: 20, sheet: 28, pill: 999 } as 
 
 - **Locale es-AR:** miles con punto (`8.420`), decimales con coma (`82,5 kg`), fechas "VIERNES 27 NOV". Usar `Intl.NumberFormat('es-AR')` en un helper único.
 - **Unidades:** kg por defecto; lbs en Fase 2.
-- **Tono:** segunda persona, cercano y motivador, frases cortas. El Figma mezcla tuteo ("Hoy puedes superarla") y voseo ("Cerca tuyo"): definir uno en T-00 y aplicarlo en toda la app.
+- **Tono:** segunda persona, cercano y motivador, frases cortas. El Figma mezcla tuteo ("Hoy puedes superarla") y voseo ("Cerca tuyo"). Decidido: **tuteo** en toda la app ([10-antes-de-arrancar.md](10-antes-de-arrancar.md) §2.5).
 
 ---
 
