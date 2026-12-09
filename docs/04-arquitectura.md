@@ -55,7 +55,8 @@ GYMAPP/                      ← raíz del repo
 | Tabla | Campos clave |
 |---|---|
 | `User` | id, email, passwordHash, username, displayName, avatarUrl, bio, gymId, city, country, timezone, weeklyGoal, bodyweightKg, createdAt |
-| `RefreshToken` | id, userId, tokenHash, expiresAt, revokedAt |
+| `RefreshToken` | id, userId, familyId, tokenHash, expiresAt, revokedAt, createdAt |
+| `AuthAttempt` | id, key, createdAt: intentos de auth para el rate limit (en Postgres porque la API no guarda estado en memoria) |
 | `Gym` | id, name, address, city, country, lat, lng, createdById |
 | `Exercise` | id, slug, name, muscleGroup, equipment, trackingType (`weight_reps` · `reps` · `time`), poseSupported |
 | `WorkoutSession` | id, userId, routineId?, gymId?, title, status (`active` · `finished` · `discarded`), startedAt, endedAt, durationSec, volumeKg, setsCount, prCount, verified, checkinDistanceM |
