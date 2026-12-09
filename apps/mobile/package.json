@@ -2,13 +2,43 @@
   "name": "mobile",
   "version": "0.0.0",
   "private": true,
+  "main": "expo-router/entry",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "start": "pnpm --filter @forge/shared build && expo start",
+    "typecheck": "tsc --noEmit",
+    "eas-build-post-install": "pnpm --filter @forge/shared build"
   },
   "dependencies": {
-    "@forge/shared": "workspace:*"
+    "@expo-google-fonts/geist": "^0.4.2",
+    "@expo-google-fonts/unbounded": "^0.4.1",
+    "@forge/shared": "workspace:*",
+    "expo": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.22",
+    "expo-font": "~58.0.12",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.35",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "lucide-react-native": "^1.89.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@types/react": "~19.3.0",
     "typescript": "~5.9.3"
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "typescript"
+      ]
+    }
   }
 }

@@ -6,7 +6,7 @@ App de gimnasio con red social, récords, rankings por gym y duelos 1 vs 1 donde
 
 | Carpeta           | Qué es                                                            |
 | ----------------- | ----------------------------------------------------------------- |
-| `apps/mobile`     | App Expo. Por ahora solo el paquete: la app se crea en T-02       |
+| `apps/mobile`     | App Expo (SDK 58, Expo Router): rutas en `app/`, código en `src/` |
 | `apps/api`        | API NestJS + Prisma + PostgreSQL                                  |
 | `packages/shared` | Contratos zod y lógica de dominio, usados por la app y por la API |
 | `docs`            | El plan, las reglas y las tasks                                   |
@@ -44,6 +44,24 @@ pnpm dev
 | `pnpm build`      | Build de `shared` y de la API                       |
 | `pnpm db:migrate` | Crea y aplica migraciones en local                  |
 | `pnpm db:seed`    | Carga datos de desarrollo (vacío hasta T-08)        |
+
+## App en el teléfono
+
+La app corre en un dev build de EAS, no en Expo Go: la cámara usa módulos nativos.
+
+1. Instalar el dev build en el Android: abrir desde el teléfono el link del último build `development` en expo.dev.
+2. Copiar `apps/mobile/.env.example` como `apps/mobile/.env` y poner en `API_URL` la IP de la computadora en la red local.
+3. Con el teléfono en la misma red Wi-Fi, correr `pnpm --filter mobile start` y abrir el proyecto desde el dev build o escaneando el QR con la cámara. Los cambios de JS se ven enseguida con Fast Refresh.
+
+Hace falta un dev build nuevo solo si cambia algo nativo: una dependencia con código nativo, un plugin o `app.config.ts`. Se genera desde `apps/mobile` con `npx eas-cli@latest build --profile development --platform android`.
+
+| Perfil de EAS | App en el teléfono                           | Para qué                                  |
+| ------------- | -------------------------------------------- | ----------------------------------------- |
+| `development` | FORGE Dev (`com.forgeapp.forge.dev`)         | Desarrollo: el JS viene de la computadora |
+| `preview`     | FORGE Preview (`com.forgeapp.forge.preview`) | APK interno para probar sin computadora   |
+| `production`  | FORGE (`com.forgeapp.forge`)                 | Tiendas                                   |
+
+Cada perfil define su `API_URL` en `apps/mobile/eas.json`. Hasta que la API tenga URL pública, `preview` y `production` apuntan a `https://forge-api.invalid`, un dominio que nunca resuelve.
 
 ## Cómo trabajamos
 
