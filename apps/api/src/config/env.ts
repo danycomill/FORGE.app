@@ -5,6 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // Firma los access tokens (HS256). Cada entorno tiene el suyo y nunca se comparte.
+  JWT_ACCESS_SECRET: z.string().min(32, 'tiene que tener al menos 32 caracteres'),
   CORS_ORIGINS: z
     .string()
     .default('')

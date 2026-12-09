@@ -1,4 +1,4 @@
-// Los modelos llegan en T-06 (User, RefreshToken) y T-08 (resto del MVP).
+// T-06 trae User, RefreshToken y AuthAttempt; T-08 suma el resto del MVP.
 
 generator client {
   provider            = "prisma-client"
@@ -9,4 +9,45 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// En minúsculas (ver emailSchema en packages/shared).
+  email        String   @unique
+  passwordHash String
+  /// En minúsculas: es único sin distinguir mayúsculas.
+  username     String   @unique
+  displayName  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+}
+
+/// Refresh token rotativo. Se guarda solo su SHA-256: con la base filtrada no se pueden usar.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  /// Todos los tokens que salen de un mismo login. Si se reusa uno ya rotado, se revoca la familia.
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+/// Intentos de auth para el rate limit. Vive en Postgres porque en Vercel cada instancia tiene su memoria.
+model AuthAttempt {
+  id        BigInt   @id @default(autoincrement())
+  /// Por ejemplo `login:email:ana@example.com` o `register:ip:203.0.113.7`.
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }
