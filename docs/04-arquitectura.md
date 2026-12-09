@@ -11,19 +11,20 @@ flowchart LR
     Pose["Motor de pose<br/>cámara → esqueleto → reps"]
     Local["MMKV<br/>entreno en curso"]
   end
-  subgraph Cloud["Railway"]
-    API["NestJS API<br/>REST + Socket.IO"]
-    DB[("PostgreSQL")]
-    Jobs["Jobs programados<br/>racha · rankings · vencimientos"]
+  subgraph Cloud["Vercel + Supabase"]
+    API["NestJS API (Vercel)<br/>REST"]
+    DB[("PostgreSQL (Supabase)")]
+    Jobs["Supabase Cron<br/>racha · rankings · vencimientos"]
+    RT["Supabase Realtime"]
   end
-  R2[("Cloudflare R2<br/>fotos")]
+  Files[("Supabase Storage<br/>fotos")]
   Push["Expo Push"]
   UI -- "HTTPS / JSON" --> API
-  UI -- "WebSocket · duelo en vivo" --> API
+  UI -- "WebSocket · duelo en vivo" --> RT
   Pose -- "resumen del intento (sin video)" --> API
-  UI -- "subida firmada" --> R2
+  UI -- "subida firmada" --> Files
   API --> DB
-  Jobs --> DB
+  Jobs -- "HTTPS + CRON_SECRET" --> API
   API --> Push --> UI
   UI <--> Local
 ```
@@ -93,9 +94,19 @@ GYMAPP/                      ← raíz del repo
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
 | Archivos | `POST /uploads/presign` |
 | Push | `POST /me/push-tokens` · `PUT /me/notification-settings` |
-| Tiempo real | Socket.IO `/duels`: `join`, `ready`, `countdown`, `rep`, `state`, `finish`, `result` |
+| Tiempo real | Canal de Supabase Realtime por duelo: `join`, `ready`, `countdown`, `rep`, `state`, `finish`, `result` |
 
 Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }`. Paginación por cursor (`?cursor=&limit=`).
+
+## 5. Reglas por usar Vercel y Supabase
+
+- **La API no guarda estado en memoria:** Vercel levanta y apaga instancias. Nada de timers, `@nestjs/schedule` ni salas en memoria.
+- **Dos conexiones a la base:** `DATABASE_URL` usa el pooler en modo transacción (6543) y `DIRECT_URL`, el de modo sesión (5432), solo para migraciones.
+- **Migraciones:** se aplican en el build de producción de Vercel. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy. Los previews no migran.
+- **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes.
+- **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
+- **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
+- **Región:** API y base en São Paulo (`gru1` y `sa-east-1`).
 
 ---
 

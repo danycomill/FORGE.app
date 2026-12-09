@@ -62,14 +62,14 @@
 **Objetivo:** Fotos de perfil (y opcionalmente de posts) sin pasar archivos por la API.
 
 **Incluye:**
-- `POST /uploads/presign` con tipo y tamaño validados → URL firmada de subida a Cloudflare R2 y URL pública para leer.
+- `POST /uploads/presign` con tipo y tamaño validados → URL firmada de subida a Supabase Storage y URL pública para leer.
 - En la app: `expo-image-picker`, compresión y subida directa.
 
 **Criterios de aceptación:**
 - [ ] Cambiar la foto de perfil se refleja en Forja, Perfil y feed.
 - [ ] Se rechazan archivos de más de 5 MB o de otro tipo.
 
-**Notas para Claude:** `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` funcionan con R2.
+**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API.
 
 ### T-19 · Social en la app: feed, posts, comentarios y búsqueda
 **Dueño:** A · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-17 · **Figma:** nuevas

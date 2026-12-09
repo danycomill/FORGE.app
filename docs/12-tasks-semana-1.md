@@ -11,7 +11,7 @@
 
 **Incluye:**
 - Repo privado en GitHub con acceso para los dos; `main` protegida y trabajo por PR.
-- Cuentas: Expo (EAS), Railway, Cloudflare (R2) y Sentry. Iniciar ya la inscripción en Apple Developer (USD 99/año, puede tardar 24–48 h) y Google Play Console (USD 25, pago único).
+- Cuentas: Expo (EAS), Vercel, Supabase y Sentry. Iniciar ya la inscripción en Apple Developer (USD 99/año, puede tardar 24–48 h) y Google Play Console (USD 25, pago único).
 - Acceso al Figma para los dos. Conectar el MCP de Figma a Claude Code, o exportar cada frame como PNG a `docs/figma/`.
 - Confirmar las decisiones de [10-antes-de-arrancar.md](10-antes-de-arrancar.md) y anotarlas ahí.
 - Mover el proyecto a una ruta corta y sin espacios (p. ej. `C:\dev\forge`) antes de crear el repo: la ruta actual (`…\WEB DEVELOPMENT\GYMAPP`) tiene un espacio y los builds nativos de Android en Windows fallan con espacios o rutas largas.
@@ -73,7 +73,7 @@
 - Config validada con zod; Prisma + PostgreSQL (Docker Compose en local).
 - `GET /health`, validación global con zod (`nestjs-zod`), errores con formato único `{ error: { code, message } }`, logger pino, helmet, CORS y rate limit.
 - Swagger en `/docs`.
-- Deploy en Railway (API + Postgres) con migraciones automáticas en cada deploy.
+- Deploy en Vercel (API) y Supabase (Postgres) con migraciones automáticas en cada deploy de producción.
 
 **Criterios de aceptación:**
 - [ ] `GET https://<staging>/health` responde 200.
@@ -126,7 +126,7 @@
 - Tabla `User` mínima: email, passwordHash, username único (sin distinguir mayúsculas), displayName.
 - `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /me`.
 - argon2 para contraseñas; access token JWT de 15 min; refresh token rotativo de 30 días guardado hasheado; logout lo revoca.
-- Rate limit en auth y mensajes que no revelan si un email existe.
+- Rate limit en auth guardado en Postgres ([04-arquitectura.md](04-arquitectura.md) §5) y mensajes que no revelan si un email existe.
 
 **Criterios de aceptación:**
 - [ ] Tests e2e de registro, login, refresh con rotación y logout.
