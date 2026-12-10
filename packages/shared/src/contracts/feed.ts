@@ -1,0 +1,94 @@
+import { z } from 'zod';
+import { dateTimeSchema, idSchema, paginated, userSummarySchema } from './common';
+import { recordTypeSchema } from './workouts';
+
+export const postTypes = ['workout', 'routine', 'record', 'duel'] as const;
+export const postTypeSchema = z.enum(postTypes);
+
+/** Lo que muestra cada tipo de card del feed (T-19). Solo viene el bloque del tipo del post. */
+const workoutPostSchema = z.object({
+  workoutId: idSchema,
+  title: z.string(),
+  durationSec: z.number().int().nullable(),
+  volumeKg: z.number(),
+  setsCount: z.number().int(),
+  prCount: z.number().int(),
+  verified: z.boolean(),
+  gymName: z.string().nullable(),
+  /** Los récords del entreno, para destacarlos en la card. */
+  highlights: z.array(
+    z.object({ exerciseName: z.string(), type: recordTypeSchema, value: z.number() }),
+  ),
+});
+
+const routinePostSchema = z.object({
+  routineId: idSchema,
+  title: z.string(),
+  exercisesCount: z.number().int(),
+  copiesCount: z.number().int(),
+});
+
+const recordPostSchema = z.object({
+  recordId: idSchema,
+  exerciseName: z.string(),
+  type: recordTypeSchema,
+  value: z.number(),
+  verified: z.boolean(),
+});
+
+const duelPostSchema = z.object({
+  duelId: idSchema,
+  exerciseName: z.string(),
+  winner: userSummarySchema.nullable(),
+  challengerReps: z.number().int(),
+  opponentReps: z.number().int(),
+});
+
+export const postSchema = z.object({
+  id: idSchema,
+  author: userSummarySchema,
+  type: postTypeSchema,
+  text: z.string().nullable(),
+  imageUrl: z.url().nullable(),
+  likesCount: z.number().int(),
+  commentsCount: z.number().int(),
+  likedByMe: z.boolean(),
+  createdAt: dateTimeSchema,
+  workout: workoutPostSchema.nullable(),
+  routine: routinePostSchema.nullable(),
+  record: recordPostSchema.nullable(),
+  duel: duelPostSchema.nullable(),
+});
+
+/** `GET /feed`: seguidos y propios, del más nuevo al más viejo (T-17). */
+export const feedSchema = paginated(postSchema);
+
+export const commentSchema = z.object({
+  id: idSchema,
+  postId: idSchema,
+  author: userSummarySchema,
+  text: z.string(),
+  createdAt: dateTimeSchema,
+});
+
+/** `GET /posts/:id/comments`: del más viejo al más nuevo. */
+export const commentListSchema = paginated(commentSchema);
+
+/** `POST /posts/:id/comments`. */
+export const createCommentRequestSchema = z.object({
+  text: z.string().trim().min(1).max(500),
+});
+
+/** Respuesta de `POST/DELETE /posts/:id/like` (idempotentes). */
+export const likeResponseSchema = z.object({
+  liked: z.boolean(),
+  likesCount: z.number().int(),
+});
+
+export type PostType = z.infer<typeof postTypeSchema>;
+export type Post = z.infer<typeof postSchema>;
+export type Feed = z.infer<typeof feedSchema>;
+export type Comment = z.infer<typeof commentSchema>;
+export type CommentList = z.infer<typeof commentListSchema>;
+export type CreateCommentRequest = z.infer<typeof createCommentRequestSchema>;
+export type LikeResponse = z.infer<typeof likeResponseSchema>;
