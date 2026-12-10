@@ -16,8 +16,8 @@
 - Diagrama ER en `docs/notas/erd.md` (mermaid).
 
 **Criterios de aceptación:**
-- [ ] `pnpm db:migrate && pnpm db:seed` funciona en local y en staging.
-- [ ] La app compila importando todos los contratos de `packages/shared`.
+- [ ] `pnpm db:migrate && pnpm db:seed` funciona en local y en staging. (Local: listo. Staging: falta, cuando esté el deploy de Vercel + Supabase.)
+- [x] La app compila importando todos los contratos de `packages/shared`.
 
 **Notas para Claude:** los contratos son la frontera entre Dev A y Dev B: cualquier cambio posterior se acuerda en el PR.
 

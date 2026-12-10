@@ -1,0 +1,60 @@
+import { z } from 'zod';
+import { dateTimeSchema, idSchema, paginated, userSummarySchema } from './common';
+import { exerciseSchema } from './exercises';
+
+export const routineExerciseSchema = z.object({
+  exerciseId: idSchema,
+  order: z.number().int().min(0),
+  targetSets: z.number().int(),
+  targetReps: z.number().int(),
+  notes: z.string().nullable(),
+});
+
+export const routineSchema = z.object({
+  id: idSchema,
+  author: userSummarySchema,
+  title: z.string(),
+  description: z.string().nullable(),
+  isPublic: z.boolean(),
+  copiedFromId: idSchema.nullable(),
+  copiesCount: z.number().int(),
+  createdAt: dateTimeSchema,
+  updatedAt: dateTimeSchema,
+  items: z.array(routineExerciseSchema),
+  exercises: z.array(exerciseSchema),
+});
+
+const routineItemInputSchema = z.object({
+  exerciseId: idSchema,
+  targetSets: z.number().int().min(1).max(20),
+  targetReps: z.number().int().min(1).max(100),
+  notes: z.string().trim().max(200).optional(),
+});
+
+/**
+ * `POST /routines` y `PUT /routines/:id` (T-12). El orden de `items` es el orden de la rutina; al
+ * editar se reemplaza la lista entera.
+ */
+export const saveRoutineRequestSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(500).optional(),
+  items: z.array(routineItemInputSchema).min(1).max(30),
+});
+
+/** `GET /routines` (mías) y `GET /users/:id/routines` (solo públicas si es otro usuario). */
+export const routineSummarySchema = routineSchema.omit({ items: true, exercises: true }).extend({
+  exercisesCount: z.number().int(),
+});
+export const routineListSchema = paginated(routineSummarySchema);
+
+/** `POST /routines/:id/publish`: la hace pública y crea el post. */
+export const publishRoutineRequestSchema = z.object({
+  text: z.string().trim().max(500).optional(),
+});
+
+export type RoutineExercise = z.infer<typeof routineExerciseSchema>;
+export type Routine = z.infer<typeof routineSchema>;
+export type SaveRoutineRequest = z.infer<typeof saveRoutineRequestSchema>;
+export type RoutineSummary = z.infer<typeof routineSummarySchema>;
+export type RoutineList = z.infer<typeof routineListSchema>;
+export type PublishRoutineRequest = z.infer<typeof publishRoutineRequestSchema>;

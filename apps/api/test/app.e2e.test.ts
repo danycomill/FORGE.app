@@ -9,15 +9,18 @@ import { z } from 'zod';
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'silent';
 process.env.DATABASE_URL = 'postgresql://forge:forge@localhost:5432/forge';
+process.env.JWT_ACCESS_SECRET = 'secreto-de-prueba-'.padEnd(40, 'x');
 process.env.CORS_ORIGINS = 'https://permitido.example';
 
 import { AppModule } from '../src/app.module';
+import { Public } from '../src/modules/auth/public.decorator';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApp } from '../src/setup-app';
 
 class SampleDto extends createZodDto(z.object({ reps: z.number().int() })) {}
 
 /** Rutas que existen solo en los tests, para ejercitar la configuración global. */
+@Public()
 @Controller('sample')
 class SampleController {
   @Post()

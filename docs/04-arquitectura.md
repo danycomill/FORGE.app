@@ -55,16 +55,17 @@ GYMAPP/                      ← raíz del repo
 | Tabla | Campos clave |
 |---|---|
 | `User` | id, email, passwordHash, username, displayName, avatarUrl, bio, gymId, city, country, timezone, weeklyGoal, bodyweightKg, createdAt |
-| `RefreshToken` | id, userId, tokenHash, expiresAt, revokedAt |
+| `RefreshToken` | id, userId, familyId, tokenHash, expiresAt, revokedAt, createdAt |
+| `AuthAttempt` | id, key, createdAt: intentos de auth para el rate limit (en Postgres porque la API no guarda estado en memoria) |
 | `Gym` | id, name, address, city, country, lat, lng, createdById |
 | `Exercise` | id, slug, name, muscleGroup, equipment, trackingType (`weight_reps` · `reps` · `time`), poseSupported |
 | `WorkoutSession` | id, userId, routineId?, gymId?, title, status (`active` · `finished` · `discarded`), startedAt, endedAt, durationSec, volumeKg, setsCount, prCount, verified, checkinDistanceM |
-| `WorkoutSet` | id (= clientId), sessionId, exerciseId, order, weightKg, reps, isPR, completedAt |
+| `WorkoutSet` | id (= clientId), sessionId, exerciseId, order, weightKg, reps, durationSec (ejercicios de tiempo), isPR, completedAt |
 | `PersonalRecord` | id, userId, exerciseId, type (`max_weight` · `est_1rm` · `max_reps` · `camera_reps`), value, weightKg?, reps?, sessionId?, attemptId?, verified, achievedAt |
-| `Routine` | id, authorId, title, description, isPublic, copiedFromId?, copiesCount, createdAt |
+| `Routine` | id, authorId, title, description, isPublic, copiedFromId?, copiesCount, createdAt, updatedAt |
 | `RoutineExercise` | routineId, exerciseId, order, targetSets, targetReps, notes |
 | `Follow` | followerId, followingId, createdAt (clave compuesta) |
-| `Post` | id, authorId, type (`workout` · `routine` · `record` · `duel`), workoutSessionId?, routineId?, duelId?, text?, imageUrl?, likesCount, commentsCount, createdAt |
+| `Post` | id, authorId, type (`workout` · `routine` · `record` · `duel`), workoutSessionId?, routineId?, duelId?, recordId?, text?, imageUrl?, likesCount, commentsCount, createdAt |
 | `Like` | postId, userId (clave compuesta) |
 | `Comment` | id, postId, authorId, text, createdAt |
 | `DailyActivity` | userId + date (clave), sessions, volumeKg, verified, state (`trained` · `rest` · `frozen` · `broken`) |
@@ -72,8 +73,10 @@ GYMAPP/                      ← raíz del repo
 | `Duel` | id, challengerId, opponentId, exerciseId, mode, status, betText?, expiresAt, winnerId?, createdAt, completedAt |
 | `DuelAttempt` | id, duelId?, userId, exerciseId, reps, rejectedReps, durationSec, formScore, repTimestamps (json), angleSummary (json), avgConfidence, device, appVersion, flagged, createdAt |
 | `Rating` | userId + exerciseId (clave), elo, wins, losses |
-| `PushToken` | id, userId, token, platform |
+| `PushToken` | id, userId, token (único), platform, createdAt |
 | `LeaderboardSnapshot` | id, metric, scope, scopeKey, period, userId, rank, value, takenAt |
+
+El esquema completo, con tipos, índices y borrados en cascada, está en `apps/api/prisma/schema.prisma`; el diagrama, en [notas/erd.md](notas/erd.md). Los pesos son `Decimal` para que 82,5 kg no se guarde como 82,4999.
 
 **Fase 2 y 3 agregan:** `Group`, `GroupMember`, `GroupChallenge`, `Season`, `Tournament`, `Club`, `ClubEvent`, `Coach`, `CoachPlan`, `Booking`, `Payment`, `Review`, `Report`, `Block`.
 
