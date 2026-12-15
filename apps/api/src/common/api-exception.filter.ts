@@ -13,17 +13,17 @@ import { ZodError } from 'zod';
 
 const defaultsByStatus: Partial<Record<number, ApiError['error']>> = {
   400: { code: errorCodes.badRequest, message: 'La solicitud no es válida.' },
-  401: { code: errorCodes.unauthorized, message: 'Necesitás iniciar sesión.' },
-  403: { code: errorCodes.forbidden, message: 'No tenés permiso para hacer esto.' },
+  401: { code: errorCodes.unauthorized, message: 'Necesitas iniciar sesión.' },
+  403: { code: errorCodes.forbidden, message: 'No tienes permiso para hacer esto.' },
   404: { code: errorCodes.notFound, message: 'No encontramos lo que buscás.' },
   409: { code: errorCodes.conflict, message: 'Hay un conflicto con los datos actuales.' },
-  429: { code: errorCodes.rateLimited, message: 'Demasiados intentos. Probá en un rato.' },
+  429: { code: errorCodes.rateLimited, message: 'Demasiados intentos. Prueba en un rato.' },
   503: { code: errorCodes.unavailable, message: 'El servicio no está disponible.' },
 };
 
 const internalError: ApiError['error'] = {
   code: errorCodes.internal,
-  message: 'Algo salió mal. Probá de nuevo.',
+  message: 'Algo salió mal. Prueba de nuevo.',
 };
 
 /**

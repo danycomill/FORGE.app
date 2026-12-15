@@ -129,9 +129,9 @@
 - Rate limit en auth y mensajes que no revelan si un email existe.
 
 **Criterios de aceptación:**
-- [ ] Tests e2e de registro, login, refresh con rotación y logout.
-- [ ] Credenciales inválidas → 401 con el formato de error estándar.
-- [ ] Contratos zod de request y response en `packages/shared`.
+- [x] Tests e2e de registro, login, refresh con rotación y logout.
+- [x] Credenciales inválidas → 401 con el formato de error estándar.
+- [x] Contratos zod de request y response en `packages/shared`.
 
 **Notas para Claude:** nada de librerías de auth externas; `@nestjs/jwt` + guards.
 
