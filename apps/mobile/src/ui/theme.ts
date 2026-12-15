@@ -1,5 +1,14 @@
-// Valores medidos del Figma (docs/16-design-system.md §9); se confirman en Dev Mode en T-04.
-export const colors = {
+/**
+ * Tokens del design system (docs/16-design-system.md). Dos paletas con los mismos nombres:
+ * - `dark`: página "FORGE · App" del Figma (medida sobre capturas; §2).
+ * - `light`: página "FORGE v2 · Light (iOS)"; acento, ámbar, verde, azul y fondo salen de la
+ *   cabecera "Sistema visual" del Figma, el resto sigue los grises de sistema de iOS (§2.1).
+ * Ningún componente usa un hex suelto: todo sale de acá, a través de `useTheme()`.
+ */
+
+export type ColorScheme = 'dark' | 'light';
+
+const dark = {
   bg: '#0D0C0A',
   surface: '#171614',
   surfaceRaised: '#1F1D1A',
@@ -24,17 +33,82 @@ export const colors = {
   gold: '#FFC53D',
   cream: '#F2EEE6',
   onCream: '#0D0C0A',
+  onAccent: '#0D0C0A',
+  knob: '#FFFFFF',
   podiumSilver: '#3A3734',
   podiumBronze: '#5A2A14',
+  overlay: 'rgba(0,0,0,0.6)',
 } as const;
 
-export const gradients = {
-  primary: ['#FFB23E', '#FF4D1A'],
-  ring: ['#A9360C', '#FF4D1A', '#FD822B', '#FFB23E', '#FCCA79'],
-  heat: ['#231F1C', '#A9360C', '#FF4D1A', '#FFB23E', '#FCCA79'],
-  share: ['#FF5A1F', '#C2310E'],
-  podiumBronze: ['#5A2A14', '#3B1D10'],
-} as const;
+export type ThemeColors = { readonly [K in keyof typeof dark]: string };
+
+const light: ThemeColors = {
+  bg: '#F2F2F7',
+  surface: '#FFFFFF',
+  surfaceRaised: '#FFFFFF',
+  track: '#E5E5EA',
+  cellEmpty: '#E5E5EA',
+  border: 'rgba(60,60,67,0.12)',
+  text: '#000000',
+  textSecondary: '#6E6E73',
+  textTertiary: '#AEAEB2',
+  ember: '#FFB59C',
+  fire: '#FF4F1F',
+  flame: '#FF7A2E',
+  amber: '#FF9F0A',
+  glow: '#FFC56B',
+  hotSurface: '#FFF0EA',
+  hotSurfaceStrong: '#FFE2D6',
+  ice: '#0A84FF',
+  iceSurface: '#E5F1FF',
+  live: '#34C759',
+  liveSurface: '#E6F8EB',
+  danger: '#FF3B30',
+  gold: '#E0A100',
+  cream: '#FFFFFF',
+  onCream: '#000000',
+  onAccent: '#FFFFFF',
+  knob: '#FFFFFF',
+  podiumSilver: '#D1D1D6',
+  podiumBronze: '#F2C6AE',
+  overlay: 'rgba(0,0,0,0.35)',
+};
+
+export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
+
+type Stops = readonly [string, string, ...string[]];
+
+export type ThemeGradients = {
+  primary: Stops;
+  ring: Stops;
+  /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
+  heat: readonly [string, string, string, string, string];
+  share: Stops;
+  podiumGold: Stops;
+  podiumBronze: Stops;
+  avatar: Stops;
+};
+
+export const gradientSets: Record<ColorScheme, ThemeGradients> = {
+  dark: {
+    primary: ['#FFB23E', '#FF4D1A'],
+    ring: ['#A9360C', '#FF4D1A', '#FD822B', '#FFB23E', '#FCCA79'],
+    heat: ['#231F1C', '#A9360C', '#FF4D1A', '#FFB23E', '#FCCA79'],
+    share: ['#FF5A1F', '#C2310E'],
+    podiumGold: ['#FFB23E', '#FF4D1A'],
+    podiumBronze: ['#5A2A14', '#3B1D10'],
+    avatar: ['#FCCA79', '#FD822B'],
+  },
+  light: {
+    primary: ['#FF7A2E', '#FF4F1F'],
+    ring: ['#FFB59C', '#FF4F1F', '#FF7A2E', '#FF9F0A', '#FFC56B'],
+    heat: ['#E5E5EA', '#FFC9B5', '#FF9A73', '#FF6A3D', '#FF4F1F'],
+    share: ['#FF5A1F', '#C2310E'],
+    podiumGold: ['#FF9F0A', '#FF4F1F'],
+    podiumBronze: ['#F2C6AE', '#E7A986'],
+    avatar: ['#FFC56B', '#FF7A2E'],
+  },
+};
 
 export const fonts = {
   displayBlack: 'Unbounded_900Black',
@@ -63,6 +137,12 @@ export const type = {
     textTransform: 'uppercase' as const,
   },
   button: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
+  number: {
+    fontFamily: fonts.textSemibold,
+    fontSize: 16,
+    lineHeight: 22,
+    fontVariant: ['tabular-nums' as const],
+  },
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
@@ -76,5 +156,22 @@ export const size = {
   tabBar: 66,
   tabBarPlus: 56,
   icon: 24,
+  iconSm: 16,
   iconStroke: 1.75,
+  dayCell: 36,
+  ring: 230,
+  ringStroke: 15,
 } as const;
+
+export type Theme = {
+  scheme: ColorScheme;
+  colors: ThemeColors;
+  gradients: ThemeGradients;
+};
+
+export function getTheme(scheme: ColorScheme): Theme {
+  return { scheme, colors: palettes[scheme], gradients: gradientSets[scheme] };
+}
+
+/** Tema por defecto si el usuario nunca eligió (docs/16 §2.1). */
+export const DEFAULT_SCHEME: ColorScheme = 'dark';

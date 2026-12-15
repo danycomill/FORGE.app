@@ -7,31 +7,56 @@ import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
 import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded/900Black';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider as NavigationThemeProvider,
+  Stack,
+  type Theme as NavigationTheme,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useMemo } from 'react';
 
 import { useSession } from '@/lib/session';
-import { colors, radius } from '@/ui/theme';
+import { radius } from '@/ui/theme';
+import { ThemeProvider, useTheme } from '@/ui/theme-provider';
 
 // El splash queda visible hasta que cargan las fuentes, así no se ve texto con la fuente del sistema.
 void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 200 });
 
-const navigationTheme: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.fire,
-    background: colors.bg,
-    card: colors.bg,
-    text: colors.text,
-    border: colors.border,
-  },
-};
-
 export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootStack />
+    </ThemeProvider>
+  );
+}
+
+function RootStack() {
+  const { colors, scheme } = useTheme();
+  const navigationTheme = useMemo<NavigationTheme>(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.fire,
+        background: colors.bg,
+        card: colors.bg,
+        text: colors.text,
+        border: colors.border,
+      },
+    };
+  }, [colors, scheme]);
+
+  // Fondo nativo detrás de las pantallas (se ve en transiciones y al abrir el teclado).
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.bg);
+  }, [colors.bg]);
+
   const [fontsLoaded, fontError] = useFonts({
     Unbounded_700Bold,
     Unbounded_800ExtraBold,
@@ -52,8 +77,9 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar style="light" />
+    <NavigationThemeProvider value={navigationTheme}>
+      {/* La barra de estado acompaña al tema: clara sobre el oscuro, oscura sobre el claro. */}
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="(tabs)" />
@@ -71,7 +97,11 @@ export default function RootLayout() {
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* Catálogo del design system: solo en desarrollo (docs/12 · T-04). */}
+        <Stack.Protected guard={__DEV__}>
+          <Stack.Screen name="dev/ui" />
+        </Stack.Protected>
       </Stack>
-    </ThemeProvider>
+    </NavigationThemeProvider>
   );
 }

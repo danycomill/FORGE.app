@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/js-tabs';
 import { Plus, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, gradients, radius, size, space } from './theme';
+import { radius, size, space } from './theme';
+import { makeStyles, useTheme } from './theme-provider';
 
 type TabBarProps = BottomTabBarProps & {
   /** El "+" central no es una tab: abre Empezar entreno · Empezar rutina · Retar a alguien. */
@@ -13,6 +14,7 @@ type TabBarProps = BottomTabBarProps & {
 /** Ícono Lucide para `tabBarIcon`: `fire` si la tab está activa, `textSecondary` si no. */
 export function tabIcon(Icon: LucideIcon): TabsScreenOptions['tabBarIcon'] {
   return function TabIcon({ focused }) {
+    const { colors } = useTheme();
     return (
       <Icon
         color={focused ? colors.fire : colors.textSecondary}
@@ -25,8 +27,8 @@ export function tabIcon(Icon: LucideIcon): TabsScreenOptions['tabBarIcon'] {
 
 /**
  * Tab bar flotante de FORGE: pastilla `surfaceRaised` con las tabs a los costados y el "+" con
- * degradé en el centro. Versión inicial; el estilo final sale de T-04. Las rutas con
- * `href: null` (Perfil) no se muestran.
+ * degradé en el centro, elevado sobre la barra. Las rutas con `href: null` (Perfil) no se
+ * muestran.
  */
 export function TabBar({
   state,
@@ -36,6 +38,8 @@ export function TabBar({
   insets,
   onPressCreate,
 }: TabBarProps) {
+  const { colors, gradients } = useTheme();
+  const styles = useStyles();
   const focusedKey = state.routes[state.index]?.key;
   const routes = state.routes.filter((route) => descriptors[route.key]?.options.hidden !== true);
   const middle = Math.ceil(routes.length / 2);
@@ -83,8 +87,13 @@ export function TabBar({
           onPress={onPressCreate}
           style={styles.tab}
         >
-          <LinearGradient colors={gradients.primary} style={styles.plus}>
-            <Plus color={colors.bg} size={size.icon} strokeWidth={size.iconStroke} />
+          <LinearGradient
+            colors={gradients.primary}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={styles.plus}
+          >
+            <Plus color={colors.onAccent} size={size.icon} strokeWidth={2.25} />
           </LinearGradient>
         </Pressable>
         {tabs.slice(middle)}
@@ -93,7 +102,7 @@ export function TabBar({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     position: 'absolute',
     left: space.lg,
@@ -118,8 +127,11 @@ const styles = StyleSheet.create({
   plus: {
     width: size.tabBarPlus,
     height: size.tabBarPlus,
+    marginTop: -space.lg,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
+    borderWidth: 4,
+    borderColor: colors.bg,
   },
-});
+}));
