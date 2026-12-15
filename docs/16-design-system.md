@@ -55,7 +55,28 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 
 - El usuario elige **Claro** u **Oscuro** en Ajustes; la elección se guarda en el teléfono (MMKV) y se aplica al instante, sin reiniciar la app. Por defecto, oscuro.
 - `theme.ts` exporta las dos paletas con **los mismos tokens**; los componentes leen el tema activo con un hook (`useTheme()`), nunca un hex suelto.
-- Valores del tema claro: se sacan de la página "FORGE v2 · Light (iOS)" (nodo 78:2) en la task T-04 y se anotan acá en una tabla igual a la de arriba. De esa página se toman solo los colores.
+- Valores del tema claro: salen de la página "FORGE v2 · Light (iOS)" (nodo 78:2). De esa página se toman solo los colores.
+
+**Paleta clara (T-04).** Confirmados en la cabecera "Sistema visual" del Figma: Brasa `#FF4F1F`, Ámbar `#FF9F0A`, Verde `#34C759`, Azul `#0A84FF` y Gris sistema `#F2F2F7`. El resto (*provisorio*) sigue los grises de sistema de iOS que usa esa página; se confirma con Dev Mode cuando se pueda leer cada pantalla.
+
+| Token | Claro | Nota |
+|---|---|---|
+| `bg` | `#F2F2F7` | Gris sistema (confirmado) |
+| `surface` / `surfaceRaised` | `#FFFFFF` | Tarjetas blancas |
+| `track` / `cellEmpty` | `#E5E5EA` | Provisorio |
+| `border` | `rgba(60,60,67,0.12)` | Provisorio |
+| `text` · `textSecondary` · `textTertiary` | `#000000` · `#6E6E73` · `#AEAEB2` | Provisorio |
+| `fire` | `#FF4F1F` | Brasa (confirmado): único color de acción |
+| `amber` | `#FF9F0A` | Confirmado |
+| `live` | `#34C759` | Verde (confirmado) |
+| `ice` | `#0A84FF` | Azul (confirmado): escudos |
+| `hotSurface` · `hotSurfaceStrong` | `#FFF0EA` · `#FFE2D6` | Provisorio |
+| `iceSurface` · `liveSurface` | `#E5F1FF` · `#E6F8EB` | Provisorio |
+| `danger` · `gold` | `#FF3B30` · `#E0A100` | Provisorio |
+| `cream` / `onCream` | `#FFFFFF` / `#000000` | Segmento y chip seleccionados en blanco |
+| `onAccent` | `#FFFFFF` | Texto sobre el naranja (en oscuro es `#0D0C0A`) |
+
+Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/mobile/src/ui/theme.ts` (`gradientSets.light`).
 - La barra de estado acompaña al tema: clara sobre el tema oscuro, oscura sobre el claro.
 
 ### Degradés
@@ -184,6 +205,8 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 ---
 
 ## 9. `theme.ts` de arranque
+
+> Histórico: así arrancó `theme.ts`. Desde T-04 la fuente de verdad es `apps/mobile/src/ui/theme.ts` (dos paletas, `palettes.dark` y `palettes.light`) y los componentes leen el tema con `useTheme()` o `makeStyles()`.
 
 ```ts
 // apps/mobile/src/ui/theme.ts — valores medidos del Figma; confirmar en Dev Mode (T-04)

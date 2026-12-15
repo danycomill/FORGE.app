@@ -1,0 +1,43 @@
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+
+import { Text } from './text';
+import { space } from './theme';
+import { makeStyles } from './theme-provider';
+
+type ScreenHeaderProps = {
+  title: string;
+  /** Fecha o contexto arriba del título ("VIERNES 27 NOV"). */
+  eyebrow?: string;
+  subtitle?: string;
+  /** Botones-ícono o avatar a la derecha. */
+  right?: ReactNode;
+};
+
+/** Cabecera de pantalla: eyebrow + título Unbounded + acciones a la derecha. */
+export function ScreenHeader({ title, eyebrow, subtitle, right }: ScreenHeaderProps) {
+  const styles = useStyles();
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.text}>
+        {eyebrow ? (
+          <Text variant="label" tone="secondary">
+            {eyebrow}
+          </Text>
+        ) : null}
+        <Text variant="title" accessibilityRole="header">
+          {title}
+        </Text>
+        {subtitle ? <Text tone="secondary">{subtitle}</Text> : null}
+      </View>
+      {right ? <View style={styles.actions}>{right}</View> : null}
+    </View>
+  );
+}
+
+const useStyles = makeStyles(() => ({
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  text: { flex: 1, gap: space.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+}));

@@ -1,9 +1,10 @@
 import { Dumbbell, ListChecks, Swords, type LucideIcon } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/text';
-import { colors, radius, size, space } from '@/ui/theme';
+import { radius, size, space } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 type Action = { icon: LucideIcon; title: string; task: string };
 
@@ -15,6 +16,8 @@ const ACTIONS: Action[] = [
 
 /** Lo que abre el "+" del tab bar. Provisorio: cada acción se conecta en su task. */
 export default function NuevoScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -37,7 +40,7 @@ export default function NuevoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   sheet: {
     gap: space.md,
     paddingTop: space.xxl,
@@ -50,6 +53,8 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
   },
   icon: {
@@ -64,4 +69,4 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: space.xs,
   },
-});
+}));

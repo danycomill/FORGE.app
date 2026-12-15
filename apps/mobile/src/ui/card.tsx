@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { radius, space } from './theme';
+import { makeStyles } from './theme-provider';
+
+type CardProps = {
+  children: ReactNode;
+  /** Card "caliente": tu fila en el ranking, el duelo, el plan destacado. Borde naranja y fondo tostado. */
+  hot?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** Card base: `surface`, radio 20, padding 16 y borde sutil (docs/16 §1 y §4). */
+export function Card({ children, hot = false, style }: CardProps) {
+  const styles = useStyles();
+  return <View style={[styles.card, hot && styles.hot, style]}>{children}</View>;
+}
+
+const useStyles = makeStyles(({ colors }) => ({
+  card: {
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  hot: {
+    borderColor: colors.fire,
+    backgroundColor: colors.hotSurface,
+  },
+}));

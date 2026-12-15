@@ -95,7 +95,7 @@
 
 **Criterios de aceptación:**
 - [ ] `/dev/ui` muestra cada componente y, al lado de las capturas del Figma, coinciden colores, fuentes y radios.
-- [ ] Ningún color ni fuente hardcodeado fuera de `theme.ts`.
+- [x] Ningún color ni fuente hardcodeado fuera de `theme.ts`.
 - [ ] `/dev/ui` se ve bien en los dos temas y cambiar de tema se aplica al instante.
 - [ ] El RingGauge anima el progreso con Reanimated.
 

@@ -1,17 +1,23 @@
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
-import * as theme from './theme';
+import { type, type ThemeColors } from './theme';
+import { useTheme } from './theme-provider';
 
 const tones = {
-  primary: theme.colors.text,
-  secondary: theme.colors.textSecondary,
-  tertiary: theme.colors.textTertiary,
-  fire: theme.colors.fire,
-  amber: theme.colors.amber,
-  onCream: theme.colors.onCream,
-} as const;
+  primary: 'text',
+  secondary: 'textSecondary',
+  tertiary: 'textTertiary',
+  fire: 'fire',
+  amber: 'amber',
+  live: 'live',
+  ice: 'ice',
+  danger: 'danger',
+  gold: 'gold',
+  onCream: 'onCream',
+  onAccent: 'onAccent',
+} as const satisfies Record<string, keyof ThemeColors>;
 
-export type TextVariant = keyof typeof theme.type;
+export type TextVariant = keyof typeof type;
 export type TextTone = keyof typeof tones;
 
 export type TextProps = NativeTextProps & {
@@ -19,7 +25,8 @@ export type TextProps = NativeTextProps & {
   tone?: TextTone;
 };
 
-/** Texto con las variantes tipográficas del design system. Versión inicial: T-04 la completa. */
+/** Texto con las variantes tipográficas del design system (docs/16 §3) y el color del tema. */
 export function Text({ variant = 'body', tone = 'primary', style, ...props }: TextProps) {
-  return <NativeText style={[theme.type[variant], { color: tones[tone] }, style]} {...props} />;
+  const { colors } = useTheme();
+  return <NativeText style={[type[variant], { color: colors[tones[tone]] }, style]} {...props} />;
 }

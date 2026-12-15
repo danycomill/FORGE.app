@@ -1,0 +1,112 @@
+import { ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+
+import { Text, type TextTone } from './text';
+import { fonts, radius, size, space, type ThemeColors } from './theme';
+import { makeStyles, useTheme } from './theme-provider';
+
+type PillTone = 'neutral' | 'hot' | 'ice' | 'live' | 'gold';
+
+const toneColors: Record<
+  PillTone,
+  { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone }
+> = {
+  neutral: { bg: 'surface', fg: 'textSecondary', text: 'secondary' },
+  hot: { bg: 'hotSurface', fg: 'fire', text: 'fire' },
+  ice: { bg: 'iceSurface', fg: 'ice', text: 'ice' },
+  live: { bg: 'liveSurface', fg: 'live', text: 'live' },
+  gold: { bg: 'hotSurfaceStrong', fg: 'gold', text: 'gold' },
+};
+
+type PillProps = {
+  label: string;
+  icon?: LucideIcon;
+  tone?: PillTone;
+};
+
+/** Pill informativa: ícono + texto ("1.240° · Acero fundido", "×2 escudos", "Top 1 %"). */
+export function Pill({ label, icon: Icon, tone = 'neutral' }: PillProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { bg, fg, text } = toneColors[tone];
+
+  return (
+    <View style={[styles.pill, { backgroundColor: colors[bg] }]}>
+      {Icon ? <Icon color={colors[fg]} size={size.iconSm} strokeWidth={2} /> : null}
+      <Text variant="bodySm" tone={text} style={styles.label}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** "En vivo · {gym}" con punto verde y escudo de verificado (pantalla 02). */
+export function LivePill({ gym, verified = true }: { gym: string; verified?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+
+  return (
+    <View style={[styles.pill, { backgroundColor: colors.liveSurface }]}>
+      <View style={styles.dot} />
+      <Text variant="bodySm" tone="live" style={styles.label}>
+        En vivo · {gym}
+      </Text>
+      {verified ? <ShieldCheck color={colors.live} size={size.iconSm} strokeWidth={2} /> : null}
+    </View>
+  );
+}
+
+type ChipProps = {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+};
+
+/** Chip seleccionable (filtros, plantillas, deportes). Seleccionado = `cream`. */
+export function Chip({ label, selected = false, onPress }: ChipProps) {
+  const styles = useStyles();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipSelected]}
+    >
+      <Text variant="bodySm" tone={selected ? 'onCream' : 'primary'} style={styles.label}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const useStyles = makeStyles(({ colors }) => ({
+  pill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs + 2,
+    paddingVertical: space.xs + 2,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+  },
+  label: { fontFamily: fonts.textMedium },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.live,
+  },
+  chip: {
+    paddingVertical: space.sm,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  chipSelected: {
+    borderColor: colors.cream,
+    backgroundColor: colors.cream,
+  },
+}));

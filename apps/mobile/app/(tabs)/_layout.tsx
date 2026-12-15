@@ -3,10 +3,11 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Flame, Swords, Trophy, Users } from 'lucide-react-native';
 
 import { TabBar, tabIcon } from '@/ui/tab-bar';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-provider';
 
 /** Tabs del MVP (docs/10-antes-de-arrancar.md §2.1): Forja · Ligas · (+) · Arena · Social. */
 export default function TabsLayout() {
+  const { colors } = useTheme();
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} onPressCreate={() => router.push('/nuevo')} />}
