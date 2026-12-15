@@ -6,6 +6,7 @@ import { Geist_700Bold } from '@expo-google-fonts/geist/700Bold';
 import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
 import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded/900Black';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import {
   DarkTheme,
@@ -19,6 +20,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 
+import { useSessionBootstrap } from '@/features/auth/use-session-bootstrap';
+import { queryClient } from '@/lib/query-client';
 import { useSession } from '@/lib/session';
 import { radius } from '@/ui/theme';
 import { ThemeProvider, useTheme } from '@/ui/theme-provider';
@@ -29,9 +32,11 @@ SplashScreen.setOptions({ fade: true, duration: 200 });
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <RootStack />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <RootStack />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -66,8 +71,11 @@ function RootStack() {
     Geist_600SemiBold,
     Geist_700Bold,
   });
-  const isSignedIn = useSession((state) => state.isSignedIn);
-  const ready = fontsLoaded || fontError !== null;
+  const status = useSessionBootstrap();
+  const onboarded = useSession((state) => state.onboarded);
+  const signedIn = status === 'signedIn';
+  // El splash sigue hasta tener las fuentes y saber si hay sesión, así no se ve un salto de pantalla.
+  const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
 
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);
@@ -76,12 +84,17 @@ function RootStack() {
 
   if (!ready) return null;
 
+  // A dónde lleva el guard cuando la pantalla actual deja de estar permitida. Sin esto, Expo Router
+  // elige la primera ruta libre por orden alfabético, que en desarrollo es el catálogo `dev/ui`.
+  const home = !signedIn ? '/bienvenida' : !onboarded ? '/onboarding' : '/';
+
   return (
     <NavigationThemeProvider value={navigationTheme}>
       {/* La barra de estado acompaña al tema: clara sobre el oscuro, oscura sobre el claro. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Protected guard={isSignedIn}>
+        {/* Guard de rutas (T-07): sin sesión → (auth); sin onboarding → onboarding. */}
+        <Stack.Protected guard={signedIn && onboarded} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="nuevo"
@@ -93,8 +106,13 @@ function RootStack() {
               contentStyle: { backgroundColor: colors.surface },
             }}
           />
+          <Stack.Screen name="perfil" />
+          <Stack.Screen name="ajustes" />
         </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn}>
+        <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn} redirectTo={home}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         {/* Catálogo del design system: solo en desarrollo (docs/12 · T-04). */}

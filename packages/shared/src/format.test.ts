@@ -1,4 +1,4 @@
-import { formatKg, formatNumber, initials } from './format';
+import { formatKg, formatNumber, initials, parseDecimal } from './format';
 
 describe('formatNumber', () => {
   it('separa miles con punto', () => {
@@ -30,6 +30,22 @@ describe('formatKg', () => {
   it('agrega la unidad', () => {
     expect(formatKg(82.5)).toBe('82,5 kg');
     expect(formatKg(140)).toBe('140 kg');
+  });
+});
+
+describe('parseDecimal', () => {
+  it('acepta coma o punto decimal y espacios alrededor', () => {
+    expect(parseDecimal('82,5')).toBe(82.5);
+    expect(parseDecimal('82.5')).toBe(82.5);
+    expect(parseDecimal(' 70 ')).toBe(70);
+  });
+
+  it('devuelve null si no es un número simple', () => {
+    expect(parseDecimal('')).toBeNull();
+    expect(parseDecimal('abc')).toBeNull();
+    expect(parseDecimal('-5')).toBeNull();
+    expect(parseDecimal('1.500,5')).toBeNull();
+    expect(parseDecimal('82,')).toBeNull();
   });
 });
 

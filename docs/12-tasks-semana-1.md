@@ -150,11 +150,13 @@
 - Cerrar sesión desde Ajustes.
 
 **Criterios de aceptación:**
-- [ ] Registro → onboarding → Forja en un dispositivo real contra staging.
-- [ ] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
-- [ ] Los errores de validación aparecen en el campo que corresponde.
+- [ ] Registro → onboarding → Forja en un dispositivo real contra staging. *(Probado en un Android real contra la API local el 15/12. Falta repetirlo contra staging cuando T-03 esté desplegada.)*
+- [x] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
+- [x] Los errores de validación aparecen en el campo que corresponde.
 
 **Notas para Claude:** formularios con react-hook-form + los schemas zod de `packages/shared`.
+
+**Cómo quedó (15/12/2026):** el onboarding guarda nombre, meta, peso y zona horaria con `PATCH /me`. La foto llega con T-18 (subida de imágenes), y el gym se elige de una lista simulada que todavía no se guarda, hasta T-10. La API no guarda si el onboarding terminó: la app lo marca por cuenta en el teléfono, así que en un teléfono nuevo vuelve a aparecer, con los datos ya cargados.
 
 ---
 

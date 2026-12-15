@@ -1,18 +1,22 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { useSession } from '@/lib/session';
 import { Avatar } from '@/ui/avatar';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 
 /** Forja (Home). Provisoria: la pantalla del Figma 01 llega en T-15. */
 export default function ForjaScreen() {
+  const user = useSession((state) => state.user);
+
   return (
     <Screen>
       <View style={styles.header}>
         <Text variant="title">FORGE</Text>
         <Avatar
-          name="Tú"
+          name={user?.displayName ?? 'Tú'}
+          uri={user?.avatarUrl}
           ring
           accessibilityLabel="Abrir tu perfil"
           onPress={() => router.push('/perfil')}

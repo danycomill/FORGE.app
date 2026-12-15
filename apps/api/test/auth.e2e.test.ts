@@ -237,4 +237,76 @@ describe('Auth', () => {
       expect(errorCode(res.body)).toBe('UNAUTHORIZED');
     });
   });
+
+  describe('PATCH /me', () => {
+    function patchMe(accessToken: string, body: object) {
+      return http().patch('/me').set('Authorization', `Bearer ${accessToken}`).send(body);
+    }
+
+    it('guarda los datos del onboarding y GET /me los devuelve', async () => {
+      const { tokens } = await register();
+      const res = await patchMe(tokens.accessToken, {
+        weeklyGoal: 5,
+        bodyweightKg: 82.5,
+        timezone: 'America/Bogota',
+      }).expect(200);
+      const updated = meSchema.parse(res.body);
+      expect(updated).toMatchObject({
+        weeklyGoal: 5,
+        bodyweightKg: 82.5,
+        timezone: 'America/Bogota',
+      });
+
+      const me = await http()
+        .get('/me')
+        .set('Authorization', `Bearer ${tokens.accessToken}`)
+        .expect(200);
+      expect(meSchema.parse(me.body)).toEqual(updated);
+    });
+
+    it('cambia solo lo que viene y acepta null para borrar el peso', async () => {
+      const { tokens } = await register();
+      await patchMe(tokens.accessToken, { bodyweightKg: 70 }).expect(200);
+      const res = await patchMe(tokens.accessToken, { bodyweightKg: null }).expect(200);
+      expect(meSchema.parse(res.body)).toMatchObject({
+        displayName: 'Ana',
+        weeklyGoal: 4,
+        bodyweightKg: null,
+      });
+    });
+
+    it('no cambia el email, el usuario ni la contraseña', async () => {
+      const { tokens } = await register();
+      const res = await patchMe(tokens.accessToken, {
+        email: 'otra@example.com',
+        username: 'otra.cuenta',
+        password: 'otra-clave-segura',
+        displayName: 'Ana B',
+      }).expect(200);
+      expect(meSchema.parse(res.body)).toMatchObject({
+        email: 'ana@example.com',
+        username: 'ana.fit',
+        displayName: 'Ana B',
+      });
+      await http()
+        .post('/auth/login')
+        .send({ email: ana.email, password: ana.password })
+        .expect(200);
+    });
+
+    it.each([
+      ['una meta fuera de 3 a 6', { weeklyGoal: 7 }],
+      ['una zona horaria inválida', { timezone: 'Marte/Olympus' }],
+      ['un peso negativo', { bodyweightKg: -1 }],
+    ])('rechaza %s con el error estándar', async (_case, body) => {
+      const { tokens } = await register();
+      const res = await patchMe(tokens.accessToken, body).expect(400);
+      expect(errorCode(res.body)).toBe('VALIDATION_ERROR');
+    });
+
+    it('responde 401 sin token', async () => {
+      const res = await http().patch('/me').send({ weeklyGoal: 5 }).expect(401);
+      expect(errorCode(res.body)).toBe('UNAUTHORIZED');
+    });
+  });
 });

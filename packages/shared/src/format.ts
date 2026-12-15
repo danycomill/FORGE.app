@@ -20,6 +20,17 @@ export function formatKg(value: number): string {
   return `${formatNumber(value, 2)} kg`;
 }
 
+/**
+ * Lee un número escrito por el usuario con coma o punto decimal: `"82,5"` y `"82.5"` → `82.5`.
+ * No acepta separador de miles, para que `"1.500"` no se confunda con 1,5. Devuelve `null` si el
+ * texto no es un número.
+ */
+export function parseDecimal(input: string): number | null {
+  const normalized = input.trim().replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
+  return Number(normalized);
+}
+
 /** Iniciales para un avatar: `"Martina Ríos"` → `"MR"`, `"ana.fit"` → `"A"`. */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

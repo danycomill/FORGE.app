@@ -90,6 +90,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: BG,
         },
       ],
+      // Tokens de sesión (T-07). Sin permiso de Face ID porque no se usa biometría. El plugin además
+      // saca los tokens del backup de Android: restaurados en otro teléfono no se pueden descifrar.
+      ['expo-secure-store', { faceIDPermission: false }],
     ],
     experiments: {
       typedRoutes: true,

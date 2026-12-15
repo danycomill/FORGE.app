@@ -5,6 +5,7 @@ import {
   type LoginRequest,
   type Me,
   type RegisterRequest,
+  type UpdateMeRequest,
 } from '@forge/shared';
 import * as argon2 from 'argon2';
 import { Prisma, type User } from '../../generated/prisma/client';
@@ -180,6 +181,23 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException();
     return toMe(user);
+  }
+
+  /**
+   * Cambia solo los campos que vienen. El schema descarta el email, el usuario y la contraseña,
+   * que no se cambian por acá.
+   */
+  async updateMe(userId: string, input: UpdateMeRequest): Promise<Me> {
+    try {
+      const user = await this.prisma.user.update({ where: { id: userId }, data: input });
+      return toMe(user);
+    } catch (error) {
+      // La cuenta se borró después de emitir el access token.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new UnauthorizedException();
+      }
+      throw error;
+    }
   }
 
   /**

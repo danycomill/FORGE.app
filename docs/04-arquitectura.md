@@ -85,7 +85,7 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 
 | Módulo | Endpoints |
 |---|---|
-| Auth | `POST /auth/register` · `/login` · `/refresh` · `/logout` · `GET /me` |
+| Auth | `POST /auth/register` · `/login` · `/refresh` · `/logout` · `GET /me` · `PATCH /me` (onboarding y Ajustes) |
 | Usuarios y social | `GET /users/:id` · `GET /users/search` · `POST/DELETE /users/:id/follow` · `GET /users/:id/followers` · `/following` |
 | Gyms | `GET /gyms` · `POST /gyms` · `PUT /me/gym` |
 | Ejercicios | `GET /exercises` · `GET /exercises/:id/history` |
