@@ -6,6 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { ApiExceptionFilter } from './common/api-exception.filter';
 import { type Env, validateEnv } from './config/env';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -25,10 +26,11 @@ import { PrismaModule } from './prisma/prisma.module';
         },
       }),
     }),
-    // Límite general por IP; auth suma uno más estricto en T-06.
+    // Límite general por IP y por instancia; auth suma el suyo en Postgres (AuthRateLimitService).
     ThrottlerModule.forRoot([{ ttl: seconds(60), limit: 120 }]),
     PrismaModule,
     HealthModule,
+    AuthModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

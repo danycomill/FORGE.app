@@ -4,10 +4,12 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { healthResponseSchema, type HealthResponse } from '@forge/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { PrismaService } from '../../prisma/prisma.service';
+import { Public } from '../auth/public.decorator';
 
 class HealthResponseDto extends createZodDto(healthResponseSchema) {}
 
 @ApiTags('health')
+@Public()
 @SkipThrottle()
 @Controller('health')
 export class HealthController {

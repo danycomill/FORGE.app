@@ -1,4 +1,5 @@
-// Los modelos llegan en T-06 (User, RefreshToken) y T-08 (resto del MVP).
+// Esquema del MVP (docs/04-arquitectura.md §3). Fase 2 y 3 suman sus tablas aparte.
+// Los pesos se guardan como Decimal para que 82,5 kg no termine en 82,4999.
 
 generator client {
   provider            = "prisma-client"
@@ -9,4 +10,550 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum MuscleGroup {
+  chest
+  back
+  shoulders
+  biceps
+  triceps
+  forearms
+  core
+  quads
+  hamstrings
+  glutes
+  calves
+  full_body
+  cardio
+}
+
+enum Equipment {
+  barbell
+  dumbbell
+  machine
+  cable
+  kettlebell
+  bodyweight
+  band
+  other
+}
+
+enum TrackingType {
+  weight_reps
+  reps
+  time
+}
+
+enum WorkoutStatus {
+  active
+  finished
+  discarded
+}
+
+enum RecordType {
+  max_weight
+  est_1rm
+  max_reps
+  camera_reps
+}
+
+enum PostType {
+  workout
+  routine
+  record
+  duel
+}
+
+enum DayState {
+  trained
+  rest
+  frozen
+  broken
+}
+
+enum DuelMode {
+  max_reps_60s
+}
+
+enum DuelStatus {
+  pending
+  accepted
+  completed
+  declined
+  expired
+  cancelled
+}
+
+enum PushPlatform {
+  ios
+  android
+}
+
+enum LeaderboardMetric {
+  streak
+  weekly_volume
+  weekly_attendance
+  bench
+  squat
+  deadlift
+  total
+  camera_pushups
+  camera_squats
+  duel_elo
+}
+
+enum LeaderboardScope {
+  friends
+  gym
+  city
+  country
+  world
+}
+
+enum LeaderboardPeriod {
+  week
+  all_time
+}
+
+// ─── Cuenta ───────────────────────────────────────────────────────────────────
+
+model User {
+  id                   String   @id @default(uuid()) @db.Uuid
+  /// En minúsculas (ver emailSchema en packages/shared).
+  email                String   @unique
+  passwordHash         String
+  /// En minúsculas: es único sin distinguir mayúsculas.
+  username             String   @unique
+  displayName          String
+  avatarUrl            String?
+  bio                  String?
+  gymId                String?  @db.Uuid
+  city                 String?
+  country              String?
+  /// Zona IANA, por ejemplo `America/Argentina/Buenos_Aires`. Define cuándo empieza el día y la semana.
+  timezone             String   @default("UTC")
+  /// Días por semana de la meta de racha, de 3 a 6 (docs/05-reglas.md §1).
+  weeklyGoal           Int      @default(4) @db.SmallInt
+  bodyweightKg         Decimal? @db.Decimal(5, 2)
+  /// Tipos de push apagados por el usuario: `{ "likes": false, ... }`. Lo que falta cuenta como prendido.
+  notificationSettings Json     @default("{}")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  gym              Gym?                  @relation("GymMembers", fields: [gymId], references: [id], onDelete: SetNull)
+  refreshTokens    RefreshToken[]
+  gymsCreated      Gym[]                 @relation("GymCreator")
+  workoutSessions  WorkoutSession[]
+  personalRecords  PersonalRecord[]
+  routines         Routine[]
+  following        Follow[]              @relation("Follower")
+  followers        Follow[]              @relation("Following")
+  posts            Post[]
+  likes            Like[]
+  comments         Comment[]
+  dailyActivities  DailyActivity[]
+  stats            UserStats?
+  duelsCreated     Duel[]                @relation("DuelChallenger")
+  duelsReceived    Duel[]                @relation("DuelOpponent")
+  duelsWon         Duel[]                @relation("DuelWinner")
+  duelAttempts     DuelAttempt[]
+  ratings          Rating[]
+  pushTokens       PushToken[]
+  leaderboardRanks LeaderboardSnapshot[]
+
+  @@index([gymId])
+  @@index([city])
+}
+
+/// Refresh token rotativo. Se guarda solo su SHA-256: con la base filtrada no se pueden usar.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  /// Todos los tokens que salen de un mismo login. Si se reusa uno ya rotado, se revoca la familia.
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+/// Intentos de auth para el rate limit. Vive en Postgres porque en Vercel cada instancia tiene su memoria.
+model AuthAttempt {
+  id        BigInt   @id @default(autoincrement())
+  /// Por ejemplo `login:email:ana@example.com` o `register:ip:203.0.113.7`.
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model PushToken {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  /// Token de Expo (`ExponentPushToken[...]`). Si otro usuario inicia sesión en el teléfono, pasa a ser suyo.
+  token     String       @unique
+  platform  PushPlatform
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Gyms y ejercicios ────────────────────────────────────────────────────────
+
+model Gym {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  address     String
+  city        String
+  country     String
+  lat         Float
+  lng         Float
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now())
+
+  createdBy       User?            @relation("GymCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members         User[]           @relation("GymMembers")
+  workoutSessions WorkoutSession[]
+
+  /// Sin PostGIS en el MVP: se filtra por caja de lat/lng y se ordena por haversine (T-10).
+  @@index([lat, lng])
+  @@index([city])
+}
+
+model Exercise {
+  id            String       @id @default(uuid()) @db.Uuid
+  /// Identificador estable para seeds y reglas de cámara, por ejemplo `flexiones`.
+  slug          String       @unique
+  name          String
+  muscleGroup   MuscleGroup
+  equipment     Equipment
+  trackingType  TrackingType
+  /// La cámara puede contar sus reps (docs/06-camara-y-duelos.md §1.3).
+  poseSupported Boolean      @default(false)
+
+  workoutSets      WorkoutSet[]
+  personalRecords  PersonalRecord[]
+  routineExercises RoutineExercise[]
+  duels            Duel[]
+  duelAttempts     DuelAttempt[]
+  ratings          Rating[]
+
+  @@index([muscleGroup])
+}
+
+// ─── Entrenos y récords ───────────────────────────────────────────────────────
+
+model WorkoutSession {
+  id               String        @id @default(uuid()) @db.Uuid
+  userId           String        @db.Uuid
+  routineId        String?       @db.Uuid
+  gymId            String?       @db.Uuid
+  title            String
+  status           WorkoutStatus @default(active)
+  startedAt        DateTime      @default(now())
+  endedAt          DateTime?
+  durationSec      Int?
+  volumeKg         Decimal       @default(0) @db.Decimal(10, 2)
+  setsCount        Int           @default(0)
+  prCount          Int           @default(0)
+  /// Check-in a 150 m o menos de un gym (docs/05-reglas.md §4).
+  verified         Boolean       @default(false)
+  /// Solo la distancia al gym, nunca la ubicación del usuario.
+  checkinDistanceM Int?
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routine         Routine?         @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  gym             Gym?             @relation(fields: [gymId], references: [id], onDelete: SetNull)
+  sets            WorkoutSet[]
+  personalRecords PersonalRecord[]
+  posts           Post[]
+
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([gymId, startedAt(sort: Desc)])
+}
+
+model WorkoutSet {
+  /// Lo genera la app (UUID) para que reenviar la misma serie no la duplique.
+  id          String    @id @db.Uuid
+  sessionId   String    @db.Uuid
+  exerciseId  String    @db.Uuid
+  order       Int
+  weightKg    Decimal?  @db.Decimal(6, 2)
+  reps        Int?
+  /// Para ejercicios de tipo `time`.
+  durationSec Int?
+  isPR        Boolean   @default(false)
+  completedAt DateTime?
+
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, order])
+  @@index([exerciseId])
+}
+
+model PersonalRecord {
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
+  exerciseId String     @db.Uuid
+  type       RecordType
+  value      Decimal    @db.Decimal(8, 2)
+  weightKg   Decimal?   @db.Decimal(6, 2)
+  reps       Int?
+  sessionId  String?    @db.Uuid
+  attemptId  String?    @db.Uuid
+  verified   Boolean    @default(false)
+  achievedAt DateTime   @default(now())
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  session  WorkoutSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  attempt  DuelAttempt?    @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  posts    Post[]
+
+  /// Historial: la marca vigente es la última de cada (usuario, ejercicio, tipo).
+  @@index([userId, exerciseId, type, achievedAt(sort: Desc)])
+  @@index([exerciseId, type, value(sort: Desc)])
+}
+
+// ─── Rutinas ──────────────────────────────────────────────────────────────────
+
+model Routine {
+  id           String   @id @default(uuid()) @db.Uuid
+  authorId     String   @db.Uuid
+  title        String
+  description  String?
+  isPublic     Boolean  @default(false)
+  copiedFromId String?  @db.Uuid
+  copiesCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  author          User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  copiedFrom      Routine?          @relation("RoutineCopies", fields: [copiedFromId], references: [id], onDelete: SetNull)
+  copies          Routine[]         @relation("RoutineCopies")
+  exercises       RoutineExercise[]
+  workoutSessions WorkoutSession[]
+  posts           Post[]
+
+  @@index([authorId, createdAt(sort: Desc)])
+}
+
+model RoutineExercise {
+  routineId  String  @db.Uuid
+  order      Int
+  exerciseId String  @db.Uuid
+  targetSets Int     @db.SmallInt
+  targetReps Int     @db.SmallInt
+  notes      String?
+
+  routine  Routine  @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@id([routineId, order])
+}
+
+// ─── Social ───────────────────────────────────────────────────────────────────
+
+model Follow {
+  followerId  String   @db.Uuid
+  followingId String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Post {
+  id               String   @id @default(uuid()) @db.Uuid
+  authorId         String   @db.Uuid
+  type             PostType
+  workoutSessionId String?  @db.Uuid
+  routineId        String?  @db.Uuid
+  duelId           String?  @db.Uuid
+  recordId         String?  @db.Uuid
+  text             String?
+  imageUrl         String?
+  likesCount       Int      @default(0)
+  commentsCount    Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  author         User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  workoutSession WorkoutSession? @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
+  routine        Routine?        @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  duel           Duel?           @relation(fields: [duelId], references: [id], onDelete: Cascade)
+  record         PersonalRecord? @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  likes          Like[]
+  comments       Comment[]
+
+  /// Feed por cursor: (createdAt, id) desc.
+  @@index([authorId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+}
+
+model Like {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  postId    String   @db.Uuid
+  authorId  String   @db.Uuid
+  text      String
+  createdAt DateTime @default(now())
+
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+// ─── Racha y estadísticas ─────────────────────────────────────────────────────
+
+/// Un día del usuario en su zona horaria (docs/05-reglas.md §1).
+model DailyActivity {
+  userId   String   @db.Uuid
+  date     DateTime @db.Date
+  sessions Int      @default(0)
+  volumeKg Decimal  @default(0) @db.Decimal(10, 2)
+  verified Boolean  @default(false)
+  state    DayState
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+model UserStats {
+  userId          String    @id @db.Uuid
+  streakDays      Int       @default(0)
+  streakStartedOn DateTime? @db.Date
+  longestStreak   Int       @default(0)
+  /// Se arranca con 1, se gana 1 cada 10 días entrenados, máximo 3.
+  shields         Int       @default(1) @db.SmallInt
+  temperature     Int       @default(0)
+  /// `iron` · `steel` · `titanium` · `obsidian` (docs/05-reglas.md §2).
+  level           String    @default("iron")
+  lastEvaluatedOn DateTime? @db.Date
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Duelos ───────────────────────────────────────────────────────────────────
+
+model Duel {
+  id           String     @id @default(uuid()) @db.Uuid
+  challengerId String     @db.Uuid
+  opponentId   String     @db.Uuid
+  exerciseId   String     @db.Uuid
+  mode         DuelMode   @default(max_reps_60s)
+  status       DuelStatus @default(pending)
+  betText      String?
+  /// 48 h para responder o para hacer el intento (docs/06-camara-y-duelos.md §2.1).
+  expiresAt    DateTime
+  winnerId     String?    @db.Uuid
+  createdAt    DateTime   @default(now())
+  completedAt  DateTime?
+
+  challenger User          @relation("DuelChallenger", fields: [challengerId], references: [id], onDelete: Cascade)
+  opponent   User          @relation("DuelOpponent", fields: [opponentId], references: [id], onDelete: Cascade)
+  winner     User?         @relation("DuelWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  exercise   Exercise      @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  attempts   DuelAttempt[]
+  posts      Post[]
+
+  @@index([challengerId, status])
+  @@index([opponentId, status])
+  /// Para el job que vence duelos.
+  @@index([status, expiresAt])
+}
+
+/// Resumen de un intento con cámara. Sin `duelId` es un test de récord en solitario.
+model DuelAttempt {
+  id            String   @id @default(uuid()) @db.Uuid
+  duelId        String?  @db.Uuid
+  userId        String   @db.Uuid
+  exerciseId    String   @db.Uuid
+  reps          Int
+  rejectedReps  Int      @default(0)
+  durationSec   Decimal  @db.Decimal(6, 2)
+  /// Porcentaje de técnica, de 0 a 100.
+  formScore     Decimal  @db.Decimal(5, 2)
+  /// Segundos desde el inicio en que se completó cada rep.
+  repTimestamps Json
+  /// Ángulos mínimos y máximos por articulación.
+  angleSummary  Json
+  avgConfidence Decimal  @db.Decimal(4, 3)
+  device        String
+  appVersion    String
+  /// Sospechoso para el anti-trampa: no suma a rankings ni récords hasta revisión.
+  flagged       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  duel            Duel?            @relation(fields: [duelId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise        Exercise         @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  personalRecords PersonalRecord[]
+
+  @@unique([duelId, userId])
+  @@index([userId, exerciseId])
+}
+
+/// ELO por ejercicio (K = 32), arranca en 1000.
+model Rating {
+  userId     String @db.Uuid
+  exerciseId String @db.Uuid
+  elo        Int    @default(1000)
+  wins       Int    @default(0)
+  losses     Int    @default(0)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@id([userId, exerciseId])
+  @@index([exerciseId, elo(sort: Desc)])
+}
+
+// ─── Rankings ─────────────────────────────────────────────────────────────────
+
+/// Foto semanal de los rankings (domingo 23:59) para mostrar "Subiste 14 puestos".
+model LeaderboardSnapshot {
+  id       String            @id @default(uuid()) @db.Uuid
+  metric   LeaderboardMetric
+  scope    LeaderboardScope
+  /// Id del gym, nombre de la ciudad o del país; vacío para `world` y `friends`.
+  scopeKey String            @default("")
+  period   LeaderboardPeriod
+  userId   String            @db.Uuid
+  rank     Int
+  value    Decimal           @db.Decimal(12, 2)
+  takenAt  DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([metric, scope, scopeKey, period, takenAt(sort: Desc)])
+  @@index([userId, takenAt(sort: Desc)])
 }

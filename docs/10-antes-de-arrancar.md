@@ -14,7 +14,7 @@ Cada una trae una recomendación. Si están de acuerdo, anoten "sí" en **Decidi
 
 ### 2.1 Tabs del MVP
 - **Recomendación:** Forja · Ligas · (+) · Arena · Social. Clubes vuelve al tab bar en la Fase 2 y Coaches en la Fase 3. Perfil se abre desde el avatar de Forja, como en el Figma.
-- **Decidido:** ____
+- **Decidido:** sí (08/12/2026). El "+" abre Empezar entreno · Empezar rutina · Retar a alguien.
 
 ### 2.2 Regla de racha
 - **Recomendación:** la de [05-reglas.md](05-reglas.md) §1. Cada uno elige una meta de 3 a 6 días por semana (4 por defecto). Un día sin entrenar no corta la racha mientras la meta de la semana se pueda cumplir. Si ya no se puede, se gasta un escudo y la semana queda congelada. Se arranca con 1 escudo, se gana 1 cada 10 días entrenados y se pueden tener hasta 3.
@@ -26,11 +26,11 @@ Cada una trae una recomendación. Si están de acuerdo, anoten "sí" en **Decidi
 
 ### 2.4 Nombre
 - **Recomendación:** FORGE, porque ya está en todas las pantallas (el archivo de Figma se llama PULSE). Conviene decidirlo ahora: el nombre va en el identificador de la app (`com.algo.forge`), que no se puede cambiar una vez publicada.
-- **Decidido:** ____
+- **Decidido:** sí, FORGE con el identificador `com.forgeapp.forge` en Android e iOS (08/12/2026). Los builds de desarrollo y preview usan `com.forgeapp.forge.dev` y `com.forgeapp.forge.preview` para poder convivir en el mismo teléfono.
 
 ### 2.5 Idioma y tono
 - **Recomendación:** español de Argentina (es-AR), kilos y voseo ("Entrená hoy", "Tenés 3 días"). Si desde el principio apuntan a toda Latinoamérica, mejor tuteo. El Figma mezcla los dos, así que hay que elegir uno.
-- **Decidido:** ____
+- **Decidido:** español neutro con tuteo ("Entrena hoy", "Tienes 3 días") y kilos (08/12/2026). Los textos de ejemplo de `docs/` que están con voseo se pasan a tuteo al construir cada pantalla.
 
 ### 2.6 Perfiles
 - **Recomendación:** públicos por defecto. Con perfiles privados, los rankings por gym y el feed arrancan vacíos. Las cuentas privadas llegan en la Fase 2, junto con reportar y bloquear usuarios, que el App Store exige antes del lanzamiento público.
