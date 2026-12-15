@@ -9,7 +9,11 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 - Reglas de negocio (racha, temperatura, récords, check-in, rankings): `docs/05-reglas.md`. Detección de pose, reglas de reps, duelos y anti-trampa: `docs/06-camara-y-duelos.md`.
 - Decisiones del equipo (tabs, racha, duelos, nombre, idioma, perfiles): `docs/10-antes-de-arrancar.md`.
 - `docs/16-design-system.md`: colores, tipografías, medidas y componentes extraídos del Figma. Las pantallas tienen que verse como el Figma.
-- Figma: archivo "PULSE — Gym app prototype (iPhone)", frames 01 a 09 (la app se llama FORGE en las pantallas). Es el único Figma válido (oscuro); el archivo "FORGE v2 · Light" no se usa.
+- Figma: https://www.figma.com/design/9ZNQKqvNiqKUsHJdp2JWwj/ (archivo "PULSE — Gym app prototype (iPhone)"; la app se llama FORGE en las pantallas).
+  - Página "FORGE · App" (nodo 0:1), frames 01 a 09: pantallas, componentes y **tema oscuro**. Es la referencia de diseño.
+  - Página "FORGE v2 · Light (iOS)" (nodo 78:2): de acá se toman **solo los colores del tema claro**. Sus funciones extra (Nutrición, registro con mapa) no entran.
+  - Página "FORGE v2 · Pitch completo" (nodo 52:2): no se usa para la app.
+- Temas: la app tiene **tema claro y oscuro** y el usuario elige cuál ve desde Ajustes. Ningún color fuera de los tokens de `theme.ts`, así las dos paletas cambian juntas.
 
 ## Stack
 - App: Expo SDK 58 (React Native 0.88, Nueva Arquitectura), TypeScript, Expo Router, TanStack Query, Zustand + MMKV, Reanimated 4, Skia, VisionCamera v5 + react-native-fast-tflite (MoveNet Lightning).
@@ -20,7 +24,7 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 - TypeScript estricto.
 - Contratos de request/response solo en `packages/shared` (zod), usados por la app y por la API.
 - Lógica de dominio pura (racha, PR, reglas de reps, ELO) en `packages/shared`, con tests.
-- UI: colores, fuentes, radios y espaciados solo desde `apps/mobile/src/ui/theme.ts`. Unbounded para números y títulos, Geist para texto.
+- UI: colores (de la paleta del tema activo, claro u oscuro), fuentes, radios y espaciados solo desde `apps/mobile/src/ui/theme.ts`. Unbounded para números y títulos, Geist para texto.
 - Formato es-AR (`8.420`, `82,5 kg`) con un único helper de formato.
 - Errores de la API con forma `{ "error": { "code", "message" } }`; paginación por cursor.
 - Sin Expo Go: dev builds con EAS (la cámara usa módulos nativos).

@@ -89,12 +89,14 @@
 
 **Incluye:**
 - Confirmar colores y medidas en Dev Mode y corregir [16-design-system.md](16-design-system.md) si algo difiere.
+- Tema claro y oscuro: sacar los colores del tema claro de la página "FORGE v2 · Light (iOS)" y anotarlos en [16-design-system.md](16-design-system.md) §2.1; `theme.ts` con las dos paletas, `useTheme()` y la preferencia guardada en MMKV (el selector va en Ajustes).
 - `src/ui/theme.ts` y componentes: Text (variantes), PrimaryButton, LightButton, IconButton, Card (normal y caliente), Pill, Chip, SegmentedControl, Avatar (iniciales, foto, aro, apilado), StatTiles, ProgressBar, SegmentedProgress, RingGauge, WeekStrip, YearHeatmap, RankingRow, Podium, DuelCard, BottomSheet, Toast, EmptyState, Skeleton y el TabBar final.
 - Pantalla `/dev/ui` (solo en desarrollo) que muestra todos los componentes con datos de ejemplo.
 
 **Criterios de aceptación:**
 - [ ] `/dev/ui` muestra cada componente y, al lado de las capturas del Figma, coinciden colores, fuentes y radios.
 - [ ] Ningún color ni fuente hardcodeado fuera de `theme.ts`.
+- [ ] `/dev/ui` se ve bien en los dos temas y cambiar de tema se aplica al instante.
 - [ ] El RingGauge anima el progreso con Reanimated.
 
 **Notas para Claude:** `expo-linear-gradient` para degradés, `react-native-svg` para el anillo y los mapas de calor, `lucide-react-native` para íconos. Todo lo necesario está en [16-design-system.md](16-design-system.md) §6 y §9.

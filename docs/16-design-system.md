@@ -1,7 +1,7 @@
 # 16 · Design system (extraído del Figma)
 
-> **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota. Es el Figma 1 y el único válido; el "FORGE v2 · Light" (claro, con Nutrición y registro con mapa) no se usa.
-> **Frame:** iPhone 393 × 852 pt. **Tema:** solo oscuro.
+> **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota. Link: https://www.figma.com/design/9ZNQKqvNiqKUsHJdp2JWwj/ (página "FORGE · App", nodo 0:1).
+> **Frame:** iPhone 393 × 852 pt. **Tema:** claro y oscuro, a elección del usuario (ver §2.1). Las pantallas y los componentes salen de "FORGE · App" (oscuro); del "FORGE v2 · Light (iOS)" (nodo 78:2) se toman **solo los colores** del tema claro. Sus funciones extra (Nutrición, registro con mapa) no entran.
 > **Fuentes (confirmadas en el archivo):** **Unbounded** (display) y **Geist** (texto).
 > **Colores y medidas:** medidos sobre capturas del Figma a 100 %. Son muy cercanos pero **no exactos**: en la task T-04 se confirman con Dev Mode (o con el MCP de Figma) y se corrige este archivo si algo difiere.
 
@@ -19,6 +19,8 @@
 ---
 
 ## 2. Color
+
+La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mismos en los dos temas; el tema claro cambia solo los valores (§2.1).
 
 | Token | Hex | Uso |
 |---|---|---|
@@ -48,6 +50,13 @@
 | `onCream` | `#0D0C0A` | Texto sobre crema |
 | `podiumSilver` | `#3A3734` | Bloque del puesto 2 |
 | `podiumBronze` | `#5A2A14` | Bloque del puesto 3 (degradé a `#3B1D10`) |
+
+### 2.1 Tema claro y oscuro
+
+- El usuario elige **Claro** u **Oscuro** en Ajustes; la elección se guarda en el teléfono (MMKV) y se aplica al instante, sin reiniciar la app. Por defecto, oscuro.
+- `theme.ts` exporta las dos paletas con **los mismos tokens**; los componentes leen el tema activo con un hook (`useTheme()`), nunca un hex suelto.
+- Valores del tema claro: se sacan de la página "FORGE v2 · Light (iOS)" (nodo 78:2) en la task T-04 y se anotan acá en una tabla igual a la de arriba. De esa página se toman solo los colores.
+- La barra de estado acompaña al tema: clara sobre el tema oscuro, oscura sobre el claro.
 
 ### Degradés
 
