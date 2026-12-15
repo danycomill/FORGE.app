@@ -66,6 +66,14 @@ export function toMe(user: User): Me {
     email: user.email,
     username: user.username,
     displayName: user.displayName,
+    avatarUrl: user.avatarUrl,
+    bio: user.bio,
+    gymId: user.gymId,
+    city: user.city,
+    country: user.country,
+    timezone: user.timezone,
+    weeklyGoal: user.weeklyGoal,
+    bodyweightKg: user.bodyweightKg === null ? null : user.bodyweightKg.toNumber(),
     createdAt: user.createdAt.toISOString(),
   };
 }

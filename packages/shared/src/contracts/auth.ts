@@ -56,12 +56,20 @@ export const refreshRequestSchema = z.object({
 
 export const logoutRequestSchema = refreshRequestSchema;
 
-/** Datos de la cuenta propia. */
+/** Datos de la cuenta propia: `GET /me`, `PATCH /me` y las respuestas de auth. */
 export const meSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   username: z.string(),
   displayName: z.string(),
+  avatarUrl: z.url().nullable(),
+  bio: z.string().nullable(),
+  gymId: z.uuid().nullable(),
+  city: z.string().nullable(),
+  country: z.string().nullable(),
+  timezone: z.string(),
+  weeklyGoal: z.number().int(),
+  bodyweightKg: z.number().nullable(),
   createdAt: z.iso.datetime(),
 });
 
