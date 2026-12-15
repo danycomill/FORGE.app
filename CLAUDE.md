@@ -36,4 +36,10 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 `pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm db:migrate` · `pnpm db:seed`
 
 ## Terminado
-Criterios de la task cumplidos y marcados en su archivo de tasks (`docs/12-…` a `docs/15-…`), lint + typecheck + tests en verde, probado en un Android real y PR aprobado por el otro dev.
+Criterios de la task cumplidos y marcados en su archivo de tasks (`docs/12-…` a `docs/15-…`), lint + typecheck + tests en verde, probado en un Android real y subido con push directo a `main`.
+
+## Git
+- Sin pull requests: se commitea y se hace push directo a `main`. Nunca force push a `main`.
+- Antes de cada push: lint + typecheck + tests en verde.
+- Cada commit lleva el ID de la task y dice concretamente qué se hizo: `feat(T-07): pantalla de registro con validación de usuario y email`. Nada de mensajes genéricos.
+- Tests de la API: necesitan Postgres en `localhost:5432` con usuario, contraseña y base `forge` (docker-compose o Postgres instalado en la máquina).

@@ -21,7 +21,7 @@
 - **Prioridad:** P0 = sin esto no hay beta · P1 = entra si van en fecha · P2 = stretch / Fase 2.
 - **Estimación:** días ideales de una persona trabajando con Claude Code (≈ 6 h efectivas).
 - **Cada task** tiene dueño, semana, prioridad, estimación, dependencias, pantalla del Figma, objetivo, qué incluye y criterios de aceptación. Están en los archivos 12 a 15, una semana por archivo.
-- **Estado:** marquen `[x]` los criterios a medida que se cumplen. Una task está terminada cuando cumple todos sus criterios, pasa lint/typecheck/tests y el otro dev aprobó el PR.
+- **Estado:** marquen `[x]` los criterios a medida que se cumplen. Una task está terminada cuando cumple todos sus criterios, pasa lint/typecheck/tests y está subida con push directo a `main`.
 
 | ID | Task | Dueño | Semana | Prioridad | Est. |
 |---|---|---|---|---|---|
