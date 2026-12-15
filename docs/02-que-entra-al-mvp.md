@@ -44,7 +44,7 @@
 - **Clubes con mapa (P05):** feature independiente con mapas y eventos. Fase 2.
 - **Coaches, reservas y pagos (P06–07):** pagos con comisión (Mercado Pago con split), verificación de identidad, reembolsos y temas legales. No se hace bien en un mes. Fase 3.
 - **Duelo en vivo en tiempo real:** queda como stretch (T-28). El asíncrono resuelve el caso de uso sin que los dos estén conectados a la vez.
-- **Torneos con llaves, temporadas que se reinician, balance muscular, login con Google/Apple, modo claro y libras.**
+- **Torneos con llaves, temporadas que se reinician, balance muscular, login con Google/Apple y libras.** (El modo claro sí entra: tema claro y oscuro a elección del usuario, ver [16-design-system.md](16-design-system.md) §2.1.)
 
 ### 2.3 Navegación
 Mismo tab bar del Figma (pastilla flotante con "+" central), con estas entradas para el MVP:
