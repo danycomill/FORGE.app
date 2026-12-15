@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   authResponseSchema,
@@ -7,6 +7,7 @@ import {
   meSchema,
   refreshRequestSchema,
   registerRequestSchema,
+  updateMeRequestSchema,
   type AuthResponse,
   type Me,
 } from '@forge/shared';
@@ -21,6 +22,7 @@ class RefreshRequestDto extends createZodDto(refreshRequestSchema) {}
 class LogoutRequestDto extends createZodDto(logoutRequestSchema) {}
 class AuthResponseDto extends createZodDto(authResponseSchema) {}
 class MeDto extends createZodDto(meSchema) {}
+class UpdateMeRequestDto extends createZodDto(updateMeRequestSchema) {}
 
 @ApiTags('auth')
 @Public()
@@ -70,5 +72,12 @@ export class MeController {
   @ZodResponse({ status: 200, type: MeDto })
   me(@CurrentUserId() userId: string): Promise<Me> {
     return this.auth.me(userId);
+  }
+
+  @Patch()
+  @ApiOperation({ summary: 'Actualizar la cuenta propia (onboarding y Ajustes)' })
+  @ZodResponse({ status: 200, type: MeDto })
+  updateMe(@CurrentUserId() userId: string, @Body() body: UpdateMeRequestDto): Promise<Me> {
+    return this.auth.updateMe(userId, body);
   }
 }

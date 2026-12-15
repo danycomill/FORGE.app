@@ -237,4 +237,37 @@ describe('Auth', () => {
       expect(errorCode(res.body)).toBe('UNAUTHORIZED');
     });
   });
+
+  describe('PATCH /me', () => {
+    it('guarda los datos del onboarding y deja igual lo que no viene', async () => {
+      const { user, tokens } = await register();
+      const res = await http()
+        .patch('/me')
+        .set('Authorization', `Bearer ${tokens.accessToken}`)
+        .send({ weeklyGoal: 5, bodyweightKg: 82.5 })
+        .expect(200);
+      const updated = meSchema.parse(res.body);
+      expect(updated).toEqual({ ...user, weeklyGoal: 5, bodyweightKg: 82.5 });
+
+      const again = await http()
+        .get('/me')
+        .set('Authorization', `Bearer ${tokens.accessToken}`)
+        .expect(200);
+      expect(meSchema.parse(again.body)).toEqual(updated);
+    });
+
+    it('rechaza una meta semanal fuera de 3 a 6 con el error estándar', async () => {
+      const { tokens } = await register();
+      const res = await http()
+        .patch('/me')
+        .set('Authorization', `Bearer ${tokens.accessToken}`)
+        .send({ weeklyGoal: 7 })
+        .expect(400);
+      expect(errorCode(res.body)).toBe('VALIDATION_ERROR');
+    });
+
+    it('responde 401 sin token', async () => {
+      await http().patch('/me').send({ weeklyGoal: 4 }).expect(401);
+    });
+  });
 });

@@ -66,8 +66,16 @@ function RootStack() {
     Geist_600SemiBold,
     Geist_700Bold,
   });
-  const isSignedIn = useSession((state) => state.isSignedIn);
-  const ready = fontsLoaded || fontError !== null;
+  const status = useSession((state) => state.status);
+  const onboarded = useSession((state) => state.onboarded);
+  const restore = useSession((state) => state.restore);
+  const isSignedIn = status === 'signedIn';
+  // El splash tapa también la lectura de la sesión guardada, así no parpadea la bienvenida.
+  const ready = (fontsLoaded || fontError !== null) && status !== 'loading';
+
+  useEffect(() => {
+    void restore();
+  }, [restore]);
 
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);
@@ -81,8 +89,13 @@ function RootStack() {
       {/* La barra de estado acompaña al tema: clara sobre el oscuro, oscura sobre el claro. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Protected guard={isSignedIn}>
+        {/* Guard de rutas (T-07): sin sesión → (auth); con sesión y sin onboarding → onboarding. */}
+        <Stack.Protected guard={isSignedIn && !onboarded}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={isSignedIn && onboarded}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="ajustes" />
           <Stack.Screen
             name="nuevo"
             options={{

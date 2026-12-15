@@ -1,17 +1,119 @@
+import {
+  authResponseSchema,
+  meSchema,
+  type AuthResponse,
+  type LoginRequest,
+  type Me,
+  type RegisterRequest,
+  type UpdateMeRequest,
+} from '@forge/shared';
+import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
 
+import { api, ApiRequestError, setSessionExpiredHandler } from './api';
+import { clearTokens, loadTokens, saveTokens } from './tokens';
+
+/** Qué cuentas ya pasaron el onboarding en este teléfono. Los tokens van aparte, en SecureStore. */
+const sessionStorage = createMMKV({ id: 'forge-session' });
+const onboardedKey = (userId: string) => `onboarded:${userId}`;
+
+type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
+
 type SessionState = {
-  isSignedIn: boolean;
-  signIn: () => void;
-  signOut: () => void;
+  status: SessionStatus;
+  user: Me | null;
+  /** Si la cuenta ya completó el onboarding (T-07). */
+  onboarded: boolean;
+  /** Al abrir la app: recupera la sesión guardada y trae la cuenta. */
+  restore: () => Promise<void>;
+  register: (input: RegisterRequest) => Promise<void>;
+  login: (input: LoginRequest) => Promise<void>;
+  updateMe: (input: UpdateMeRequest) => Promise<void>;
+  completeOnboarding: () => void;
+  logout: () => Promise<void>;
 };
 
-/**
- * Sesión provisoria para el guard de rutas: vive solo en memoria y arranca sin sesión.
- * T-07 la reemplaza por la sesión real (tokens en expo-secure-store y refresh contra la API).
- */
-export const useSession = create<SessionState>()((set) => ({
-  isSignedIn: false,
-  signIn: () => set({ isSignedIn: true }),
-  signOut: () => set({ isSignedIn: false }),
-}));
+export const useSession = create<SessionState>()((set, get) => {
+  const signedOut = { status: 'signedOut' as const, user: null, onboarded: false };
+
+  async function start({ user, tokens }: AuthResponse) {
+    await saveTokens(tokens);
+    set({
+      status: 'signedIn',
+      user,
+      onboarded: sessionStorage.getBoolean(onboardedKey(user.id)) ?? false,
+    });
+  }
+
+  setSessionExpiredHandler(() => set(signedOut));
+
+  return {
+    status: 'loading',
+    user: null,
+    onboarded: false,
+
+    restore: async () => {
+      if (!(await loadTokens())) return set(signedOut);
+      try {
+        const user = await api('/me', { schema: meSchema });
+        set({
+          status: 'signedIn',
+          user,
+          onboarded: sessionStorage.getBoolean(onboardedKey(user.id)) ?? false,
+        });
+      } catch (error) {
+        // Sin red se queda con la sesión guardada: entra a la app y reintenta después.
+        if (error instanceof ApiRequestError && error.code === 'NETWORK_ERROR') {
+          return set({ status: 'signedIn', onboarded: true });
+        }
+        await clearTokens();
+        set(signedOut);
+      }
+    },
+
+    register: async (input) =>
+      start(
+        await api('/auth/register', {
+          method: 'POST',
+          body: input,
+          schema: authResponseSchema,
+          auth: false,
+        }),
+      ),
+
+    login: async (input) =>
+      start(
+        await api('/auth/login', {
+          method: 'POST',
+          body: input,
+          schema: authResponseSchema,
+          auth: false,
+        }),
+      ),
+
+    updateMe: async (input) => {
+      const user = await api('/me', { method: 'PATCH', body: input, schema: meSchema });
+      set({ user });
+    },
+
+    completeOnboarding: () => {
+      const user = get().user;
+      if (user) sessionStorage.set(onboardedKey(user.id), true);
+      set({ onboarded: true });
+    },
+
+    logout: async () => {
+      const tokens = await loadTokens();
+      if (tokens) {
+        // Si falla (sin red), igual se cierra en el teléfono: el refresh token vence solo.
+        await api('/auth/logout', {
+          method: 'POST',
+          body: { refreshToken: tokens.refreshToken },
+          auth: false,
+        }).catch(() => undefined);
+      }
+      await clearTokens();
+      set(signedOut);
+    },
+  };
+});
