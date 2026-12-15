@@ -114,7 +114,7 @@
 
 **Incluye:**
 - Racha y escudos según [05-reglas.md](05-reglas.md) §1; temperatura y niveles según [05-reglas.md](05-reglas.md) §2.
-- Job diario por zona horaria y evaluación idempotente al abrir la app.
+- Job diario por zona horaria (Supabase Cron, [04-arquitectura.md](04-arquitectura.md) §5) y evaluación idempotente al abrir la app.
 - `GET /me/forge`: racha, nivel, temperatura, días al próximo nivel, semana (7 celdas con estado e intensidad), escudos y meta.
 - `GET /users/:id/stats`: calendario anual, totales, récords de sentadilla, banca y peso muerto, total y percentil en su ciudad.
 - `GET /me/friends-training`: seguidos con un entreno activo y su última serie.

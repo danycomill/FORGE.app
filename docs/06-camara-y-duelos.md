@@ -45,7 +45,7 @@
 **Estados:** `pending` → `accepted` → `completed` · o `declined` · `expired` (48 h sin respuesta o sin intento) · `cancelled`.
 
 ### 2.2 Duelo en vivo (stretch, T-28)
-- Sala Socket.IO por duelo; los dos marcan "listo".
+- Canal de Supabase Realtime por duelo; los dos marcan "listo".
 - El servidor manda `startAt` (ahora + 5 s) y cada teléfono hace la cuenta regresiva con su reloj sincronizado.
 - Cada rep viaja como evento `{ count, t }` y se reenvía al rival.
 - Desconexión de más de 10 s = abandono. El resultado final siempre se calcula en el servidor con los dos resúmenes.

@@ -12,6 +12,8 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
       adapter: new PrismaPg({
         connectionString: config.get('DATABASE_URL', { infer: true }),
         connectionTimeoutMillis: 5_000,
+        // Vercel puede levantar varias instancias: cada una abre pocas conexiones al pooler.
+        max: 5,
       }),
     });
   }

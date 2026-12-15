@@ -127,7 +127,7 @@
 **Objetivo:** Que los dos compitan al mismo tiempo y vean las reps del otro en vivo.
 
 **Incluye:**
-- Gateway Socket.IO `/duels` según [06-camara-y-duelos.md](06-camara-y-duelos.md) §2.2: sala por duelo, "listo", cuenta regresiva sincronizada por el servidor, eventos de rep y manejo de desconexiones.
+- Canal de Supabase Realtime por duelo según [06-camara-y-duelos.md](06-camara-y-duelos.md) §2.2: sala por duelo, "listo", cuenta regresiva sincronizada por el servidor, eventos de rep y manejo de desconexiones.
 - En la app: contador del rival en vivo sobre la cámara.
 
 **Criterios de aceptación:**

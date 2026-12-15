@@ -9,6 +9,7 @@ export default defineConfig({
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
   },
+  // Las migraciones no funcionan con el pooler en modo transacción: usan DIRECT_URL si existe.
   // `prisma generate` corre al instalar, cuando todavía puede no haber base configurada.
-  datasource: { url: process.env.DATABASE_URL ?? '' },
+  datasource: { url: process.env.DIRECT_URL || process.env.DATABASE_URL || '' },
 });
