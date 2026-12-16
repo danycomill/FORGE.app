@@ -84,17 +84,22 @@ function RootStack() {
 
   if (!ready) return null;
 
+  // A dónde lleva el guard cuando la pantalla actual deja de estar permitida. Sin esto, Expo Router
+  // elige la primera ruta libre por orden alfabético, que en desarrollo es el catálogo `dev/ui`.
+  const home = !isSignedIn ? '/bienvenida' : !onboarded ? '/onboarding' : '/';
+
   return (
     <NavigationThemeProvider value={navigationTheme}>
       {/* La barra de estado acompaña al tema: clara sobre el oscuro, oscura sobre el claro. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         {/* Guard de rutas (T-07): sin sesión → (auth); con sesión y sin onboarding → onboarding. */}
-        <Stack.Protected guard={isSignedIn && !onboarded}>
+        <Stack.Protected guard={isSignedIn && !onboarded} redirectTo={home}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={isSignedIn && onboarded}>
+        <Stack.Protected guard={isSignedIn && onboarded} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="perfil" />
           <Stack.Screen name="ajustes" />
           <Stack.Screen
             name="nuevo"
@@ -107,7 +112,7 @@ function RootStack() {
             }}
           />
         </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn}>
+        <Stack.Protected guard={!isSignedIn} redirectTo={home}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         {/* Catálogo del design system: solo en desarrollo (docs/12 · T-04). */}
