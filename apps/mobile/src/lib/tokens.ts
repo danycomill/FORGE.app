@@ -1,15 +1,30 @@
 import type { AuthTokens } from '@forge/shared';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 /** Clave de los tokens en el llavero del teléfono (Keychain en iOS, Keystore en Android). */
 const TOKENS_KEY = 'forge.auth.tokens';
 
 let cache: AuthTokens | null = null;
 
+/**
+ * En el teléfono va al llavero. En la vista web (solo para desarrollo) no hay llavero,
+ * así que usa localStorage del navegador.
+ */
+const store =
+  Platform.OS === 'web'
+    ? {
+        getItemAsync: (key: string) => Promise.resolve(localStorage.getItem(key)),
+        setItemAsync: (key: string, value: string) =>
+          Promise.resolve(localStorage.setItem(key, value)),
+        deleteItemAsync: (key: string) => Promise.resolve(localStorage.removeItem(key)),
+      }
+    : SecureStore;
+
 /** Lee los tokens guardados. Si están corruptos se borran y se arranca sin sesión. */
 export async function loadTokens(): Promise<AuthTokens | null> {
   if (cache) return cache;
-  const raw = await SecureStore.getItemAsync(TOKENS_KEY);
+  const raw = await store.getItemAsync(TOKENS_KEY);
   if (!raw) return null;
   try {
     cache = JSON.parse(raw) as AuthTokens;
@@ -22,12 +37,12 @@ export async function loadTokens(): Promise<AuthTokens | null> {
 
 export async function saveTokens(tokens: AuthTokens): Promise<void> {
   cache = tokens;
-  await SecureStore.setItemAsync(TOKENS_KEY, JSON.stringify(tokens));
+  await store.setItemAsync(TOKENS_KEY, JSON.stringify(tokens));
 }
 
 export async function clearTokens(): Promise<void> {
   cache = null;
-  await SecureStore.deleteItemAsync(TOKENS_KEY);
+  await store.deleteItemAsync(TOKENS_KEY);
 }
 
 /** Margen para renovar antes de que venza: evita mandar un token que vence en pleno viaje. */

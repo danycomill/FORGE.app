@@ -12,6 +12,10 @@ async function bootstrap(): Promise<void> {
   setupApp(app);
 
   const config = app.get<ConfigService<Env, true>>(ConfigService);
+  // La app nativa no necesita CORS; solo la vista web de desarrollo (expo start --web).
+  if (config.get('NODE_ENV', { infer: true }) === 'development') {
+    app.enableCors({ origin: [/^http:\/\/localhost:\d+$/] });
+  }
   await app.listen(config.get('PORT', { infer: true }));
 }
 
