@@ -13,4 +13,6 @@ export * from './contracts/stats';
 export * from './contracts/uploads';
 export * from './contracts/users';
 export * from './contracts/workouts';
+export * from './domain/dates';
+export * from './domain/workouts';
 export * from './format';

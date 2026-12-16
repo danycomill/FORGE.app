@@ -7,7 +7,9 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { ApiExceptionFilter } from './common/api-exception.filter';
 import { type Env, validateEnv } from './config/env';
 import { AuthModule } from './modules/auth/auth.module';
+import { ExercisesModule } from './modules/exercises/exercises.module';
 import { HealthModule } from './modules/health/health.module';
+import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -31,6 +33,8 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     HealthModule,
     AuthModule,
+    ExercisesModule,
+    WorkoutsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

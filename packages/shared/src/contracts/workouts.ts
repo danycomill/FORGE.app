@@ -2,6 +2,20 @@ import { z } from 'zod';
 import { coordinatesSchema, dateTimeSchema, idSchema, kgSchema, paginated } from './common';
 import { exerciseSchema } from './exercises';
 
+/** Códigos de error propios de los entrenos (T-09). */
+export const workoutErrorCodes = {
+  /** `POST /workouts` con otro entreno en curso: hay uno activo por usuario. */
+  alreadyActive: 'WORKOUT_ALREADY_ACTIVE',
+  /** `GET /workouts/active` sin entreno en curso (404). */
+  noActive: 'NO_ACTIVE_WORKOUT',
+  /** Series, terminar o descartar sobre un entreno que ya terminó o se descartó. */
+  notActive: 'WORKOUT_NOT_ACTIVE',
+  /** Terminar sin ninguna serie marcada. */
+  empty: 'WORKOUT_EMPTY',
+  /** El `clientId` ya es de una serie de otro entreno. */
+  setIdTaken: 'SET_ID_TAKEN',
+} as const;
+
 export const workoutStatuses = ['active', 'finished', 'discarded'] as const;
 export const workoutStatusSchema = z.enum(workoutStatuses);
 

@@ -57,6 +57,7 @@
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "node",
+    "maxWorkers": 1,
     "roots": [
       "<rootDir>/src",
       "<rootDir>/test"

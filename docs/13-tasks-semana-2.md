@@ -27,15 +27,15 @@
 **Objetivo:** Guardar entrenos serie por serie sin perder datos y detectar récords.
 
 **Incluye:**
-- `POST /workouts` (iniciar, con `routineId`, `gymId` y ubicación opcionales), `GET /workouts/active`, `PUT /workouts/:id/sets/:clientId` (crear o editar, idempotente), `DELETE /workouts/:id/sets/:clientId`, `POST /workouts/:id/finish`, `DELETE /workouts/:id`, `GET /workouts/:id`, `GET /users/:id/workouts` (paginado).
+- `POST /workouts` (iniciar, con `routineId`, `gymId` y ubicación opcionales; el check-in con la ubicación llega en T-10), `GET /workouts/active`, `PUT /workouts/:id/sets/:clientId` (crear o editar, idempotente), `DELETE /workouts/:id/sets/:clientId`, `POST /workouts/:id/finish`, `DELETE /workouts/:id`, `GET /workouts/:id`, `GET /users/:id/workouts` (paginado).
 - `GET /exercises` (búsqueda y filtros) y `GET /exercises/:id/history` (última vez y mejor marca, para la columna "Anterior" y el Modo Fantasma).
 - Al terminar: duración, volumen (kg × reps), series, récords ([05-reglas.md](05-reglas.md) §3), actividad del día y post en el feed si `publish = true`.
 - `GET /me/records`.
 
 **Criterios de aceptación:**
-- [ ] Tests unitarios de volumen y detección de PR (empates y ejercicios de peso corporal incluidos).
-- [ ] Reenviar la misma serie (mismo `clientId`) no la duplica.
-- [ ] Terminar un entreno actualiza récords y actividad en una sola transacción.
+- [x] Tests unitarios de volumen y detección de PR (empates y ejercicios de peso corporal incluidos).
+- [x] Reenviar la misma serie (mismo `clientId`) no la duplica.
+- [x] Terminar un entreno actualiza récords y actividad en una sola transacción.
 
 **Notas para Claude:** el cliente genera los `clientId` (UUID) para que la sincronización offline sea idempotente.
 
