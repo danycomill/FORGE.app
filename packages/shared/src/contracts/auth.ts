@@ -14,8 +14,15 @@ export const authTokenTtl = {
   refresh: 30 * 24 * 60 * 60,
 } as const;
 
-/** Se guarda en minúsculas: dos emails que solo difieren en mayúsculas son la misma cuenta. */
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+/**
+ * Se guarda en minúsculas: dos emails que solo difieren en mayúsculas son la misma cuenta.
+ * Los mensajes van en español porque la app los muestra tal cual debajo del campo.
+ */
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Escribe un email válido.').max(254, 'Usa como máximo 254 caracteres.'));
 
 /** 3 a 20 caracteres: letras, números, punto y guion bajo. Se guarda en minúsculas. */
 export const usernameSchema = z
@@ -47,7 +54,7 @@ export const registerRequestSchema = z.object({
 /** Al iniciar sesión no se valida el largo de la contraseña: una errónea responde 401, no 400. */
 export const loginRequestSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).max(128),
+  password: z.string().min(1, 'Escribe tu contraseña.').max(128, 'Usa como máximo 128 caracteres.'),
 });
 
 export const refreshRequestSchema = z.object({

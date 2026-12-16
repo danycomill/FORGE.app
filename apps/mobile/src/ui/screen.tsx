@@ -27,11 +27,14 @@ export function Screen({ children, withTabBar = true, scroll = false, style }: S
   };
 
   if (scroll) {
+    // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con el
+    // valor por defecto ese toque solo cerraba el teclado y había que tocar dos veces.
     return (
       <ScrollView
         style={styles.root}
         contentContainerStyle={[styles.content, padding, style]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {children}
       </ScrollView>

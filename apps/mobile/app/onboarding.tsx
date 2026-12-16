@@ -1,6 +1,6 @@
 import { Check, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
 import { ApiRequestError } from '@/lib/api';
 import { useSession } from '@/lib/session';
@@ -138,7 +138,11 @@ export default function OnboardingScreen() {
                   key={gym.id}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  onPress={() => setGymId(selected ? null : gym.id)}
+                  onPress={() => {
+                    // Elegir cierra el teclado del buscador: si no, tapa el botón Siguiente.
+                    Keyboard.dismiss();
+                    setGymId(selected ? null : gym.id);
+                  }}
                   style={[styles.row, selected && styles.rowSelected]}
                 >
                   <View style={styles.flex}>

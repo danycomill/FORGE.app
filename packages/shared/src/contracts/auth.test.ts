@@ -28,6 +28,11 @@ describe('registerRequestSchema', () => {
   ])('rechaza %s', (_case, override) => {
     expect(registerRequestSchema.safeParse({ ...valid, ...override }).success).toBe(false);
   });
+
+  it('explica en español un email inválido', () => {
+    const result = registerRequestSchema.safeParse({ ...valid, email: 'ana' });
+    expect(result.error?.issues[0]?.message).toBe('Escribe un email válido.');
+  });
 });
 
 describe('loginRequestSchema', () => {
@@ -36,5 +41,10 @@ describe('loginRequestSchema', () => {
       email: 'ana@example.com',
       password: 'x',
     });
+  });
+
+  it('pide en español la contraseña vacía', () => {
+    const result = loginRequestSchema.safeParse({ email: 'ana@example.com', password: '' });
+    expect(result.error?.issues[0]?.message).toBe('Escribe tu contraseña.');
   });
 });
