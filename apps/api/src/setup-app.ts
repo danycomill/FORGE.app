@@ -22,7 +22,14 @@ export function setupApp(app: NestExpressApplication): void {
   // Vercel pone un proxy adelante: sin esto, el rate limit vería una sola IP para todos.
   app.set('trust proxy', 1);
   app.use(helmet());
-  app.enableCors({ origin: config.get('CORS_ORIGINS', { infer: true }) });
+  // La app nativa no necesita CORS. En desarrollo se suma la vista web (expo start --web).
+  const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
+  app.enableCors({
+    origin: [
+      ...config.get('CORS_ORIGINS', { infer: true }),
+      ...(isDev ? [/^http:\/\/localhost:\d+$/] : []),
+    ],
+  });
   app.enableShutdownHooks();
 
   const document = SwaggerModule.createDocument(
