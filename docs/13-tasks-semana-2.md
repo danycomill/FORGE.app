@@ -86,10 +86,13 @@
 **Incluye:**
 - CRUD de `/routines` (título, descripción, ejercicios con series × reps objetivo, notas).
 - `POST /routines/:id/publish` (crea un post), `POST /routines/:id/copy` (copia con referencia al original y contador de copias), `GET /users/:id/routines`.
+- Una rutina nace privada y pasa a pública al publicarla. Una privada ajena responde 404, como si no existiera.
+- Publicar y copiar son idempotentes: repetir el pedido devuelve el mismo post o la misma copia, sin duplicar ni sumar al contador. Las rutinas propias no se copian.
+- Borrar una rutina borra sus posts; las copias y los entrenos hechos con ella quedan.
 
 **Criterios de aceptación:**
-- [ ] Solo el autor edita o borra su rutina.
-- [ ] Copiar una rutina ajena la deja en "mis rutinas" y suma 1 al contador del original.
+- [x] Solo el autor edita o borra su rutina.
+- [x] Copiar una rutina ajena la deja en "mis rutinas" y suma 1 al contador del original.
 
 **Notas para Claude:** —
 

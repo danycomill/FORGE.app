@@ -9,6 +9,7 @@ import { type Env, validateEnv } from './config/env';
 import { AuthModule } from './modules/auth/auth.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
 import { HealthModule } from './modules/health/health.module';
+import { RoutinesModule } from './modules/routines/routines.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -35,6 +36,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     ExercisesModule,
     WorkoutsModule,
+    RoutinesModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

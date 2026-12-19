@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { dateTimeSchema, idSchema, paginated, userSummarySchema } from './common';
 import { exerciseSchema } from './exercises';
 
+/** Códigos de error propios de las rutinas (T-12). */
+export const routineErrorCodes = {
+  /** `POST /routines/:id/copy` sobre una rutina propia. */
+  ownRoutine: 'ROUTINE_IS_YOURS',
+} as const;
+
 export const routineExerciseSchema = z.object({
   exerciseId: idSchema,
   order: z.number().int().min(0),
@@ -52,9 +58,16 @@ export const publishRoutineRequestSchema = z.object({
   text: z.string().trim().max(500).optional(),
 });
 
+/** Respuesta de `POST /routines/:id/publish`. Publicarla de nuevo devuelve el mismo post. */
+export const publishRoutineResponseSchema = z.object({
+  routine: routineSchema,
+  postId: idSchema,
+});
+
 export type RoutineExercise = z.infer<typeof routineExerciseSchema>;
 export type Routine = z.infer<typeof routineSchema>;
 export type SaveRoutineRequest = z.infer<typeof saveRoutineRequestSchema>;
 export type RoutineSummary = z.infer<typeof routineSummarySchema>;
 export type RoutineList = z.infer<typeof routineListSchema>;
 export type PublishRoutineRequest = z.infer<typeof publishRoutineRequestSchema>;
+export type PublishRoutineResponse = z.infer<typeof publishRoutineResponseSchema>;
