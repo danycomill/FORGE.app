@@ -9,13 +9,17 @@
 - Sin escudos, la racha vuelve a 0 ese día.
 - **Racha (días)** = días corridos desde que empezó la racha actual.
 - **Escudos:** se empieza con 1, se gana 1 cada 10 días entrenados, máximo 3.
+- Hoy suma a la racha cuando entrenás; un día sin entrenar suma recién cuando termina. La semana en que la racha empieza no se exige si ya no quedaban días para cumplir la meta.
+- Cambiar la meta vale desde esa misma semana. Si hay un entreno en curso que empezó ayer, ese día queda abierto hasta que termine (24 h como máximo).
 - Cuenta como día entrenado: un entreno terminado de al menos 10 minutos o un intento de cámara válido. El entreno cuenta para el día en que empezó, en la zona horaria del usuario.
 
 ## 2. Temperatura y niveles de metal
 - **Temperatura (°)** = 10 × racha + volumen de los últimos 7 días ÷ 100 + 20 × sesiones verificadas de los últimos 7 días. *(Fórmula inicial; se ajusta con datos de la beta.)*
 - **Niveles:** Hierro (< 500°) → Acero (500–1.499°) → Titanio (1.500–2.999°) → Obsidiana (≥ 3.000°).
 - **Estado dentro del nivel:** frío (primer tercio), caliente (segundo) y fundido (último). Ejemplo: "Acero fundido".
-- **"Titanio en 3 días"** = grados que faltan ÷ promedio diario de los últimos 7 días.
+- Obsidiana no tiene techo: sus tercios usan el ancho de Titanio (frío < 3.500°, caliente < 4.000°).
+- **"Titanio en 3 días"** = grados que faltan ÷ promedio diario de los últimos 7 días, redondeado para arriba. El promedio son los grados que sumó esa semana ÷ 7: 10 por día de racha (hasta 7 días), más volumen y sesiones verificadas.
+- **Intensidad de un día** en la semana: su volumen ÷ el mayor de los últimos 28 días, con un mínimo de un tercio si entrenó.
 
 ## 3. Récords (PR)
 - Por ejercicio con peso: **peso máximo** levantado (cualquier cantidad de reps) y **1RM estimado** con Epley: `peso × (1 + reps / 30)`.
@@ -23,6 +27,7 @@
 - Una serie es PR si supera cualquiera de las marcas anteriores del ejercicio. El récord es **verificado** si la sesión tenía check-in o si vino de la cámara.
 - Solo cuentan las series marcadas con ✓, en el orden del entreno. **Igualar** una marca no es PR. La **primera** marca de cada ejercicio sí es PR, porque no hay una anterior que superar. Los ejercicios por tiempo no tienen récords en el MVP.
 - **Volumen** de un entreno = suma de kg × reps de sus series marcadas. Las de peso corporal sin peso extra suman 0.
+- El **total** existe cuando hay marca en los tres básicos. El percentil compara solo marcas verificadas de atletas con total en la misma ciudad.
 - El muro de récords muestra el peso máximo de sentadilla, banca y peso muerto, su total y el percentil del atleta en su ciudad ("Top 8 %").
 
 ## 4. Check-in por ubicación

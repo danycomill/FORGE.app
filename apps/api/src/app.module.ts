@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
 import { HealthModule } from './modules/health/health.module';
 import { RoutinesModule } from './modules/routines/routines.module';
+import { StatsModule } from './modules/stats/stats.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -37,6 +38,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ExercisesModule,
     WorkoutsModule,
     RoutinesModule,
+    StatsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

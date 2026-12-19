@@ -7,6 +7,11 @@ const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   // Firma los access tokens (HS256). Cada entorno tiene el suyo y nunca se comparte.
   JWT_ACCESS_SECRET: z.string().min(32, 'tiene que tener al menos 32 caracteres'),
+  // Protege los endpoints internos que llama Supabase Cron. Sin valor, esos endpoints responden 401.
+  CRON_SECRET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(32, 'tiene que tener al menos 32 caracteres').optional(),
+  ),
   CORS_ORIGINS: z
     .string()
     .default('')

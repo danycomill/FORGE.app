@@ -117,14 +117,14 @@
 
 **Incluye:**
 - Racha y escudos según [05-reglas.md](05-reglas.md) §1; temperatura y niveles según [05-reglas.md](05-reglas.md) §2.
-- Job diario por zona horaria (Supabase Cron, [04-arquitectura.md](04-arquitectura.md) §5) y evaluación idempotente al abrir la app.
+- Job diario por zona horaria (Supabase Cron, [04-arquitectura.md](04-arquitectura.md) §5) y evaluación idempotente al abrir la app. El endpoint está listo; falta programarlo en Supabase cuando la API tenga URL pública.
 - `GET /me/forge`: racha, nivel, temperatura, días al próximo nivel, semana (7 celdas con estado e intensidad), escudos y meta.
 - `GET /users/:id/stats`: calendario anual, totales, récords de sentadilla, banca y peso muerto, total y percentil en su ciudad.
-- `GET /me/friends-training`: seguidos con un entreno activo y su última serie.
+- `GET /me/friends-training`: seguidos con un entreno activo que empezó hace menos de 6 horas y su última serie.
 
 **Criterios de aceptación:**
-- [ ] Tests de racha: semana cumplida, semana salvada con escudo, semana sin escudo (reinicio) y cambio de zona horaria.
-- [ ] `/me/forge` coincide con un caso calculado a mano.
+- [x] Tests de racha: semana cumplida, semana salvada con escudo, semana sin escudo (reinicio) y cambio de zona horaria.
+- [x] `/me/forge` coincide con un caso calculado a mano.
 
 **Notas para Claude:** la regla vive en una función pura en `packages/shared` para que la app pueda previsualizarla.
 

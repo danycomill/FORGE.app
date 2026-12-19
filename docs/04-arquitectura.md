@@ -106,7 +106,7 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 - **La API no guarda estado en memoria:** Vercel levanta y apaga instancias. Nada de timers, `@nestjs/schedule` ni salas en memoria.
 - **Dos conexiones a la base:** `DATABASE_URL` usa el pooler en modo transacción (6543) y `DIRECT_URL`, el de modo sesión (5432), solo para migraciones.
 - **Migraciones:** se aplican en el build de producción de Vercel. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy. Los previews no migran.
-- **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes.
+- **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria.
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
 - **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
 - **Región:** API y base en São Paulo (`gru1` y `sa-east-1`).
