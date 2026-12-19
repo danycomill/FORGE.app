@@ -92,7 +92,7 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Entrenos | `POST /workouts` · `GET /workouts/active` · `PUT/DELETE /workouts/:id/sets/:clientId` · `POST /workouts/:id/finish` · `GET /users/:id/workouts` |
 | Rutinas | CRUD `/routines` · `POST /routines/:id/publish` · `POST /routines/:id/copy` · `GET /users/:id/routines` |
 | Estadísticas | `GET /me/forge` · `GET /users/:id/stats` · `GET /me/records` · `GET /me/friends-training` |
-| Feed | `GET /feed` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
+| Feed | `GET /feed` · `GET /posts/:id` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
 | Duelos | `POST /duels` · `POST /duels/:id/accept` · `/decline` · `/cancel` · `POST /duels/:id/attempts` · `GET /duels` · `GET /duels/:id` |
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
 | Archivos | `POST /uploads/presign` |

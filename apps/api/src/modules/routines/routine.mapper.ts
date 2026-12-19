@@ -1,20 +1,17 @@
 import type { Routine, RoutineSummary, UserSummary } from '@forge/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { toExercise } from '../exercises/exercise.mapper';
-
-const authorSelect = {
-  select: { id: true, username: true, displayName: true, avatarUrl: true },
-} satisfies Prisma.UserDefaultArgs;
+import { userSummarySelect } from '../users/user.mapper';
 
 /** Lo que hace falta para responder una `Routine` completa. */
 export const routineInclude = {
-  author: authorSelect,
+  author: { select: userSummarySelect },
   exercises: { orderBy: { order: 'asc' }, include: { exercise: true } },
 } satisfies Prisma.RoutineInclude;
 
 /** Lo que hace falta para las listas: sin los ejercicios, solo cuántos son. */
 export const routineSummaryInclude = {
-  author: authorSelect,
+  author: { select: userSummarySelect },
   _count: { select: { exercises: true } },
 } satisfies Prisma.RoutineInclude;
 

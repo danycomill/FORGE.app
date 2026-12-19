@@ -9,6 +9,7 @@ import {
   type WeekDay,
 } from '@forge/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { userSummarySelect } from '../users/user.mapper';
 import { StreakService, type StreakSnapshot } from './streak.service';
 
 /** Los tres básicos del muro de récords, por su slug del catálogo. */
@@ -81,7 +82,7 @@ export class StatsService {
       select: {
         id: true,
         startedAt: true,
-        user: { select: { id: true, username: true, displayName: true, avatarUrl: true } },
+        user: { select: userSummarySelect },
         gym: { select: { name: true } },
         sets: {
           where: { completedAt: { not: null } },

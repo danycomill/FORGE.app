@@ -48,11 +48,12 @@
 **Incluye:**
 - `POST/DELETE /users/:id/follow`, `GET /users/:id/followers`, `GET /users/:id/following`, `GET /users/search?q=` (usuario, nombre o gym), `GET /users/:id` con contadores e `isFollowing`.
 - Posts automáticos: entreno terminado (con PRs destacados), rutina publicada, resultado de duelo.
-- `GET /feed` (seguidos + propios, paginado por cursor), `POST/DELETE /posts/:id/like`, `GET/POST /posts/:id/comments`, `DELETE /comments/:id` (autor del comentario o dueño del post).
+- `GET /feed` (seguidos + propios, paginado por cursor), `GET /posts/:id`, `POST/DELETE /posts/:id/like`, `GET/POST /posts/:id/comments`, `DELETE /comments/:id` (autor del comentario o dueño del post).
+- Seguir, dejar de seguir y los likes son idempotentes. Nadie se sigue a sí mismo. La búsqueda ignora mayúsculas y acentos, no te incluye a vos y pone primero las coincidencias de usuario.
 
 **Criterios de aceptación:**
-- [ ] El feed devuelve posts de seguidos en orden y pagina sin duplicados.
-- [ ] Likes idempotentes y contadores correctos bajo concurrencia (tests).
+- [x] El feed devuelve posts de seguidos en orden y pagina sin duplicados.
+- [x] Likes idempotentes y contadores correctos bajo concurrencia (tests).
 
 **Notas para Claude:** contadores denormalizados en `Post` actualizados en la misma transacción.
 

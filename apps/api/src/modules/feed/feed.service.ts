@@ -1,0 +1,165 @@
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  errorCodes,
+  type Comment,
+  type CommentList,
+  type CreateCommentRequest,
+  type Feed,
+  type LikeResponse,
+  type PaginationQuery,
+  type Post,
+} from '@forge/shared';
+import { notFound } from '../../common/errors';
+import { parseCursor, toPage } from '../../common/page';
+import type { Prisma } from '../../generated/prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import { commentInclude, postInclude, toComment, toPost } from './post.mapper';
+
+const postNotFound = () => notFound('No encontramos esa publicación.');
+const commentNotFound = () => notFound('No encontramos ese comentario.');
+
+@Injectable()
+export class FeedService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Posts propios y de quienes sigo, del más nuevo al más viejo. */
+  async feed(userId: string, query: PaginationQuery): Promise<Feed> {
+    const cursor = parseCursor(query.cursor);
+    const rows = await this.prisma.post.findMany({
+      where: {
+        AND: [
+          {
+            OR: [{ authorId: userId }, { author: { followers: { some: { followerId: userId } } } }],
+          },
+          cursor
+            ? {
+                OR: [
+                  { createdAt: { lt: cursor.at } },
+                  { createdAt: cursor.at, id: { lt: cursor.id } },
+                ],
+              }
+            : {},
+        ],
+      },
+      include: postInclude(userId),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: query.limit + 1,
+    });
+    return toPage(rows, query.limit, toPost, (row) => ({ at: row.createdAt, id: row.id }));
+  }
+
+  async post(userId: string, postId: string): Promise<Post> {
+    const row = await this.prisma.post.findUnique({
+      where: { id: postId },
+      include: postInclude(userId),
+    });
+    if (!row) throw postNotFound();
+    return toPost(row);
+  }
+
+  async like(userId: string, postId: string): Promise<LikeResponse> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockPost(tx, postId);
+      const { count } = await tx.like.createMany({
+        data: { postId, userId },
+        skipDuplicates: true,
+      });
+      const likesCount = await this.addTo(tx, postId, 'likesCount', count);
+      return { liked: true, likesCount };
+    });
+  }
+
+  async unlike(userId: string, postId: string): Promise<LikeResponse> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockPost(tx, postId);
+      const { count } = await tx.like.deleteMany({ where: { postId, userId } });
+      const likesCount = await this.addTo(tx, postId, 'likesCount', -count);
+      return { liked: false, likesCount };
+    });
+  }
+
+  /** Del más viejo al más nuevo, como se lee una conversación. */
+  async comments(postId: string, query: PaginationQuery): Promise<CommentList> {
+    const post = await this.prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    if (!post) throw postNotFound();
+    const cursor = parseCursor(query.cursor);
+    const rows = await this.prisma.comment.findMany({
+      where: {
+        postId,
+        ...(cursor
+          ? {
+              OR: [
+                { createdAt: { gt: cursor.at } },
+                { createdAt: cursor.at, id: { gt: cursor.id } },
+              ],
+            }
+          : {}),
+      },
+      include: commentInclude,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: query.limit + 1,
+    });
+    return toPage(rows, query.limit, toComment, (row) => ({ at: row.createdAt, id: row.id }));
+  }
+
+  async createComment(
+    userId: string,
+    postId: string,
+    input: CreateCommentRequest,
+  ): Promise<Comment> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockPost(tx, postId);
+      const row = await tx.comment.create({
+        data: { postId, authorId: userId, text: input.text },
+        include: commentInclude,
+      });
+      await this.addTo(tx, postId, 'commentsCount', 1);
+      return toComment(row);
+    });
+  }
+
+  /** Lo borra quien lo escribió o el dueño del post. */
+  async deleteComment(userId: string, commentId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const comment = await tx.comment.findUnique({
+        where: { id: commentId },
+        select: { postId: true, authorId: true, post: { select: { authorId: true } } },
+      });
+      if (!comment) throw commentNotFound();
+      if (comment.authorId !== userId && comment.post.authorId !== userId) {
+        throw new ForbiddenException({
+          error: { code: errorCodes.forbidden, message: 'No puedes borrar este comentario.' },
+        });
+      }
+      await this.lockPost(tx, comment.postId);
+      const { count } = await tx.comment.deleteMany({ where: { id: commentId } });
+      if (count === 0) throw commentNotFound();
+      await this.addTo(tx, comment.postId, 'commentsCount', -count);
+    });
+  }
+
+  /**
+   * Bloquea el post antes de tocar likes o comentarios: los contadores quedan exactos con pedidos a
+   * la vez, y todos toman el lock en el mismo orden, así no se traban entre sí.
+   */
+  private async lockPost(tx: Prisma.TransactionClient, postId: string): Promise<void> {
+    const rows = await tx.$queryRaw<unknown[]>`
+      SELECT 1 FROM "Post" WHERE id = ${postId}::uuid FOR UPDATE
+    `;
+    if (rows.length === 0) throw postNotFound();
+  }
+
+  private async addTo(
+    tx: Prisma.TransactionClient,
+    postId: string,
+    counter: 'likesCount' | 'commentsCount',
+    amount: number,
+  ): Promise<number> {
+    const post = await tx.post.update({
+      where: { id: postId },
+      data: { [counter]: { increment: amount } },
+      select: { likesCount: true, commentsCount: true },
+    });
+    return post[counter];
+  }
+}

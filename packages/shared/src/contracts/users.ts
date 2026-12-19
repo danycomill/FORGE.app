@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { idSchema, kgSchema, paginated, userSummarySchema } from './common';
 import { gymSchema } from './gyms';
 
+/** Códigos de error propios de los usuarios (T-17). */
+export const userErrorCodes = {
+  /** `POST /users/:id/follow` sobre uno mismo. */
+  cannotFollowSelf: 'CANNOT_FOLLOW_SELF',
+} as const;
+
 /** Zona horaria IANA válida, por ejemplo `America/Argentina/Buenos_Aires`. */
 export const timezoneSchema = z.string().refine((value) => {
   try {
@@ -60,6 +66,13 @@ export const userListItemSchema = userSummarySchema.extend({
 /** Resultados de búsqueda y listas de seguidores y seguidos. */
 export const userListSchema = paginated(userListItemSchema);
 
+/** Respuesta de `POST/DELETE /users/:id/follow` (idempotentes). */
+export const followResponseSchema = z.object({
+  isFollowing: z.boolean(),
+  /** Seguidores del otro usuario después del cambio. */
+  followersCount: z.number().int(),
+});
+
 export const userIdParamSchema = z.object({ id: idSchema });
 
 export type UserProfile = z.infer<typeof userProfileSchema>;
@@ -67,3 +80,4 @@ export type UpdateMeRequest = z.infer<typeof updateMeRequestSchema>;
 export type UserSearchQuery = z.infer<typeof userSearchQuerySchema>;
 export type UserListItem = z.infer<typeof userListItemSchema>;
 export type UserList = z.infer<typeof userListSchema>;
+export type FollowResponse = z.infer<typeof followResponseSchema>;

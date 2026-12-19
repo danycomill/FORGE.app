@@ -8,9 +8,11 @@ import { ApiExceptionFilter } from './common/api-exception.filter';
 import { type Env, validateEnv } from './config/env';
 import { AuthModule } from './modules/auth/auth.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
+import { FeedModule } from './modules/feed/feed.module';
 import { HealthModule } from './modules/health/health.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
+import { UsersModule } from './modules/users/users.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -39,6 +41,8 @@ import { PrismaModule } from './prisma/prisma.module';
     WorkoutsModule,
     RoutinesModule,
     StatsModule,
+    UsersModule,
+    FeedModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
