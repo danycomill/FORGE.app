@@ -64,7 +64,7 @@
 - Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina. (Desde una rutina llega con la app de rutinas, T-13.)
 - Selector de ejercicios en bottom sheet con búsqueda y filtros.
 - `ExerciseCard` con `SetsTable` (anterior, kg, reps, ✓), agregar y borrar series, steppers rápidos.
-- Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano). (Falta la notificación en segundo plano: necesita `expo-notifications` y un dev build nuevo.)
+- Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano). Si la pantalla del entreno está abierta, vibra; si no, llega la notificación con la serie que sigue, y al tocarla vuelve al entreno.
 - Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada. (El gym y el escudo llegan con el check-in de T-10.)
 - Modo Fantasma con la mejor marca del ejercicio y tag "PR" en vivo al superarla.
 - Estado persistido en el teléfono (Zustand + MMKV) y sincronizado serie por serie con cola de reintentos.

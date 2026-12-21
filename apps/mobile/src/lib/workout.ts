@@ -327,7 +327,8 @@ export const useWorkout = create<WorkoutState>()(
           requestSync(0);
         },
 
-        clear: () => set({ active: null, outbox: emptyOutbox, lastResult: null }),
+        // El historial es de la cuenta: si queda, la próxima que entre hereda estas marcas.
+        clear: () => set({ active: null, outbox: emptyOutbox, lastResult: null, history: {} }),
       };
     },
     {
@@ -378,6 +379,34 @@ export function livePRs(
 ): boolean[] {
   if (!exercise || !history) return sets.map(() => false);
   return detectRecords(exercise.trackingType, marksFrom(history), sets.map(toSetValues)).isPR;
+}
+
+/**
+ * La serie que sigue ("Press de banca · serie 3"), para el aviso del descanso: primero en el
+ * ejercicio de la última serie marcada, después en los que vienen y al final en los de antes.
+ */
+export function nextSetLabel(
+  active: ActiveWorkout,
+  catalog: Record<string, Exercise>,
+): string | null {
+  const { exercises } = active;
+  let latest = '';
+  let from = 0;
+  exercises.forEach((exercise, index) => {
+    for (const { completedAt } of exercise.sets) {
+      if (completedAt && completedAt > latest) {
+        latest = completedAt;
+        from = index;
+      }
+    }
+  });
+  for (const exercise of [...exercises.slice(from), ...exercises.slice(0, from)]) {
+    const pending = exercise.sets.findIndex((s) => s.completedAt === null);
+    if (pending >= 0) {
+      return `${catalog[exercise.exerciseId]?.name ?? 'Ejercicio'} · serie ${pending + 1}`;
+    }
+  }
+  return null;
 }
 
 /** Totales del header: kilos, series marcadas y PRs. */
@@ -584,4 +613,6 @@ async function finishOnServer(
     result = { workout, newRecords: [], postId: null };
   }
   useWorkout.setState({ active: null, outbox: emptyOutbox, lastResult: result });
+  // Este entreno cambió las marcas: se renuevan ahora que hay señal, para el próximo entreno.
+  for (const { id } of result.workout.exercises) void loadHistory(id);
 }

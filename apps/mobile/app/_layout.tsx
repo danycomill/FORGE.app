@@ -19,6 +19,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 
+import { useRestNotification } from '@/lib/rest-notification';
 import { useSession, useSessionRecovery } from '@/lib/session';
 import { useWorkoutSync } from '@/lib/workout-sync';
 import { radius } from '@/ui/theme';
@@ -80,6 +81,7 @@ function RootStack() {
 
   useWorkoutSync();
   useSessionRecovery();
+  useRestNotification(ready && isSignedIn && onboarded);
 
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);

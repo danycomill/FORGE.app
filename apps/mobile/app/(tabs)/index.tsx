@@ -20,7 +20,8 @@ export default function ForjaScreen() {
   const active = useWorkout((s) => (s.outbox.finish || s.outbox.discard ? null : s.active));
 
   useEffect(() => {
-    if (active && !resumedOnLaunch) router.push('/entreno');
+    // navigate y no push: si la abrió el aviso del descanso, los dos piden la misma pantalla.
+    if (active && !resumedOnLaunch) router.navigate('/entreno');
     resumedOnLaunch = true;
     // Solo al montar: después, minimizar el entreno tiene que dejarte en Forja.
     // eslint-disable-next-line react-hooks/exhaustive-deps

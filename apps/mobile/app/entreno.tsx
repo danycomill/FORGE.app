@@ -1,11 +1,12 @@
 import { formatKg, formatNumber } from '@forge/shared';
 import { router } from 'expo-router';
 import { ChevronDown, MoreHorizontal, Plus } from 'lucide-react-native';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Alert, Pressable, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatClock, muscleGroupLabels } from '@/lib/labels';
+import { setWorkoutScreenOpen } from '@/lib/rest-notification';
 import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
 import { IconButton, LightButton } from '@/ui/buttons';
 import { LivePill } from '@/ui/pill';
@@ -28,8 +29,16 @@ export default function EntrenoScreen() {
   const { addRest, skipRest, finish, discard } = useWorkout.getState();
 
   const onRestDone = useCallback(() => {
-    Vibration.vibrate([0, 350, 150, 350]);
+    const endsAt = useWorkout.getState().active?.rest?.endsAt;
+    // Si terminó con la app en segundo plano ya avisó la notificación: no vibra de nuevo al volver.
+    if (endsAt && Date.now() - Date.parse(endsAt) < 2000) Vibration.vibrate([0, 350, 150, 350]);
     useWorkout.getState().skipRest();
+  }, []);
+
+  // Con esta pantalla abierta el descanso avisa vibrando; si no, con una notificación.
+  useEffect(() => {
+    setWorkoutScreenOpen(true);
+    return () => setWorkoutScreenOpen(false);
   }, []);
 
   if (!active || outbox.finish || outbox.discard) {
