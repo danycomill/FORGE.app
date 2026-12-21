@@ -61,20 +61,20 @@
 **Objetivo:** Registrar un entreno con una mano, más rápido que anotarlo en el celular.
 
 **Incluye:**
-- Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina.
+- Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina. (Desde una rutina llega con la app de rutinas, T-13.)
 - Selector de ejercicios en bottom sheet con búsqueda y filtros.
 - `ExerciseCard` con `SetsTable` (anterior, kg, reps, ✓), agregar y borrar series, steppers rápidos.
-- Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano).
-- Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada.
+- Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano). (Falta la notificación en segundo plano: necesita `expo-notifications` y un dev build nuevo.)
+- Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada. (El gym y el escudo llegan con el check-in de T-10.)
 - Modo Fantasma con la mejor marca del ejercicio y tag "PR" en vivo al superarla.
 - Estado persistido en el teléfono (Zustand + MMKV) y sincronizado serie por serie con cola de reintentos.
 - "Terminar y publicar" → resumen → compartir (T-26, opcional).
 
 **Criterios de aceptación:**
-- [ ] Un entreno de 5 ejercicios se completa sin cortes en un Android real.
-- [ ] Si se mata la app a mitad de entreno, al abrirla se recupera tal cual.
-- [ ] Sin conexión las series se guardan y se sincronizan al volver la señal.
-- [ ] El tag PR aparece al superar la marca y coincide con lo que calcula el servidor.
+- [ ] Un entreno de 5 ejercicios se completa sin cortes en un Android real. (Emulador Android 15: listo. Falta el Android real.)
+- [x] Si se mata la app a mitad de entreno, al abrirla se recupera tal cual.
+- [x] Sin conexión las series se guardan y se sincronizan al volver la señal.
+- [x] El tag PR aparece al superar la marca y coincide con lo que calcula el servidor.
 
 **Notas para Claude:** es la pantalla más usada de la app; priorizar velocidad de carga de datos sobre animaciones.
 

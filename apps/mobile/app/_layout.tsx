@@ -19,7 +19,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 
-import { useSession } from '@/lib/session';
+import { useSession, useSessionRecovery } from '@/lib/session';
+import { useWorkoutSync } from '@/lib/workout-sync';
 import { radius } from '@/ui/theme';
 import { ThemeProvider, useTheme } from '@/ui/theme-provider';
 
@@ -77,6 +78,9 @@ function RootStack() {
     void restore();
   }, [restore]);
 
+  useWorkoutSync();
+  useSessionRecovery();
+
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);
     if (ready) void SplashScreen.hideAsync();
@@ -101,6 +105,21 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="perfil" />
           <Stack.Screen name="ajustes" />
+          <Stack.Screen
+            name="entreno"
+            options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
+          />
+          <Stack.Screen
+            name="ejercicios"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.92],
+              sheetGrabberVisible: true,
+              sheetCornerRadius: radius.sheet,
+              contentStyle: { backgroundColor: colors.surface },
+            }}
+          />
+          <Stack.Screen name="resumen" options={{ gestureEnabled: false }} />
           <Stack.Screen
             name="nuevo"
             options={{

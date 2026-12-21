@@ -19,7 +19,14 @@ export function StatTiles({ tiles }: { tiles: readonly StatTile[] }) {
     <View style={styles.row}>
       {tiles.map((tile) => (
         <View key={tile.label} style={styles.tile}>
-          <Text variant="stat" tone={tile.highlight ? 'fire' : 'primary'} numberOfLines={1}>
+          {/* Unbounded es ancha: "16:43" o "12.480" se achican antes que cortarse con "…". */}
+          <Text
+            variant="stat"
+            tone={tile.highlight ? 'fire' : 'primary'}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
             {tile.value}
           </Text>
           <Text variant="label" tone="secondary" numberOfLines={1}>

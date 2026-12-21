@@ -1,0 +1,527 @@
+import { formatNumber, type PastSet, type TrackingType } from '@forge/shared';
+import {
+  Check,
+  Dumbbell,
+  Minus,
+  MoreHorizontal,
+  Plus,
+  Timer,
+  TrendingUp,
+} from 'lucide-react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, Pressable, TextInput, View } from 'react-native';
+
+import { formatClock, parseDecimal } from '@/lib/labels';
+
+import { ProgressBar } from './stats';
+import { Text } from './text';
+import { radius, size, space } from './theme';
+import { makeStyles, useTheme } from './theme-provider';
+
+/** Componentes de la pantalla 02 · Entreno en vivo (docs/16-design-system.md §5). */
+
+// ─── GhostBanner ────────────────────────────────────────────────────────────────
+
+/** Modo Fantasma: la mejor marca del ejercicio, o el aviso de que hoy la superaste. */
+export function GhostBanner({ text, beaten = false }: { text: string; beaten?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={[styles.ghost, beaten && styles.ghostBeaten]}>
+      <TrendingUp color={beaten ? colors.fire : colors.amber} size={size.iconSm} strokeWidth={2} />
+      <Text variant="bodySm" tone={beaten ? 'fire' : 'amber'} style={styles.flex}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+// ─── RestBar ────────────────────────────────────────────────────────────────────
+
+type RestBarProps = {
+  endsAt: string;
+  totalSec: number;
+  onAdd: () => void;
+  onSkip: () => void;
+  /** Se llama una vez cuando el descanso llega a cero. */
+  onDone: () => void;
+};
+
+/** "Descanso 1:24" con barra de progreso, "+15s" y saltar. */
+export function RestBar({ endsAt, totalSec, onAdd, onSkip, onDone }: RestBarProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const remaining = useSecondsUntil(endsAt);
+
+  useEffect(() => {
+    if (remaining <= 0) onDone();
+  }, [remaining, onDone]);
+
+  return (
+    <View style={styles.rest}>
+      <View style={styles.restRow}>
+        <Timer color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
+        <Text variant="cardTitle" style={styles.flex}>
+          Descanso {formatClock(remaining)}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sumar 15 segundos"
+          onPress={onAdd}
+          style={styles.restChip}
+        >
+          <Text variant="bodySm" tone="fire">
+            +15s
+          </Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8}>
+          <Text variant="bodySm" tone="secondary">
+            Saltar
+          </Text>
+        </Pressable>
+      </View>
+      <ProgressBar progress={totalSec > 0 ? 1 - remaining / totalSec : 1} />
+    </View>
+  );
+}
+
+/** La hora actual, que se renueva cada `intervalMs`. */
+function useNow(intervalMs: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Segundos que faltan hasta una fecha. */
+export function useSecondsUntil(iso: string): number {
+  const now = useNow(500);
+  return Math.max(0, Math.ceil((Date.parse(iso) - now) / 1000));
+}
+
+/** Segundos desde una fecha, para el cronómetro del entreno. */
+export function useSecondsSince(iso: string): number {
+  const now = useNow(1000);
+  return Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
+}
+
+// ─── SetsTable ──────────────────────────────────────────────────────────────────
+
+export type SetRow = {
+  clientId: string;
+  weightKg: number | null;
+  reps: number | null;
+  durationSec: number | null;
+  completed: boolean;
+  isPR: boolean;
+};
+
+type SetsTableProps = {
+  trackingType: TrackingType;
+  sets: readonly SetRow[];
+  /** Series de la última vez, para la columna "Anterior". */
+  previous: readonly PastSet[];
+  onChange: (
+    clientId: string,
+    patch: Partial<Pick<SetRow, 'weightKg' | 'reps' | 'durationSec'>>,
+  ) => void;
+  onToggle: (clientId: string) => void;
+  onLongPress: (clientId: string, index: number) => void;
+};
+
+function pastLabel(trackingType: TrackingType, past: PastSet | undefined): string {
+  if (!past) return '—';
+  if (trackingType === 'time') return past.durationSec === null ? '—' : `${past.durationSec} s`;
+  if (trackingType === 'reps') {
+    if (past.reps === null) return '—';
+    return past.weightKg ? `+${formatNumber(past.weightKg, 2)} × ${past.reps}` : `${past.reps}`;
+  }
+  if (past.weightKg === null || past.reps === null) return '—';
+  return `${formatNumber(past.weightKg, 2)} × ${past.reps}`;
+}
+
+/** SERIE · ANTERIOR · KG · REPS · ✓. La fila actual va resaltada y abajo tiene steppers rápidos. */
+export function SetsTable({
+  trackingType,
+  sets,
+  previous,
+  onChange,
+  onToggle,
+  onLongPress,
+}: SetsTableProps) {
+  const styles = useStyles();
+  const currentIndex = sets.findIndex((s) => !s.completed);
+  const current = sets[currentIndex];
+  const showKg = trackingType === 'weight_reps';
+  const valueLabel = trackingType === 'time' ? 'SEG' : 'REPS';
+
+  return (
+    <View style={styles.table}>
+      <View style={styles.tableRow}>
+        <Text variant="label" tone="tertiary" style={styles.colSet}>
+          Serie
+        </Text>
+        <Text variant="label" tone="tertiary" style={styles.colPrev}>
+          Anterior
+        </Text>
+        {showKg ? (
+          <Text variant="label" tone="tertiary" style={styles.colInput}>
+            Kg
+          </Text>
+        ) : null}
+        <Text variant="label" tone="tertiary" style={styles.colInput}>
+          {valueLabel}
+        </Text>
+        <View style={styles.colCheck} />
+      </View>
+
+      {sets.map((set, index) => (
+        <Pressable
+          key={set.clientId}
+          onLongPress={() => onLongPress(set.clientId, index)}
+          delayLongPress={400}
+          style={styles.tableRow}
+        >
+          <View style={[styles.colSet, styles.setNumber]}>
+            <Text variant="number" tone={set.completed ? 'primary' : 'secondary'}>
+              {index + 1}
+            </Text>
+            {set.isPR ? (
+              <View style={styles.prTag}>
+                <Text variant="label" tone="onAccent">
+                  PR
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <Text variant="bodySm" tone="tertiary" style={styles.colPrev} numberOfLines={1}>
+            {pastLabel(trackingType, previous[index])}
+          </Text>
+          {showKg ? (
+            <NumberCell
+              value={set.weightKg}
+              decimal
+              highlighted={index === currentIndex}
+              accessibilityLabel={`Kilos de la serie ${index + 1}`}
+              onCommit={(weightKg) => onChange(set.clientId, { weightKg })}
+            />
+          ) : null}
+          <NumberCell
+            value={trackingType === 'time' ? set.durationSec : set.reps}
+            highlighted={index === currentIndex}
+            accessibilityLabel={`${trackingType === 'time' ? 'Segundos' : 'Repeticiones'} de la serie ${index + 1}`}
+            onCommit={(value) =>
+              onChange(
+                set.clientId,
+                trackingType === 'time' ? { durationSec: value } : { reps: value },
+              )
+            }
+          />
+          <CheckButton
+            done={set.completed}
+            label={`Marcar la serie ${index + 1}`}
+            onPress={() => {
+              // Cierra el teclado: así queda a la vista la barra de descanso.
+              Keyboard.dismiss();
+              onToggle(set.clientId);
+            }}
+          />
+        </Pressable>
+      ))}
+
+      {current ? (
+        <View style={styles.steppers}>
+          {showKg ? (
+            <Stepper
+              label="Kg"
+              value={formatNumber(current.weightKg ?? 0, 2)}
+              onMinus={() =>
+                onChange(current.clientId, {
+                  weightKg: Math.max(0, (current.weightKg ?? 0) - 2.5),
+                })
+              }
+              onPlus={() =>
+                onChange(current.clientId, {
+                  weightKg: Math.min(1000, (current.weightKg ?? 0) + 2.5),
+                })
+              }
+            />
+          ) : null}
+          {trackingType === 'time' ? (
+            <Stepper
+              label="Seg"
+              value={String(current.durationSec ?? 0)}
+              onMinus={() =>
+                onChange(current.clientId, {
+                  durationSec: Math.max(0, (current.durationSec ?? 0) - 5),
+                })
+              }
+              onPlus={() =>
+                onChange(current.clientId, { durationSec: (current.durationSec ?? 0) + 5 })
+              }
+            />
+          ) : (
+            <Stepper
+              label="Reps"
+              value={String(current.reps ?? 0)}
+              onMinus={() =>
+                onChange(current.clientId, { reps: Math.max(0, (current.reps ?? 0) - 1) })
+              }
+              onPlus={() =>
+                onChange(current.clientId, { reps: Math.min(1000, (current.reps ?? 0) + 1) })
+              }
+            />
+          )}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+type NumberCellProps = {
+  value: number | null;
+  decimal?: boolean;
+  highlighted: boolean;
+  accessibilityLabel: string;
+  onCommit: (value: number | null) => void;
+};
+
+/**
+ * Celda editable. Mientras se escribe guarda el texto tal cual ("82,"); al terminar, el número.
+ * Sin editar muestra el valor de afuera, así los steppers se ven al instante.
+ */
+function NumberCell({
+  value,
+  decimal = false,
+  highlighted,
+  accessibilityLabel,
+  onCommit,
+}: NumberCellProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const shown = value === null ? '' : decimal ? formatNumber(value, 2) : String(value);
+  const [draft, setDraft] = useState<string | null>(null);
+
+  // Guarda a medida que se escribe: así marcar ✓ con el teclado abierto ya usa el número nuevo.
+  const onChangeText = (text: string) => {
+    setDraft(text);
+    const parsed = decimal
+      ? parseDecimal(text)
+      : text.trim() === ''
+        ? null
+        : Number.parseInt(text, 10);
+    if (parsed !== null && Number.isNaN(parsed)) return;
+    const next = parsed === null ? null : Math.min(1000, parsed);
+    if (next !== value) onCommit(next);
+  };
+
+  return (
+    <TextInput
+      value={draft ?? shown}
+      onChangeText={onChangeText}
+      onFocus={() => setDraft(shown)}
+      onBlur={() => setDraft(null)}
+      keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
+      returnKeyType="done"
+      selectTextOnFocus
+      placeholder="—"
+      placeholderTextColor={colors.textTertiary}
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.colInput, styles.input, highlighted && styles.inputCurrent]}
+    />
+  );
+}
+
+function CheckButton({
+  done,
+  label,
+  onPress,
+}: {
+  done: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={[styles.colCheck, styles.check, done && styles.checkDone]}
+    >
+      <Check color={done ? colors.onAccent : colors.textTertiary} size={18} strokeWidth={3} />
+    </Pressable>
+  );
+}
+
+function Stepper(props: { label: string; value: string; onMinus: () => void; onPlus: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.stepper}>
+      <Text variant="label" tone="tertiary">
+        {props.label}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Bajar ${props.label.toLowerCase()}`}
+        onPress={props.onMinus}
+        style={styles.stepButton}
+      >
+        <Minus color={colors.text} size={size.iconSm} strokeWidth={2.5} />
+      </Pressable>
+      <Text variant="number" style={styles.stepValue}>
+        {props.value}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Subir ${props.label.toLowerCase()}`}
+        onPress={props.onPlus}
+        style={styles.stepButton}
+      >
+        <Plus color={colors.text} size={size.iconSm} strokeWidth={2.5} />
+      </Pressable>
+    </View>
+  );
+}
+
+// ─── ExerciseCard ───────────────────────────────────────────────────────────────
+
+type ExerciseCardProps = {
+  name: string;
+  subtitle: string;
+  onMenu: () => void;
+  children: ReactNode;
+};
+
+/** Ícono en tile, nombre, "Pecho · Ejercicio 2 de 5" y menú; adentro, fantasma y series. */
+export function ExerciseCard({ name, subtitle, onMenu, children }: ExerciseCardProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <View style={styles.iconTile}>
+          <Dumbbell color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
+        </View>
+        <View style={styles.flex}>
+          <Text variant="cardTitle" numberOfLines={1}>
+            {name}
+          </Text>
+          <Text variant="bodySm" tone="secondary">
+            {subtitle}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Opciones de ${name}`}
+          onPress={onMenu}
+          hitSlop={10}
+        >
+          <MoreHorizontal color={colors.textSecondary} size={size.icon} />
+        </Pressable>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+const useStyles = makeStyles(({ colors }) => ({
+  flex: { flex: 1 },
+  ghost: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: radius.input,
+    backgroundColor: colors.hotSurfaceStrong,
+  },
+  ghostBeaten: { backgroundColor: colors.hotSurface, borderWidth: 1, borderColor: colors.fire },
+  rest: {
+    gap: space.sm,
+    padding: space.lg,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
+  },
+  restRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  restChip: {
+    paddingVertical: space.xs,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.hotSurface,
+  },
+  table: { gap: space.sm },
+  tableRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },
+  colSet: { width: 52 },
+  colPrev: { flex: 1 },
+  colInput: { width: 68, textAlign: 'center' },
+  colCheck: { width: 40 },
+  setNumber: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  prTag: {
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: radius.cell,
+    backgroundColor: colors.fire,
+  },
+  input: {
+    height: 40,
+    borderRadius: radius.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: 16,
+    paddingVertical: 0,
+  },
+  inputCurrent: { borderColor: colors.fire },
+  check: {
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.input,
+    backgroundColor: colors.track,
+  },
+  checkDone: { backgroundColor: colors.fire },
+  steppers: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingTop: space.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  stepButton: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.track,
+  },
+  stepValue: { minWidth: 44, textAlign: 'center' },
+  card: {
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  iconTile: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.input,
+    backgroundColor: colors.hotSurface,
+  },
+}));

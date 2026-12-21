@@ -1,0 +1,294 @@
+import { formatKg, formatNumber } from '@forge/shared';
+import { router } from 'expo-router';
+import { ChevronDown, MoreHorizontal, Plus } from 'lucide-react-native';
+import { useCallback } from 'react';
+import { Alert, Pressable, Vibration, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { formatClock, muscleGroupLabels } from '@/lib/labels';
+import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
+import { IconButton, LightButton } from '@/ui/buttons';
+import { LivePill } from '@/ui/pill';
+import { Screen } from '@/ui/screen';
+import { StatTiles } from '@/ui/stats';
+import { Text } from '@/ui/text';
+import { radius, size, space } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { ExerciseCard, GhostBanner, RestBar, SetsTable, useSecondsSince } from '@/ui/workout';
+
+/** Pantalla 02 · Entreno en vivo (T-11). Pensada para usarse con una mano entre series. */
+export default function EntrenoScreen() {
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  const active = useWorkout((s) => s.active);
+  const outbox = useWorkout((s) => s.outbox);
+  const catalog = useWorkout((s) => s.catalog);
+  const history = useWorkout((s) => s.history);
+  const sync = useWorkout((s) => s.sync);
+  const { addRest, skipRest, finish, discard } = useWorkout.getState();
+
+  const onRestDone = useCallback(() => {
+    Vibration.vibrate([0, 350, 150, 350]);
+    useWorkout.getState().skipRest();
+  }, []);
+
+  if (!active || outbox.finish || outbox.discard) {
+    return (
+      <Screen withTabBar={false}>
+        <Text tone="secondary">No tienes un entreno en curso.</Text>
+        <LightButton label="Volver a Forja" onPress={() => router.replace('/')} />
+      </Screen>
+    );
+  }
+
+  const totals = workoutTotals(active, catalog, history);
+
+  const onFinish = () => {
+    if (totals.setsCount === 0) {
+      Alert.alert('Todavía no marcaste ninguna serie', 'Marca al menos una con ✓ para terminar.', [
+        { text: 'Seguir entrenando', style: 'cancel' },
+      ]);
+      return;
+    }
+    Alert.alert('¿Terminar el entreno?', 'Se guarda y se publica en tu feed.', [
+      { text: 'Seguir', style: 'cancel' },
+      {
+        text: 'Terminar',
+        onPress: () => {
+          finish({ publish: true });
+          router.replace('/resumen');
+        },
+      },
+    ]);
+  };
+
+  const onMenu = () =>
+    Alert.alert(active.title, undefined, [
+      {
+        text: 'Descartar entreno',
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert('¿Descartar el entreno?', 'Se borran todas sus series.', [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+              text: 'Descartar',
+              style: 'destructive',
+              onPress: () => {
+                discard();
+                router.replace('/');
+              },
+            },
+          ]),
+      },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
+  return (
+    <View style={styles.root}>
+      {/* Lugar para el pie fijo: el botón y, si hay descanso, su barra. */}
+      <Screen
+        withTabBar={false}
+        scroll
+        style={{ paddingBottom: insets.bottom + (active.rest ? 200 : 110) }}
+      >
+        <View style={styles.topBar}>
+          <IconButton
+            icon={ChevronDown}
+            accessibilityLabel="Minimizar el entreno"
+            onPress={() => router.back()}
+          />
+          <LivePill verified={false} />
+          <IconButton
+            icon={MoreHorizontal}
+            accessibilityLabel="Opciones del entreno"
+            onPress={onMenu}
+          />
+        </View>
+
+        <Elapsed startedAt={active.startedAt} />
+        <Text variant="cardTitle" tone="secondary" style={styles.center}>
+          {active.title}
+        </Text>
+
+        <StatTiles
+          tiles={[
+            { value: formatNumber(totals.volumeKg), label: 'kg volumen' },
+            { value: String(totals.setsCount), label: 'series' },
+            { value: String(totals.prCount), label: 'récords', highlight: totals.prCount > 0 },
+          ]}
+        />
+
+        {active.exercises.map((exercise, index) => (
+          <ExerciseBlock
+            key={exercise.exerciseId}
+            exercise={exercise}
+            index={index}
+            total={active.exercises.length}
+          />
+        ))}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/ejercicios')}
+          style={styles.addExercise}
+        >
+          <Plus color={styles.addText.color} size={size.icon} strokeWidth={size.iconStroke} />
+          <Text variant="cardTitle" tone="fire">
+            Agregar ejercicio
+          </Text>
+        </Pressable>
+
+        {sync.status === 'offline' ? (
+          <Text variant="bodySm" tone="tertiary" style={styles.center}>
+            Sin señal: tus series quedan guardadas en el teléfono y se suben solas.
+          </Text>
+        ) : null}
+      </Screen>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+        {active.rest ? (
+          <RestBar
+            endsAt={active.rest.endsAt}
+            totalSec={active.rest.totalSec}
+            onAdd={() => addRest(15)}
+            onSkip={skipRest}
+            onDone={onRestDone}
+          />
+        ) : null}
+        <LightButton label="Terminar y publicar" onPress={onFinish} />
+      </View>
+    </View>
+  );
+}
+
+/** Cronómetro grande: se separa para que solo él se redibuje cada segundo. */
+function Elapsed({ startedAt }: { startedAt: string }) {
+  const seconds = useSecondsSince(startedAt);
+  const styles = useStyles();
+  return (
+    <Text
+      variant="timer"
+      style={styles.center}
+      accessibilityLabel={`Tiempo de entreno ${formatClock(seconds)}`}
+    >
+      {formatClock(seconds)}
+    </Text>
+  );
+}
+
+function ExerciseBlock({
+  exercise,
+  index,
+  total,
+}: {
+  exercise: LiveExercise;
+  index: number;
+  total: number;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const info = useWorkout((s) => s.catalog[exercise.exerciseId]);
+  const history = useWorkout((s) => s.history[exercise.exerciseId]);
+  const { updateSet, toggleSet, removeSet, addSet, removeExercise } = useWorkout.getState();
+
+  const prs = livePRs(info, history, exercise.sets);
+  const name = info?.name ?? 'Ejercicio';
+  const trackingType = info?.trackingType ?? 'weight_reps';
+  const marks = marksFrom(history);
+  const hadMark = Object.keys(marks).length > 0;
+  const beaten = hadMark && prs.some(Boolean);
+  const ghost = beaten
+    ? '¡Superaste tu marca! Es un récord nuevo.'
+    : trackingType === 'weight_reps' && marks.max_weight !== undefined
+      ? `Fantasma: tu mejor marca es ${formatKg(marks.max_weight)}. Hoy puedes superarla.`
+      : trackingType === 'reps' && marks.max_reps !== undefined
+        ? `Fantasma: tu mejor marca es ${marks.max_reps} reps. Hoy puedes superarla.`
+        : null;
+
+  const onMenu = () =>
+    Alert.alert(name, undefined, [
+      {
+        text: 'Quitar ejercicio',
+        style: 'destructive',
+        onPress: () => removeExercise(exercise.exerciseId),
+      },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+
+  return (
+    <ExerciseCard
+      name={name}
+      subtitle={`${info ? muscleGroupLabels[info.muscleGroup] : ''} · Ejercicio ${index + 1} de ${total}`}
+      onMenu={onMenu}
+    >
+      {ghost ? <GhostBanner text={ghost} beaten={beaten} /> : null}
+      <SetsTable
+        trackingType={trackingType}
+        sets={exercise.sets.map((set, i) => ({
+          clientId: set.clientId,
+          weightKg: set.weightKg,
+          reps: set.reps,
+          durationSec: set.durationSec,
+          completed: set.completedAt !== null,
+          isPR: prs[i] ?? false,
+        }))}
+        previous={history?.lastSets ?? []}
+        onChange={updateSet}
+        onToggle={toggleSet}
+        onLongPress={(clientId, i) =>
+          Alert.alert(`¿Borrar la serie ${i + 1}?`, undefined, [
+            { text: 'Cancelar', style: 'cancel' },
+            { text: 'Borrar', style: 'destructive', onPress: () => removeSet(clientId) },
+          ])
+        }
+      />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => addSet(exercise.exerciseId)}
+        style={styles.addSet}
+      >
+        <Plus color={colors.textSecondary} size={size.iconSm} strokeWidth={2} />
+        <Text variant="bodySm" tone="secondary">
+          Agregar serie
+        </Text>
+      </Pressable>
+    </ExerciseCard>
+  );
+}
+
+const useStyles = makeStyles(({ colors }) => ({
+  root: { flex: 1, backgroundColor: colors.bg },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  center: { textAlign: 'center' },
+  addExercise: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    paddingVertical: space.lg,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.fire,
+  },
+  addText: { color: colors.fire },
+  addSet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs,
+    paddingVertical: space.sm,
+    borderRadius: radius.input,
+    backgroundColor: colors.track,
+  },
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    gap: space.sm,
+    paddingTop: space.md,
+    paddingHorizontal: space.lg,
+    backgroundColor: colors.bg,
+  },
+}));

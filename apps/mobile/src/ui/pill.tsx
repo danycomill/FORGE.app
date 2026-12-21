@@ -40,8 +40,8 @@ export function Pill({ label, icon: Icon, tone = 'neutral' }: PillProps) {
   );
 }
 
-/** "En vivo · {gym}" con punto verde y escudo de verificado (pantalla 02). */
-export function LivePill({ gym, verified = true }: { gym: string; verified?: boolean }) {
+/** "En vivo · {gym}" con punto verde y escudo de verificado (pantalla 02). Sin gym: "En vivo". */
+export function LivePill({ gym, verified = true }: { gym?: string; verified?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
 
@@ -49,7 +49,7 @@ export function LivePill({ gym, verified = true }: { gym: string; verified?: boo
     <View style={[styles.pill, { backgroundColor: colors.liveSurface }]}>
       <View style={styles.dot} />
       <Text variant="bodySm" tone="live" style={styles.label}>
-        En vivo · {gym}
+        {gym ? `En vivo · ${gym}` : 'En vivo'}
       </Text>
       {verified ? <ShieldCheck color={colors.live} size={size.iconSm} strokeWidth={2} /> : null}
     </View>
