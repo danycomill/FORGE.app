@@ -205,6 +205,9 @@ export class WorkoutsService {
         );
       }
 
+      // Las que quedaron sin marcar no se hicieron: no van al historial (docs/05-reglas.md §3).
+      await tx.workoutSet.deleteMany({ where: { sessionId: workoutId, completedAt: null } });
+
       const endedAt = new Date();
       const durationSec = Math.max(
         0,

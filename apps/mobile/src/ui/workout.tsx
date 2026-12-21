@@ -359,14 +359,24 @@ function CheckButton({
   );
 }
 
-function Stepper(props: { label: string; value: string; onMinus: () => void; onPlus: () => void }) {
+/** "KG − 82,5 +": ajuste rápido de un número. Con `stacked` la etiqueta va arriba. */
+export function Stepper(props: {
+  label: string;
+  value: string;
+  onMinus: () => void;
+  onPlus: () => void;
+  stacked?: boolean;
+}) {
   const { colors } = useTheme();
   const styles = useStyles();
-  return (
+  const label = (
+    <Text variant="label" tone="tertiary">
+      {props.label}
+    </Text>
+  );
+  const control = (
     <View style={styles.stepper}>
-      <Text variant="label" tone="tertiary">
-        {props.label}
-      </Text>
+      {props.stacked ? null : label}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Bajar ${props.label.toLowerCase()}`}
@@ -388,6 +398,13 @@ function Stepper(props: { label: string; value: string; onMinus: () => void; onP
       </Pressable>
     </View>
   );
+  if (!props.stacked) return control;
+  return (
+    <View style={styles.stepperStacked}>
+      {label}
+      {control}
+    </View>
+  );
 }
 
 // ─── ExerciseCard ───────────────────────────────────────────────────────────────
@@ -395,12 +412,15 @@ function Stepper(props: { label: string; value: string; onMinus: () => void; onP
 type ExerciseCardProps = {
   name: string;
   subtitle: string;
-  onMenu: () => void;
-  children: ReactNode;
+  /** Sin menú queda en modo lectura (detalle de una rutina). */
+  onMenu?: () => void;
+  /** Acciones propias en lugar del menú (editor de rutinas). */
+  actions?: ReactNode;
+  children?: ReactNode;
 };
 
 /** Ícono en tile, nombre, "Pecho · Ejercicio 2 de 5" y menú; adentro, fantasma y series. */
-export function ExerciseCard({ name, subtitle, onMenu, children }: ExerciseCardProps) {
+export function ExerciseCard({ name, subtitle, onMenu, actions, children }: ExerciseCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -410,21 +430,24 @@ export function ExerciseCard({ name, subtitle, onMenu, children }: ExerciseCardP
           <Dumbbell color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
         </View>
         <View style={styles.flex}>
-          <Text variant="cardTitle" numberOfLines={1}>
+          <Text variant="cardTitle" numberOfLines={2}>
             {name}
           </Text>
           <Text variant="bodySm" tone="secondary">
             {subtitle}
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Opciones de ${name}`}
-          onPress={onMenu}
-          hitSlop={10}
-        >
-          <MoreHorizontal color={colors.textSecondary} size={size.icon} />
-        </Pressable>
+        {actions}
+        {onMenu ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Opciones de ${name}`}
+            onPress={onMenu}
+            hitSlop={10}
+          >
+            <MoreHorizontal color={colors.textSecondary} size={size.icon} />
+          </Pressable>
+        ) : null}
       </View>
       {children}
     </View>
@@ -498,6 +521,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderTopColor: colors.border,
   },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  stepperStacked: { alignItems: 'center', gap: space.xs },
   stepButton: {
     width: 36,
     height: 36,

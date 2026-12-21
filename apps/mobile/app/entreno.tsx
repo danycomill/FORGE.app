@@ -45,7 +45,7 @@ export default function EntrenoScreen() {
     return (
       <Screen withTabBar={false}>
         <Text tone="secondary">No tienes un entreno en curso.</Text>
-        <LightButton label="Volver a Forja" onPress={() => router.replace('/')} />
+        <LightButton label="Volver a Forja" onPress={() => router.dismissTo('/')} />
       </Screen>
     );
   }
@@ -84,7 +84,7 @@ export default function EntrenoScreen() {
               style: 'destructive',
               onPress: () => {
                 discard();
-                router.replace('/');
+                router.dismissTo('/');
               },
             },
           ]),
@@ -104,7 +104,7 @@ export default function EntrenoScreen() {
           <IconButton
             icon={ChevronDown}
             accessibilityLabel="Minimizar el entreno"
-            onPress={() => router.back()}
+            onPress={() => router.dismissTo('/')}
           />
           <LivePill verified={false} />
           <IconButton

@@ -6,6 +6,7 @@ import { Geist_700Bold } from '@expo-google-fonts/geist/700Bold';
 import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
 import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded/900Black';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import {
   DarkTheme,
@@ -19,6 +20,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 
+import { queryClient, useQueryLifecycle } from '@/lib/query';
 import { useRestNotification } from '@/lib/rest-notification';
 import { useSession, useSessionRecovery } from '@/lib/session';
 import { useWorkoutSync } from '@/lib/workout-sync';
@@ -31,9 +33,11 @@ SplashScreen.setOptions({ fade: true, duration: 200 });
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <RootStack />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <RootStack />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -81,6 +85,7 @@ function RootStack() {
 
   useWorkoutSync();
   useSessionRecovery();
+  useQueryLifecycle();
   useRestNotification(ready && isSignedIn && onboarded);
 
   useEffect(() => {
@@ -122,6 +127,9 @@ function RootStack() {
             }}
           />
           <Stack.Screen name="resumen" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="rutinas/index" />
+          <Stack.Screen name="rutinas/[id]" />
+          <Stack.Screen name="rutinas/editar" />
           <Stack.Screen
             name="nuevo"
             options={{

@@ -45,7 +45,7 @@ export default function ResumenScreen() {
             </Text>
           ) : null}
         </View>
-        <LightButton label="Volver a Forja" onPress={() => router.replace('/')} />
+        <LightButton label="Volver a Forja" onPress={() => router.dismissTo('/')} />
       </Screen>
     );
   }
@@ -96,7 +96,7 @@ export default function ResumenScreen() {
         label="Listo"
         onPress={() => {
           useWorkout.setState({ lastResult: null });
-          router.replace('/');
+          router.dismissTo('/');
         }}
       />
     </Screen>

@@ -21,6 +21,11 @@ export default function PerfilScreen() {
       </Pressable>
       <Text variant="title">{user?.displayName ?? 'Perfil'}</Text>
       <Text tone="secondary">Tu calendario, tus récords y tu progreso llegan en T-16.</Text>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/rutinas')}>
+        <Text variant="cardTitle" tone="fire">
+          Mis rutinas
+        </Text>
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => router.push('/ajustes')}>
         <Text variant="cardTitle" tone="fire">
           Ajustes

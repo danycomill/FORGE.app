@@ -1,10 +1,11 @@
 import { muscleGroups, type Exercise, type MuscleGroup } from '@forge/shared';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { equipmentLabels, muscleGroupLabels } from '@/lib/labels';
+import { useRoutineDraft } from '@/lib/routines';
 import { loadCatalog, useWorkout } from '@/lib/workout';
 import { Chip } from '@/ui/pill';
 import { Text } from '@/ui/text';
@@ -20,14 +21,23 @@ const normalize = (text: string) =>
     .toLowerCase()
     .trim();
 
-/** Selector de ejercicios (T-11): hoja con búsqueda y filtro por grupo muscular. */
+/**
+ * Selector de ejercicios (T-11): hoja con búsqueda y filtro por grupo muscular. Suma al entreno en
+ * curso o, con `?para=rutina`, a la rutina que se está editando (T-13).
+ */
 export default function EjerciciosScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const catalog = useWorkout((s) => s.catalog);
   // El selector devuelve algo estable; derivar acá evita un array nuevo en cada render.
-  const current = useWorkout((s) => s.active?.exercises);
-  const inWorkout = useMemo(() => current?.map((e) => e.exerciseId) ?? [], [current]);
+  const { para } = useLocalSearchParams<{ para?: string }>();
+  const forRoutine = para === 'rutina';
+  const inWorkout = useWorkout((s) => s.active?.exercises);
+  const inRoutine = useRoutineDraft((s) => s.items);
+  const added = useMemo(
+    () => new Set((forRoutine ? inRoutine : (inWorkout ?? [])).map((e) => e.exerciseId)),
+    [forRoutine, inRoutine, inWorkout],
+  );
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<MuscleGroup | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +60,8 @@ export default function EjerciciosScreen() {
   }, [catalog, query, group]);
 
   const pick = (exercise: Exercise) => {
-    useWorkout.getState().addExercise(exercise);
+    if (forRoutine) useRoutineDraft.getState().addExercise(exercise);
+    else useWorkout.getState().addExercise(exercise);
     router.back();
   };
 
@@ -101,17 +112,17 @@ export default function EjerciciosScreen() {
           )
         }
         renderItem={({ item }) => {
-          const added = inWorkout.includes(item.id);
+          const isAdded = added.has(item.id);
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: added }}
-              disabled={added}
+              accessibilityState={{ disabled: isAdded }}
+              disabled={isAdded}
               onPress={() => pick(item)}
               style={({ pressed }) => [
                 styles.row,
                 pressed && styles.pressed,
-                added && styles.added,
+                isAdded && styles.added,
               ]}
             >
               <View style={styles.flex}>
@@ -120,7 +131,7 @@ export default function EjerciciosScreen() {
                   {muscleGroupLabels[item.muscleGroup]} · {equipmentLabels[item.equipment]}
                 </Text>
               </View>
-              {added ? <Check color={colors.fire} size={size.icon} /> : null}
+              {isAdded ? <Check color={colors.fire} size={size.icon} /> : null}
             </Pressable>
           );
         }}

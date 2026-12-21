@@ -26,6 +26,7 @@
 - Por ejercicio de peso corporal: **reps máximas** en una serie; con cámara, `camera_reps` (verificado).
 - Una serie es PR si supera cualquiera de las marcas anteriores del ejercicio. El récord es **verificado** si la sesión tenía check-in o si vino de la cámara.
 - Solo cuentan las series marcadas con ✓, en el orden del entreno. **Igualar** una marca no es PR. La **primera** marca de cada ejercicio sí es PR, porque no hay una anterior que superar. Los ejercicios por tiempo no tienen récords en el MVP.
+- Al terminar un entreno, las series sin marcar se descartan: empezar una rutina y hacer solo una parte no deja ejercicios que no hiciste.
 - **Volumen** de un entreno = suma de kg × reps de sus series marcadas. Las de peso corporal sin peso extra suman 0.
 - El **total** existe cuando hay marca en los tres básicos. El percentil compara solo marcas verificadas de atletas con total en la misma ciudad.
 - El muro de récords muestra el peso máximo de sentadilla, banca y peso muerto, su total y el percentil del atleta en su ciudad ("Top 8 %").

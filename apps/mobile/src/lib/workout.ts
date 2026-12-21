@@ -10,8 +10,11 @@ import {
   type Exercise,
   type ExerciseHistory,
   type FinishWorkoutResponse,
+  type PastSet,
   type RecordMarks,
+  type Routine,
   type SetValues,
+  type StartWorkoutRequest,
 } from '@forge/shared';
 import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
@@ -47,6 +50,8 @@ export type ActiveWorkout = {
   userId: string | null;
   /** Id de la API. `null` hasta que el servidor confirma el inicio (puede empezar sin señal). */
   serverId: string | null;
+  /** Rutina de la que salió, si no empezó vacío. */
+  routineId?: string | null;
   title: string;
   startedAt: string;
   exercises: LiveExercise[];
@@ -76,7 +81,8 @@ type WorkoutState = {
   lastResult: FinishWorkoutResponse | null;
   sync: { status: SyncStatus; error: string | null };
 
-  start: (userId: string | null) => void;
+  /** Empieza vacío, o precargado con las series de una rutina. */
+  start: (userId: string | null, routine?: Routine) => void;
   addExercise: (exercise: Exercise) => void;
   removeExercise: (exerciseId: string) => void;
   addSet: (exerciseId: string) => void;
@@ -121,6 +127,37 @@ function setIdsFrom(exercises: readonly LiveExercise[], exerciseIndex: number, s
   );
 }
 
+/** Lo que se hizo la última vez en esa serie; si ahora hay más series, lo de la última. */
+const pastSet = (history: ExerciseHistory | undefined, index: number): PastSet | undefined =>
+  history?.lastSets[index] ?? history?.lastSets.at(-1);
+
+/**
+ * Las series de una rutina, listas para entrenar (T-13): las reps objetivo y, si pesa, el peso de la
+ * última vez. Si repite un ejercicio, sus series van juntas: en el entreno cada uno aparece una vez.
+ */
+function exercisesFrom(routine: Routine, history: Record<string, ExerciseHistory>): LiveExercise[] {
+  const tracking = new Map(routine.exercises.map((e) => [e.id, e.trackingType]));
+  const sets = new Map<string, LiveSet[]>();
+  for (const item of [...routine.items].sort((a, b) => a.order - b.order)) {
+    const type = tracking.get(item.exerciseId);
+    const list = sets.get(item.exerciseId) ?? [];
+    for (let i = 0; i < item.targetSets && list.length < MAX_SETS; i += 1) {
+      const past = pastSet(history[item.exerciseId], list.length);
+      list.push({
+        clientId: uuid(),
+        weightKg: type === 'weight_reps' ? (past?.weightKg ?? null) : null,
+        reps: type === 'time' ? null : item.targetReps,
+        durationSec: type === 'time' ? item.targetReps : null,
+        completedAt: null,
+      });
+    }
+    sets.set(item.exerciseId, list);
+  }
+  return [...sets]
+    .slice(0, MAX_EXERCISES)
+    .map(([exerciseId, exerciseSets]) => ({ exerciseId, sets: exerciseSets }));
+}
+
 export const useWorkout = create<WorkoutState>()(
   persist(
     (set, get) => {
@@ -145,20 +182,25 @@ export const useWorkout = create<WorkoutState>()(
         lastResult: null,
         sync: { status: 'idle', error: null },
 
-        start: (userId) => {
+        start: (userId, routine) => {
           if (get().active) return;
+          const exercises = routine ? exercisesFrom(routine, get().history) : [];
+          const fromRoutine = Object.fromEntries(routine?.exercises.map((e) => [e.id, e]) ?? []);
           set({
             active: {
               userId,
               serverId: null,
-              title: 'Entreno',
+              routineId: routine?.id ?? null,
+              title: routine?.title ?? 'Entreno',
               startedAt: new Date().toISOString(),
-              exercises: [],
+              exercises,
               rest: null,
             },
-            outbox: emptyOutbox,
+            outbox: markDirty(emptyOutbox, setIdsFrom(exercises, 0)),
+            catalog: { ...get().catalog, ...fromRoutine },
             lastResult: null,
           });
+          for (const { exerciseId } of exercises) void loadHistory(exerciseId);
           requestSync(0);
         },
 
@@ -173,7 +215,7 @@ export const useWorkout = create<WorkoutState>()(
               return { active, outbox };
             }
             // La primera serie arranca con lo que hizo la última vez: es lo más probable.
-            const last = get().history[exercise.id]?.lastSets[0];
+            const last = pastSet(get().history[exercise.id], 0);
             const first: LiveSet = {
               clientId: uuid(),
               weightKg: last?.weightKg ?? null,
@@ -248,14 +290,25 @@ export const useWorkout = create<WorkoutState>()(
         toggleSet: (clientId) =>
           change((active, outbox) => {
             let completed = false;
-            const exercises = active.exercises.map((exercise) => ({
-              ...exercise,
-              sets: exercise.sets.map((s) => {
-                if (s.clientId !== clientId) return s;
-                completed = s.completedAt === null;
-                return { ...s, completedAt: completed ? new Date().toISOString() : null };
-              }),
-            }));
+            const changed = [clientId];
+            const exercises = active.exercises.map((exercise) => {
+              const done = exercise.sets.findIndex((s) => s.clientId === clientId);
+              const doneSet = exercise.sets[done];
+              if (!doneSet) return exercise;
+              completed = doneSet.completedAt === null;
+              const sets = exercise.sets.map((s, i) => {
+                if (i === done) {
+                  return { ...s, completedAt: completed ? new Date().toISOString() : null };
+                }
+                // Rutina sin historial: el peso de esta serie pasa a las siguientes, que están vacías.
+                const inherits =
+                  completed && i > done && s.completedAt === null && s.weightKg === null;
+                if (!inherits || doneSet.weightKg === null) return s;
+                changed.push(s.clientId);
+                return { ...s, weightKg: doneSet.weightKg };
+              });
+              return { ...exercise, sets };
+            });
             // Marcar una serie arranca el descanso; desmarcarla no lo toca.
             const rest = completed
               ? {
@@ -265,7 +318,7 @@ export const useWorkout = create<WorkoutState>()(
               : active.rest;
             return {
               active: { ...active, exercises, rest },
-              outbox: markDirty(outbox, [clientId]),
+              outbox: markDirty(outbox, changed),
             };
           }),
 
@@ -439,13 +492,51 @@ export async function loadCatalog(): Promise<void> {
 /** Historial de un ejercicio. Sin señal queda para el próximo intento de sincronización. */
 async function loadHistory(exerciseId: string): Promise<void> {
   try {
-    const history = await api(`/exercises/${exerciseId}/history`, {
+    const loaded = await api(`/exercises/${exerciseId}/history`, {
       schema: exerciseHistorySchema,
     });
-    useWorkout.setState((state) => ({ history: { ...state.history, [exerciseId]: history } }));
+    useWorkout.setState((state) => ({
+      history: { ...state.history, [exerciseId]: loaded },
+      // Solo la primera vez: si ya había historial, las series arrancaron con esos valores.
+      ...(state.history[exerciseId] ? {} : fillFromHistory(state, loaded)),
+    }));
+    requestSync();
   } catch {
     // Se reintenta en la sincronización.
   }
+}
+
+/** Completa lo que quedó vacío en las series sin marcar con lo que se hizo la última vez. */
+function fillFromHistory(
+  { active, outbox, catalog }: WorkoutState,
+  loaded: ExerciseHistory,
+): Pick<WorkoutState, 'active' | 'outbox'> {
+  if (!active || outbox.finish || outbox.discard) return { active, outbox };
+  const weighted = catalog[loaded.exerciseId]?.trackingType === 'weight_reps';
+  const filled: string[] = [];
+  const exercises = active.exercises.map((exercise) => {
+    if (exercise.exerciseId !== loaded.exerciseId) return exercise;
+    const sets = exercise.sets.map((set, index) => {
+      const past = pastSet(loaded, index);
+      if (set.completedAt || !past) return set;
+      const next: LiveSet = {
+        ...set,
+        weightKg: set.weightKg ?? (weighted ? past.weightKg : null),
+        reps: set.reps ?? past.reps,
+        durationSec: set.durationSec ?? past.durationSec,
+      };
+      const changed =
+        next.weightKg !== set.weightKg ||
+        next.reps !== set.reps ||
+        next.durationSec !== set.durationSec;
+      if (!changed) return set;
+      filled.push(set.clientId);
+      return next;
+    });
+    return { ...exercise, sets };
+  });
+  if (filled.length === 0) return { active, outbox };
+  return { active: { ...active, exercises }, outbox: markDirty(outbox, filled) };
 }
 
 // ─── Sincronización ─────────────────────────────────────────────────────────────
@@ -515,7 +606,7 @@ async function syncOnce(): Promise<void> {
     return;
   }
 
-  const serverId = active.serverId ?? (await createOnServer());
+  const serverId = active.serverId ?? (await createOnServer(active));
 
   // Historiales que no llegaron por falta de señal.
   for (const exercise of active.exercises) {
@@ -577,15 +668,22 @@ async function syncOnce(): Promise<void> {
 }
 
 /** Crea el entreno en la API. Si ya había uno activo, es este mismo de un intento anterior. */
-async function createOnServer(): Promise<string> {
+async function createOnServer({ routineId, title: ownTitle }: ActiveWorkout): Promise<string> {
+  const create = (body: StartWorkoutRequest) =>
+    api('/workouts', { method: 'POST', body, schema: workoutSchema });
   let workout;
   try {
-    workout = await api('/workouts', { method: 'POST', body: {}, schema: workoutSchema });
+    workout = await create(routineId ? { routineId, title: ownTitle } : {});
   } catch (error) {
-    if (!(error instanceof ApiRequestError) || error.code !== workoutErrorCodes.alreadyActive) {
+    if (!(error instanceof ApiRequestError)) throw error;
+    if (error.code === workoutErrorCodes.alreadyActive) {
+      workout = await api('/workouts/active', { schema: workoutSchema });
+    } else if (routineId && error.status === 404) {
+      // Borraron la rutina antes de que esto subiera: el entreno sigue, con su nombre.
+      workout = await create({ title: ownTitle });
+    } else {
       throw error;
     }
-    workout = await api('/workouts/active', { schema: workoutSchema });
   }
   const { id, title } = workout;
   // El título lo pone la API según la hora del usuario ("Entreno de la tarde").

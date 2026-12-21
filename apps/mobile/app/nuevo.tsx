@@ -3,7 +3,7 @@ import { Dumbbell, ListChecks, Swords, type LucideIcon } from 'lucide-react-nati
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useSession } from '@/lib/session';
+import { startWorkout } from '@/lib/start-workout';
 import { useWorkout } from '@/lib/workout';
 import { Text } from '@/ui/text';
 import { radius, size, space } from '@/ui/theme';
@@ -17,13 +17,6 @@ type Action = {
   onPress?: () => void;
 };
 
-/** Empieza un entreno vacío, o vuelve al que está en curso (hay uno por usuario). */
-function startWorkout() {
-  const user = useSession.getState().user;
-  useWorkout.getState().start(user?.id ?? null);
-  router.replace('/entreno');
-}
-
 /** Lo que abre el "+" del tab bar. */
 export default function NuevoScreen() {
   const { colors } = useTheme();
@@ -36,9 +29,14 @@ export default function NuevoScreen() {
       icon: Dumbbell,
       title: hasActive ? 'Volver al entreno' : 'Empezar entreno',
       detail: hasActive ? 'Tienes uno en curso' : 'Vacío, agregas los ejercicios sobre la marcha',
-      onPress: startWorkout,
+      onPress: () => startWorkout(undefined, { replace: true }),
     },
-    { icon: ListChecks, title: 'Empezar rutina', detail: 'Llega en T-13' },
+    {
+      icon: ListChecks,
+      title: 'Empezar rutina',
+      detail: 'Elige una de las tuyas o crea una nueva',
+      onPress: () => router.replace('/rutinas'),
+    },
     { icon: Swords, title: 'Retar a alguien', detail: 'Llega en T-22' },
   ];
 

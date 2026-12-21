@@ -12,6 +12,7 @@ export const routineExerciseSchema = z.object({
   exerciseId: idSchema,
   order: z.number().int().min(0),
   targetSets: z.number().int(),
+  /** Repeticiones por serie; en los ejercicios por tiempo, segundos. */
   targetReps: z.number().int(),
   notes: z.string().nullable(),
 });
@@ -42,9 +43,16 @@ const routineItemInputSchema = z.object({
  * editar se reemplaza la lista entera.
  */
 export const saveRoutineRequestSchema = z.object({
-  title: z.string().trim().min(1).max(80),
-  description: z.string().trim().max(500).optional(),
-  items: z.array(routineItemInputSchema).min(1).max(30),
+  title: z
+    .string()
+    .trim()
+    .min(1, 'Ponle un nombre a la rutina.')
+    .max(80, 'Usa como máximo 80 caracteres.'),
+  description: z.string().trim().max(500, 'Usa como máximo 500 caracteres.').optional(),
+  items: z
+    .array(routineItemInputSchema)
+    .min(1, 'Agrega al menos un ejercicio.')
+    .max(30, 'Una rutina tiene hasta 30 ejercicios.'),
 });
 
 /** `GET /routines` (mías) y `GET /users/:id/routines` (solo públicas si es otro usuario). */

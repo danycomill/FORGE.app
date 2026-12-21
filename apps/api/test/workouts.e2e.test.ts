@@ -339,11 +339,13 @@ describe('Entrenos', () => {
         true, // la primera marca de un ejercicio es PR
         false, // igualarla no
         true,
-        false, // sin marcar
         true,
         true,
         false, // por tiempo: sin récords
       ]);
+      // La serie de 100 kg sin marcar no queda en el entreno terminado.
+      expect(workout.sets).toHaveLength(6);
+      expect(await prisma.workoutSet.count({ where: { sessionId: id } })).toBe(6);
       expect(newRecords).toEqual([
         { exerciseId: ids.bench, type: 'max_weight', value: 62.5, previousValue: null },
         { exerciseId: ids.bench, type: 'est_1rm', value: 80, previousValue: null },

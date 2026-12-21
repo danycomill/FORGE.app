@@ -13,6 +13,7 @@
     "@expo-google-fonts/unbounded": "^0.4.1",
     "@forge/shared": "workspace:*",
     "@hookform/resolvers": "^7.0.20",
+    "@tanstack/react-query": "^5.108.9",
     "expo": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",

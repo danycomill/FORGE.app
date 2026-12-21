@@ -61,7 +61,7 @@
 **Objetivo:** Registrar un entreno con una mano, más rápido que anotarlo en el celular.
 
 **Incluye:**
-- Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina. (Desde una rutina llega con la app de rutinas, T-13.)
+- Iniciar desde "+" o desde "Empezar entreno", vacío o desde una rutina.
 - Selector de ejercicios en bottom sheet con búsqueda y filtros.
 - `ExerciseCard` con `SetsTable` (anterior, kg, reps, ✓), agregar y borrar series, steppers rápidos.
 - Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano). Si la pantalla del entreno está abierta, vibra; si no, llega la notificación con la serie que sigue, y al tocarla vuelve al entreno.
@@ -104,9 +104,10 @@
 **Incluye:**
 - "Mis rutinas" (desde el "+" y desde el perfil), editor (agregar y ordenar ejercicios, series × reps) y detalle con autor y contador de copias.
 - Botones "Empezar rutina" (abre T-11 precargado), "Publicar" y "Guardar en mis rutinas".
+- El entreno arranca con las series y reps de la rutina y el peso de la última vez. En los ejercicios por tiempo el objetivo son segundos.
 
 **Criterios de aceptación:**
-- [ ] Crear una rutina, publicarla, y que otro usuario la guarde y la empiece.
+- [x] Crear una rutina, publicarla, y que otro usuario la guarde y la empiece. (Probado en el emulador con dos cuentas. Hasta que lleguen el feed, T-19, y el perfil, T-16, una rutina ajena se abre con su link: `forge://rutinas/<id>`.)
 
 **Notas para Claude:** reutilizar `ExerciseCard` en modo lectura.
 
