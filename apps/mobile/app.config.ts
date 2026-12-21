@@ -79,6 +79,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         backgroundColor: BG,
       },
       predictiveBackGestureEnabled: false,
+      // Aviso del fin del descanso (T-11): sin alarmas exactas Android lo puede atrasar un minuto.
+      // Desde Android 14 no viene dado: la app lo pide la primera vez que hace falta.
+      permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
     },
     plugins: [
       'expo-router',
@@ -90,6 +93,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: BG,
         },
       ],
+      // Ícono chico en blanco y color `fire` de src/ui/theme.ts.
+      ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#FF4D1A' }],
     ],
     experiments: {
       typedRoutes: true,
