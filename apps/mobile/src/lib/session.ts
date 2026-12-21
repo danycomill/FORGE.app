@@ -7,6 +7,8 @@ import {
   type RegisterRequest,
   type UpdateMeRequest,
 } from '@forge/shared';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
 
@@ -29,6 +31,8 @@ type SessionState = {
   register: (input: RegisterRequest) => Promise<void>;
   login: (input: LoginRequest) => Promise<void>;
   updateMe: (input: UpdateMeRequest) => Promise<void>;
+  /** Si la app arrancó sin señal, la sesión no tiene la cuenta: esto la trae cuando hay red. */
+  reloadUser: () => Promise<void>;
   completeOnboarding: () => void;
   logout: () => Promise<void>;
 };
@@ -99,6 +103,19 @@ export const useSession = create<SessionState>()((set, get) => {
       set({ user });
     },
 
+    reloadUser: async () => {
+      if (get().status !== 'signedIn' || get().user) return;
+      try {
+        const user = await api('/me', { schema: meSchema });
+        set({
+          user,
+          onboarded: sessionStorage.getBoolean(onboardedKey(user.id)) ?? get().onboarded,
+        });
+      } catch {
+        // Sigue sin señal: se vuelve a intentar.
+      }
+    },
+
     completeOnboarding: () => {
       const user = get().user;
       if (user) sessionStorage.set(onboardedKey(user.id), true);
@@ -120,3 +137,25 @@ export const useSession = create<SessionState>()((set, get) => {
     },
   };
 });
+
+/**
+ * Si la sesión arrancó sin señal (sin la cuenta), la trae al volver a primer plano y cada 15
+ * segundos hasta lograrlo. Sin esto, la app seguía sin usuario aunque volviera la conexión.
+ */
+export function useSessionRecovery(): void {
+  const missingUser = useSession((s) => s.status === 'signedIn' && s.user === null);
+
+  useEffect(() => {
+    if (!missingUser) return;
+    const reload = () => void useSession.getState().reloadUser();
+    reload();
+    const timer = setInterval(reload, 15_000);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') reload();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [missingUser]);
+}
