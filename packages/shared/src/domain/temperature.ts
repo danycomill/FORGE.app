@@ -29,6 +29,14 @@ export type Temperature = {
   daysToNextLevel: number | null;
 };
 
+/** Cuánto del nivel lleva, de 0 a 1: lo que llena el anillo de Forja. */
+export function levelProgress(temperature: number, level: MetalLevel): number {
+  const nextLevel = metalLevels[metalLevels.indexOf(level) + 1];
+  const start = metalLevelStart[level];
+  const width = nextLevel ? metalLevelStart[nextLevel] - start : obsidianWidth;
+  return Math.min(1, Math.max(0, (temperature - start) / width));
+}
+
 export function computeTemperature(input: TemperatureInput): Temperature {
   const weekDegrees = input.volumeKg / 100 + 20 * input.verifiedSessions;
   const temperature = Math.round(10 * input.streakDays + weekDegrees);
@@ -37,9 +45,7 @@ export function computeTemperature(input: TemperatureInput): Temperature {
   const level = metalLevels[index] ?? 'iron';
   const nextLevel = metalLevels[index + 1] ?? null;
 
-  const start = metalLevelStart[level];
-  const width = nextLevel ? metalLevelStart[nextLevel] - start : obsidianWidth;
-  const progress = (temperature - start) / width;
+  const progress = levelProgress(temperature, level);
   const heat: HeatState = progress < 1 / 3 ? 'cold' : progress < 2 / 3 ? 'hot' : 'molten';
 
   // Promedio diario: los grados que sumaron los últimos 7 días, racha incluida, repartidos en 7.

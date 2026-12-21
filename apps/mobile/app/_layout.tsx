@@ -111,6 +111,7 @@ function RootStack() {
         <Stack.Protected guard={isSignedIn && onboarded} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="perfil" />
+          <Stack.Screen name="notificaciones" />
           <Stack.Screen name="ajustes" />
           <Stack.Screen
             name="entreno"

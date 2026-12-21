@@ -1,23 +1,49 @@
+import { formatDay, formatNumber, levelProgress, type Forge } from '@forge/shared';
 import { router } from 'expo-router';
-import { Dumbbell } from 'lucide-react-native';
-import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Bell, CloudUpload, Dumbbell, Flame, MapPin, WifiOff, Zap } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
-import { formatClock } from '@/lib/labels';
+import { useNow, useSecondsSince } from '@/lib/clock';
+import {
+  friendsDetail,
+  lastSetLabel,
+  startedLabel,
+  temperatureLabel,
+  toDayCell,
+  useForge,
+  useFriendsTraining,
+} from '@/lib/forge';
+import { formatClock, metalLabels } from '@/lib/labels';
+import { errorMessage } from '@/lib/query';
+import { useSession } from '@/lib/session';
+import { startWorkout } from '@/lib/start-workout';
+import { useUserProfile } from '@/lib/users';
 import { useWorkout } from '@/lib/workout';
 import { Avatar } from '@/ui/avatar';
+import { IconButton, LightButton } from '@/ui/buttons';
+import { BottomSheet, EmptyState, Skeleton } from '@/ui/feedback';
+import { FriendRow, FriendsCard } from '@/ui/friends';
+import { WeekStrip } from '@/ui/heatmaps';
+import { Pill } from '@/ui/pill';
+import { PrimaryButton } from '@/ui/primary-button';
+import { RingGauge } from '@/ui/ring-gauge';
 import { Screen } from '@/ui/screen';
+import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { useSecondsSince } from '@/ui/workout';
 
 /** Si la app se cerró con un entreno a medias, al abrirla se vuelve a él una sola vez (T-11). */
 let resumedOnLaunch = false;
 
-/** Forja (Home). Provisoria: la pantalla del Figma 01 llega en T-15. */
+/** Forja (Home, pantalla 01): la racha como calor, la semana y el botón para entrenar (T-15). */
 export default function ForjaScreen() {
+  const styles = useStyles();
   const active = useWorkout((s) => (s.outbox.finish || s.outbox.discard ? null : s.active));
+  const user = useSession((s) => s.user);
+  const forge = useForge();
+  const now = useNow(60_000);
 
   useEffect(() => {
     // navigate y no push: si la abrió el aviso del descanso, los dos piden la misma pantalla.
@@ -28,37 +54,202 @@ export default function ForjaScreen() {
   }, []);
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <Text variant="title">FORGE</Text>
-        <Avatar
-          name="Tú"
-          ring
-          accessibilityLabel="Abrir tu perfil"
-          onPress={() => router.push('/perfil')}
-        />
-      </View>
+    <Screen scroll style={styles.screen}>
+      <ScreenHeader
+        eyebrow={formatDay(new Date(now))}
+        title="FORGE"
+        titleVariant="logo"
+        right={
+          <>
+            <IconButton
+              icon={Bell}
+              accessibilityLabel="Notificaciones"
+              onPress={() => router.push('/notificaciones')}
+            />
+            <Avatar
+              name={user?.displayName ?? 'Tú'}
+              uri={user?.avatarUrl}
+              ring={(forge.data?.streakDays ?? 0) > 0}
+              accessibilityLabel="Abrir tu perfil"
+              onPress={() => router.push('/perfil')}
+            />
+          </>
+        }
+      />
+
       {active ? <ActiveWorkoutCard startedAt={active.startedAt} title={active.title} /> : null}
-      <Text tone="secondary">Tu racha, tu semana y el botón para entrenar llegan en T-15.</Text>
+      <SavingWorkout />
+
+      {forge.data ? (
+        <Streak forge={forge.data} />
+      ) : forge.error ? (
+        <View>
+          <EmptyState
+            icon={WifiOff}
+            title="No pudimos cargar tu racha"
+            message={errorMessage(forge.error)}
+          />
+          <LightButton
+            label={forge.isFetching ? 'Cargando…' : 'Reintentar'}
+            disabled={forge.isFetching}
+            onPress={() => void forge.refetch()}
+          />
+        </View>
+      ) : (
+        <StreakSkeleton />
+      )}
+
+      <View style={styles.start}>
+        {/* Con un entreno en curso, el botón es la card de arriba. */}
+        {active ? null : (
+          <PrimaryButton
+            label="Empezar entreno"
+            icon={Zap}
+            iconFill
+            onPress={() => startWorkout()}
+          />
+        )}
+        <GymLine userId={user?.id} />
+      </View>
+
+      <FriendsTraining now={now} />
     </Screen>
+  );
+}
+
+/** Anillo con la racha y el avance al nivel siguiente, temperatura y semana. */
+function Streak({ forge }: { forge: Forge }) {
+  const styles = useStyles();
+  const { streakDays, nextLevel } = forge;
+
+  return (
+    <>
+      <View style={styles.ring}>
+        <RingGauge
+          progress={levelProgress(forge.temperature, forge.level)}
+          eyebrow="Racha"
+          value={formatNumber(streakDays)}
+          caption={streakDays === 1 ? 'día seguido' : 'días seguidos'}
+          fromLabel={metalLabels[forge.level]}
+          toLabel={nextLevel ? metalLabels[nextLevel] : undefined}
+        />
+        <View style={styles.centered}>
+          <Pill
+            icon={Flame}
+            tone="info"
+            // Quien nunca tuvo racha no necesita su temperatura: necesita saber cómo se enciende.
+            label={
+              forge.longestStreak === 0
+                ? 'Entrena 10 minutos y enciende tu racha'
+                : temperatureLabel(forge)
+            }
+          />
+        </View>
+      </View>
+      <WeekStrip
+        days={forge.week.map(toDayCell)}
+        todayIndex={forge.week.findIndex((day) => day.isToday)}
+        goal={{ done: forge.trainedThisWeek, target: forge.weeklyGoal }}
+        shields={forge.shields}
+      />
+    </>
+  );
+}
+
+/** Lo mismo que `Streak`, con el mismo alto, mientras llegan los datos. */
+function StreakSkeleton() {
+  const styles = useStyles();
+  return (
+    <>
+      <View style={styles.ring}>
+        <RingGauge loading eyebrow="Racha" caption="días seguidos" />
+        <View style={styles.centered}>
+          <Skeleton width="70%" height={32} round />
+        </View>
+      </View>
+      <Skeleton height={136} />
+    </>
+  );
+}
+
+/** Tu gym. "Estás en … · check-in automático" llega con el check-in por ubicación (T-10). */
+function GymLine({ userId }: { userId: string | undefined }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const gym = useUserProfile(userId).data?.gym;
+  if (!gym) return null;
+  return (
+    <View style={styles.gym}>
+      <MapPin color={colors.textSecondary} size={size.iconSm} strokeWidth={2} />
+      <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
+        Tu gym: {gym.name}
+      </Text>
+    </View>
+  );
+}
+
+/** Terminó un entreno y todavía no subió: hasta que suba, la racha no lo cuenta. */
+function SavingWorkout() {
+  const styles = useStyles();
+  const pending = useWorkout((s) => s.outbox.finish !== null);
+  if (!pending) return null;
+  return (
+    <View style={styles.centered}>
+      <Pill icon={CloudUpload} tone="info" label="Tu entreno está guardado y se sube solo" />
+    </View>
+  );
+}
+
+/** "N amigos entrenando ahora" y la lista que abre. Si no entrena nadie, no aparece. */
+function FriendsTraining({ now }: { now: number }) {
+  const styles = useStyles();
+  const { height } = useWindowDimensions();
+  const [open, setOpen] = useState(false);
+  const friends = useFriendsTraining().data?.items ?? [];
+  if (friends.length === 0) return null;
+
+  const people = friends.map(({ user }) => ({ name: user.displayName, uri: user.avatarUrl }));
+  const title = `${friends.length} ${friends.length === 1 ? 'amigo' : 'amigos'} entrenando ahora`;
+  return (
+    <>
+      <FriendsCard
+        people={people}
+        title={title}
+        detail={friendsDetail(friends)}
+        onPress={() => setOpen(true)}
+      />
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Entrenando ahora">
+        <ScrollView style={{ maxHeight: height * 0.6 }} contentContainerStyle={styles.list}>
+          {friends.map(({ workoutId, user, startedAt, gymName, lastSet }) => (
+            <FriendRow
+              key={workoutId}
+              name={user.displayName}
+              uri={user.avatarUrl}
+              detail={[startedLabel(startedAt, now), gymName].filter(Boolean).join(' · ')}
+              lastSet={lastSet && lastSetLabel(lastSet)}
+            />
+          ))}
+        </ScrollView>
+      </BottomSheet>
+    </>
   );
 }
 
 function ActiveWorkoutCard({ startedAt, title }: { startedAt: string; title: string }) {
   const { colors } = useTheme();
-  const card = useCardStyles();
+  const styles = useStyles();
   const seconds = useSecondsSince(startedAt);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Volver al entreno en curso"
       onPress={() => router.push('/entreno')}
-      style={({ pressed }) => [card.card, pressed && card.pressed]}
+      style={({ pressed }) => [styles.active, pressed && styles.pressed]}
     >
-      <View style={card.icon}>
+      <View style={styles.activeIcon}>
         <Dumbbell color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
       </View>
-      <View style={card.flex}>
+      <View style={styles.activeText}>
         <Text variant="label" tone="live">
           Entreno en curso · {formatClock(seconds)}
         </Text>
@@ -71,16 +262,15 @@ function ActiveWorkoutCard({ startedAt, title }: { startedAt: string; title: str
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-});
-
-const useCardStyles = makeStyles(({ colors }) => ({
-  card: {
+const useStyles = makeStyles(({ colors }) => ({
+  screen: { gap: space.lg },
+  ring: { marginTop: space.sm, gap: space.sm },
+  centered: { flexDirection: 'row', justifyContent: 'center' },
+  start: { gap: space.sm },
+  gym: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs + 2 },
+  shrink: { flexShrink: 1 },
+  list: { gap: space.xs },
+  active: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
@@ -91,13 +281,13 @@ const useCardStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.hotSurface,
   },
   pressed: { opacity: 0.8 },
-  icon: {
-    width: 44,
-    height: 44,
+  activeIcon: {
+    width: size.iconButton,
+    height: size.iconButton,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.input,
     backgroundColor: colors.hotSurfaceStrong,
   },
-  flex: { flex: 1, gap: space.xs },
+  activeText: { flex: 1, gap: space.xs },
 }));

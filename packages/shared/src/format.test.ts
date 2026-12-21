@@ -1,4 +1,4 @@
-import { formatKg, formatNumber, initials } from './format';
+import { formatDay, formatKg, formatNumber, initials } from './format';
 
 describe('formatNumber', () => {
   it('separa miles con punto', () => {
@@ -39,5 +39,12 @@ describe('initials', () => {
     expect(initials('daniel contreras millan')).toBe('DC');
     expect(initials('ana.fit')).toBe('A');
     expect(initials('  ')).toBe('');
+  });
+});
+
+describe('formatDay', () => {
+  it('escribe el día como en la cabecera de Forja', () => {
+    expect(formatDay(new Date(2026, 10, 27, 23, 59))).toBe('viernes 27 nov');
+    expect(formatDay(new Date(2027, 0, 3))).toBe('domingo 3 ene');
   });
 });

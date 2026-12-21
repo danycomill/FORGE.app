@@ -3,6 +3,7 @@ import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/js-tabs';
 import { Plus, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
+import { Text } from './text';
 import { radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
@@ -27,8 +28,7 @@ export function tabIcon(Icon: LucideIcon): TabsScreenOptions['tabBarIcon'] {
 
 /**
  * Tab bar flotante de FORGE: pastilla `surfaceRaised` con las tabs a los costados y el "+" con
- * degradé en el centro, elevado sobre la barra. Las rutas con `href: null` (Perfil) no se
- * muestran.
+ * degradé en el centro. Las rutas con `href: null` (Perfil) no se muestran.
  */
 export function TabBar({
   state,
@@ -73,6 +73,14 @@ export function TabBar({
           color: focused ? colors.fire : colors.textSecondary,
           size: size.icon,
         })}
+        <Text
+          variant="tab"
+          tone={focused ? 'primary' : 'secondary'}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.2}
+        >
+          {label}
+        </Text>
       </Pressable>
     );
   });
@@ -123,15 +131,13 @@ const useStyles = makeStyles(({ colors }) => ({
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space.xs,
   },
   plus: {
     width: size.tabBarPlus,
     height: size.tabBarPlus,
-    marginTop: -space.lg,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    borderWidth: 4,
-    borderColor: colors.bg,
   },
 }));

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Card } from './card';
 import { Pill } from './pill';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { fonts, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Estado de un día: intensidad 1-3, congelado (escudo), hoy pendiente o vacío. */
@@ -14,7 +14,15 @@ export type DayCell =
   | { kind: 'today' }
   | { kind: 'empty' };
 
-const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'] as const;
+const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
+
+/** Cómo lee cada celda un lector de pantalla. */
+const cellLabels: Record<DayCell['kind'], string> = {
+  trained: 'entrenaste',
+  frozen: 'congelado con un escudo',
+  today: 'hoy, falta entrenar',
+  empty: 'sin entreno',
+};
 
 type WeekStripProps = {
   title?: string;
@@ -41,21 +49,32 @@ export function WeekStrip({
       <View style={styles.header}>
         <Text variant="cardTitle">{title}</Text>
         <View style={styles.pills}>
-          {goal ? <Pill label={`${goal.done}/${goal.target} meta`} tone="hot" /> : null}
+          {goal ? <Pill label={`${goal.done}/${goal.target} meta`} tone="muted" small /> : null}
           {shields !== undefined ? (
-            <Pill label={`×${shields} escudos`} icon={Snowflake} tone="ice" />
+            <Pill
+              label={`×${shields} ${shields === 1 ? 'escudo' : 'escudos'}`}
+              icon={Snowflake}
+              tone="ice"
+              small
+            />
           ) : null}
         </View>
       </View>
       <View style={styles.week}>
-        {DAY_LETTERS.map((letter, index) => {
+        {DAYS.map((name, index) => {
           const day = days[index] ?? { kind: 'empty' };
+          const isToday = index === todayIndex;
           return (
-            <View key={index} style={styles.day}>
+            <View
+              key={name}
+              accessible
+              accessibilityLabel={`${name}: ${cellLabels[day.kind]}`}
+              style={styles.day}
+            >
               <View
                 style={[
                   styles.cell,
-                  day.kind === 'trained' && { backgroundColor: gradients.heat[day.intensity + 1] },
+                  day.kind === 'trained' && { backgroundColor: gradients.heat[day.intensity] },
                   day.kind === 'frozen' && styles.frozen,
                   day.kind === 'today' && styles.today,
                 ]}
@@ -67,8 +86,12 @@ export function WeekStrip({
                   <Plus color={colors.fire} size={size.iconSm} strokeWidth={2.25} />
                 ) : null}
               </View>
-              <Text variant="label" tone={index === todayIndex ? 'fire' : 'tertiary'}>
-                {letter}
+              <Text
+                variant="bodySm"
+                tone={isToday ? 'fire' : 'secondary'}
+                style={isToday ? styles.todayLetter : styles.letter}
+              >
+                {name[0]}
               </Text>
             </View>
           );
@@ -129,19 +152,23 @@ function clampLevel(level: number): 0 | 1 | 2 | 3 | 4 {
 const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
+    // Con letra grande las pastillas no entran al lado del título: bajan.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
   },
   pills: { flexDirection: 'row', gap: space.xs },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { alignItems: 'center', gap: space.sm },
+  day: { alignItems: 'center', gap: space.xs + 2 },
+  letter: { fontFamily: fonts.textMedium },
+  todayLetter: { fontFamily: fonts.textBold },
   cell: {
     width: size.dayCell,
     height: size.dayCell,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.cell,
+    borderRadius: radius.day,
     backgroundColor: colors.cellEmpty,
   },
   frozen: { backgroundColor: colors.iceSurface },
@@ -149,7 +176,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.fire,
-    backgroundColor: colors.hotSurfaceStrong,
+    backgroundColor: colors.bg,
   },
   year: { gap: space.sm },
   grid: { flexDirection: 'row', gap: 3 },

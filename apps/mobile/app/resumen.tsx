@@ -1,6 +1,7 @@
-import { formatKg, formatNumber, type RecordType } from '@forge/shared';
+import { formatKg, formatNumber, trainedDayMinDurationSec, type RecordType } from '@forge/shared';
 import { router } from 'expo-router';
 import { Trophy } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { formatClock } from '@/lib/labels';
@@ -30,6 +31,14 @@ export default function ResumenScreen() {
   const pending = useWorkout((s) => s.outbox.finish !== null);
   const sync = useWorkout((s) => s.sync);
   const catalog = useWorkout((s) => s.catalog);
+
+  // Se borra al salir y no al tocar "Listo": si no, la pantalla se ve vacía mientras se cierra.
+  useEffect(
+    () => () => {
+      useWorkout.setState({ lastResult: null });
+    },
+    [],
+  );
 
   if (!result) {
     return (
@@ -66,6 +75,13 @@ export default function ResumenScreen() {
         ]}
       />
 
+      {(workout.durationSec ?? 0) < trainedDayMinDurationSec ? (
+        <Text tone="secondary">
+          Duró menos de {trainedDayMinDurationSec / 60} minutos: queda en tu historial, pero no suma
+          a la racha.
+        </Text>
+      ) : null}
+
       <Text variant="label" tone="tertiary">
         {newRecords.length === 0
           ? 'Récords'
@@ -92,13 +108,7 @@ export default function ResumenScreen() {
         ))
       )}
 
-      <LightButton
-        label="Listo"
-        onPress={() => {
-          useWorkout.setState({ lastResult: null });
-          router.dismissTo('/');
-        }}
-      />
+      <LightButton label="Listo" onPress={() => router.dismissTo('/')} />
     </Screen>
   );
 }

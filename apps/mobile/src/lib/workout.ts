@@ -21,6 +21,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { api, ApiRequestError } from './api';
+import { forgeKey } from './forge';
+import { queryClient } from './query';
 
 /**
  * Entreno en vivo (T-11). Todo vive primero en el teléfono (MMKV): si la app se cierra a mitad de
@@ -711,6 +713,8 @@ async function finishOnServer(
     result = { workout, newRecords: [], postId: null };
   }
   useWorkout.setState({ active: null, outbox: emptyOutbox, lastResult: result });
+  // La racha, la temperatura y la semana de Forja cuentan este entreno.
+  void queryClient.invalidateQueries({ queryKey: forgeKey });
   // Este entreno cambió las marcas: se renuevan ahora que hay señal, para el próximo entreno.
   for (const { id } of result.workout.exercises) void loadHistory(id);
 }

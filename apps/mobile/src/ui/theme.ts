@@ -15,7 +15,7 @@ const dark = {
   track: '#2B2723',
   cellEmpty: '#231F1C',
   border: 'rgba(255,255,255,0.07)',
-  text: '#FFFFFF',
+  text: '#F4F1EC',
   textSecondary: '#9C958D',
   textTertiary: '#6B655E',
   ember: '#A9360C',
@@ -25,8 +25,9 @@ const dark = {
   glow: '#FCCA79',
   hotSurface: '#2A1610',
   hotSurfaceStrong: '#331A14',
-  ice: '#8CCBFF',
+  ice: '#8FC3DC',
   iceSurface: '#18222B',
+  onIce: '#D3EAF5',
   live: '#3DDC84',
   liveSurface: '#0F2A1C',
   danger: '#FF5A4F',
@@ -34,7 +35,8 @@ const dark = {
   cream: '#F2EEE6',
   onCream: '#0D0C0A',
   onAccent: '#0D0C0A',
-  knob: '#FFFFFF',
+  knob: '#FFF1D6',
+  ringGlow: '#4E1F0F',
   podiumSilver: '#3A3734',
   podiumBronze: '#5A2A14',
   overlay: 'rgba(0,0,0,0.6)',
@@ -61,6 +63,7 @@ const light: ThemeColors = {
   hotSurfaceStrong: '#FFE2D6',
   ice: '#0A84FF',
   iceSurface: '#E5F1FF',
+  onIce: '#0A84FF',
   live: '#34C759',
   liveSurface: '#E6F8EB',
   danger: '#FF3B30',
@@ -68,7 +71,8 @@ const light: ThemeColors = {
   cream: '#FFFFFF',
   onCream: '#000000',
   onAccent: '#FFFFFF',
-  knob: '#FFFFFF',
+  knob: '#FF4F1F',
+  ringGlow: '#FFD9CA',
   podiumSilver: '#D1D1D6',
   podiumBronze: '#F2C6AE',
   overlay: 'rgba(0,0,0,0.35)',
@@ -80,14 +84,25 @@ type Stops = readonly [string, string, ...string[]];
 
 export type ThemeGradients = {
   primary: Stops;
-  ring: Stops;
+  /** A lo largo del arco, del comienzo del nivel al siguiente. */
+  ring: readonly [string, string, string, string, string];
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
   heat: readonly [string, string, string, string, string];
   share: Stops;
   podiumGold: Stops;
   podiumBronze: Stops;
-  avatar: Stops;
+  /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
+  avatars: readonly Stops[];
 };
+
+const avatars: readonly Stops[] = [
+  ['#E8CDB9', '#BC8F70'],
+  ['#C9DAE3', '#73879A'],
+  ['#D3E4C9', '#768F63'],
+  ['#F7CCB5', '#B8694D'],
+  ['#E9E3D5', '#8F8876'],
+  ['#EDE0A8', '#937D4B'],
+];
 
 export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   dark: {
@@ -97,7 +112,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FFB23E', '#FF4D1A'],
     podiumBronze: ['#5A2A14', '#3B1D10'],
-    avatar: ['#FCCA79', '#FD822B'],
+    avatars,
   },
   light: {
     primary: ['#FF7A2E', '#FF4F1F'],
@@ -106,7 +121,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FF9F0A', '#FF4F1F'],
     podiumBronze: ['#F2C6AE', '#E7A986'],
-    avatar: ['#FFC56B', '#FF7A2E'],
+    avatars,
   },
 };
 
@@ -121,12 +136,14 @@ export const fonts = {
 } as const;
 
 export const type = {
-  hero: { fontFamily: fonts.displayBlack, fontSize: 96, lineHeight: 100, letterSpacing: -2 },
+  hero: { fontFamily: fonts.displayBlack, fontSize: 84, lineHeight: 88, letterSpacing: -2 },
   timer: { fontFamily: fonts.display, fontSize: 60, lineHeight: 64, letterSpacing: -1 },
   stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32 },
   title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34 },
+  logo: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28, letterSpacing: 1 },
   name: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26 },
   cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
+  rowTitle: { fontFamily: fonts.textSemibold, fontSize: 14, lineHeight: 20 },
   body: { fontFamily: fonts.text, fontSize: 15, lineHeight: 21 },
   bodySm: { fontFamily: fonts.text, fontSize: 13, lineHeight: 18 },
   label: {
@@ -137,6 +154,7 @@ export const type = {
     textTransform: 'uppercase' as const,
   },
   button: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
+  tab: { fontFamily: fonts.textMedium, fontSize: 11, lineHeight: 14 },
   number: {
     fontFamily: fonts.textSemibold,
     fontSize: 16,
@@ -146,7 +164,7 @@ export const type = {
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
-export const radius = { cell: 8, input: 10, card: 20, sheet: 28, pill: 999 } as const;
+export const radius = { cell: 8, input: 10, day: 12, card: 20, sheet: 28, pill: 999 } as const;
 
 /** Medidas de docs/16-design-system.md §4 y §5. */
 export const size = {
@@ -158,9 +176,9 @@ export const size = {
   icon: 24,
   iconSm: 16,
   iconStroke: 1.75,
-  dayCell: 36,
-  ring: 230,
-  ringStroke: 15,
+  dayCell: 38,
+  ring: 232,
+  ringStroke: 12,
 } as const;
 
 export type Theme = {

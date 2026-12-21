@@ -5,6 +5,7 @@ import { useCallback, useEffect } from 'react';
 import { Alert, Pressable, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSecondsSince } from '@/lib/clock';
 import { formatClock, muscleGroupLabels } from '@/lib/labels';
 import { setWorkoutScreenOpen } from '@/lib/rest-notification';
 import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
@@ -15,7 +16,7 @@ import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
 import { radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { ExerciseCard, GhostBanner, RestBar, SetsTable, useSecondsSince } from '@/ui/workout';
+import { ExerciseCard, GhostBanner, RestBar, SetsTable } from '@/ui/workout';
 
 /** Pantalla 02 · Entreno en vivo (T-11). Pensada para usarse con una mano entre series. */
 export default function EntrenoScreen() {

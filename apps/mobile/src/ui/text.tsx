@@ -11,6 +11,7 @@ const tones = {
   amber: 'amber',
   live: 'live',
   ice: 'ice',
+  onIce: 'onIce',
   danger: 'danger',
   gold: 'gold',
   onCream: 'onCream',

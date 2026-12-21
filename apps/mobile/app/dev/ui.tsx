@@ -49,7 +49,7 @@ export default function DevUiScreen() {
   const [chip, setChip] = useState('Calor');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState(false);
-  const [ring, setRing] = useState(0.62);
+  const [ring, setRing] = useState(0.74);
 
   return (
     <View style={styles.root}>
@@ -97,8 +97,10 @@ export default function DevUiScreen() {
 
         <Section title="Pills y chips">
           <View style={styles.wrap}>
-            <Pill label="1.240° · Acero fundido" icon={Flame} tone="hot" />
-            <Pill label="×2 escudos" icon={Snowflake} tone="ice" />
+            <Pill label="1.240° · Acero fundido · Titanio en 3 días" icon={Flame} tone="info" />
+            <Pill label="4/5 meta" tone="muted" small />
+            <Pill label="×2 escudos" icon={Snowflake} tone="ice" small />
+            <Pill label="Publicada" tone="hot" />
             <Pill label="Top 1 % en Palermo" icon={Trophy} tone="gold" />
             <Pill label="Semana 47" />
           </View>
@@ -135,7 +137,7 @@ export default function DevUiScreen() {
             toLabel="Titanio"
           />
           <View style={styles.row}>
-            {[0.15, 0.62, 1].map((value) => (
+            {[0, 0.17, 0.5, 0.74, 1].map((value) => (
               <Chip
                 key={value}
                 label={`${Math.round(value * 100)} %`}
@@ -152,10 +154,10 @@ export default function DevUiScreen() {
             goal={{ done: 4, target: 5 }}
             shields={2}
             days={[
-              { kind: 'trained', intensity: 2 },
-              { kind: 'trained', intensity: 3 },
-              { kind: 'frozen' },
               { kind: 'trained', intensity: 1 },
+              { kind: 'trained', intensity: 2 },
+              { kind: 'frozen' },
+              { kind: 'trained', intensity: 3 },
               { kind: 'today' },
               { kind: 'empty' },
               { kind: 'empty' },

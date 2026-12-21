@@ -1,4 +1,4 @@
-import type { Equipment, MuscleGroup } from '@forge/shared';
+import type { Equipment, HeatState, MetalLevel, MuscleGroup } from '@forge/shared';
 
 /** Nombres en español de los grupos musculares del catálogo. */
 export const muscleGroupLabels: Record<MuscleGroup, string> = {
@@ -27,6 +27,25 @@ export const equipmentLabels: Record<Equipment, string> = {
   band: 'Banda',
   other: 'Otro',
 };
+
+/** Niveles de metal (docs/05-reglas.md §2). */
+export const metalLabels: Record<MetalLevel, string> = {
+  iron: 'Hierro',
+  steel: 'Acero',
+  titanium: 'Titanio',
+  obsidian: 'Obsidiana',
+};
+
+/** "Acero fundido", "Obsidiana fría". */
+export function levelLabel(level: MetalLevel, heat: HeatState): string {
+  const ending = level === 'obsidian' ? 'a' : 'o';
+  const states: Record<HeatState, string> = {
+    cold: `frí${ending}`,
+    hot: 'caliente',
+    molten: `fundid${ending}`,
+  };
+  return `${metalLabels[level]} ${states[heat]}`;
+}
 
 /** `"82,5"` o `"82.5"` → `82.5`. Vacío o inválido → `null`. */
 export function parseDecimal(text: string): number | null {

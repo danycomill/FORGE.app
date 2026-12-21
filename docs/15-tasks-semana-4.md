@@ -86,7 +86,7 @@
 - [ ] Cada evento llega a un dispositivo real y abre la pantalla correcta.
 - [ ] Desde Ajustes se puede apagar cada tipo.
 
-**Notas para Claude:** —
+**Notas para Claude:** la campana de Forja (T-15) ya abre `app/notificaciones.tsx`, hoy vacía. Falta decidir si el MVP guarda una lista de notificaciones para mostrar ahí o si la campana se saca.
 
 ### T-26 · Compartir sesión como story (Pantalla 09)
 **Dueño:** A · **Semana:** 4 · **Prioridad:** P1 · **Estimación:** 1 d · **Área:** Social · **Depende de:** T-11 · **Figma:** 09

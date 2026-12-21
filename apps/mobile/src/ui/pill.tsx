@@ -5,15 +5,19 @@ import { Text, type TextTone } from './text';
 import { fonts, radius, size, space, type ThemeColors } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
-type PillTone = 'neutral' | 'hot' | 'ice' | 'live' | 'gold';
+type PillTone = 'neutral' | 'info' | 'muted' | 'hot' | 'ice' | 'live' | 'gold';
 
 const toneColors: Record<
   PillTone,
   { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone }
 > = {
   neutral: { bg: 'surface', fg: 'textSecondary', text: 'secondary' },
+  /** Un dato importante sobre el fondo de la pantalla: con borde e ícono encendido. */
+  info: { bg: 'surface', fg: 'fire', text: 'primary' },
+  /** Adentro de una card. */
+  muted: { bg: 'cellEmpty', fg: 'textSecondary', text: 'primary' },
   hot: { bg: 'hotSurface', fg: 'fire', text: 'fire' },
-  ice: { bg: 'iceSurface', fg: 'ice', text: 'ice' },
+  ice: { bg: 'iceSurface', fg: 'ice', text: 'onIce' },
   live: { bg: 'liveSurface', fg: 'live', text: 'live' },
   gold: { bg: 'hotSurfaceStrong', fg: 'gold', text: 'gold' },
 };
@@ -22,16 +26,25 @@ type PillProps = {
   label: string;
   icon?: LucideIcon;
   tone?: PillTone;
+  /** Más baja, para la cabecera de una card. */
+  small?: boolean;
 };
 
 /** Pill informativa: ícono + texto ("1.240° · Acero fundido", "×2 escudos", "Top 1 %"). */
-export function Pill({ label, icon: Icon, tone = 'neutral' }: PillProps) {
+export function Pill({ label, icon: Icon, tone = 'neutral', small = false }: PillProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { bg, fg, text } = toneColors[tone];
 
   return (
-    <View style={[styles.pill, { backgroundColor: colors[bg] }]}>
+    <View
+      style={[
+        styles.pill,
+        { backgroundColor: colors[bg] },
+        tone === 'info' && styles.info,
+        small && styles.small,
+      ]}
+    >
       {Icon ? <Icon color={colors[fg]} size={size.iconSm} strokeWidth={2} /> : null}
       <Text variant="bodySm" tone={text} style={styles.label}>
         {label}
@@ -90,7 +103,9 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.md,
     borderRadius: radius.pill,
   },
-  label: { fontFamily: fonts.textMedium },
+  info: { borderWidth: 1, borderColor: colors.border },
+  small: { paddingVertical: space.xs, paddingHorizontal: space.sm + 2 },
+  label: { flexShrink: 1, fontFamily: fonts.textMedium },
   dot: {
     width: 8,
     height: 8,

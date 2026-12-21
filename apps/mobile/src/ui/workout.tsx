@@ -11,6 +11,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
+import { useSecondsUntil } from '@/lib/clock';
 import { formatClock, parseDecimal } from '@/lib/labels';
 
 import { ProgressBar } from './stats';
@@ -83,28 +84,6 @@ export function RestBar({ endsAt, totalSec, onAdd, onSkip, onDone }: RestBarProp
       <ProgressBar progress={totalSec > 0 ? 1 - remaining / totalSec : 1} />
     </View>
   );
-}
-
-/** La hora actual, que se renueva cada `intervalMs`. */
-function useNow(intervalMs: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-/** Segundos que faltan hasta una fecha. */
-export function useSecondsUntil(iso: string): number {
-  const now = useNow(500);
-  return Math.max(0, Math.ceil((Date.parse(iso) - now) / 1000));
-}
-
-/** Segundos desde una fecha, para el cronómetro del entreno. */
-export function useSecondsSince(iso: string): number {
-  const now = useNow(1000);
-  return Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
 }
 
 // ─── SetsTable ──────────────────────────────────────────────────────────────────

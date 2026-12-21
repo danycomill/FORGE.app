@@ -20,6 +20,14 @@ export function formatKg(value: number): string {
   return `${formatNumber(value, 2)} kg`;
 }
 
+const weekdays = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
+
+/** El día en la hora local: `"viernes 27 nov"`. */
+export function formatDay(date: Date): string {
+  return `${weekdays[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
+}
+
 /** Iniciales para un avatar: `"Martina Ríos"` → `"MR"`, `"ana.fit"` → `"A"`. */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

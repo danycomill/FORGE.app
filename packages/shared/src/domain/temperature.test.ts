@@ -1,4 +1,4 @@
-import { computeTemperature } from './temperature';
+import { computeTemperature, levelProgress } from './temperature';
 
 const at = (volumeKg: number) =>
   computeTemperature({ streakDays: 0, volumeKg, verifiedSessions: 0 });
@@ -37,5 +37,18 @@ describe('computeTemperature', () => {
       nextLevel: 'steel',
       daysToNextLevel: null,
     });
+  });
+});
+
+describe('levelProgress', () => {
+  it('va de 0 al entrar al nivel a 1 al llegar al siguiente', () => {
+    expect(levelProgress(0, 'iron')).toBe(0);
+    expect(levelProgress(1240, 'steel')).toBe(0.74);
+    expect(levelProgress(1500, 'titanium')).toBe(0);
+  });
+
+  it('en Obsidiana se llena con el ancho de Titanio y no pasa de 1', () => {
+    expect(levelProgress(3750, 'obsidian')).toBe(0.5);
+    expect(levelProgress(9000, 'obsidian')).toBe(1);
   });
 });
