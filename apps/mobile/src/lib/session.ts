@@ -81,15 +81,18 @@ export const useSession = create<SessionState>()((set, get) => {
         }),
       ),
 
-    login: async (input) =>
-      start(
-        await api('/auth/login', {
-          method: 'POST',
-          body: input,
-          schema: authResponseSchema,
-          auth: false,
-        }),
-      ),
+    login: async (input) => {
+      const response = await api('/auth/login', {
+        method: 'POST',
+        body: input,
+        schema: authResponseSchema,
+        auth: false,
+      });
+      // El onboarding es parte del registro (T-07): quien inicia sesión ya tiene cuenta, aunque
+      // nunca la haya usado en este teléfono, y va directo a Forja.
+      sessionStorage.set(onboardedKey(response.user.id), true);
+      await start(response);
+    },
 
     updateMe: async (input) => {
       const user = await api('/me', { method: 'PATCH', body: input, schema: meSchema });

@@ -38,7 +38,7 @@
 
 **Criterios de aceptación:**
 - [x] `pnpm install && pnpm lint && pnpm typecheck` pasa en limpio en Windows.
-- [ ] Un PR de prueba corre la CI en verde.
+- [x] Un PR de prueba corre la CI en verde. (PR #1 y #5.)
 - [x] `packages/shared` se puede importar desde la app y desde la API.
 
 **Notas para Claude:** Node 22 LTS. Solo estructura y configuración: la app Expo y la API se crean en T-02 y T-03.
@@ -57,9 +57,9 @@
 - Dev build instalado en los Android de los dos.
 
 **Criterios de aceptación:**
-- [ ] El dev build abre en Android con las 5 entradas del tab bar y las fuentes correctas.
-- [ ] Fast Refresh funciona contra el dev build.
-- [ ] `pnpm --filter mobile typecheck` pasa.
+- [x] El dev build abre en Android con las 5 entradas del tab bar y las fuentes correctas.
+- [x] Fast Refresh funciona contra el dev build.
+- [x] `pnpm --filter mobile typecheck` pasa.
 
 **Notas para Claude:** no usar Expo Go (la cámara con ML necesita dev build). Fondo `#0D0C0A` y status bar clara desde el día 1.
 
@@ -150,9 +150,9 @@
 - Cerrar sesión desde Ajustes.
 
 **Criterios de aceptación:**
-- [ ] Registro → onboarding → Forja en un dispositivo real contra staging.
-- [ ] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
-- [ ] Los errores de validación aparecen en el campo que corresponde.
+- [ ] Registro → onboarding → Forja en un dispositivo real contra staging. (Local: listo en el emulador. Staging: falta el deploy de Vercel + Supabase.)
+- [x] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
+- [x] Los errores de validación aparecen en el campo que corresponde.
 
 **Notas para Claude:** formularios con react-hook-form + los schemas zod de `packages/shared`.
 
