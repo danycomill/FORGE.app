@@ -152,7 +152,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `StatTiles` | 02, 08 | 3 tiles con número `stat` + etiqueta; el destacado en `fire` |
 | `ExerciseCard` | 02 | Ícono en tile, nombre, "Pecho · Ejercicio 2 de 5", menú; contiene `GhostBanner` y `SetsTable` |
 | `GhostBanner` | 02 | Fondo ámbar tostado, ícono TrendingUp: "Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." |
-| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. Fila actual resaltada con inputs de borde naranja; serie PR con tag "PR"; check naranja relleno cuando está hecha |
+| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. Fila actual resaltada con inputs de borde naranja; serie PR con tag "PR"; check naranja relleno cuando está hecha. Con menos de 410 pt de ancho, KG y REPS de los steppers van arriba del número |
 | `RestBar` | 02 | Ícono timer + "Descanso 1:24" + barra de progreso + chip "+15s" |
 | `SeasonBanner` | 03 | Tile con trofeo + eyebrow ámbar + texto + contador "12d restan" |
 | `SegmentedControl` | 03 | Pista `surface`; segmento activo en `cream` |

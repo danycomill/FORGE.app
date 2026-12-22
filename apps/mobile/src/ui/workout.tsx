@@ -9,7 +9,7 @@ import {
   TrendingUp,
 } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { useSecondsUntil } from '@/lib/clock';
 import { formatClock, parseDecimal } from '@/lib/labels';
@@ -121,6 +121,9 @@ function pastLabel(trackingType: TrackingType, past: PastSet | undefined): strin
   return `${formatNumber(past.weightKg, 2)} × ${past.reps}`;
 }
 
+/** Ancho (con letra normal) desde el que los steppers de kg y reps entran con la etiqueta al lado. */
+const INLINE_STEPPERS_MIN_WIDTH = 410;
+
 /** SERIE · ANTERIOR · KG · REPS · ✓. La fila actual va resaltada y abajo tiene steppers rápidos. */
 export function SetsTable({
   trackingType,
@@ -131,9 +134,13 @@ export function SetsTable({
   onLongPress,
 }: SetsTableProps) {
   const styles = useStyles();
+  const { width, fontScale } = useWindowDimensions();
   const currentIndex = sets.findIndex((s) => !s.completed);
   const current = sets[currentIndex];
   const showKg = trackingType === 'weight_reps';
+  // Con kg y reps juntos, en la mayoría de los teléfonos el último "+" se salía de la tarjeta.
+  const compact = showKg && width / fontScale < INLINE_STEPPERS_MIN_WIDTH;
+  const colInput = [styles.colInput, compact && styles.colInputCompact];
   const valueLabel = trackingType === 'time' ? 'SEG' : 'REPS';
 
   return (
@@ -146,11 +153,11 @@ export function SetsTable({
           Anterior
         </Text>
         {showKg ? (
-          <Text variant="label" tone="tertiary" style={styles.colInput}>
+          <Text variant="label" tone="tertiary" style={colInput}>
             Kg
           </Text>
         ) : null}
-        <Text variant="label" tone="tertiary" style={styles.colInput}>
+        <Text variant="label" tone="tertiary" style={colInput}>
           {valueLabel}
         </Text>
         <View style={styles.colCheck} />
@@ -182,6 +189,7 @@ export function SetsTable({
             <NumberCell
               value={set.weightKg}
               decimal
+              compact={compact}
               highlighted={index === currentIndex}
               accessibilityLabel={`Kilos de la serie ${index + 1}`}
               onCommit={(weightKg) => onChange(set.clientId, { weightKg })}
@@ -189,6 +197,7 @@ export function SetsTable({
           ) : null}
           <NumberCell
             value={trackingType === 'time' ? set.durationSec : set.reps}
+            compact={compact}
             highlighted={index === currentIndex}
             accessibilityLabel={`${trackingType === 'time' ? 'Segundos' : 'Repeticiones'} de la serie ${index + 1}`}
             onCommit={(value) =>
@@ -215,6 +224,7 @@ export function SetsTable({
           {showKg ? (
             <Stepper
               label="Kg"
+              stacked={compact}
               value={formatNumber(current.weightKg ?? 0, 2)}
               onMinus={() =>
                 onChange(current.clientId, {
@@ -244,6 +254,7 @@ export function SetsTable({
           ) : (
             <Stepper
               label="Reps"
+              stacked={compact}
               value={String(current.reps ?? 0)}
               onMinus={() =>
                 onChange(current.clientId, { reps: Math.max(0, (current.reps ?? 0) - 1) })
@@ -262,6 +273,7 @@ export function SetsTable({
 type NumberCellProps = {
   value: number | null;
   decimal?: boolean;
+  compact: boolean;
   highlighted: boolean;
   accessibilityLabel: string;
   onCommit: (value: number | null) => void;
@@ -274,6 +286,7 @@ type NumberCellProps = {
 function NumberCell({
   value,
   decimal = false,
+  compact,
   highlighted,
   accessibilityLabel,
   onCommit,
@@ -308,7 +321,12 @@ function NumberCell({
       placeholder="—"
       placeholderTextColor={colors.textTertiary}
       accessibilityLabel={accessibilityLabel}
-      style={[styles.colInput, styles.input, highlighted && styles.inputCurrent]}
+      style={[
+        styles.colInput,
+        compact && styles.colInputCompact,
+        styles.input,
+        highlighted && styles.inputCurrent,
+      ]}
     />
   );
 }
@@ -465,6 +483,8 @@ const useStyles = makeStyles(({ colors }) => ({
   colSet: { width: 52 },
   colPrev: { flex: 1 },
   colInput: { width: 68, textAlign: 'center' },
+  // Le deja lugar a "82,5 × 10" en la columna ANTERIOR.
+  colInputCompact: { width: 56 },
   colCheck: { width: 40 },
   setNumber: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   prTag: {
