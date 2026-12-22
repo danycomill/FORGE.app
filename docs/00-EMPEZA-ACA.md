@@ -33,6 +33,7 @@ Cuando arranquen. Cada uno lee sus tasks al empezar la semana.
 | 14 | [Tasks · Semana 3](14-tasks-semana-3.md) | T-15 a T-20: progreso, social y cámara |
 | 15 | [Tasks · Semana 4](15-tasks-semana-4.md) | T-21 a T-28: arena, ligas y beta |
 | 16 | [Design system](16-design-system.md) | Colores, fuentes, medidas y componentes del Figma, sobre todo para Dev A |
+| 17 | [Territorio: corredores](17-corredores.md) | Propuesta de la Fase 2: conquistar zonas corriendo (T-29 a T-31), con decisiones abiertas en §7 |
 
 ## Cuando terminen de leer
 
