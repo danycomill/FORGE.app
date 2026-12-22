@@ -14,6 +14,7 @@ import {
   useForge,
   useFriendsTraining,
 } from '@/lib/forge';
+import { useGymHere } from '@/lib/gyms';
 import { formatClock, metalLabels } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
@@ -172,17 +173,18 @@ function StreakSkeleton() {
   );
 }
 
-/** Tu gym. "Estás en … · check-in automático" llega con el check-in por ubicación (T-10). */
+/** Si estás en un gym, dice que el entreno se va a verificar (T-10). Si no, muestra el tuyo. */
 function GymLine({ userId }: { userId: string | undefined }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const gym = useUserProfile(userId).data?.gym;
-  if (!gym) return null;
+  const profile = useUserProfile(userId).data;
+  const here = useGymHere(profile?.gym?.id ?? null).data;
+  if (!here && !profile?.gym) return null;
   return (
     <View style={styles.gym}>
       <MapPin color={colors.textSecondary} size={size.iconSm} strokeWidth={2} />
       <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
-        Tu gym: {gym.name}
+        {here ? `Estás en ${here.name} · check-in automático` : `Tu gym: ${profile?.gym?.name}`}
       </Text>
     </View>
   );

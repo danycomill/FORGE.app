@@ -9,6 +9,7 @@ import { type Env, validateEnv } from './config/env';
 import { AuthModule } from './modules/auth/auth.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
 import { FeedModule } from './modules/feed/feed.module';
+import { GymsModule } from './modules/gyms/gyms.module';
 import { HealthModule } from './modules/health/health.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
@@ -25,6 +26,14 @@ import { PrismaModule } from './prisma/prisma.module';
         pinoHttp: {
           level: config.get('LOG_LEVEL', { infer: true }),
           redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+          // La ubicación de `GET /gyms?near=` no queda en los registros (docs/05-reglas.md §4).
+          serializers: {
+            req: (req: { url: string }) => ({
+              ...req,
+              url: req.url.replace(/([?&]near=)[^&]*/i, '$1…'),
+              query: undefined,
+            }),
+          },
           transport:
             config.get('NODE_ENV', { infer: true }) === 'development'
               ? { target: 'pino-pretty', options: { singleLine: true } }
@@ -43,6 +52,7 @@ import { PrismaModule } from './prisma/prisma.module';
     StatsModule,
     UsersModule,
     FeedModule,
+    GymsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

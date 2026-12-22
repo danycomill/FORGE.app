@@ -107,7 +107,10 @@ export default function EntrenoScreen() {
             accessibilityLabel="Minimizar el entreno"
             onPress={() => router.dismissTo('/')}
           />
-          <LivePill verified={false} />
+          <LivePill
+            gym={active.verified ? (active.gymName ?? undefined) : undefined}
+            verified={active.verified ?? false}
+          />
           <IconButton
             icon={MoreHorizontal}
             accessibilityLabel="Opciones del entreno"

@@ -23,9 +23,11 @@ import { conflict, notFound } from '../../common/errors';
 import { decodeCursor, encodeCursor } from '../../common/cursor';
 import type { Prisma, WorkoutSession } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { GymsService } from '../gyms/gyms.service';
 import { RecordsService } from './records.service';
 import {
   setOrder,
+  summaryInclude,
   toWorkout,
   toWorkoutSet,
   toWorkoutSummary,
@@ -61,6 +63,7 @@ export class WorkoutsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly records: RecordsService,
+    private readonly gyms: GymsService,
   ) {}
 
   /** Empieza un entreno. Hay uno en curso por usuario: el lock evita dos inicios a la vez. */
@@ -86,19 +89,22 @@ export class WorkoutsService {
         const gym = await tx.gym.findUnique({ where: { id: input.gymId }, select: { id: true } });
         if (!gym) throw notFound('No encontramos ese gym.');
       }
-      // El check-in con `input.location` llega en T-10 (docs/05-reglas.md §4). Hasta entonces la
-      // sesión queda sin verificar. La ubicación nunca se guarda.
 
       const user = await tx.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { timezone: true },
+        select: { timezone: true, gymId: true },
       });
+      const checkin = input.location
+        ? await this.gyms.checkin(input.location, user.gymId, tx)
+        : null;
       const startedAt = new Date();
       const session = await tx.workoutSession.create({
         data: {
           userId,
           routineId: input.routineId ?? null,
-          gymId: input.gymId ?? null,
+          gymId: checkin?.gymId ?? input.gymId ?? null,
+          verified: checkin?.verified ?? false,
+          checkinDistanceM: checkin?.distanceM ?? null,
           title: title ?? defaultWorkoutTitle(startedAt, user.timezone),
           startedAt,
         },
@@ -329,6 +335,7 @@ export class WorkoutsService {
             }
           : {}),
       },
+      include: summaryInclude,
       orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
     });

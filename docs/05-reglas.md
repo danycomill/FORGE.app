@@ -35,7 +35,9 @@
 ## 4. Check-in por ubicación
 - Al empezar un entreno, la app pide la ubicación (solo en primer plano).
 - Si está a **≤ 150 m** de su gym o de cualquier gym cargado, la sesión queda **verificada** y asociada a ese gym.
-- Se guarda solo la distancia y el resultado, nunca coordenadas del usuario.
+- Si hay varios gyms dentro del radio, gana el tuyo; si no, el más cercano.
+- Se guarda solo la distancia y el resultado, nunca coordenadas del usuario. A más de 1 km de cualquier gym no se guarda ni la distancia.
+- Sin permiso, sin GPS o con una precisión peor que 100 m se entrena igual, sin verificar. La ubicación se toma al empezar: si no hay señal espera en memoria, y si la app se cierra antes de subir el inicio, el entreno queda sin verificar.
 - Solo las sesiones verificadas suman a los rankings públicos.
 
 ## 5. Rankings (Ligas)

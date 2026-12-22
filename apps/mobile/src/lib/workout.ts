@@ -7,6 +7,7 @@ import {
   workoutSchema,
   workoutSetSchema,
   workoutVolumeKg,
+  type Coordinates,
   type Exercise,
   type ExerciseHistory,
   type FinishWorkoutResponse,
@@ -22,6 +23,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { api, ApiRequestError } from './api';
 import { forgeKey } from './forge';
+import { currentLocation } from './location';
 import { queryClient } from './query';
 import { userKey } from './users';
 
@@ -57,6 +59,9 @@ export type ActiveWorkout = {
   routineId?: string | null;
   title: string;
   startedAt: string;
+  /** Resultado del check-in (T-10), cuando el servidor confirma el inicio. */
+  verified?: boolean;
+  gymName?: string | null;
   exercises: LiveExercise[];
   rest: { endsAt: string; totalSec: number } | null;
 };
@@ -113,6 +118,12 @@ export function uuid(): string {
 }
 
 const storage = createMMKV({ id: 'forge-workout' });
+
+/**
+ * Dónde empezó el entreno, para el check-in (T-10). Se toma al empezar aunque no haya señal, y vive
+ * solo en memoria: si la app se cierra antes de subir el inicio, ese entreno queda sin verificar.
+ */
+let startedFrom: { startedAt: string; location: Promise<Coordinates | null> } | null = null;
 
 /** Marca como pendientes de envío las series dadas. */
 function markDirty(outbox: Outbox, clientIds: readonly string[]): Outbox {
@@ -188,6 +199,8 @@ export const useWorkout = create<WorkoutState>()(
         start: (userId, routine) => {
           if (get().active) return;
           const exercises = routine ? exercisesFrom(routine, get().history) : [];
+          const startedAt = new Date().toISOString();
+          startedFrom = { startedAt, location: currentLocation({ ask: true }) };
           const fromRoutine = Object.fromEntries(routine?.exercises.map((e) => [e.id, e]) ?? []);
           set({
             active: {
@@ -195,7 +208,7 @@ export const useWorkout = create<WorkoutState>()(
               serverId: null,
               routineId: routine?.id ?? null,
               title: routine?.title ?? 'Entreno',
-              startedAt: new Date().toISOString(),
+              startedAt,
               exercises,
               rest: null,
             },
@@ -609,7 +622,13 @@ async function syncOnce(): Promise<void> {
     return;
   }
 
-  const serverId = active.serverId ?? (await createOnServer(active));
+  let serverId = active.serverId;
+  if (!serverId) {
+    const location = await checkinLocation(active);
+    // Mientras esperaba la ubicación lo pudo descartar: no hay que crearlo.
+    if (useWorkout.getState().active?.startedAt !== active.startedAt) return;
+    serverId = await createOnServer(active, location);
+  }
 
   // Historiales que no llegaron por falta de señal.
   for (const exercise of active.exercises) {
@@ -670,10 +689,29 @@ async function syncOnce(): Promise<void> {
   if (latest.outbox.finish) await finishOnServer(serverId, latest.outbox.finish);
 }
 
+/** Tope para el permiso y el GPS juntos: el entreno no espera más que esto para subir. */
+const CHECKIN_WAIT_MS = 30_000;
+
+async function checkinLocation({ startedAt }: ActiveWorkout): Promise<Coordinates | null> {
+  if (startedFrom?.startedAt !== startedAt) return null;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<null>((resolve) => {
+    timeout = setTimeout(() => resolve(null), CHECKIN_WAIT_MS);
+  });
+  return Promise.race([startedFrom.location, expired]).finally(() => clearTimeout(timeout));
+}
+
 /** Crea el entreno en la API. Si ya había uno activo, es este mismo de un intento anterior. */
-async function createOnServer({ routineId, title: ownTitle }: ActiveWorkout): Promise<string> {
+async function createOnServer(
+  { routineId, title: ownTitle }: ActiveWorkout,
+  location: Coordinates | null,
+): Promise<string> {
   const create = (body: StartWorkoutRequest) =>
-    api('/workouts', { method: 'POST', body, schema: workoutSchema });
+    api('/workouts', {
+      method: 'POST',
+      body: location ? { ...body, location } : body,
+      schema: workoutSchema,
+    });
   let workout;
   try {
     workout = await create(routineId ? { routineId, title: ownTitle } : {});
@@ -688,9 +726,12 @@ async function createOnServer({ routineId, title: ownTitle }: ActiveWorkout): Pr
       throw error;
     }
   }
-  const { id, title } = workout;
+  startedFrom = null;
+  const { id, title, verified, gymName } = workout;
   // El título lo pone la API según la hora del usuario ("Entreno de la tarde").
-  useWorkout.setState((s) => (s.active ? { active: { ...s.active, serverId: id, title } } : s));
+  useWorkout.setState((s) =>
+    s.active ? { active: { ...s.active, serverId: id, title, verified, gymName } } : s,
+  );
   return id;
 }
 

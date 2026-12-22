@@ -229,7 +229,7 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 | Preparar cámara | Silueta guía + checklist que se pone verde: cuerpo completo, buena luz, una sola persona; cuenta 3-2-1 automática | `LivePill` en verde |
 | Intento con cámara | Cámara a pantalla completa, esqueleto naranja, contador `hero`, cronómetro en anillo, avisos ("Bajá más", "Extendé completo") | `RingGauge`, toasts |
 | Resultado del duelo | VS con puntajes, corona al ganador, % de técnica, "Revancha", compartir | `DuelCard`, `ShareCard` |
-| Ajustes | Perfil y foto, gym, meta, tema, cerrar sesión. Las cuentas privadas llegan en la Fase 2 | `GoalPicker` (también en el onboarding), `ThemeSwitch` |
+| Ajustes | Perfil y foto, gym, meta, tema, cerrar sesión. Las cuentas privadas llegan en la Fase 2 | `GoalPicker` y `GymPicker` (también en el onboarding), `ThemeSwitch` |
 
 ---
 

@@ -1,6 +1,7 @@
 import {
   formatDay,
   formatDuration,
+  formatDistance,
   formatKg,
   formatMonth,
   formatNumber,
@@ -31,6 +32,19 @@ describe('formatNumber', () => {
     expect(formatNumber(-1500)).toBe('-1.500');
     expect(formatNumber(-0.001, 2)).toBe('0');
     expect(formatNumber(Number.NaN)).toBe('–');
+  });
+});
+
+describe('formatDistance', () => {
+  it('redondea a 100 m y pasa a km', () => {
+    expect([40, 640, 949, 960, 1240, 38_400].map(formatDistance)).toEqual([
+      '100 m',
+      '600 m',
+      '900 m',
+      '1 km',
+      '1,2 km',
+      '38 km',
+    ]);
   });
 });
 

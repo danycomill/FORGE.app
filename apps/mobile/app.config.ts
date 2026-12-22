@@ -93,6 +93,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: BG,
         },
       ],
+      // Check-in (T-10): solo con la app abierta, nunca en segundo plano.
+      [
+        'expo-location',
+        {
+          locationWhenInUsePermission:
+            'FORGE usa tu ubicación para verificar que entrenas en tu gym y mostrarte gyms cerca. No la guardamos.',
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          locationFullAccuracyPermission: false,
+          motionUsagePermission: false,
+        },
+      ],
       // Ícono chico en blanco y color `fire` de src/ui/theme.ts.
       ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#FF4D1A' }],
     ],

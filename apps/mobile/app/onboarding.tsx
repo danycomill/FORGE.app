@@ -1,37 +1,25 @@
-import { bodyweightSchema, formatNumber } from '@forge/shared';
-import { Check, Search } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { bodyweightSchema, formatNumber, type Gym } from '@forge/shared';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Pressable, View } from 'react-native';
 
 import { ApiRequestError } from '@/lib/api';
+import { saveMyGym } from '@/lib/gyms';
 import { parseBodyweight } from '@/lib/labels';
 import { useSession } from '@/lib/session';
 import { Avatar } from '@/ui/avatar';
 import { GoalPicker } from '@/ui/goal-picker';
+import { GymPicker } from '@/ui/gym-picker';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { radius, size, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
-
-/**
- * Gyms simulados hasta que exista `GET /gyms` (T-10). La elección se muestra pero todavía no se
- * guarda: T-10 la manda con `PUT /me/gym`.
- */
-const MOCK_GYMS = [
-  { id: 'mock-1', name: 'Iron Box Palermo', city: 'Buenos Aires' },
-  { id: 'mock-2', name: 'SmartFit Centro', city: 'Bogotá' },
-  { id: 'mock-3', name: 'Bodytech Chicó', city: 'Bogotá' },
-  { id: 'mock-4', name: 'Megatlon Belgrano', city: 'Buenos Aires' },
-  { id: 'mock-5', name: 'CrossFit Medellín', city: 'Medellín' },
-] as const;
+import { radius, space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
 
 const STEPS = 4;
 
 /** Onboarding en 4 pasos (T-07): nombre y foto → gym → meta semanal → peso corporal opcional. */
 export default function OnboardingScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const user = useSession((state) => state.user);
   const updateMe = useSession((state) => state.updateMe);
@@ -39,19 +27,13 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState(0);
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
-  const [gymQuery, setGymQuery] = useState('');
-  const [gymId, setGymId] = useState<string | null>(null);
+  const [gym, setGym] = useState<Gym | null>(null);
   const [goal, setGoal] = useState(user?.weeklyGoal ?? 4);
   const [weight, setWeight] = useState(
     user?.bodyweightKg ? formatNumber(user.bodyweightKg, 2) : '',
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const gyms = useMemo(() => {
-    const q = gymQuery.trim().toLowerCase();
-    return q ? MOCK_GYMS.filter((g) => `${g.name} ${g.city}`.toLowerCase().includes(q)) : MOCK_GYMS;
-  }, [gymQuery]);
 
   const nameValid = displayName.trim().length > 0 && displayName.trim().length <= 40;
   const bodyweight = bodyweightSchema.nullable().safeParse(parseBodyweight(weight));
@@ -62,6 +44,7 @@ export default function OnboardingScreen() {
     setError(null);
     setSaving(true);
     try {
+      if (gym) await saveMyGym(gym.id);
       await updateMe({
         displayName: displayName.trim(),
         weeklyGoal: goal,
@@ -115,48 +98,7 @@ export default function OnboardingScreen() {
             <Text tone="secondary">
               Con tu gym verificamos tus entrenos y te comparamos con tu gente.
             </Text>
-            <TextField
-              label="Buscar gym"
-              placeholder="Nombre o ciudad"
-              value={gymQuery}
-              onChangeText={setGymQuery}
-              autoCorrect={false}
-            />
-            {gyms.map((gym) => {
-              const selected = gym.id === gymId;
-              return (
-                <Pressable
-                  key={gym.id}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    // Elegir cierra el teclado del buscador: si no, tapa el botón Siguiente.
-                    Keyboard.dismiss();
-                    setGymId(selected ? null : gym.id);
-                  }}
-                  style={[styles.row, selected && styles.rowSelected]}
-                >
-                  <View style={styles.flex}>
-                    <Text variant="cardTitle">{gym.name}</Text>
-                    <Text variant="bodySm" tone="secondary">
-                      {gym.city}
-                    </Text>
-                  </View>
-                  {selected ? <Check color={colors.fire} size={size.icon} /> : null}
-                </Pressable>
-              );
-            })}
-            {gyms.length === 0 ? (
-              <View style={styles.empty}>
-                <Search color={colors.textTertiary} size={size.icon} />
-                <Text tone="secondary">
-                  No encontramos ese gym. Crear uno nuevo llega con los gyms reales (T-10).
-                </Text>
-              </View>
-            ) : null}
-            <Text variant="bodySm" tone="tertiary">
-              Datos de ejemplo: la lista real de gyms llega en T-10.
-            </Text>
+            <GymPicker value={gym} onChange={setGym} />
           </>
         ) : null}
 
@@ -217,19 +159,7 @@ const useStyles = makeStyles(({ colors }) => ({
   spacer: { flexGrow: 1 },
   link: { alignItems: 'center', paddingVertical: space.md },
   avatarRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.xl },
   progress: { flexDirection: 'row', gap: space.xs },
   bar: { flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.track },
   barActive: { backgroundColor: colors.fire },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  rowSelected: { borderColor: colors.fire, backgroundColor: colors.hotSurface },
 }));

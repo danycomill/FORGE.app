@@ -20,6 +20,14 @@ export function formatKg(value: number): string {
   return `${formatNumber(value, 2)} kg`;
 }
 
+/** Una distancia aproximada: `40` → `"100 m"`, `640` → `"600 m"`, `1240` → `"1,2 km"`. */
+export function formatDistance(metres: number): string {
+  const rounded = Math.max(100, Math.round(metres / 100) * 100);
+  return rounded < 1000
+    ? `${rounded} m`
+    : `${formatNumber(metres / 1000, metres < 10_000 ? 1 : 0)} km`;
+}
+
 const weekdays = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 

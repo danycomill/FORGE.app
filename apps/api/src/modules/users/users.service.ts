@@ -11,6 +11,7 @@ import {
 import { z } from 'zod';
 import { conflict, notFound } from '../../common/errors';
 import { parseCursor, toPage } from '../../common/page';
+import { normalize, plain } from '../../common/text-search';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { toUserListItem, userListItemSelect, userSummarySelect } from './user.mapper';
@@ -29,16 +30,6 @@ function decodeSearchCursor(cursor: string): z.infer<typeof searchCursorSchema> 
     });
   }
 }
-
-/** Minúsculas y sin acentos, igual que `plain` del lado de SQL. */
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\p{Diacritic}\0]/gu, '')
-    .toLowerCase();
-
-const plain = (column: Prisma.Sql) =>
-  Prisma.sql`TRANSLATE(LOWER(${column}), 'áàäâãéèëêíìïîóòöôõúùüûñç', 'aaaaaeeeeiiiiooooouuuunc')`;
 
 @Injectable()
 export class UsersService {

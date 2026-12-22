@@ -18,7 +18,7 @@
 - Estados de carga (skeleton), vacío (usuario nuevo) y error.
 
 **Criterios de aceptación:**
-- [x] Con datos reales se ve como el Figma 01 (revisión lado a lado). (En el emulador, con la misma escena del Figma. La línea del gym dice "Tu gym: …": "Estás en … · check-in automático" llega con T-10.)
+- [x] Con datos reales se ve como el Figma 01 (revisión lado a lado). (En el emulador, con la misma escena del Figma. La línea del gym dice "Tu gym: …", o "Estás en … · check-in automático" cuando estás en uno (T-10).)
 - [x] Al terminar un entreno y volver, el anillo y la semana se actualizan sin reiniciar la app. (Sin señal, Forja avisa que el entreno está guardado y se actualiza cuando sube.)
 
 **Notas para Claude:** la campana abre la pantalla Notificaciones, vacía hasta T-25.

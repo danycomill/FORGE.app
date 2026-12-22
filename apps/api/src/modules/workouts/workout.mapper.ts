@@ -16,6 +16,7 @@ export const setOrder = [
 
 /** Lo que hace falta para responder un `Workout` completo. */
 export const workoutInclude = {
+  gym: { select: { name: true } },
   sets: { orderBy: setOrder, include: { exercise: true } },
 } satisfies Prisma.WorkoutSessionInclude;
 
@@ -37,12 +38,19 @@ export function toWorkoutSet(row: WorkoutSetRow): WorkoutSet {
   };
 }
 
-export function toWorkoutSummary(row: WorkoutSession): WorkoutSummary {
+export const summaryInclude = {
+  gym: { select: { name: true } },
+} satisfies Prisma.WorkoutSessionInclude;
+
+type SummaryRow = WorkoutSession & { gym: { name: string } | null };
+
+export function toWorkoutSummary(row: SummaryRow): WorkoutSummary {
   return {
     id: row.id,
     userId: row.userId,
     routineId: row.routineId,
     gymId: row.gymId,
+    gymName: row.gym?.name ?? null,
     title: row.title,
     status: row.status,
     startedAt: row.startedAt.toISOString(),

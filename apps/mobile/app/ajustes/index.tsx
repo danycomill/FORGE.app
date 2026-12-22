@@ -59,15 +59,23 @@ export default function AjustesScreen() {
 
         {profile ? (
           <Section title="Tu gym">
-            <View style={styles.card}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={profile.gym ? 'Cambiar mi gym' : 'Elegir mi gym'}
+              onPress={() => router.push('/ajustes/gym')}
+              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+            >
               <MapPin color={colors.fire} size={size.icon - 4} strokeWidth={2} />
               <View style={styles.flex}>
                 <Text variant="cardTitle">{profile.gym?.name ?? 'Sin gym todavía'}</Text>
                 <Text variant="bodySm" tone="secondary">
-                  Pronto podrás cambiarlo desde aquí.
+                  {profile.gym
+                    ? `${profile.gym.city} · Cambiar`
+                    : 'Elígelo para verificar tus entrenos'}
                 </Text>
               </View>
-            </View>
+              <ChevronRight color={colors.textSecondary} size={size.icon - 4} strokeWidth={2.25} />
+            </Pressable>
           </Section>
         ) : null}
 

@@ -50,10 +50,10 @@
 - Guardar solo la distancia y el resultado, nunca la ubicación cruda del usuario.
 
 **Criterios de aceptación:**
-- [ ] Crear, buscar y elegir gym funciona desde el onboarding (T-07).
-- [ ] Una sesión iniciada a 400 m no se verifica y a 50 m sí (tests).
+- [x] Crear, buscar y elegir gym funciona desde el onboarding (T-07). (Probado en la vista previa con ubicación simulada; falta en un teléfono, con el GPS y la búsqueda por dirección reales.)
+- [x] Una sesión iniciada a 400 m no se verifica y a 50 m sí (tests).
 
-**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático". La tarjeta "Tu gym" de Ajustes (T-16) muestra el gym y dice "Pronto podrás cambiarlo desde aquí": ahí va el mismo buscador del onboarding. Con sesiones verificadas, el perfil empieza a mostrar el "Top X %" del muro de récords.
+**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático". La tarjeta "Tu gym" de Ajustes (T-16) muestra el gym y abre el mismo buscador del onboarding (`GymPicker`). `expo-location` es un módulo nativo: hace falta una development build nueva; con una anterior la app anda, pero sin ubicación. Con sesiones verificadas, el perfil empieza a mostrar el "Top X %" del muro de récords.
 
 ### T-11 · Entreno en vivo (Pantalla 02)
 **Dueño:** A · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 3 d · **Área:** Entreno · **Depende de:** T-04, T-08, T-09 · **Figma:** 02
@@ -65,7 +65,7 @@
 - Selector de ejercicios en bottom sheet con búsqueda y filtros.
 - `ExerciseCard` con `SetsTable` (anterior, kg, reps, ✓), agregar y borrar series, steppers rápidos.
 - Al marcar ✓ arranca el descanso (90 s, "+15s", vibración y notificación local aunque la app esté en segundo plano). Si la pantalla del entreno está abierta, vibra; si no, llega la notificación con la serie que sigue, y al tocarla vuelve al entreno.
-- Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada. (El gym y el escudo llegan con el check-in de T-10.)
+- Header con cronómetro, volumen, series y récords; `LivePill` con el gym y el escudo si la sesión está verificada. (El gym y el escudo salen del check-in de T-10.)
 - Modo Fantasma con la mejor marca del ejercicio y tag "PR" en vivo al superarla.
 - Estado persistido en el teléfono (Zustand + MMKV) y sincronizado serie por serie con cola de reintentos.
 - "Terminar y publicar" → resumen → compartir (T-26, opcional).

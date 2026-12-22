@@ -39,6 +39,7 @@ export const workoutSchema = z.object({
   userId: idSchema,
   routineId: idSchema.nullable(),
   gymId: idSchema.nullable(),
+  gymName: z.string().nullable(),
   title: z.string(),
   status: workoutStatusSchema,
   startedAt: dateTimeSchema,
@@ -56,7 +57,8 @@ export const workoutSchema = z.object({
 
 /**
  * `POST /workouts`: empezar un entreno, vacío o desde una rutina (T-09). Con `location` se hace el
- * check-in (docs/05-reglas.md §4): la API guarda solo la distancia, nunca las coordenadas.
+ * check-in (docs/05-reglas.md §4): la API guarda solo la distancia, nunca las coordenadas. Si se
+ * verifica, el gym es el del check-in aunque venga otro en `gymId`.
  */
 export const startWorkoutRequestSchema = z.object({
   title: z.string().trim().min(1).max(80).optional(),

@@ -117,6 +117,7 @@ function RootStack() {
           <Stack.Screen name="notificaciones" />
           <Stack.Screen name="ajustes/index" />
           <Stack.Screen name="ajustes/perfil" />
+          <Stack.Screen name="ajustes/gym" />
           <Stack.Screen
             name="entreno"
             options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
