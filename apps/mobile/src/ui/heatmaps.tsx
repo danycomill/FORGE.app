@@ -1,4 +1,6 @@
+import { formatMonth, yearHeatmap, type CalendarDay } from '@forge/shared';
 import { Plus, Snowflake } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Card } from './card';
@@ -74,7 +76,8 @@ export function WeekStrip({
               <View
                 style={[
                   styles.cell,
-                  day.kind === 'trained' && { backgroundColor: gradients.heat[day.intensity] },
+                  // La semana usa los tres tonos altos del mapa: brasa, naranja y ámbar.
+                  day.kind === 'trained' && { backgroundColor: gradients.heat[day.intensity + 1] },
                   day.kind === 'frozen' && styles.frozen,
                   day.kind === 'today' && styles.today,
                 ]}
@@ -102,51 +105,71 @@ export function WeekStrip({
 }
 
 type YearHeatmapProps = {
-  /** Un valor 0-4 por día, del más viejo al más nuevo (0 = sin actividad). */
-  levels: readonly number[];
-  cell?: number;
+  /** "312 entrenos en 2026". */
+  title: string;
+  /** Días con actividad, del más viejo al más nuevo (`userStats.calendar`). */
+  calendar: readonly CalendarDay[];
+  /** Hoy en la zona horaria de esa persona: la última semana es la suya. */
+  today: string;
 };
 
-/** Calendario día a día con `gradientHeat`, en columnas de semana, y leyenda "Menos … Más". */
-export function YearHeatmap({ levels, cell = 11 }: YearHeatmapProps) {
+/** Separación mínima entre semanas. Lo que sobra de ancho se reparte entre todas. */
+const MIN_WEEK_GAP = 2.5;
+const YEAR_ROW_GAP = 2.2;
+
+/**
+ * Calendario día a día (pantalla 08): una columna por semana, tantas como entren en el ancho, con el
+ * rango de meses y la leyenda "Menos … Más".
+ */
+export function YearHeatmap({ title, calendar, today }: YearHeatmapProps) {
   const { gradients } = useTheme();
   const styles = useStyles();
-  const weeks: number[][] = [];
-  for (let i = 0; i < levels.length; i += 7) weeks.push(levels.slice(i, i + 7));
-
-  const square = { width: cell, height: cell, borderRadius: 3 };
+  const [width, setWidth] = useState(0);
+  const columns = Math.floor((width + MIN_WEEK_GAP) / (size.yearCell + MIN_WEEK_GAP));
+  const year = useMemo(
+    () => (columns > 0 ? yearHeatmap(calendar, today, columns) : null),
+    [calendar, today, columns],
+  );
+  const range = year ? `${formatMonth(year.from)} → ${formatMonth(year.to)}` : ' ';
+  const trainedDays = year?.weeks.flat().filter((level) => level > 0).length ?? 0;
 
   return (
-    <View style={styles.year}>
-      <View style={styles.grid}>
-        {weeks.map((week, w) => (
-          <View key={w} style={styles.column}>
+    <Card>
+      <View style={styles.header}>
+        <Text variant="sectionTitle" style={styles.shrink}>
+          {title}
+        </Text>
+        <Text variant="caption" tone="secondary" accessible={false}>
+          {range}
+        </Text>
+      </View>
+      <View
+        accessible
+        accessibilityLabel={`Calendario de las últimas ${columns} semanas: ${trainedDays} ${trainedDays === 1 ? 'día entrenado' : 'días entrenados'}`}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        style={styles.year}
+      >
+        {year?.weeks.map((week, w) => (
+          <View key={w} style={styles.yearWeek}>
             {week.map((level, d) => (
-              <View
-                key={d}
-                style={[square, { backgroundColor: gradients.heat[clampLevel(level)] }]}
-              />
+              <View key={d} style={[styles.yearCell, { backgroundColor: gradients.heat[level] }]} />
             ))}
           </View>
         ))}
       </View>
-      <View style={styles.legend}>
-        <Text variant="bodySm" tone="tertiary">
+      <View style={styles.legend} accessible accessibilityLabel="Menos a más kilos por día">
+        <Text variant="tab" tone="tertiary">
           Menos
         </Text>
         {gradients.heat.map((color) => (
-          <View key={color} style={[square, { backgroundColor: color }]} />
+          <View key={color} style={[styles.yearCell, { backgroundColor: color }]} />
         ))}
-        <Text variant="bodySm" tone="tertiary">
+        <Text variant="tab" tone="tertiary">
           Más
         </Text>
       </View>
-    </View>
+    </Card>
   );
-}
-
-function clampLevel(level: number): 0 | 1 | 2 | 3 | 4 {
-  return Math.min(4, Math.max(0, Math.round(level))) as 0 | 1 | 2 | 3 | 4;
 }
 
 const useStyles = makeStyles(({ colors }) => ({
@@ -178,8 +201,14 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.fire,
     backgroundColor: colors.bg,
   },
-  year: { gap: space.sm },
-  grid: { flexDirection: 'row', gap: 3 },
-  column: { gap: 3 },
-  legend: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 3 },
+  shrink: { flexShrink: 1 },
+  year: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // El alto final, para que la tarjeta no salte cuando se mide el ancho.
+    minHeight: size.yearCell * 7 + YEAR_ROW_GAP * 6,
+  },
+  yearWeek: { gap: YEAR_ROW_GAP },
+  yearCell: { width: size.yearCell, height: size.yearCell, borderRadius: 2.5 },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 }));

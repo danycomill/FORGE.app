@@ -53,7 +53,7 @@
 - [ ] Crear, buscar y elegir gym funciona desde el onboarding (T-07).
 - [ ] Una sesión iniciada a 400 m no se verifica y a 50 m sí (tests).
 
-**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático".
+**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático". La tarjeta "Tu gym" de Ajustes (T-16) muestra el gym y dice "Pronto podrás cambiarlo desde aquí": ahí va el mismo buscador del onboarding. Con sesiones verificadas, el perfil empieza a mostrar el "Top X %" del muro de récords.
 
 ### T-11 · Entreno en vivo (Pantalla 02)
 **Dueño:** A · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 3 d · **Área:** Entreno · **Depende de:** T-04, T-08, T-09 · **Figma:** 02

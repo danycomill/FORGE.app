@@ -55,11 +55,13 @@ export class StatsService {
     const days = [...snapshot.activity].sort(([a], [b]) => (a < b ? -1 : 1));
     return {
       userId,
+      today: snapshot.today,
       level: snapshot.temperature.level,
+      heat: snapshot.temperature.heat,
       streakDays: snapshot.streakDays,
       calendar: days
         .filter(([date]) => date >= from && date <= snapshot.today)
-        .map(([date, { state, volumeKg }]) => ({ date, state, volumeKg })),
+        .map(([date, { state, volumeKg, sessions }]) => ({ date, state, volumeKg, sessions })),
       totals: {
         workouts: totals._count,
         volumeKg: totals._sum.volumeKg?.toNumber() ?? 0,

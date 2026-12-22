@@ -227,6 +227,10 @@ function FriendsTraining({ now }: { now: number }) {
               uri={user.avatarUrl}
               detail={[startedLabel(startedAt, now), gymName].filter(Boolean).join(' · ')}
               lastSet={lastSet && lastSetLabel(lastSet)}
+              onPress={() => {
+                setOpen(false);
+                router.push(`/perfil/${user.id}`);
+              }}
             />
           ))}
         </ScrollView>

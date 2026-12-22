@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Text } from './text';
+import { Text, useFitLabel } from './text';
 import { radius, space } from './theme';
 import { makeStyles } from './theme-provider';
 
@@ -14,6 +14,7 @@ export type StatTile = {
 /** 3 tiles con número `stat` y etiqueta (kg volumen · series · récords). */
 export function StatTiles({ tiles }: { tiles: readonly StatTile[] }) {
   const styles = useStyles();
+  const fit = useFitLabel();
 
   return (
     <View style={styles.row}>
@@ -29,7 +30,7 @@ export function StatTiles({ tiles }: { tiles: readonly StatTile[] }) {
           >
             {tile.value}
           </Text>
-          <Text variant="label" tone="secondary" numberOfLines={1}>
+          <Text variant="label" tone="secondary" {...fit}>
             {tile.label}
           </Text>
         </View>

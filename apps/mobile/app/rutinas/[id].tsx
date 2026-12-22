@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CircleAlert, MoreHorizontal, Play } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { muscleGroupLabels } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
@@ -141,8 +141,14 @@ export default function RutinaScreen() {
             ) : null
           }
         />
-        <View style={styles.author}>
-          <Avatar name={routine.author.displayName} size={36} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver el perfil de ${routine.author.displayName}`}
+          disabled={isMine}
+          onPress={() => router.push(`/perfil/${routine.author.id}`)}
+          style={({ pressed }) => [styles.author, pressed && styles.pressed]}
+        >
+          <Avatar name={routine.author.displayName} uri={routine.author.avatarUrl} size={36} />
           <View style={styles.flex}>
             <Text variant="cardTitle">{isMine ? 'Tuya' : routine.author.displayName}</Text>
             <Text variant="bodySm" tone="secondary">
@@ -155,7 +161,7 @@ export default function RutinaScreen() {
             label={routine.isPublic ? copiesLabel(routine.copiesCount) : 'Privada'}
             tone={routine.isPublic ? 'hot' : 'neutral'}
           />
-        </View>
+        </Pressable>
         {routine.description ? <Text tone="secondary">{routine.description}</Text> : null}
 
         <PrimaryButton label="Empezar rutina" icon={Play} onPress={() => startWorkout(routine)} />
@@ -211,5 +217,6 @@ export default function RutinaScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  pressed: { opacity: 0.7 },
   flex: { flex: 1 },
 }));

@@ -322,7 +322,7 @@ describe('Rutinas', () => {
   });
 
   describe('listas', () => {
-    it('las mías traen todo; las de otro, solo las públicas', async () => {
+    it('las mías traen todo; las de un perfil, solo las públicas, también para el dueño', async () => {
       const ana = await signUp('ana');
       const beto = await signUp('beto');
       const hidden = await create(ana.token);
@@ -333,7 +333,7 @@ describe('Rutinas', () => {
         (await list(token, url)).items.map((r) => r.id);
       const all = [visible.id, hidden.id].sort();
       expect((await ids(ana.token, '/routines')).sort()).toEqual(all);
-      expect((await ids(ana.token, `/users/${ana.userId}/routines`)).sort()).toEqual(all);
+      expect(await ids(ana.token, `/users/${ana.userId}/routines`)).toEqual([visible.id]);
       const seen = await list(beto.token, `/users/${ana.userId}/routines`);
       expect(seen.items).toMatchObject([{ id: visible.id, exercisesCount: 2 }]);
       await as(beto.token).get(`/users/${randomUUID()}/routines`).expect(404);

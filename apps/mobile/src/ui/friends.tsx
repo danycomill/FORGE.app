@@ -59,14 +59,22 @@ type FriendRowProps = Person & {
   detail: string;
   /** Su última serie. */
   lastSet: string | null;
+  /** Abre su perfil. */
+  onPress: () => void;
 };
 
 /** Un amigo en la lista de los que entrenan ahora. */
-export function FriendRow({ name, uri, detail, lastSet }: FriendRowProps) {
+export function FriendRow({ name, uri, detail, lastSet, onPress }: FriendRowProps) {
   const styles = useStyles();
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[name, detail, lastSet].filter(Boolean).join('. ')}
+      accessibilityHint="Abre su perfil"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <Avatar name={name} uri={uri} />
       <View style={styles.text}>
         <Text variant="cardTitle" numberOfLines={1}>
@@ -77,7 +85,7 @@ export function FriendRow({ name, uri, detail, lastSet }: FriendRowProps) {
         </Text>
         {lastSet ? <Text variant="bodySm">{lastSet}</Text> : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

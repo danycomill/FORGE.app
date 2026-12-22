@@ -17,31 +17,33 @@ type ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Contenedor de pantalla: fondo `bg`, margen lateral de 16 y safe areas. */
+/** Contenedor de pantalla: fondo `bg`, margen lateral de 20 y safe areas. */
 export function Screen({ children, withTabBar = true, scroll = false, style }: ScreenProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const padding = {
-    paddingTop: insets.top + space.lg,
+    paddingTop: space.lg,
     paddingBottom: insets.bottom + space.lg + (withTabBar ? TAB_BAR_SPACE : 0),
   };
 
-  if (scroll) {
-    // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con el
-    // valor por defecto ese toque solo cerraba el teclado y había que tocar dos veces.
-    return (
-      <ScrollView
-        style={styles.root}
-        contentContainerStyle={[styles.content, padding, style]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
-    );
-  }
-
-  return <View style={[styles.root, styles.content, padding, style]}>{children}</View>;
+  // El margen de arriba va por fuera del scroll: el contenido no pasa por debajo de la hora.
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      {scroll ? (
+        // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con
+        // el valor por defecto ese toque solo cerraba el teclado y había que tocar dos veces.
+        <ScrollView
+          contentContainerStyle={[styles.content, padding, style]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[styles.flex, styles.content, padding, style]}>{children}</View>
+      )}
+    </View>
+  );
 }
 
 const useStyles = makeStyles((t) => ({
@@ -49,8 +51,11 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
     backgroundColor: t.colors.bg,
   },
+  flex: {
+    flex: 1,
+  },
   content: {
     gap: space.md,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
   },
 }));

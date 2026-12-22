@@ -51,7 +51,7 @@ export class RoutinesController {
   @ApiOperation({ summary: 'Mis rutinas, públicas y privadas, paginadas por cursor' })
   @ZodResponse({ status: 200, type: RoutineListDto })
   mine(@CurrentUserId() userId: string, @Query() query: RoutinesQueryDto): Promise<RoutineList> {
-    return this.routines.list(userId, userId, query);
+    return this.routines.list(userId, query, { publicOnly: false });
   }
 
   @Get(':id')
@@ -107,13 +107,9 @@ export class UserRoutinesController {
   constructor(private readonly routines: RoutinesService) {}
 
   @Get(':id/routines')
-  @ApiOperation({ summary: 'Rutinas de un usuario: solo las públicas si no soy yo' })
+  @ApiOperation({ summary: 'Rutinas publicadas de un usuario (su perfil)' })
   @ZodResponse({ status: 200, type: RoutineListDto })
-  list(
-    @CurrentUserId() userId: string,
-    @Param() params: IdParamsDto,
-    @Query() query: RoutinesQueryDto,
-  ): Promise<RoutineList> {
-    return this.routines.list(userId, params.id, query);
+  list(@Param() params: IdParamsDto, @Query() query: RoutinesQueryDto): Promise<RoutineList> {
+    return this.routines.list(params.id, query, { publicOnly: true });
   }
 }

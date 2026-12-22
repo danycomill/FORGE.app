@@ -55,7 +55,10 @@ export const saveRoutineRequestSchema = z.object({
     .max(30, 'Una rutina tiene hasta 30 ejercicios.'),
 });
 
-/** `GET /routines` (mías) y `GET /users/:id/routines` (solo públicas si es otro usuario). */
+/**
+ * `GET /routines`: todas las mías. `GET /users/:id/routines`: solo las públicas, también para el
+ * dueño, porque es lo que muestra su perfil.
+ */
 export const routineSummarySchema = routineSchema.omit({ items: true, exercises: true }).extend({
   exercisesCount: z.number().int(),
 });

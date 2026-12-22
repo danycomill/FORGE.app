@@ -1,4 +1,4 @@
-import { formatKg, formatNumber } from '@forge/shared';
+import { addDays, formatKg, formatNumber, type CalendarDay } from '@forge/shared';
 import { router } from 'expo-router';
 import { Bell, Flame, Inbox, Play, Settings, Snowflake, Trophy, X } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
@@ -12,6 +12,14 @@ import { BottomSheet, EmptyState, Skeleton, Toast } from '@/ui/feedback';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
 import { Chip, LivePill, Pill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
+import {
+  FollowButton,
+  PersonRow,
+  ProfileCounters,
+  ProfileHeader,
+  RecordsWall,
+  WorkoutRow,
+} from '@/ui/profile';
 import { Podium, RankingRow } from '@/ui/ranking';
 import { RingGauge } from '@/ui/ring-gauge';
 import { Screen } from '@/ui/screen';
@@ -39,8 +47,14 @@ const SCOPES = [
   { value: 'world', label: 'Mundo' },
 ] as const;
 
-/** Datos de ejemplo del calendario: 26 semanas con intensidad que varía. */
-const YEAR_LEVELS = Array.from({ length: 26 * 7 }, (_, i) => ((i * 7) % 11) % 5);
+/** Datos de ejemplo del calendario: medio año con volumen que varía. */
+const YEAR_END = '2026-11-27';
+const YEAR = Array.from({ length: 180 }, (_, i): CalendarDay => ({
+  date: addDays(YEAR_END, i - 179),
+  state: ((i * 7) % 11) % 5 === 0 ? 'rest' : 'trained',
+  volumeKg: (((i * 7) % 11) % 5) * 1000,
+  sessions: 1,
+}));
 
 /** Catálogo del design system (T-04). Solo existe en desarrollo: `__DEV__` la protege en el layout. */
 export default function DevUiScreen() {
@@ -50,6 +64,7 @@ export default function DevUiScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState(false);
   const [ring, setRing] = useState(0.74);
+  const [following, setFollowing] = useState(false);
 
   return (
     <View style={styles.root}>
@@ -163,10 +178,51 @@ export default function DevUiScreen() {
               { kind: 'empty' },
             ]}
           />
-          <Card>
-            <Text variant="cardTitle">312 entrenos en 2026</Text>
-            <YearHeatmap levels={YEAR_LEVELS} />
-          </Card>
+          <YearHeatmap title="312 entrenos en 2026" calendar={YEAR} today={YEAR_END} />
+        </Section>
+
+        <Section title="Perfil">
+          <ProfileHeader
+            name="Daniel C."
+            detail="@dani · Iron Club Palermo"
+            level="Acero fundido"
+            onFire
+          />
+          <ProfileCounters
+            counters={[
+              { value: 312, label: 'entrenos' },
+              { value: 1284, label: 'seguidores' },
+              { value: 210, label: 'siguiendo' },
+            ]}
+          />
+          <RecordsWall
+            records={{
+              squatKg: 140,
+              benchKg: 100,
+              deadliftKg: 180,
+              totalKg: 420,
+              cityTopPercent: 8,
+            }}
+          />
+          <WorkoutRow
+            title="Push"
+            detail="Ayer · 48 min · 14 series"
+            value={formatKg(8420)}
+            records="2 récords"
+            verified
+          />
+          <PersonRow
+            name="Martina Ríos"
+            detail="@marti · Iron Club Palermo"
+            onPress={() => {}}
+            action={
+              <FollowButton
+                name="Martina Ríos"
+                following={following}
+                onPress={() => setFollowing(!following)}
+              />
+            }
+          />
         </Section>
 
         <Section title="Estadísticas y progreso">
@@ -232,7 +288,7 @@ export default function DevUiScreen() {
             <EmptyState
               icon={Inbox}
               title="Todavía no hay entrenos"
-              message="Cuando termines tu primer entreno aparece acá."
+              message="Cuando termines tu primer entreno aparece aquí."
             />
           </Card>
           <View style={styles.row}>

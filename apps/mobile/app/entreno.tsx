@@ -298,7 +298,7 @@ const useStyles = makeStyles(({ colors }) => ({
     bottom: 0,
     gap: space.sm,
     paddingTop: space.md,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
     backgroundColor: colors.bg,
   },
 }));

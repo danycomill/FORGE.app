@@ -69,6 +69,25 @@ describe('updateMeRequestSchema', () => {
     expect(updateMeRequestSchema.safeParse({ timezone: 'Marte/Olympus' }).success).toBe(false);
     expect(updateMeRequestSchema.safeParse({ weeklyGoal: 7 }).success).toBe(false);
   });
+
+  it.each([20, 82.5, 82.55, 400, null])('acepta un peso de %s', (bodyweightKg) => {
+    expect(updateMeRequestSchema.parse({ bodyweightKg })).toEqual({ bodyweightKg });
+  });
+
+  it.each([19.99, 400.5, 82.555, Number.NaN])('rechaza un peso de %s', (bodyweightKg) => {
+    const result = updateMeRequestSchema.safeParse({ bodyweightKg });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'Escribe un peso entre 20 y 400 kg, o déjalo vacío.',
+    ]);
+  });
+
+  it('explica en español qué falta en el nombre y la ciudad', () => {
+    const result = updateMeRequestSchema.safeParse({ displayName: '  ', city: 'X' });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'Escribe tu nombre.',
+      'Escribe al menos 2 letras.',
+    ]);
+  });
 });
 
 describe('saveRoutineRequestSchema', () => {

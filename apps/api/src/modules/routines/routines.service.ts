@@ -160,8 +160,15 @@ export class RoutinesService {
     });
   }
 
-  /** Rutinas de un autor, de la más nueva a la más vieja. Las privadas solo las ve él. */
-  async list(userId: string, authorId: string, query: PaginationQuery): Promise<RoutineList> {
+  /**
+   * Rutinas de un autor, de la más nueva a la más vieja. Con `publicOnly`, solo las publicadas:
+   * es lo que muestra su perfil, también a él.
+   */
+  async list(
+    authorId: string,
+    query: PaginationQuery,
+    { publicOnly }: { publicOnly: boolean },
+  ): Promise<RoutineList> {
     const author = await this.prisma.user.findUnique({
       where: { id: authorId },
       select: { id: true },
@@ -172,7 +179,7 @@ export class RoutinesService {
     const rows = await this.prisma.routine.findMany({
       where: {
         authorId,
-        ...(authorId === userId ? {} : { isPublic: true }),
+        ...(publicOnly ? { isPublic: true } : {}),
         ...(cursor
           ? {
               OR: [

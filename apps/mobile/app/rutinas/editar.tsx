@@ -2,7 +2,7 @@ import { saveRoutineRequestSchema } from '@forge/shared';
 import { router, useNavigation, usePreventRemove } from 'expo-router';
 import { ArrowDown, ArrowUp, Plus, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 
 import { muscleGroupLabels } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
@@ -71,10 +71,7 @@ export default function EditarRutinaScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
         <BackLink />
         <Text variant="title">{id ? 'Editar rutina' : 'Nueva rutina'}</Text>

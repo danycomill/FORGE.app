@@ -1,0 +1,56 @@
+import type { CalendarDay } from '../contracts/stats';
+import { addDays, weekStart } from './calendar';
+
+/** Intensidad de una celda del calendario del perfil: 0 sin entrenar, 1 a 4 de menos a más. */
+export type HeatLevel = 0 | 1 | 2 | 3 | 4;
+
+export type YearHeatmap = {
+  /**
+   * Columnas de lunes a domingo, de la más vieja a la de hoy. Los días de esta semana que todavía
+   * no llegaron van en 0, como uno sin entrenar.
+   */
+  weeks: HeatLevel[][];
+  /** El lunes de la primera columna. */
+  from: string;
+  to: string;
+};
+
+/**
+ * Nivel de cada día entrenado: su volumen ÷ el mayor del calendario, por cuartos. Un día entrenado
+ * sin volumen es 1 (docs/05-reglas.md §2).
+ */
+export function heatLevels(calendar: readonly CalendarDay[]): Map<string, HeatLevel> {
+  const trained = calendar.filter((day) => day.state === 'trained');
+  const max = Math.max(0, ...trained.map((day) => day.volumeKg));
+  return new Map(
+    trained.map((day) => {
+      const share = max > 0 ? day.volumeKg / max : 0;
+      return [day.date, Math.min(4, Math.max(1, Math.ceil(share * 4))) as HeatLevel];
+    }),
+  );
+}
+
+/** Las últimas `weeks` semanas hasta `today`, listas para la grilla. */
+export function yearHeatmap(
+  calendar: readonly CalendarDay[],
+  today: string,
+  weeks: number,
+): YearHeatmap {
+  const levels = heatLevels(calendar);
+  const from = addDays(weekStart(today), -7 * (Math.max(1, weeks) - 1));
+  return {
+    weeks: Array.from({ length: Math.max(1, weeks) }, (_, week) =>
+      Array.from({ length: 7 }, (_, weekday) => levels.get(addDays(from, week * 7 + weekday)) ?? 0),
+    ),
+    from,
+    to: today,
+  };
+}
+
+/** Entrenos terminados en el año de `today` ("312 entrenos en 2026"). */
+export function workoutsInYear(calendar: readonly CalendarDay[], today: string): number {
+  const year = today.slice(0, 4);
+  return calendar
+    .filter((day) => day.date.startsWith(year) && day.date <= today)
+    .reduce((total, day) => total + day.sessions, 0);
+}

@@ -20,6 +20,7 @@
 - Obsidiana no tiene techo: sus tercios usan el ancho de Titanio (frío < 3.500°, caliente < 4.000°).
 - **"Titanio en 3 días"** = grados que faltan ÷ promedio diario de los últimos 7 días, redondeado para arriba. El promedio son los grados que sumó esa semana ÷ 7: 10 por día de racha (hasta 7 días), más volumen y sesiones verificadas.
 - **Intensidad de un día** en la semana: su volumen ÷ el mayor de los últimos 28 días, con un mínimo de un tercio si entrenó.
+- **Intensidad en el calendario del perfil:** de 1 a 4 según su volumen ÷ el mayor de los últimos 365 días, por cuartos (hasta el 25 % es 1, hasta el 50 % es 2, hasta el 75 % es 3 y más es 4). Un día entrenado sin volumen (solo peso corporal) es 1; uno sin entrenar, 0. "312 entrenos en 2026" cuenta los entrenos terminados del año en su zona horaria, también los de menos de 10 minutos.
 
 ## 3. Récords (PR)
 - Por ejercicio con peso: **peso máximo** levantado (cualquier cantidad de reps) y **1RM estimado** con Epley: `peso × (1 + reps / 30)`.

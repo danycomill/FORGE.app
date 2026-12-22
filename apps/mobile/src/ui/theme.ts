@@ -25,6 +25,9 @@ const dark = {
   glow: '#FCCA79',
   hotSurface: '#2A1610',
   hotSurfaceStrong: '#331A14',
+  hotBorder: 'rgba(255,122,26,0.2)',
+  amberSurface: '#2C1A0B',
+  onAmber: '#FFB23E',
   ice: '#8FC3DC',
   iceSurface: '#18222B',
   onIce: '#D3EAF5',
@@ -34,6 +37,9 @@ const dark = {
   gold: '#FFC53D',
   cream: '#F2EEE6',
   onCream: '#0D0C0A',
+  segmentTrack: '#171614',
+  chipSelected: '#F2EEE6',
+  onChipSelected: '#0D0C0A',
   onAccent: '#0D0C0A',
   knob: '#FFF1D6',
   ringGlow: '#4E1F0F',
@@ -61,6 +67,10 @@ const light: ThemeColors = {
   glow: '#FFC56B',
   hotSurface: '#FFF0EA',
   hotSurfaceStrong: '#FFE2D6',
+  hotBorder: 'rgba(255,79,31,0.25)',
+  amberSurface: '#FFF3DC',
+  // El ámbar claro no se lee como texto sobre blanco (contraste 1,9 a 1).
+  onAmber: '#9A5B00',
   ice: '#0A84FF',
   iceSurface: '#E5F1FF',
   onIce: '#0A84FF',
@@ -70,6 +80,10 @@ const light: ThemeColors = {
   gold: '#E0A100',
   cream: '#FFFFFF',
   onCream: '#000000',
+  // Medidos en las pantallas 08 y 10 de la página clara: pista gris y chip elegido en brasa.
+  segmentTrack: '#E5E5EA',
+  chipSelected: '#FF4F1F',
+  onChipSelected: '#FFFFFF',
   onAccent: '#FFFFFF',
   knob: '#FF4F1F',
   ringGlow: '#FFD9CA',
@@ -88,6 +102,8 @@ export type ThemeGradients = {
   ring: readonly [string, string, string, string, string];
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
   heat: readonly [string, string, string, string, string];
+  /** Tile destacado del muro de récords, de arriba hacia abajo. */
+  hotTile: Stops;
   share: Stops;
   podiumGold: Stops;
   podiumBronze: Stops;
@@ -108,7 +124,8 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   dark: {
     primary: ['#FFB23E', '#FF4D1A'],
     ring: ['#A9360C', '#FF4D1A', '#FD822B', '#FFB23E', '#FCCA79'],
-    heat: ['#231F1C', '#A9360C', '#FF4D1A', '#FFB23E', '#FCCA79'],
+    heat: ['#231F1C', '#5C2311', '#A9360C', '#FF4D1A', '#FFB23E'],
+    hotTile: ['#38160A', '#1B1411'],
     share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FFB23E', '#FF4D1A'],
     podiumBronze: ['#5A2A14', '#3B1D10'],
@@ -118,6 +135,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     primary: ['#FF7A2E', '#FF4F1F'],
     ring: ['#FFB59C', '#FF4F1F', '#FF7A2E', '#FF9F0A', '#FFC56B'],
     heat: ['#E5E5EA', '#FFC9B5', '#FF9A73', '#FF6A3D', '#FF4F1F'],
+    hotTile: ['#FFE2D6', '#FFFFFF'],
     share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FF9F0A', '#FF4F1F'],
     podiumBronze: ['#F2C6AE', '#E7A986'],
@@ -140,12 +158,17 @@ export const type = {
   timer: { fontFamily: fonts.display, fontSize: 60, lineHeight: 64, letterSpacing: -1 },
   stat: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32 },
   title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34 },
+  titleSm: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 24 },
   logo: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28, letterSpacing: 1 },
   name: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26 },
+  record: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28 },
+  counter: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 22 },
   cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
+  sectionTitle: { fontFamily: fonts.textSemibold, fontSize: 15, lineHeight: 20 },
   rowTitle: { fontFamily: fonts.textSemibold, fontSize: 14, lineHeight: 20 },
   body: { fontFamily: fonts.text, fontSize: 15, lineHeight: 21 },
   bodySm: { fontFamily: fonts.text, fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: fonts.textMedium, fontSize: 12, lineHeight: 16 },
   label: {
     fontFamily: fonts.textSemibold,
     fontSize: 11,
@@ -171,12 +194,14 @@ export const size = {
   cta: 60,
   iconButton: 44,
   avatarHeader: 46,
+  avatarProfile: 84,
   tabBar: 66,
   tabBarPlus: 56,
   icon: 24,
   iconSm: 16,
   iconStroke: 1.75,
   dayCell: 38,
+  yearCell: 10.4,
   ring: 232,
   ringStroke: 12,
 } as const;

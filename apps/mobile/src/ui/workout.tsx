@@ -15,7 +15,7 @@ import { useSecondsUntil } from '@/lib/clock';
 import { formatClock, parseDecimal } from '@/lib/labels';
 
 import { ProgressBar } from './stats';
-import { Text } from './text';
+import { Text, useFitLabel } from './text';
 import { radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
@@ -29,8 +29,12 @@ export function GhostBanner({ text, beaten = false }: { text: string; beaten?: b
   const styles = useStyles();
   return (
     <View style={[styles.ghost, beaten && styles.ghostBeaten]}>
-      <TrendingUp color={beaten ? colors.fire : colors.amber} size={size.iconSm} strokeWidth={2} />
-      <Text variant="bodySm" tone={beaten ? 'fire' : 'amber'} style={styles.flex}>
+      <TrendingUp
+        color={beaten ? colors.fire : colors.onAmber}
+        size={size.iconSm}
+        strokeWidth={2}
+      />
+      <Text variant="bodySm" tone={beaten ? 'fire' : 'onAmber'} style={styles.flex}>
         {text}
       </Text>
     </View>
@@ -122,7 +126,7 @@ function pastLabel(trackingType: TrackingType, past: PastSet | undefined): strin
 }
 
 /** Ancho (con letra normal) desde el que los steppers de kg y reps entran con la etiqueta al lado. */
-const INLINE_STEPPERS_MIN_WIDTH = 410;
+const INLINE_STEPPERS_MIN_WIDTH = 418;
 
 /** SERIE · ANTERIOR · KG · REPS · ✓. La fila actual va resaltada y abajo tiene steppers rápidos. */
 export function SetsTable({
@@ -135,6 +139,7 @@ export function SetsTable({
 }: SetsTableProps) {
   const styles = useStyles();
   const { width, fontScale } = useWindowDimensions();
+  const fit = useFitLabel();
   const currentIndex = sets.findIndex((s) => !s.completed);
   const current = sets[currentIndex];
   const showKg = trackingType === 'weight_reps';
@@ -149,7 +154,7 @@ export function SetsTable({
         <Text variant="label" tone="tertiary" style={styles.colSet}>
           Serie
         </Text>
-        <Text variant="label" tone="tertiary" style={styles.colPrev}>
+        <Text variant="label" tone="tertiary" style={styles.colPrev} {...fit}>
           Anterior
         </Text>
         {showKg ? (
@@ -182,7 +187,7 @@ export function SetsTable({
               </View>
             ) : null}
           </View>
-          <Text variant="bodySm" tone="tertiary" style={styles.colPrev} numberOfLines={1}>
+          <Text variant="bodySm" tone="tertiary" style={styles.colPrev} {...fit}>
             {pastLabel(trackingType, previous[index])}
           </Text>
           {showKg ? (
@@ -460,7 +465,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: space.sm,
     paddingHorizontal: space.md,
     borderRadius: radius.input,
-    backgroundColor: colors.hotSurfaceStrong,
+    backgroundColor: colors.amberSurface,
   },
   ghostBeaten: { backgroundColor: colors.hotSurface, borderWidth: 1, borderColor: colors.fire },
   rest: {
@@ -480,7 +485,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   table: { gap: space.sm },
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40 },
-  colSet: { width: 52 },
+  colSet: { width: 44 },
   colPrev: { flex: 1 },
   colInput: { width: 68, textAlign: 'center' },
   // Le deja lugar a "82,5 × 10" en la columna ANTERIOR.

@@ -2,7 +2,7 @@ import { loginRequestSchema } from '@forge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Pressable, StyleSheet } from 'react-native';
 
 import { fieldForApiError } from '@/lib/form-errors';
 import { useSession } from '@/lib/session';
@@ -34,10 +34,7 @@ export default function LoginScreen() {
   });
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
         <Text variant="title">Entra a FORGE</Text>
 

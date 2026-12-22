@@ -1,13 +1,15 @@
+import { bodyweightSchema, formatNumber } from '@forge/shared';
 import { Check, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, View } from 'react-native';
 
 import { ApiRequestError } from '@/lib/api';
+import { parseBodyweight } from '@/lib/labels';
 import { useSession } from '@/lib/session';
 import { Avatar } from '@/ui/avatar';
+import { GoalPicker } from '@/ui/goal-picker';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
-import { SegmentedControl } from '@/ui/segmented-control';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
 import { radius, size, space } from '@/ui/theme';
@@ -25,14 +27,6 @@ const MOCK_GYMS = [
   { id: 'mock-5', name: 'CrossFit Medellín', city: 'Medellín' },
 ] as const;
 
-const GOALS = [
-  { value: '3', label: '3 días' },
-  { value: '4', label: '4 días' },
-  { value: '5', label: '5 días' },
-  { value: '6', label: '6 días' },
-] as const;
-type Goal = (typeof GOALS)[number]['value'];
-
 const STEPS = 4;
 
 /** Onboarding en 4 pasos (T-07): nombre y foto → gym → meta semanal → peso corporal opcional. */
@@ -47,8 +41,10 @@ export default function OnboardingScreen() {
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [gymQuery, setGymQuery] = useState('');
   const [gymId, setGymId] = useState<string | null>(null);
-  const [goal, setGoal] = useState<Goal>(String(user?.weeklyGoal ?? 4) as Goal);
-  const [weight, setWeight] = useState(user?.bodyweightKg ? String(user.bodyweightKg) : '');
+  const [goal, setGoal] = useState(user?.weeklyGoal ?? 4);
+  const [weight, setWeight] = useState(
+    user?.bodyweightKg ? formatNumber(user.bodyweightKg, 2) : '',
+  );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -58,20 +54,18 @@ export default function OnboardingScreen() {
   }, [gymQuery]);
 
   const nameValid = displayName.trim().length > 0 && displayName.trim().length <= 40;
-  const parsedWeight = weight.trim() === '' ? null : Number(weight.replace(',', '.'));
-  const weightValid =
-    parsedWeight === null ||
-    (Number.isFinite(parsedWeight) && parsedWeight > 20 && parsedWeight < 400);
+  const bodyweight = bodyweightSchema.nullable().safeParse(parseBodyweight(weight));
+  const weightError = bodyweight.error?.issues[0]?.message;
 
   async function finish() {
-    if (!weightValid) return setError('Escribe un peso entre 20 y 400 kg, o déjalo vacío.');
+    if (!bodyweight.success) return;
     setError(null);
     setSaving(true);
     try {
       await updateMe({
         displayName: displayName.trim(),
-        weeklyGoal: Number(goal),
-        bodyweightKg: parsedWeight === null ? null : Math.round(parsedWeight * 100) / 100,
+        weeklyGoal: goal,
+        bodyweightKg: bodyweight.data,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
       completeOnboarding();
@@ -84,10 +78,7 @@ export default function OnboardingScreen() {
   const next = () => (step < STEPS - 1 ? setStep(step + 1) : void finish());
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll style={styles.content}>
         <View style={styles.progress}>
           {Array.from({ length: STEPS }, (_, i) => (
@@ -104,7 +95,7 @@ export default function OnboardingScreen() {
             <View style={styles.avatarRow}>
               <Avatar name={displayName || user?.username || '?'} size={72} />
               <Text variant="bodySm" tone="tertiary" style={styles.flex}>
-                La foto de perfil llega con la subida de imágenes. Por ahora usamos tus iniciales.
+                Pronto podrás subir tu foto. Por ahora usamos tus iniciales.
               </Text>
             </View>
             <TextField
@@ -175,7 +166,7 @@ export default function OnboardingScreen() {
             <Text tone="secondary">
               Cuántos días por semana quieres entrenar. Tu racha sigue viva mientras la cumplas.
             </Text>
-            <SegmentedControl options={GOALS} value={goal} onChange={setGoal} />
+            <GoalPicker value={goal} onChange={setGoal} />
           </>
         ) : null}
 
@@ -191,7 +182,7 @@ export default function OnboardingScreen() {
               keyboardType="decimal-pad"
               value={weight}
               onChangeText={setWeight}
-              error={weightValid ? undefined : 'Escribe un peso entre 20 y 400 kg, o déjalo vacío.'}
+              error={weightError}
             />
           </>
         ) : null}
@@ -202,7 +193,7 @@ export default function OnboardingScreen() {
         <PrimaryButton
           label={step < STEPS - 1 ? 'Siguiente' : saving ? 'Guardando…' : 'Empezar a entrenar'}
           onPress={next}
-          disabled={saving || (step === 0 && !nameValid) || (step === 3 && !weightValid)}
+          disabled={saving || (step === 0 && !nameValid) || (step === 3 && !bodyweight.success)}
         />
         {step > 0 ? (
           <Pressable

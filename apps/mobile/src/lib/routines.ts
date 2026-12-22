@@ -12,6 +12,8 @@ import { create } from 'zustand';
 
 import { api } from './api';
 import { queryClient } from './query';
+import { useSession } from './session';
+import { userKey } from './users';
 import { MAX_EXERCISES, MAX_SETS } from './workout';
 
 /** Rutinas (T-13): lista, detalle, guardar, publicar y copiar, contra la API de T-12. */
@@ -45,10 +47,17 @@ export const useRoutine = (id: string) => useQuery(routineQuery(id));
 export const fetchRoutine = (id: string): Promise<Routine> =>
   queryClient.fetchQuery(routineQuery(id));
 
-/** Guarda una rutina que devolvió la API y refresca la lista. */
+/** Refresca mis listas: "Mis rutinas" y las publicadas de mi perfil. */
+function refreshMine(): void {
+  const me = useSession.getState().user?.id;
+  void queryClient.invalidateQueries({ queryKey: keys.mine });
+  void queryClient.invalidateQueries({ queryKey: [...userKey(me), 'routines'] });
+}
+
+/** Guarda una rutina que devolvió la API y refresca las listas. */
 function remember(routine: Routine): void {
   queryClient.setQueryData(keys.detail(routine.id), routine);
-  void queryClient.invalidateQueries({ queryKey: keys.mine });
+  refreshMine();
 }
 
 export const useSaveRoutine = () =>
@@ -88,7 +97,7 @@ export const useCopyRoutine = () =>
 export const useDeleteRoutine = () =>
   useMutation({
     mutationFn: (id: string) => api(`/routines/${id}`, { method: 'DELETE' }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.mine }),
+    onSuccess: refreshMine,
   });
 
 // ─── Textos ─────────────────────────────────────────────────────────────────────
@@ -98,11 +107,12 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export const exercisesLabel = (count: number) => plural(count, 'ejercicio', 'ejercicios');
 export const copiesLabel = (count: number) => plural(count, 'copia', 'copias');
 
-/** "5 ejercicios · Publicada · 3 copias". */
-export function routineSubtitle(routine: RoutineSummary): string {
+/** "5 ejercicios · Publicada · 3 copias". Donde todas son públicas no hace falta decirlo. */
+export function routineSubtitle(routine: RoutineSummary, allPublic = false): string {
+  const visibility = routine.isPublic ? 'Publicada' : routine.copiedFromId ? 'Guardada' : 'Privada';
   return [
     exercisesLabel(routine.exercisesCount),
-    routine.isPublic ? 'Publicada' : routine.copiedFromId ? 'Guardada' : 'Privada',
+    allPublic ? null : visibility,
     routine.copiesCount > 0 ? copiesLabel(routine.copiesCount) : null,
   ]
     .filter(Boolean)

@@ -10,7 +10,7 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-/** Pista `surface` con segmentos; el activo va en `cream` (Amigos · Ciudad · País · Mundo). */
+/** Pista `segmentTrack` con segmentos; el activo va en `cream` (Amigos · Ciudad · País · Mundo). */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -47,7 +47,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.segmentTrack,
   },
   segment: {
     flex: 1,

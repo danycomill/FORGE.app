@@ -35,10 +35,10 @@
 - Ajustes: editar perfil y foto, gym, meta, cerrar sesión.
 
 **Criterios de aceptación:**
-- [ ] Perfil propio y ajeno se ven como el Figma 08 con datos reales.
-- [ ] Seguir y dejar de seguir actualiza los contadores al instante (optimistic update).
+- [x] Perfil propio y ajeno se ven como el Figma 08 con datos reales. (En el emulador, lado a lado con la misma escena del Figma. El "Top X %" aparece cuando el check-in de T-10 verifique récords: hasta entonces la pastilla dice solo el total.)
+- [x] Seguir y dejar de seguir actualiza los contadores al instante (optimistic update). (Probado con la API demorada 5 s: cambia antes de la respuesta, varios toques salen en orden y sin señal vuelve atrás con un aviso.)
 
-**Notas para Claude:** el Balance muscular del Figma queda para Fase 2.
+**Notas para Claude:** el Balance muscular del Figma queda para Fase 2. Para el perfil, `GET /users/:id/stats` suma `today` (el día local del usuario), `heat` (para "Acero fundido") y `sessions` en cada día del calendario (para "312 entrenos en 2026"). `GET /users/:id/routines` devuelve solo las públicas, también al dueño: es lo que ve la gente en el perfil, y las privadas siguen en `GET /routines`. `PATCH /me` acepta un peso corporal de 20 a 400 kg y sus mensajes de error van en español, porque la app los muestra en el campo. En Ajustes, el gym se ve pero todavía no se cambia (T-10) y la foto son las iniciales (T-18).
 
 ### T-17 · API social: seguir, buscar, feed, likes y comentarios
 **Dueño:** B · **Semana:** 3 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-09, T-12 · **Figma:** 08 y nuevas
@@ -70,7 +70,7 @@
 - [ ] Cambiar la foto de perfil se refleja en Forja, Perfil y feed.
 - [ ] Se rechazan archivos de más de 5 MB o de otro tipo.
 
-**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API.
+**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API. La foto se elige en Ajustes › Tu perfil (`app/ajustes/perfil.tsx`) y en el primer paso del onboarding: los dos dicen hoy "Pronto podrás subir tu foto".
 
 ### T-19 · Social en la app: feed, posts, comentarios y búsqueda
 **Dueño:** A · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-17 · **Figma:** nuevas

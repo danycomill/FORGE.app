@@ -36,7 +36,7 @@ export function Avatar({
 }: AvatarProps) {
   const { colors, gradients } = useTheme();
   const styles = useStyles();
-  const ringWidth = ring ? 2.5 : 0;
+  const ringWidth = !ring ? 0 : diameter > size.avatarHeader ? 3 : 2.5;
   const inner = diameter - ringWidth * 2;
   const circle = { width: inner, height: inner, borderRadius: radius.pill };
 

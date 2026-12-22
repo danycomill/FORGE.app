@@ -1,4 +1,12 @@
-import { formatDay, formatKg, formatNumber, initials } from './format';
+import {
+  formatDay,
+  formatDuration,
+  formatKg,
+  formatMonth,
+  formatNumber,
+  formatPastDay,
+  initials,
+} from './format';
 
 describe('formatNumber', () => {
   it('separa miles con punto', () => {
@@ -46,5 +54,43 @@ describe('formatDay', () => {
   it('escribe el día como en la cabecera de Forja', () => {
     expect(formatDay(new Date(2026, 10, 27, 23, 59))).toBe('viernes 27 nov');
     expect(formatDay(new Date(2027, 0, 3))).toBe('domingo 3 ene');
+  });
+});
+
+describe('formatMonth', () => {
+  it('abrevia el mes de un día calendario', () => {
+    expect(formatMonth('2026-06-15')).toBe('jun');
+    expect(formatMonth('2026-11-27')).toBe('nov');
+    expect(formatMonth('2027-01-01')).toBe('ene');
+  });
+});
+
+describe('formatPastDay', () => {
+  const now = new Date(2026, 10, 27, 0, 5);
+
+  it('nombra hoy y ayer por día calendario, no por horas', () => {
+    expect(formatPastDay(new Date(2026, 10, 27, 0, 1), now)).toBe('Hoy');
+    expect(formatPastDay(new Date(2026, 10, 26, 23, 59), now)).toBe('Ayer');
+    expect(formatPastDay(new Date(2026, 9, 31), new Date(2026, 10, 1))).toBe('Ayer');
+  });
+
+  it('escribe la fecha de los demás días, con el año si es otro', () => {
+    expect(formatPastDay(new Date(2026, 10, 25, 12), now)).toBe('Mié 25 nov');
+    expect(formatPastDay(new Date(2025, 10, 28, 12), now)).toBe('Vie 28 nov 2025');
+  });
+});
+
+describe('formatDuration', () => {
+  it('escribe minutos y horas', () => {
+    expect(formatDuration(2892)).toBe('48 min');
+    expect(formatDuration(3599)).toBe('59 min');
+    expect(formatDuration(3600)).toBe('1 h');
+    expect(formatDuration(3900)).toBe('1 h 5 min');
+    expect(formatDuration(7260)).toBe('2 h 1 min');
+  });
+
+  it('un entreno de segundos cuenta como un minuto', () => {
+    expect(formatDuration(0)).toBe('1 min');
+    expect(formatDuration(45)).toBe('1 min');
   });
 });

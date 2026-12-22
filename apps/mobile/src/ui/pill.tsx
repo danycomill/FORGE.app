@@ -5,18 +5,22 @@ import { Text, type TextTone } from './text';
 import { fonts, radius, size, space, type ThemeColors } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
-type PillTone = 'neutral' | 'info' | 'muted' | 'hot' | 'ice' | 'live' | 'gold';
+type PillTone = 'neutral' | 'info' | 'muted' | 'hot' | 'level' | 'amber' | 'ice' | 'live' | 'gold';
 
 const toneColors: Record<
   PillTone,
-  { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone }
+  { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone; border?: keyof ThemeColors }
 > = {
   neutral: { bg: 'surface', fg: 'textSecondary', text: 'secondary' },
   /** Un dato importante sobre el fondo de la pantalla: con borde e ícono encendido. */
-  info: { bg: 'surface', fg: 'fire', text: 'primary' },
+  info: { bg: 'surface', fg: 'fire', text: 'primary', border: 'border' },
   /** Adentro de una card. */
   muted: { bg: 'cellEmpty', fg: 'textSecondary', text: 'primary' },
   hot: { bg: 'hotSurface', fg: 'fire', text: 'fire' },
+  /** Tu nivel de metal ("Acero fundido"). */
+  level: { bg: 'hotSurface', fg: 'fire', text: 'primary', border: 'hotBorder' },
+  /** Un total sobre ámbar tostado ("Total 420 kg · Top 8 %"). */
+  amber: { bg: 'amberSurface', fg: 'onAmber', text: 'onAmber' },
   ice: { bg: 'iceSurface', fg: 'ice', text: 'onIce' },
   live: { bg: 'liveSurface', fg: 'live', text: 'live' },
   gold: { bg: 'hotSurfaceStrong', fg: 'gold', text: 'gold' },
@@ -34,19 +38,19 @@ type PillProps = {
 export function Pill({ label, icon: Icon, tone = 'neutral', small = false }: PillProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { bg, fg, text } = toneColors[tone];
+  const { bg, fg, text, border } = toneColors[tone];
 
   return (
     <View
       style={[
         styles.pill,
         { backgroundColor: colors[bg] },
-        tone === 'info' && styles.info,
+        border && { borderWidth: 1, borderColor: colors[border] },
         small && styles.small,
       ]}
     >
       {Icon ? <Icon color={colors[fg]} size={size.iconSm} strokeWidth={2} /> : null}
-      <Text variant="bodySm" tone={text} style={styles.label}>
+      <Text variant={small ? 'caption' : 'bodySm'} tone={text} style={styles.label}>
         {label}
       </Text>
     </View>
@@ -75,7 +79,7 @@ type ChipProps = {
   onPress?: () => void;
 };
 
-/** Chip seleccionable (filtros, plantillas, deportes). Seleccionado = `cream`. */
+/** Chip seleccionable (filtros, plantillas, deportes). */
 export function Chip({ label, selected = false, onPress }: ChipProps) {
   const styles = useStyles();
 
@@ -86,7 +90,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
     >
-      <Text variant="bodySm" tone={selected ? 'onCream' : 'primary'} style={styles.label}>
+      <Text variant="bodySm" tone={selected ? 'onChipSelected' : 'primary'} style={styles.label}>
         {label}
       </Text>
     </Pressable>
@@ -103,7 +107,6 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.md,
     borderRadius: radius.pill,
   },
-  info: { borderWidth: 1, borderColor: colors.border },
   small: { paddingVertical: space.xs, paddingHorizontal: space.sm + 2 },
   label: { flexShrink: 1, fontFamily: fonts.textMedium },
   dot: {
@@ -121,7 +124,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surface,
   },
   chipSelected: {
-    borderColor: colors.cream,
-    backgroundColor: colors.cream,
+    borderColor: colors.chipSelected,
+    backgroundColor: colors.chipSelected,
   },
 }));

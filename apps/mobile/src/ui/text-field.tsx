@@ -36,7 +36,12 @@ export function TextField({ label, error, hint, onFocus, onBlur, ...props }: Tex
           setFocused(false);
           onBlur?.(event);
         }}
-        style={[styles.input, focused && styles.focused, error ? styles.invalid : null]}
+        style={[
+          styles.input,
+          props.multiline && styles.multiline,
+          focused && styles.focused,
+          error ? styles.invalid : null,
+        ]}
         {...props}
       />
       {error ? (
@@ -65,6 +70,11 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     color: colors.text,
+  },
+  multiline: {
+    minHeight: 96,
+    paddingVertical: space.md + 2,
+    textAlignVertical: 'top',
   },
   focused: {
     borderColor: colors.fire,

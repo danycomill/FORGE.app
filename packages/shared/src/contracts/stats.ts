@@ -42,13 +42,19 @@ export const calendarDaySchema = z.object({
   date: localDateSchema,
   state: dayStateSchema,
   volumeKg: z.number(),
+  /** Entrenos terminados ese día, también los de menos de 10 minutos. */
+  sessions: z.number().int(),
 });
 
 /** `GET /users/:id/stats` (T-14, T-16). */
 export const userStatsSchema = z.object({
   userId: idSchema,
+  /** El día de hoy en la zona horaria del usuario: el calendario termina acá. */
+  today: localDateSchema,
   level: metalLevelSchema,
+  heat: heatStateSchema,
   streakDays: z.number().int(),
+  /** Los últimos 365 días con actividad, del más viejo al más nuevo. */
   calendar: z.array(calendarDaySchema),
   totals: z.object({
     workouts: z.number().int(),

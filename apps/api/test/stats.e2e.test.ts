@@ -239,7 +239,14 @@ describe('Racha y estadísticas', () => {
         await stats.userStats(ana, noon('2026-12-14')),
       );
       expect(result.totals).toEqual({ workouts: 2, volumeKg: 2000.5, trainingDays: 2 });
-      expect(result.calendar.map((day) => day.date)).toContain('2026-12-14');
+      // 10 × 1 día de racha + 1.000 kg ÷ 100 = 20°: Hierro frío.
+      expect(result).toMatchObject({ today: '2026-12-14', level: 'iron', heat: 'cold' });
+      expect(result.calendar).toContainEqual({
+        date: '2026-12-14',
+        state: 'trained',
+        volumeKg: 1000,
+        sessions: 1,
+      });
       expect(result.calendar.map((day) => day.date)).not.toContain('2025-12-01');
       // Sin peso muerto no hay total ni percentil.
       expect(result.recordsWall).toEqual({

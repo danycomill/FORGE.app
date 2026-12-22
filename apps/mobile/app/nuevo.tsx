@@ -71,7 +71,7 @@ const useStyles = makeStyles(({ colors }) => ({
   sheet: {
     gap: space.md,
     paddingTop: space.xxl,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
     backgroundColor: colors.surface,
   },
   row: {

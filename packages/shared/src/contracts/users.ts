@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, kgSchema, paginated, userSummarySchema } from './common';
+import { idSchema, paginated, userSummarySchema } from './common';
 import { gymSchema } from './gyms';
 
 /** Códigos de error propios de los usuarios (T-17). */
@@ -21,6 +21,21 @@ export const timezoneSchema = z.string().refine((value) => {
 /** Meta semanal de la racha: de 3 a 6 días (docs/05-reglas.md §1). */
 export const weeklyGoalSchema = z.number().int().min(3).max(6);
 
+const bodyweightMessage = 'Escribe un peso entre 20 y 400 kg, o déjalo vacío.';
+
+/** Peso corporal en kilos, con hasta 2 decimales. Solo lo ve su dueño. */
+export const bodyweightSchema = z
+  .number(bodyweightMessage)
+  .min(20, bodyweightMessage)
+  .max(400, bodyweightMessage)
+  .multipleOf(0.01, bodyweightMessage);
+
+const placeSchema = z
+  .string()
+  .trim()
+  .min(2, 'Escribe al menos 2 letras.')
+  .max(80, 'Usa como máximo 80 caracteres.');
+
 /** `GET /users/:id` (T-17): perfil público con contadores. */
 export const userProfileSchema = userSummarySchema.extend({
   bio: z.string().nullable(),
@@ -36,18 +51,22 @@ export const userProfileSchema = userSummarySchema.extend({
 
 /**
  * `PATCH /me`: onboarding y Ajustes (T-07, T-16). Solo cambia lo que viene. El email, el usuario y
- * la contraseña no se cambian por acá.
+ * la contraseña no se cambian por acá. Los mensajes van en español: la app los muestra en el campo.
  */
 export const updateMeRequestSchema = z
   .object({
-    displayName: z.string().trim().min(1).max(40),
-    bio: z.string().trim().max(160).nullable(),
+    displayName: z
+      .string()
+      .trim()
+      .min(1, 'Escribe tu nombre.')
+      .max(40, 'Usa como máximo 40 caracteres.'),
+    bio: z.string().trim().max(160, 'Usa como máximo 160 caracteres.').nullable(),
     avatarUrl: z.url().nullable(),
-    city: z.string().trim().min(2).max(80).nullable(),
-    country: z.string().trim().min(2).max(80).nullable(),
+    city: placeSchema.nullable(),
+    country: placeSchema.nullable(),
     timezone: timezoneSchema,
     weeklyGoal: weeklyGoalSchema,
-    bodyweightKg: kgSchema.nullable(),
+    bodyweightKg: bodyweightSchema.nullable(),
   })
   .partial();
 

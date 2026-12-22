@@ -1,0 +1,66 @@
+import type { CalendarDay } from '../contracts/stats';
+import { heatLevels, workoutsInYear, yearHeatmap } from './heatmap';
+
+const day = (
+  date: string,
+  volumeKg: number,
+  state: CalendarDay['state'] = 'trained',
+  sessions = 1,
+) => ({ date, state, volumeKg, sessions }) satisfies CalendarDay;
+
+describe('heatLevels', () => {
+  it('reparte los días entrenados en cuartos del mayor volumen', () => {
+    const levels = heatLevels([
+      day('2026-12-01', 1000),
+      day('2026-12-02', 751),
+      day('2026-12-03', 750),
+      day('2026-12-04', 500),
+      day('2026-12-05', 251),
+      day('2026-12-06', 250),
+      day('2026-12-07', 1),
+    ]);
+    expect([...levels.values()]).toEqual([4, 4, 3, 2, 2, 1, 1]);
+  });
+
+  it('un día entrenado sin volumen es 1 y uno sin entrenar no tiene nivel', () => {
+    const levels = heatLevels([
+      day('2026-12-01', 0),
+      day('2026-12-02', 900, 'rest'),
+      day('2026-12-03', 0, 'frozen', 0),
+    ]);
+    expect(levels.get('2026-12-01')).toBe(1);
+    expect(levels.has('2026-12-02')).toBe(false);
+    expect(levels.has('2026-12-03')).toBe(false);
+  });
+});
+
+describe('yearHeatmap', () => {
+  it('termina en la semana de hoy, con los días que no llegaron en 0', () => {
+    // Miércoles 16 de diciembre de 2026.
+    const grid = yearHeatmap([day('2026-12-07', 100), day('2026-12-16', 50)], '2026-12-16', 2);
+    expect(grid.from).toBe('2026-12-07');
+    expect(grid.to).toBe('2026-12-16');
+    expect(grid.weeks).toEqual([
+      [4, 0, 0, 0, 0, 0, 0],
+      [0, 0, 2, 0, 0, 0, 0],
+    ]);
+  });
+
+  it('con 24 semanas, el 27 de noviembre arranca a mitad de junio', () => {
+    const grid = yearHeatmap([], '2026-11-27', 24);
+    expect(grid.weeks).toHaveLength(24);
+    expect(grid.from).toBe('2026-06-15');
+  });
+});
+
+describe('workoutsInYear', () => {
+  it('suma los entrenos del año de hoy, también los cortos', () => {
+    const calendar = [
+      day('2025-12-31', 1000, 'trained', 2),
+      day('2026-01-01', 1000, 'trained', 2),
+      day('2026-06-10', 300, 'rest', 1),
+      day('2026-12-16', 0, 'frozen', 0),
+    ];
+    expect(workoutsInYear(calendar, '2026-12-16')).toBe(3);
+  });
+});

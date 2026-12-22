@@ -28,6 +28,33 @@ export function formatDay(date: Date): string {
   return `${weekdays[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
 }
 
+/** El mes de un día calendario: `"2026-06-15"` → `"jun"`. */
+export function formatMonth(date: string): string {
+  return months[Number(date.slice(5, 7)) - 1] ?? '';
+}
+
+const dayNumber = (date: Date) =>
+  Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+
+/** Cuándo pasó algo, en la hora local: `"Hoy"`, `"Ayer"`, `"Mié 25 nov"` o `"Vie 28 nov 2025"`. */
+export function formatPastDay(date: Date, now: Date): string {
+  const days = dayNumber(now) - dayNumber(date);
+  if (days === 0) return 'Hoy';
+  if (days === 1) return 'Ayer';
+  const weekday = weekdays[date.getDay()]?.slice(0, 3) ?? '';
+  const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`;
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getDate()} ${months[date.getMonth()]}${year}`;
+}
+
+/** Cuánto duró: `2892` → `"48 min"`, `3900` → `"1 h 5 min"`. Menos de un minuto cuenta como uno. */
+export function formatDuration(seconds: number): string {
+  const total = Math.max(1, Math.floor(seconds / 60));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) return `${minutes} min`;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+}
+
 /** Iniciales para un avatar: `"Martina Ríos"` → `"MR"`, `"ana.fit"` → `"A"`. */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

@@ -145,7 +145,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     gap: space.md,
     paddingTop: space.xxl,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
     backgroundColor: colors.surface,
   },
   // Alto fijo de una fila de chips: si no, la lista de abajo le roba alto o la fila se estira.

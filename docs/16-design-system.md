@@ -39,7 +39,10 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 | `amber` | `#FFB23E` | Ámbar: inicio del CTA, eyebrows ("RACHA", "TEMPORADA 4"), "Push day" |
 | `glow` | `#FCCA79` | Punta del anillo, máxima intensidad |
 | `hotSurface` | `#2A1610` | Fondo de card caliente (duelo, tu fila, plan destacado) |
-| `hotSurfaceStrong` | `#331A14` | Hoy pendiente (celda punteada), tile destacado del muro de récords |
+| `hotSurfaceStrong` | `#331A14` | Fondo de los íconos encendidos (entreno en curso en Forja, trofeo del resumen) y del badge "Top 1 %" |
+| `hotBorder` | `rgba(255,122,26,0.2)` | Borde de la pill de nivel ("Acero fundido") y del tile destacado del muro de récords |
+| `amberSurface` | `#2C1A0B` | Ámbar tostado: pill "Total 420 kg · Top 8 %" y fantasma del entreno |
+| `onAmber` | `#FFB23E` | Texto ámbar chico: sobre `amberSurface` y "2 récords" en una card |
 | `ice` | `#8FC3DC` | Ícono copo de nieve |
 | `onIce` | `#D3EAF5` | Texto sobre `iceSurface` ("×2 escudos") |
 | `iceSurface` | `#18222B` | Fondo del día congelado y de la pill de escudos |
@@ -49,8 +52,10 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 | `gold` | `#FFC53D` | Badge "Top 1 % en Palermo", corona del #1 |
 | `knob` | `#FFF1D6` | Perilla del anillo de racha |
 | `ringGlow` | `#4E1F0F` | Centro del brillo detrás del número de la racha |
-| `cream` | `#F2EEE6` | Botón claro, segmento seleccionado, chip seleccionado |
+| `cream` | `#F2EEE6` | Botón claro, segmento seleccionado |
 | `onCream` | `#0D0C0A` | Texto sobre crema |
+| `segmentTrack` | `#171614` | Pista del `SegmentedControl` |
+| `chipSelected` / `onChipSelected` | `#F2EEE6` / `#0D0C0A` | Chip seleccionado y su texto |
 | `podiumSilver` | `#3A3734` | Bloque del puesto 2 |
 | `podiumBronze` | `#5A2A14` | Bloque del puesto 3 (degradé a `#3B1D10`) |
 
@@ -77,7 +82,11 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 | `hotSurface` · `hotSurfaceStrong` | `#FFF0EA` · `#FFE2D6` | Provisorio |
 | `iceSurface` · `liveSurface` | `#E5F1FF` · `#E6F8EB` | Provisorio |
 | `danger` · `gold` | `#FF3B30` · `#E0A100` | Provisorio |
-| `cream` / `onCream` | `#FFFFFF` / `#000000` | Segmento y chip seleccionados en blanco |
+| `hotBorder` · `amberSurface` | `rgba(255,79,31,0.25)` · `#FFF3DC` | Provisorio |
+| `onAmber` | `#9A5B00` | El ámbar no se lee como texto sobre blanco (contraste 1,9 a 1); este tono da más de 4,5 |
+| `cream` / `onCream` | `#FFFFFF` / `#000000` | Segmento seleccionado en blanco |
+| `segmentTrack` | `#E5E5EA` | Medido en la página clara ("Compartir logro"): pista gris, para que el segmento blanco se distinga |
+| `chipSelected` / `onChipSelected` | `#FF4F1F` / `#FFFFFF` | Medido en la página clara ("Descubrir"): el chip elegido va en brasa |
 | `onAccent` | `#FFFFFF` | Texto sobre el naranja (en oscuro es `#0D0C0A`) |
 
 Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/mobile/src/ui/theme.ts` (`gradientSets.light`).
@@ -89,7 +98,8 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 |---|---|---|
 | `gradientPrimary` | `#FFB23E → #FF4D1A` (izq → der) | CTA principal, botón "+" del tab bar (vertical), bloque del #1 en el podio |
 | `gradientRing` | `#A9360C → #FF4D1A → #FD822B → #FFB23E → #FCCA79` | Anillo de racha, a lo largo del arco: cada color va en el 0, 30, 50, 66 y 80 % del recorrido, así el anillo se pone más claro cuanto más cerca está el nivel siguiente |
-| `gradientHeat` | 5 niveles: `#231F1C`, `#A9360C`, `#FF4D1A`, `#FFB23E`, `#FCCA79` | Mapa de calor semanal y calendario anual (menos → más) |
+| `gradientHeat` | 5 niveles: `#231F1C`, `#5C2311`, `#A9360C`, `#FF4D1A`, `#FFB23E` | Calendario del perfil (menos → más). La semana de Forja usa los tres últimos |
+| `hotTile` | `#38160A → #1B1411` (arriba → abajo); en claro, `#FFE2D6 → #FFFFFF` | La marca más alta del muro de récords |
 | `gradientShare` | `#FF5A1F → #C2310E` (arriba → abajo, aprox.) | Tarjeta 9:16 para historias |
 | Brillo del anillo | radial `ringGlow` → transparente | Detrás del número de la racha; se apaga a 1,3 veces el diámetro del anillo |
 | `avatars` | 6 verticales: arena `#E8CDB9 → #BC8F70`, azul `#C9DAE3 → #73879A`, verde `#D3E4C9 → #768F63`, durazno `#F7CCB5 → #B8694D`, crudo `#E9E3D5 → #8F8876`, oro `#EDE0A8 → #937D4B` | Fondo del avatar sin foto, igual en los dos temas. El nombre decide cuál: cada persona tiene siempre el mismo |
@@ -102,14 +112,19 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 |---|---|---|---|---|
 | `hero` | Unbounded | 900 | 84 / 88, tracking −2 | "47" (racha) |
 | `timer` | Unbounded | 800 | 60 / 64, tracking −1 | "48:12" |
-| `stat` | Unbounded | 800 | 28 / 32 | "8.420", "32.400", "140 kg", "187 días" |
-| `title` | Unbounded | 800 | 30 / 34 | "Ligas", "Perfil", "Encuentra tu coach" |
+| `stat` | Unbounded | 800 | 28 / 32 | "8.420", "32.400", "187 días" |
+| `title` | Unbounded | 800 | 30 / 34 | "Ligas", "Encuentra tu coach" |
+| `titleSm` | Unbounded | 700 | 20 / 24 | "Perfil" en la pantalla 08 |
 | `logo` | Unbounded | 900 | 24 / 28, tracking +1 | "FORGE" en la cabecera de Forja |
 | `name` | Unbounded | 700 | 22 / 26 | "Daniel C.", "Martina Ríos" |
+| `record` | Unbounded | 900 | 24 / 28 | "140 kg" en el muro de récords |
+| `counter` | Unbounded | 700 | 18 / 22 | "312", "1.284" en los contadores del perfil |
 | `cardTitle` | Geist | 600 | 17 / 22 | "Esta semana", "Press banca con barra" |
+| `sectionTitle` | Geist | 600 | 15 / 20 | "Muro de récords", "312 entrenos en 2026" |
 | `rowTitle` | Geist | 600 | 14 / 20 | "4 amigos entrenando ahora" |
 | `body` | Geist | 400 | 15 / 21 | Texto general |
 | `bodySm` | Geist | 400 | 13 / 18 | Subtítulos de filas ("SmartFit Belgrano") |
+| `caption` | Geist | 500 | 12 / 16 | "seguidores", "Sentadilla", "jun → nov", pills chicas |
 | `label` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +1,2 | "RACHA", "VIERNES 27 NOV", "SERIE · ANTERIOR · KG · REPS" |
 | `button` | Geist | 600 | 17 | "Empezar entreno" |
 | `tab` | Geist | 500 | 11 / 14 | "Forja", "Ligas": nombres del tab bar |
@@ -122,9 +137,9 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 ## 4. Espaciado, radios y tamaños
 
 - **Grilla de 4 pt.** Escala: 4, 8, 12, 16, 20, 24, 32.
-- **Margen lateral de pantalla:** 16. **Padding de card:** 16. **Separación entre cards:** 12.
+- **Margen lateral de pantalla:** 20 (medido en los frames 01, 02, 03 y 08); la tab bar flotante va a 16. **Padding de card:** 16. **Separación entre cards:** 12.
 - **Radios:** celdas de día 12 · celdas chicas, tags y esqueletos 8 · inputs de la tabla 10 · cards 20 · bottom sheet 28 · pills, chips, CTA y tab bar: totalmente redondos.
-- **Tamaños aproximados:** CTA principal 60 de alto · botón-ícono circular 44 · botón "+" del tab bar 56 · tab bar flotante 66 de alto con 12 de margen inferior · avatar de header 46 · celda de día 38 × 38 · anillo de racha 232 de diámetro con trazo 12.
+- **Tamaños aproximados:** CTA principal 60 de alto · botón-ícono circular 44 · botón "+" del tab bar 56 · tab bar flotante 66 de alto con 12 de margen inferior · avatar de header 46 (aro de 2,5) · avatar de perfil 84 (aro de 3) · celda de día 38 × 38 · celda del calendario del perfil 10,4 · anillo de racha 232 de diámetro con trazo 12.
 - **Elevación:** no hay sombras duras; la profundidad sale del contraste `bg` → `surface` → `surfaceRaised` y del brillo naranja en elementos calientes.
 
 ---
@@ -139,6 +154,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 
 | Componente | Dónde aparece | Notas |
 |---|---|---|
+| `Screen` | todas | Fondo `bg`, margen lateral y safe areas. Lo que se desplaza no pasa por debajo de la hora |
 | `ScreenHeader` | 01, 03, 06, 08 | Eyebrow opcional (fecha) + título Unbounded + botones-ícono a la derecha |
 | `IconButton` | todas | Círculo `surfaceRaised` 44 pt |
 | `Avatar` | todas | Iniciales en Geist sobre uno de los 6 fondos de `avatars`, o foto; variante con aro naranja (racha activa); variante apilada (amigos) |
@@ -151,18 +167,22 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `LivePill` | 02 | Punto verde + "En vivo · {gym}" + escudo de verificado |
 | `StatTiles` | 02, 08 | 3 tiles con número `stat` + etiqueta; el destacado en `fire` |
 | `ExerciseCard` | 02 | Ícono en tile, nombre, "Pecho · Ejercicio 2 de 5", menú; contiene `GhostBanner` y `SetsTable` |
-| `GhostBanner` | 02 | Fondo ámbar tostado, ícono TrendingUp: "Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." |
-| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. Fila actual resaltada con inputs de borde naranja; serie PR con tag "PR"; check naranja relleno cuando está hecha. Con menos de 410 pt de ancho, KG y REPS de los steppers van arriba del número |
+| `GhostBanner` | 02 | Fondo `amberSurface`, ícono TrendingUp y texto en `onAmber`: "Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." |
+| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. Fila actual resaltada con inputs de borde naranja; serie PR con tag "PR"; check naranja relleno cuando está hecha. Con menos de 418 pt de ancho, KG y REPS de los steppers van arriba del número |
 | `RestBar` | 02 | Ícono timer + "Descanso 1:24" + barra de progreso + chip "+15s" |
 | `SeasonBanner` | 03 | Tile con trofeo + eyebrow ámbar + texto + contador "12d restan" |
-| `SegmentedControl` | 03 | Pista `surface`; segmento activo en `cream` |
+| `SegmentedControl` | 03 | Pista `segmentTrack`; segmento activo en `cream` |
+| `Chip` | 05, 06, 09 | Pill `surface` con borde; el elegido, en `chipSelected` |
 | `Podium` | 03 | 3 avatares (corona en el #1), nombre, valor y bloques: oro (degradé), plata, bronce |
 | `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor `stat` + flecha de tendencia; variante "tuya" con borde naranja, "#128" y delta "▲14" |
 | `DuelCard` | 04 | Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" + tiempo restante, VS con dos avatares, puntajes, barra dividida, línea de apuesta |
 | `SegmentedProgress` | 04 | Barra de N segmentos (reto grupal 14/20) |
-| `ProfileHeader` | 08 | Avatar grande con aro, nombre, @usuario · gym, badge de nivel, fila de 3 contadores |
-| `YearHeatmap` | 08 | Grilla día a día con `gradientHeat`, rango "jun → nov", leyenda "Menos … Más" |
-| `RecordsWall` | 08 | Encabezado + pill "Total 420 kg · Top 8 %" + 3 tiles (sentadilla, banca, peso muerto) |
+| `ProfileHeader` | 08 | Avatar de 84 con aro si hay racha activa, nombre, @usuario · gym y pill de nivel ("Acero fundido") |
+| `ProfileCounters` | 08 | Entrenos · seguidores · siguiendo. Los dos últimos abren su lista |
+| `YearHeatmap` | 08 | Card con "312 entrenos en 2026", rango "jun → nov" y leyenda "Menos … Más". Una columna por semana, de lunes a domingo, tantas como entren en el ancho (24 en 393 pt), con `gradientHeat` |
+| `RecordsWall` | 08 | Encabezado + pill "Total 420 kg · Top 8 %" + 3 tiles (sentadilla, banca, peso muerto). La marca más alta va con `hotTile`; sin marca, "—". El total aparece con las tres marcas, y el "Top X %", cuando hay récords verificados |
+| `WorkoutRow` | 08 | Un entreno: ícono, nombre + escudo de verificado, "Ayer · 48 min · 14 series", kilos y "2 récords" |
+| `FollowButton`, `PersonRow` | 08 y nuevas | "Seguir" en `fire` y "Siguiendo" apagado, del mismo ancho. La fila de una persona abre su perfil |
 | `MuscleBalance` | 08 | Alerta ámbar + barras por grupo muscular con % |
 | `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario; chips de plantilla y botones de destino |
 | `MapPins`, `ClubCard` | 05 | Fase 2 |
@@ -186,7 +206,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 
 **07 · Perfil del coach** *(Fase 3)*. Foto a sangre + nombre verificado → métricas de confianza → planes (sesión 1:1 / plan mensual "Más elegido") → reseña con pago verificado → chat + "Reservar $89.000".
 
-**08 · Perfil.** "Perfil" + ajustes → `ProfileHeader` → `YearHeatmap` ("312 entrenos en 2026") → `RecordsWall` → `MuscleBalance` → tab bar.
+**08 · Perfil.** "Perfil" + ajustes → `ProfileHeader` → `ProfileCounters` → `YearHeatmap` ("312 entrenos en 2026") → `RecordsWall` → `MuscleBalance` → tab bar. En la app se abre desde el avatar de Forja, con "Volver" y sin tab bar. `MuscleBalance` queda para la Fase 2; en su lugar van "Rutinas publicadas" y "Últimos entrenos".
 
 **09 · Compartir sesión (story).** Cerrar + "Comparte tu sesión" + descargar → `ShareCard` → chips Calor · Recibo · Minimal · Foto + datos → destinos Historias · WhatsApp · Copiar link · Guardar.
 
@@ -201,14 +221,15 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 | Bienvenida / Login / Registro | Logo FORGE sobre el brillo del anillo, CTA degradé "Crear cuenta", link "Ya tengo cuenta" | `PrimaryButton`, inputs oscuros |
 | Onboarding (4 pasos) | Usuario y foto → gym (buscar o crear) → meta semanal (3–6 días) → peso corporal opcional | `SegmentedControl`, `RankingRow` como resultado de búsqueda |
 | Social (feed) | Cards de post: entreno (stats + PRs), rutina, récord, resultado de duelo; likes y comentarios | `StatTiles`, `DuelCard`, `Avatar` |
-| Buscar personas / perfil ajeno | Pantalla 08 con botón "Seguir" en el header | `ProfileHeader` |
+| Buscar personas / perfil ajeno | Pantalla 08 con botón "Seguir" en el header, en lugar de Ajustes | `ProfileHeader`, `FollowButton` |
+| Seguidores / Siguiendo | Lista paginada; cada fila abre el perfil y tiene su botón de seguir | `PersonRow`, `FollowButton` |
 | Rutinas | Lista, detalle (ejercicios × series × reps), editor, "Empezar rutina", "Guardar en mis rutinas" | `ExerciseCard` en modo lectura |
 | Arena (hub) | Banner con tu ELO y récord de cámara, segmentos Retos · En curso · Historial, lista de `DuelCard`, CTA "Retar a alguien" | `SeasonBanner`, `SegmentedControl`, `DuelCard` |
 | Crear reto | Oponente → ejercicio (flexiones, sentadillas, dominadas) → modalidad (máximo en 60 s) → apuesta opcional | Chips, `PrimaryButton` |
 | Preparar cámara | Silueta guía + checklist que se pone verde: cuerpo completo, buena luz, una sola persona; cuenta 3-2-1 automática | `LivePill` en verde |
 | Intento con cámara | Cámara a pantalla completa, esqueleto naranja, contador `hero`, cronómetro en anillo, avisos ("Bajá más", "Extendé completo") | `RingGauge`, toasts |
 | Resultado del duelo | VS con puntajes, corona al ganador, % de técnica, "Revancha", compartir | `DuelCard`, `ShareCard` |
-| Ajustes | Perfil, gym, meta, privacidad, cerrar sesión | `RankingRow` como fila de lista |
+| Ajustes | Perfil y foto, gym, meta, tema, cerrar sesión. Las cuentas privadas llegan en la Fase 2 | `GoalPicker` (también en el onboarding), `ThemeSwitch` |
 
 ---
 

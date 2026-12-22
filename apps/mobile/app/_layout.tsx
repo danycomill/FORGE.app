@@ -110,9 +110,13 @@ function RootStack() {
         </Stack.Protected>
         <Stack.Protected guard={isSignedIn && onboarded} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="perfil" />
+          <Stack.Screen name="perfil/index" />
+          <Stack.Screen name="perfil/[id]/index" />
+          <Stack.Screen name="perfil/[id]/seguidores" />
+          <Stack.Screen name="perfil/[id]/siguiendo" />
           <Stack.Screen name="notificaciones" />
-          <Stack.Screen name="ajustes" />
+          <Stack.Screen name="ajustes/index" />
+          <Stack.Screen name="ajustes/perfil" />
           <Stack.Screen
             name="entreno"
             options={{ animation: 'slide_from_bottom', gestureEnabled: false }}

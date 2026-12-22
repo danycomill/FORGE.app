@@ -18,7 +18,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="arena" options={{ title: 'Arena', tabBarIcon: tabIcon(Swords) }} />
       <Tabs.Screen name="social" options={{ title: 'Social', tabBarIcon: tabIcon(Users) }} />
       {/* Perfil no es una tab: se abre desde el avatar de Forja como pantalla del stack raíz
-          (app/perfil.tsx). Una tab oculta con `href: null` no se puede abrir con router.push. */}
+          (app/perfil). Una tab oculta con `href: null` no se puede abrir con router.push. */}
     </Tabs>
   );
 }

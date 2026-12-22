@@ -15,6 +15,7 @@ export * from './contracts/users';
 export * from './contracts/workouts';
 export * from './domain/calendar';
 export * from './domain/dates';
+export * from './domain/heatmap';
 export * from './domain/streak';
 export * from './domain/temperature';
 export * from './domain/workouts';

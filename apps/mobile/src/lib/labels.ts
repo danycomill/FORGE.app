@@ -55,6 +55,10 @@ export function parseDecimal(text: string): number | null {
   return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : null;
 }
 
+/** Peso corporal escrito a mano: vacío es `null` (sin dato) y lo que no es un número, `NaN`. */
+export const parseBodyweight = (text: string): number | null =>
+  text.trim() === '' ? null : (parseDecimal(text) ?? Number.NaN);
+
 /** `65` → `"1:05"`, `3725` → `"1:02:05"`. */
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));

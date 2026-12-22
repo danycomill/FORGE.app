@@ -150,7 +150,7 @@ const useStyles = makeStyles(({ colors }) => ({
   sheet: {
     gap: space.md,
     paddingTop: space.md,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.xl,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     backgroundColor: colors.surface,
@@ -165,8 +165,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   toast: {
     position: 'absolute',
-    left: space.lg,
-    right: space.lg,
+    left: space.xl,
+    right: space.xl,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,

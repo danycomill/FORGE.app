@@ -25,7 +25,7 @@ export type StreakSnapshot = {
   shields: number;
   temperature: Temperature;
   /** Toda la actividad del usuario por día local. */
-  activity: Map<string, Pick<DailyActivity, 'state'> & { volumeKg: number }>;
+  activity: Map<string, Pick<DailyActivity, 'state' | 'sessions'> & { volumeKg: number }>;
 };
 
 @Injectable()
@@ -63,7 +63,7 @@ export class StreakService {
       const activity: StreakSnapshot['activity'] = new Map(
         rows.map((row) => [
           fromDbDate(row.date),
-          { state: row.state, volumeKg: row.volumeKg.toNumber() },
+          { state: row.state, sessions: row.sessions, volumeKg: row.volumeKg.toNumber() },
         ]),
       );
       const daysIn = (state: DailyActivity['state']) =>
@@ -91,9 +91,11 @@ export class StreakService {
           create: { userId, date, state: change.state },
           update: { state: change.state },
         });
+        const before = activity.get(change.date);
         activity.set(change.date, {
           state: change.state,
-          volumeKg: activity.get(change.date)?.volumeKg ?? 0,
+          sessions: before?.sessions ?? 0,
+          volumeKg: before?.volumeKg ?? 0,
         });
       }
 
