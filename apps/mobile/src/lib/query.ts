@@ -29,9 +29,12 @@ export function useQueryLifecycle(): void {
   }, [status]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) =>
-      focusManager.setFocused(state === 'active'),
-    );
+    const update = (state: typeof AppState.currentState) =>
+      focusManager.setFocused(state === 'active');
+    // Salir con "atrás" en Android y volver monta la app de nuevo: ese "active" ya pasó, y sin esto
+    // quedaría como si siguiera en segundo plano, sin reintentar ni refrescar nada.
+    update(AppState.currentState);
+    const subscription = AppState.addEventListener('change', update);
     return () => subscription.remove();
   }, []);
 }
