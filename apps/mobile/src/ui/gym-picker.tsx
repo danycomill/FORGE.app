@@ -12,7 +12,7 @@ import { Skeleton } from '@/ui/feedback';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { radius, size, space } from '@/ui/theme';
+import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 type GymPickerProps = {
@@ -84,7 +84,7 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
         onPress={() => void findNear()}
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
       >
-        <LocateFixed color={colors.fire} size={size.icon - 4} strokeWidth={2} />
+        <LocateFixed color={colors.fire} size={iconSize.row} />
         <Text variant="cardTitle" tone="fire">
           {locating ? 'Buscando cerca…' : near ? 'Actualizar mi ubicación' : 'Ver los más cercanos'}
         </Text>
@@ -117,7 +117,7 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
               </Text>
             </View>
             {selected ? (
-              <Check color={colors.fire} size={size.icon} />
+              <Check color={colors.fire} size={iconSize.button} />
             ) : gym.distanceM !== undefined ? (
               <Text variant="bodySm" tone="tertiary">
                 {formatDistance(gym.distanceM)}
@@ -143,7 +143,7 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
         </>
       ) : found.length === 0 ? (
         <View style={styles.empty}>
-          <Search color={colors.textTertiary} size={size.icon} />
+          <Search color={colors.textTertiary} size={iconSize.button} />
           <Text tone="secondary" style={styles.centered}>
             {query
               ? 'No encontramos ese gym. Agrégalo y queda para todos.'
@@ -158,7 +158,7 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
         onPress={() => setCreating(true)}
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
       >
-        <Plus color={colors.fire} size={size.icon - 4} strokeWidth={2} />
+        <Plus color={colors.fire} size={iconSize.row} />
         <Text variant="cardTitle" tone="fire">
           Mi gym no está: agregarlo
         </Text>
@@ -246,7 +246,7 @@ function CreateGym({
   return (
     <>
       <View style={styles.formTitle}>
-        <MapPin color={colors.fire} size={size.icon - 4} strokeWidth={2} />
+        <MapPin color={colors.fire} size={iconSize.row} />
         <Text variant="cardTitle">Agregar un gym</Text>
       </View>
       {inputs.map(({ key, label, placeholder }) => (
@@ -309,7 +309,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

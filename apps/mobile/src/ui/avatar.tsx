@@ -14,13 +14,16 @@ function tintIndex(name: string, count: number): number {
   return (hash >>> 0) % count;
 }
 
+/** Desde este diámetro el aro es de 3 pt. */
+const LARGE = 60;
+
 type AvatarProps = {
   name: string;
   /** Foto de perfil; sin foto se muestran las iniciales sobre uno de los fondos de `avatars`. */
   uri?: string | null;
   size?: number;
-  /** Aro naranja: racha activa. */
-  ring?: boolean;
+  /** Aro naranja: racha activa. `gold`: el primero del podio. */
+  ring?: boolean | 'gold';
   onPress?: () => void;
   accessibilityLabel?: string;
 };
@@ -36,7 +39,8 @@ export function Avatar({
 }: AvatarProps) {
   const { colors, gradients } = useTheme();
   const styles = useStyles();
-  const ringWidth = !ring ? 0 : diameter > size.avatarHeader ? 3 : 2.5;
+  // Más finos en los chicos (pantallas 03 y 04) que en el perfil.
+  const ringWidth = !ring ? 0 : diameter < LARGE ? 2 : 3;
   const inner = diameter - ringWidth * 2;
   const circle = { width: inner, height: inner, borderRadius: radius.pill };
 
@@ -47,10 +51,7 @@ export function Avatar({
       colors={gradients.avatars[tintIndex(name, gradients.avatars.length)] ?? gradients.primary}
       style={[circle, styles.center]}
     >
-      <Text
-        style={[styles.initials, { fontSize: inner * 0.38, color: colors.onCream }]}
-        allowFontScaling={false}
-      >
+      <Text style={[styles.initials, { fontSize: diameter * 0.36 }]} allowFontScaling={false}>
         {initials(name)}
       </Text>
     </LinearGradient>
@@ -65,7 +66,7 @@ export function Avatar({
           height: diameter,
           borderRadius: radius.pill,
           borderWidth: ringWidth,
-          borderColor: colors.fire,
+          borderColor: ring === 'gold' ? colors.gold : colors.fire,
         },
       ]}
     >
@@ -131,7 +132,8 @@ export function AvatarStack({ people, max = 4, size: diameter = 32 }: AvatarStac
 
 const useStyles = makeStyles(({ colors }) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
-  initials: { fontFamily: fonts.textSemibold },
+  // Sobre los fondos claros de `avatars`, que son los mismos en los dos temas.
+  initials: { fontFamily: fonts.textSemibold, color: colors.onAvatar },
   stack: { flexDirection: 'row', alignItems: 'center' },
   stackItem: {
     borderRadius: radius.pill,

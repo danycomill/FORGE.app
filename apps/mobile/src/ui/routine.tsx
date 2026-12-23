@@ -1,8 +1,9 @@
 import { ListChecks, Play } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { IconTile } from './icon-tile';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type RoutineCardProps = {
@@ -39,9 +40,7 @@ export function RoutineCard({
       onPress={onPress}
       style={({ pressed }) => [styles.row, !plain && styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.tile}>
-        <ListChecks color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
-      </View>
+      <IconTile icon={ListChecks} />
       <View style={styles.text}>
         <Text variant="cardTitle" numberOfLines={2}>
           {title}
@@ -61,7 +60,7 @@ export function RoutineCard({
         {starting ? (
           <ActivityIndicator color={colors.onAccent} />
         ) : (
-          <Play color={colors.onAccent} fill={colors.onAccent} size={size.iconSm + 2} />
+          <Play color={colors.onAccent} fill={colors.onAccent} size={iconSize.row} />
         )}
       </Pressable>
     </Pressable>
@@ -72,20 +71,12 @@ const useStyles = makeStyles(({ colors }) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   card: {
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.8 },
-  tile: {
-    width: size.iconButton,
-    height: size.iconButton,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.input,
-    backgroundColor: colors.hotSurface,
-  },
   text: { flex: 1, gap: space.xs },
   play: {
     width: size.iconButton,

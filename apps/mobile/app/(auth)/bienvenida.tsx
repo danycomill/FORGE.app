@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
-import { space } from '@/ui/theme';
+import { radius, space } from '@/ui/theme';
 import { useTheme } from '@/ui/theme-provider';
 
 /** Bienvenida (docs/16 §8): logo FORGE sobre el brillo del anillo, "Crear cuenta" y "Ya tengo cuenta". */
@@ -16,9 +16,7 @@ export default function BienvenidaScreen() {
     <Screen withTabBar={false}>
       <View style={styles.hero}>
         <LinearGradient colors={gradients.ring} style={styles.glow} />
-        <Text variant="hero" style={styles.logo}>
-          FORGE
-        </Text>
+        <Text variant="wordmark">FORGE</Text>
         <Text tone="secondary" style={styles.center}>
           Entrena, supera tus marcas y reta a tus amigos.
         </Text>
@@ -48,12 +46,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 260,
     height: 260,
-    borderRadius: 130,
+    borderRadius: radius.pill,
     opacity: 0.25,
-  },
-  logo: {
-    fontSize: 64,
-    lineHeight: 72,
   },
   center: {
     textAlign: 'center',

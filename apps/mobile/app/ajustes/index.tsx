@@ -14,7 +14,7 @@ import { GoalPicker } from '@/ui/goal-picker';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
+import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ThemeSwitch } from '@/ui/theme-switch';
 
@@ -53,7 +53,7 @@ export default function AjustesScreen() {
                 @{user.username} · Editar perfil
               </Text>
             </View>
-            <ChevronRight color={colors.textSecondary} size={size.icon - 4} strokeWidth={2.25} />
+            <ChevronRight color={colors.textSecondary} size={iconSize.row} />
           </Pressable>
         ) : null}
 
@@ -65,7 +65,7 @@ export default function AjustesScreen() {
               onPress={() => router.push('/ajustes/gym')}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <MapPin color={colors.fire} size={size.icon - 4} strokeWidth={2} />
+              <MapPin color={colors.fire} size={iconSize.row} />
               <View style={styles.flex}>
                 <Text variant="cardTitle">{profile.gym?.name ?? 'Sin gym todavía'}</Text>
                 <Text variant="bodySm" tone="secondary">
@@ -74,7 +74,7 @@ export default function AjustesScreen() {
                     : 'Elígelo para verificar tus entrenos'}
                 </Text>
               </View>
-              <ChevronRight color={colors.textSecondary} size={size.icon - 4} strokeWidth={2.25} />
+              <ChevronRight color={colors.textSecondary} size={iconSize.row} />
             </Pressable>
           </Section>
         ) : null}
@@ -151,7 +151,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

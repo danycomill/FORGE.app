@@ -18,13 +18,15 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
+import { LucideProvider } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
+import { Appearance } from 'react-native';
 
 import { queryClient, useQueryLifecycle } from '@/lib/query';
 import { useRestNotification } from '@/lib/rest-notification';
 import { useSession, useSessionRecovery } from '@/lib/session';
 import { useWorkoutSync } from '@/lib/workout-sync';
-import { radius } from '@/ui/theme';
+import { iconSize, iconStroke, radius } from '@/ui/theme';
 import { ThemeProvider, useTheme } from '@/ui/theme-provider';
 
 // El splash queda visible hasta que cargan las fuentes, así no se ve texto con la fuente del sistema.
@@ -35,7 +37,10 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <RootStack />
+        {/* En el Figma el trazo de los íconos no cambia con el tamaño (docs/16 §5). */}
+        <LucideProvider size={iconSize.tile} strokeWidth={iconStroke.regular} absoluteStrokeWidth>
+          <RootStack />
+        </LucideProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
@@ -58,10 +63,12 @@ function RootStack() {
     };
   }, [colors, scheme]);
 
-  // Fondo nativo detrás de las pantallas (se ve en transiciones y al abrir el teclado).
+  // Fondo nativo detrás de las pantallas (se ve en transiciones y al abrir el teclado) y tema de lo
+  // que dibuja el sistema: alertas y, en iPhone, el teclado y la hoja de compartir.
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.bg);
-  }, [colors.bg]);
+    Appearance.setColorScheme(scheme);
+  }, [colors.bg, scheme]);
 
   const [fontsLoaded, fontError] = useFonts({
     Unbounded_700Bold,

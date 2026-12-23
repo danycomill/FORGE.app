@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { WifiOff } from 'lucide-react-native';
 import type { ReactElement } from 'react';
 
+import { useKeyboardHeight } from '@/lib/keyboard';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { personDetail } from '@/lib/users';
@@ -29,7 +30,8 @@ type PeopleListProps = {
 /** Personas (T-16, T-19): cada fila abre su perfil y tiene el botón para seguirla. */
 export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
   const styles = useStyles();
-  const paddingBottom = useBottomSpace();
+  // Al buscar, el teclado tapa el final de la lista: le suma ese alto y se cierra al deslizar.
+  const paddingBottom = useBottomSpace() + useKeyboardHeight();
   const myId = useSession((s) => s.user?.id);
   const people = list.data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -54,6 +56,7 @@ export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
       data={people}
       keyExtractor={(person) => person.id}
       contentContainerStyle={[styles.list, { paddingBottom }]}
+      keyboardDismissMode="on-drag"
       // Mientras llega lo que se acaba de buscar, quedan los resultados anteriores apagados.
       style={list.isPlaceholderData && styles.old}
       ListHeaderComponent={header}

@@ -23,8 +23,9 @@ import Animated, {
 import { Avatar } from './avatar';
 import { Card } from './card';
 import { Skeleton } from './feedback';
+import { IconTile } from './icon-tile';
 import { Text } from './text';
-import { radius, size, space, type } from './theme';
+import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /**
@@ -128,7 +129,7 @@ export function PostCard({
             <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
               {detail}
             </Text>
-            {verified ? <ShieldCheck color={colors.live} size={14} strokeWidth={2} /> : null}
+            {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
           </View>
         </View>
       </Pressable>
@@ -158,7 +159,7 @@ export function PostCard({
 
       <View pointerEvents="none" style={styles.burst}>
         <Animated.View style={burstStyle}>
-          <Hand color={colors.fire} fill={colors.hotSurfaceStrong} size={96} strokeWidth={1.75} />
+          <Hand color={colors.fire} fill={colors.hotSurfaceStrong} size={96} strokeWidth={7} />
         </Animated.View>
       </View>
     </Pressable>
@@ -187,7 +188,7 @@ function PostAction({ icon: Icon, label, count, on = false, onPress }: PostActio
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}
     >
-      <Icon color={on ? colors.fire : colors.textSecondary} size={20} strokeWidth={2} />
+      <Icon color={on ? colors.fire : colors.textSecondary} size={iconSize.button} />
       {count ? (
         <Text variant={on ? 'sectionTitle' : 'body'} tone={on ? 'primary' : 'secondary'}>
           {formatNumber(count)}
@@ -254,7 +255,7 @@ export function PostRecords({ records, more = 0 }: PostRecordsProps) {
   return (
     <View style={styles.records}>
       <View style={styles.recordsTitle}>
-        <Trophy color={colors.onAmber} size={14} strokeWidth={2} />
+        <Trophy color={colors.onAmber} size={iconSize.pill} />
         <Text variant="label" tone="onAmber">
           {records.length + more === 1 ? 'Récord' : 'Récords'}
         </Text>
@@ -264,7 +265,7 @@ export function PostRecords({ records, more = 0 }: PostRecordsProps) {
           <Text variant="body" numberOfLines={2} style={styles.flex}>
             {name}
           </Text>
-          <Text variant="number">{value}</Text>
+          <Text variant="value">{value}</Text>
         </View>
       ))}
       {more > 0 ? (
@@ -286,13 +287,11 @@ type PostRecordProps = {
 
 /** Un récord que se publica solo: la marca, encendida. */
 export function PostRecord({ exercise, label, value }: PostRecordProps) {
-  const { colors, gradients } = useTheme();
+  const { gradients } = useTheme();
   const styles = useStyles();
   return (
     <LinearGradient colors={gradients.hotTile} style={styles.bigRecord}>
-      <View style={styles.trophy}>
-        <Trophy color={colors.gold} size={size.icon} strokeWidth={size.iconStroke} />
-      </View>
+      <IconTile icon={Trophy} hot />
       <View accessible style={styles.flex}>
         <Text variant="record" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {value}
@@ -403,11 +402,7 @@ export function CommentInput({ ref, value, onChangeText, maxLength, onSend }: Co
         onPress={onSend}
         style={({ pressed }) => [styles.send, empty && styles.sendEmpty, pressed && styles.pressed]}
       >
-        <ArrowUp
-          color={empty ? colors.textSecondary : colors.onAccent}
-          size={size.icon - 2}
-          strokeWidth={2.25}
-        />
+        <ArrowUp color={empty ? colors.textSecondary : colors.onAccent} size={iconSize.button} />
       </Pressable>
     </View>
   );
@@ -447,7 +442,7 @@ const useStyles = makeStyles(({ colors }) => ({
   records: {
     gap: space.xs + 2,
     padding: space.md,
-    borderRadius: radius.day,
+    borderRadius: radius.tile,
     backgroundColor: colors.amberSurface,
   },
   recordsTitle: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
@@ -457,17 +452,9 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.day,
+    borderRadius: radius.record,
     borderWidth: 1,
     borderColor: colors.hotBorder,
-  },
-  trophy: {
-    width: size.iconButton,
-    height: size.iconButton,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.input,
-    backgroundColor: colors.hotSurfaceStrong,
   },
   comment: { flexDirection: 'row', gap: space.sm + 2 },
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -478,9 +465,9 @@ const useStyles = makeStyles(({ colors }) => ({
     ...type.body,
     flex: 1,
     minHeight: size.iconButton,
-    // 5 líneas y el margen de arriba y abajo.
-    maxHeight: type.body.lineHeight * 5 + 22,
-    paddingVertical: 11,
+    // 5 líneas, con el margen y el borde de arriba y abajo.
+    maxHeight: type.body.lineHeight * 5 + 20,
+    paddingVertical: 9,
     paddingHorizontal: space.lg,
     borderRadius: size.iconButton / 2,
     borderWidth: 1,

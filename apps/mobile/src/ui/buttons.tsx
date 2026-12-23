@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { buttonStyles, type ButtonProps } from './primary-button';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Botón secundario: pastilla `cream` con texto `onCream` ("Terminar y publicar"). */
@@ -20,14 +20,15 @@ export function LightButton({ label, onPress, icon: Icon, disabled = false }: Bu
       onPress={onPress}
       style={({ pressed }) => [
         buttonStyles.button,
-        styles.light,
-        disabled && buttonStyles.disabled,
+        disabled ? styles.lightDisabled : styles.light,
         pressed && buttonStyles.pressed,
       ]}
     >
       <View style={buttonStyles.row}>
-        {Icon ? <Icon color={colors.onCream} size={size.icon} strokeWidth={2} /> : null}
-        <Text variant="button" tone="onCream">
+        {Icon ? (
+          <Icon color={disabled ? colors.textSecondary : colors.onCream} size={iconSize.button} />
+        ) : null}
+        <Text variant="button" tone={disabled ? 'secondary' : 'onCream'}>
           {label}
         </Text>
       </View>
@@ -55,7 +56,7 @@ type IconButtonProps = {
   disabled?: boolean;
 };
 
-/** Círculo `surfaceRaised` de 44 pt con un ícono Lucide (campana, ajustes, buscar…). */
+/** Círculo `control` de 42 pt con un ícono Lucide (campana, ajustes, buscar…). */
 export function IconButton({
   icon: Icon,
   accessibilityLabel,
@@ -80,7 +81,7 @@ export function IconButton({
         pressed && buttonStyles.pressed,
       ]}
     >
-      <Icon color={colors.text} size={size.icon - 2} strokeWidth={size.iconStroke} />
+      <Icon color={colors.text} size={iconSize.button} />
       {badge ? <View style={styles.badge} /> : null}
     </Pressable>
   );
@@ -112,7 +113,7 @@ export function RoundButton({
   const inside = busy ? (
     <ActivityIndicator color={tint} />
   ) : (
-    <Icon color={tint} size={size.icon} strokeWidth={size.iconStroke} />
+    <Icon color={tint} size={iconSize.round} />
   );
 
   return (
@@ -143,6 +144,7 @@ export function RoundButton({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  lightDisabled: { backgroundColor: colors.track },
   light: {
     backgroundColor: colors.cream,
     borderWidth: 1,
@@ -154,9 +156,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.control,
   },
   round: { alignItems: 'center', gap: space.sm, minWidth: size.round + space.lg },
   circle: {
@@ -166,15 +166,11 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     borderRadius: radius.pill,
   },
-  plainCircle: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
-  },
+  plainCircle: { backgroundColor: colors.control },
   badge: {
     position: 'absolute',
-    top: 10,
-    right: 11,
+    top: 9,
+    right: 10,
     width: 8,
     height: 8,
     borderRadius: radius.pill,

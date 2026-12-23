@@ -17,7 +17,7 @@ import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { radius, size, space, type } from '@/ui/theme';
+import { iconSize, radius, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ExerciseCard, Stepper } from '@/ui/workout';
 
@@ -107,7 +107,7 @@ export default function EditarRutinaScreen() {
             onPress={() => router.push({ pathname: '/ejercicios', params: { para: 'rutina' } })}
             style={({ pressed }) => [styles.add, pressed && styles.pressed]}
           >
-            <Plus color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
+            <Plus color={colors.fire} size={iconSize.button} />
             <Text variant="cardTitle" tone="fire">
               Agregar ejercicio
             </Text>
@@ -213,7 +213,7 @@ function SmallAction({ icon: Icon, label, onPress, disabled = false }: SmallActi
         disabled && styles.off,
       ]}
     >
-      <Icon color={colors.textSecondary} size={size.icon - 4} strokeWidth={2} />
+      <Icon color={colors.textSecondary} size={iconSize.row} />
     </Pressable>
   );
 }
@@ -226,7 +226,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     gap: space.sm,
     paddingVertical: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.fire,

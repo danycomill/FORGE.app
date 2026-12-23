@@ -6,12 +6,12 @@ import { makeStyles } from './theme-provider';
 
 type CardProps = {
   children: ReactNode;
-  /** Card "caliente": tu fila en el ranking, el duelo, el plan destacado. Borde naranja y fondo tostado. */
+  /** Card "caliente": lo tuyo o lo destacado (tu fila en el ranking, el plan recomendado). */
   hot?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Card base: `surface`, radio 20, padding 16 y borde sutil (docs/16 §1 y §4). */
+/** Card base: `surface`, radio 24, padding 16 y borde sutil (docs/16 §4). */
 export function Card({ children, hot = false, style }: CardProps) {
   const styles = useStyles();
   return <View style={[styles.card, hot && styles.hot, style]}>{children}</View>;
@@ -27,6 +27,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surface,
   },
   hot: {
+    borderWidth: 1.5,
     borderColor: colors.fire,
     backgroundColor: colors.hotSurface,
   },

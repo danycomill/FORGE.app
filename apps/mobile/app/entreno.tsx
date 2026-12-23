@@ -2,7 +2,7 @@ import { formatKg, formatNumber } from '@forge/shared';
 import { router } from 'expo-router';
 import { ChevronDown, MoreHorizontal, Plus } from 'lucide-react-native';
 import { useCallback, useEffect } from 'react';
-import { Alert, Pressable, Vibration, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSecondsSince } from '@/lib/clock';
@@ -13,8 +13,8 @@ import { IconButton, LightButton } from '@/ui/buttons';
 import { LivePill } from '@/ui/pill';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
-import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
+import { Text, useFitLabel } from '@/ui/text';
+import { fonts, iconSize, radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ExerciseCard, GhostBanner, RestBar, SetsTable } from '@/ui/workout';
 
@@ -93,13 +93,15 @@ export default function EntrenoScreen() {
       { text: 'Cancelar', style: 'cancel' },
     ]);
 
+  // Con el teclado abierto se achica solo la lista, y así la serie que se escribe queda a la vista. El
+  // pie es absoluto: se queda abajo, tapado por el teclado.
   return (
-    <View style={styles.root}>
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
       {/* Lugar para el pie fijo: el botón y, si hay descanso, su barra. */}
       <Screen
         withTabBar={false}
         scroll
-        style={{ paddingBottom: insets.bottom + (active.rest ? 200 : 110) }}
+        style={{ paddingBottom: insets.bottom + (active.rest ? size.restBar + 122 : 110) }}
       >
         <View style={styles.topBar}>
           <IconButton
@@ -119,7 +121,7 @@ export default function EntrenoScreen() {
         </View>
 
         <Elapsed startedAt={active.startedAt} />
-        <Text variant="cardTitle" tone="secondary" style={styles.center}>
+        <Text variant="rowTitle" tone="secondary" style={[styles.center, styles.medium]}>
           {active.title}
         </Text>
 
@@ -145,7 +147,7 @@ export default function EntrenoScreen() {
           onPress={() => router.push('/ejercicios')}
           style={styles.addExercise}
         >
-          <Plus color={styles.addText.color} size={size.icon} strokeWidth={size.iconStroke} />
+          <Plus color={styles.addText.color} size={iconSize.button} />
           <Text variant="cardTitle" tone="fire">
             Agregar ejercicio
           </Text>
@@ -170,7 +172,7 @@ export default function EntrenoScreen() {
         ) : null}
         <LightButton label="Terminar y publicar" onPress={onFinish} />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -178,10 +180,12 @@ export default function EntrenoScreen() {
 function Elapsed({ startedAt }: { startedAt: string }) {
   const seconds = useSecondsSince(startedAt);
   const styles = useStyles();
+  const fit = useFitLabel();
   return (
     <Text
       variant="timer"
       style={styles.center}
+      {...fit}
       accessibilityLabel={`Tiempo de entreno ${formatClock(seconds)}`}
     >
       {formatClock(seconds)}
@@ -262,7 +266,7 @@ function ExerciseBlock({
         onPress={() => addSet(exercise.exerciseId)}
         style={styles.addSet}
       >
-        <Plus color={colors.textSecondary} size={size.iconSm} strokeWidth={2} />
+        <Plus color={colors.textSecondary} size={iconSize.inline} />
         <Text variant="bodySm" tone="secondary">
           Agregar serie
         </Text>
@@ -273,15 +277,21 @@ function ExerciseBlock({
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
   center: { textAlign: 'center' },
+  medium: { fontFamily: fonts.textMedium },
   addExercise: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
     paddingVertical: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.fire,
@@ -301,7 +311,7 @@ const useStyles = makeStyles(({ colors }) => ({
     left: 0,
     right: 0,
     bottom: 0,
-    gap: space.sm,
+    gap: space.sm + 2,
     paddingTop: space.md,
     paddingHorizontal: space.xl,
     backgroundColor: colors.bg,

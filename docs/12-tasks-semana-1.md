@@ -61,7 +61,7 @@
 - [x] Fast Refresh funciona contra el dev build.
 - [x] `pnpm --filter mobile typecheck` pasa.
 
-**Notas para Claude:** no usar Expo Go (la cámara con ML necesita dev build). Fondo `#0D0C0A` y status bar clara desde el día 1.
+**Notas para Claude:** no usar Expo Go (la cámara con ML necesita dev build). Fondo `#0E0D0B` y status bar clara desde el día 1.
 
 ### T-03 · API base NestJS + Postgres + deploy a staging
 **Dueño:** B · **Semana:** 1 · **Prioridad:** P0 · **Estimación:** 1 d · **Área:** API · **Depende de:** T-01 · **Figma:** —
@@ -94,10 +94,10 @@
 - Pantalla `/dev/ui` (solo en desarrollo) que muestra todos los componentes con datos de ejemplo.
 
 **Criterios de aceptación:**
-- [ ] `/dev/ui` muestra cada componente y, al lado de las capturas del Figma, coinciden colores, fuentes y radios.
+- [x] `/dev/ui` muestra cada componente y, al lado de las capturas del Figma, coinciden colores, fuentes y radios.
 - [x] Ningún color ni fuente hardcodeado fuera de `theme.ts`.
-- [ ] `/dev/ui` se ve bien en los dos temas y cambiar de tema se aplica al instante.
-- [ ] El RingGauge anima el progreso con Reanimated.
+- [x] `/dev/ui` se ve bien en los dos temas y cambiar de tema se aplica al instante.
+- [x] El RingGauge anima el progreso con Reanimated.
 
 **Notas para Claude:** `expo-linear-gradient` para degradés, `react-native-svg` para el anillo y los mapas de calor, `lucide-react-native` para íconos. Todo lo necesario está en [16-design-system.md](16-design-system.md) §6 y §9.
 

@@ -167,6 +167,7 @@ function HeatTemplate({ content, styles }: TemplateProps) {
               fill={shareColors.cream}
               size={styles.flame.width}
               strokeWidth={1}
+              absoluteStrokeWidth={false}
             />
             <CardText style={styles.streakText}>{streak}</CardText>
           </View>
@@ -234,6 +235,7 @@ function ReceiptTemplate({ content, styles }: TemplateProps) {
                 fill={shareColors.fire}
                 size={styles.flame.width}
                 strokeWidth={1}
+                absoluteStrokeWidth={false}
               />
               <CardText style={styles.paperStreak}>{streak}</CardText>
             </View>
@@ -335,7 +337,7 @@ function createStyles(k: number) {
       box: {
         gap: 6 * k,
         padding: 14 * k,
-        borderRadius: 16 * k,
+        borderRadius: radius.row * k,
         backgroundColor: shareColors.receipt,
       },
       boxRow: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },

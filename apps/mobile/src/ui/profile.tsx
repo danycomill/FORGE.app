@@ -6,9 +6,10 @@ import { Pressable, View } from 'react-native';
 
 import { Avatar } from './avatar';
 import { Skeleton } from './feedback';
+import { IconTile } from './icon-tile';
 import { Pill } from './pill';
 import { Text, useFitLabel } from './text';
-import { fonts, radius, size, space } from './theme';
+import { fonts, iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Componentes de la pantalla 08 · Perfil (docs/16-design-system.md §6). */
@@ -217,22 +218,20 @@ export function WorkoutRow({ title, detail, value, records, verified }: WorkoutR
         .join(', ')}
       style={styles.workout}
     >
-      <View style={styles.tile}>
-        <Dumbbell color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
-      </View>
+      <IconTile icon={Dumbbell} />
       <View style={styles.rowText}>
         <View style={styles.titleRow}>
           <Text variant="sectionTitle" numberOfLines={2} style={styles.shrink}>
             {title}
           </Text>
-          {verified ? <ShieldCheck color={colors.live} size={size.iconSm} strokeWidth={2} /> : null}
+          {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
         </View>
         <Text variant="bodySm" tone="secondary">
           {detail}
         </Text>
       </View>
       <View style={styles.workoutValue}>
-        <Text variant="number">{value}</Text>
+        <Text variant="value">{value}</Text>
         {records ? (
           <Text variant="caption" tone="onAmber">
             {records}
@@ -333,7 +332,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.xs,
     paddingVertical: space.md + 2,
     paddingHorizontal: space.md + 1,
-    borderRadius: radius.card,
+    borderRadius: radius.record,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -344,18 +343,10 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-  },
-  tile: {
-    width: size.iconButton,
-    height: size.iconButton,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.input,
-    backgroundColor: colors.hotSurface,
   },
   rowText: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },

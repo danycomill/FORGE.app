@@ -5,9 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { startWorkout } from '@/lib/start-workout';
 import { useWorkout } from '@/lib/workout';
+import { IconTile } from '@/ui/icon-tile';
 import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { radius, space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
 
 type Action = {
   icon: LucideIcon;
@@ -19,7 +20,6 @@ type Action = {
 
 /** Lo que abre el "+" del tab bar. */
 export default function NuevoScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hasActive = useWorkout((s) => s.active !== null && !s.outbox.finish && !s.outbox.discard);
@@ -43,7 +43,7 @@ export default function NuevoScreen() {
   return (
     <View style={[styles.sheet, { paddingBottom: insets.bottom + space.xxl }]}>
       <Text variant="name">¿Qué quieres hacer?</Text>
-      {actions.map(({ icon: Icon, title, detail, onPress }) => (
+      {actions.map(({ icon, title, detail, onPress }) => (
         <Pressable
           key={title}
           accessibilityRole="button"
@@ -52,9 +52,7 @@ export default function NuevoScreen() {
           onPress={onPress}
           style={({ pressed }) => [styles.row, pressed && styles.pressed, !onPress && styles.soon]}
         >
-          <View style={styles.icon}>
-            <Icon color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
-          </View>
+          <IconTile icon={icon} />
           <View style={styles.rowText}>
             <Text variant="cardTitle">{title}</Text>
             <Text variant="bodySm" tone="secondary">
@@ -79,21 +77,13 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,
   },
   pressed: { opacity: 0.7 },
   soon: { opacity: 0.5 },
-  icon: {
-    width: size.iconButton,
-    height: size.iconButton,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.hotSurface,
-  },
   rowText: {
     flex: 1,
     gap: space.xs,

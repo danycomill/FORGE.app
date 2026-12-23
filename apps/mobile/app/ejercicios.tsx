@@ -4,13 +4,14 @@ import { Check } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 
+import { useKeyboardHeight } from '@/lib/keyboard';
 import { equipmentLabels, muscleGroupLabels } from '@/lib/labels';
 import { useRoutineDraft } from '@/lib/routines';
 import { loadCatalog, useWorkout } from '@/lib/workout';
 import { Chip } from '@/ui/pill';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { radius, size, space } from '@/ui/theme';
+import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 /** Sin mayúsculas ni acentos, igual que la búsqueda de la API. */
@@ -42,6 +43,8 @@ export default function EjerciciosScreen() {
   const [group, setGroup] = useState<MuscleGroup | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Object.keys(catalog).length === 0);
+  // El teclado tapa el final de la lista: le suma ese alto y se cierra al deslizar.
+  const paddingBottom = space.xxxl + useKeyboardHeight();
 
   // Se actualiza al abrir; sin señal se usa el que quedó guardado.
   useEffect(() => {
@@ -78,6 +81,8 @@ export default function EjerciciosScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        // Con el teclado abierto, el primer toque en un filtro ya cuenta.
+        keyboardShouldPersistTaps="handled"
         style={styles.chipsScroll}
         contentContainerStyle={styles.chips}
       >
@@ -103,7 +108,8 @@ export default function EjerciciosScreen() {
         data={items}
         keyExtractor={(e) => e.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={[styles.list, { paddingBottom }]}
         ListEmptyComponent={
           loading ? undefined : (
             <Text tone="secondary" style={styles.empty}>
@@ -131,7 +137,7 @@ export default function EjerciciosScreen() {
                   {muscleGroupLabels[item.muscleGroup]} · {equipmentLabels[item.equipment]}
                 </Text>
               </View>
-              {isAdded ? <Check color={colors.fire} size={size.icon} /> : null}
+              {isAdded ? <Check color={colors.fire} size={iconSize.button} /> : null}
             </Pressable>
           );
         }}
@@ -151,13 +157,13 @@ const useStyles = makeStyles(({ colors }) => ({
   // Alto fijo de una fila de chips: si no, la lista de abajo le roba alto o la fila se estira.
   chipsScroll: { flexGrow: 0, flexShrink: 0, height: 44 },
   chips: { gap: space.sm, paddingVertical: space.xs, alignItems: 'center' },
-  list: { gap: space.sm, paddingBottom: space.xxxl },
+  list: { gap: space.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,

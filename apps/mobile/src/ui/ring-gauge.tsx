@@ -191,12 +191,7 @@ export function RingGauge({
 
       <View style={[styles.center, { height: size }]} pointerEvents="none">
         {eyebrow ? (
-          <Text
-            variant="label"
-            tone="amber"
-            maxFontSizeMultiplier={MAX_FONT_SCALE}
-            style={styles.eyebrow}
-          >
+          <Text variant="eyebrow" tone="amber" maxFontSizeMultiplier={MAX_FONT_SCALE}>
             {eyebrow}
           </Text>
         ) : null}
@@ -242,7 +237,6 @@ const useStyles = makeStyles(() => ({
     // El hueco del arco está abajo: el texto se ve centrado un poco más arriba del medio.
     paddingBottom: space.lg,
   },
-  eyebrow: { letterSpacing: 2.4 },
   loading: { height: type.hero.lineHeight, justifyContent: 'center' },
   ends: {
     flexDirection: 'row',

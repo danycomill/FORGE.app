@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { Avatar, AvatarStack } from './avatar';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { fonts, iconSize, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type Person = { name: string; uri?: string | null };
@@ -29,7 +29,9 @@ export function FriendsCard({ people, title, detail, onPress }: FriendsCardProps
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <AvatarStack people={people} />
+      <View style={styles.stack}>
+        <AvatarStack people={people} size={34} />
+      </View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
           <View style={styles.dot} />
@@ -43,12 +45,12 @@ export function FriendsCard({ people, title, detail, onPress }: FriendsCardProps
             {title}
           </Text>
         </View>
-        <Text variant="bodySm" tone="secondary" numberOfLines={1}>
+        <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.regular}>
           {detail}
         </Text>
       </View>
       <View style={styles.chevron}>
-        <ChevronRight color={colors.textSecondary} size={size.icon - 4} strokeWidth={2.25} />
+        <ChevronRight color={colors.textSecondary} size={iconSize.row} />
       </View>
     </Pressable>
   );
@@ -134,10 +136,10 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.lg,
+    paddingVertical: space.md,
     paddingLeft: space.lg,
     paddingRight: space.md,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -162,7 +164,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.bg,
     backgroundColor: colors.live,
   },
-  // El ícono trae su propio aire: así el título entra en una línea en un iPhone de 393.
-  chevron: { marginHorizontal: -space.xs },
+  // El borde del primer avatar y la flecha traen su propio aire: así el título entra en una línea
+  // en un iPhone de 393.
+  stack: { marginLeft: -2 },
+  chevron: { marginLeft: -space.md, marginRight: -space.sm - 2 },
+  regular: { fontFamily: fonts.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
 }));

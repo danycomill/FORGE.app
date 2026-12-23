@@ -2,7 +2,7 @@ import { ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Text, type TextTone } from './text';
-import { fonts, radius, size, space, type ThemeColors } from './theme';
+import { fonts, iconSize, radius, space, type ThemeColors } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type PillTone = 'neutral' | 'info' | 'muted' | 'hot' | 'level' | 'amber' | 'ice' | 'live' | 'gold';
@@ -23,14 +23,15 @@ const toneColors: Record<
   amber: { bg: 'amberSurface', fg: 'onAmber', text: 'onAmber' },
   ice: { bg: 'iceSurface', fg: 'ice', text: 'onIce' },
   live: { bg: 'liveSurface', fg: 'live', text: 'live' },
-  gold: { bg: 'hotSurfaceStrong', fg: 'gold', text: 'gold' },
+  /** Lo mejor de un lugar, lleno ("Top 1 % en Palermo"). */
+  gold: { bg: 'gold', fg: 'onGold', text: 'onGold' },
 };
 
 type PillProps = {
   label: string;
   icon?: LucideIcon;
   tone?: PillTone;
-  /** Más baja, para la cabecera de una card. */
+  /** Más baja y con la letra más firme, para la cabecera de una card. */
   small?: boolean;
 };
 
@@ -49,8 +50,12 @@ export function Pill({ label, icon: Icon, tone = 'neutral', small = false }: Pil
         small && styles.small,
       ]}
     >
-      {Icon ? <Icon color={colors[fg]} size={size.iconSm} strokeWidth={2} /> : null}
-      <Text variant={small ? 'caption' : 'bodySm'} tone={text} style={styles.label}>
+      {Icon ? <Icon color={colors[fg]} size={iconSize.pill} /> : null}
+      <Text
+        variant={small ? 'caption' : 'bodySm'}
+        tone={text}
+        style={[styles.label, small && styles.strong]}
+      >
         {label}
       </Text>
     </View>
@@ -63,12 +68,12 @@ export function LivePill({ gym, verified = true }: { gym?: string; verified?: bo
   const styles = useStyles();
 
   return (
-    <View style={[styles.pill, { backgroundColor: colors.liveSurface }]}>
+    <View style={[styles.pill, styles.live]}>
       <View style={styles.dot} />
-      <Text variant="bodySm" tone="live" style={styles.label}>
+      <Text variant="bodySm" tone="onLive" numberOfLines={1} style={[styles.label, styles.strong]}>
         {gym ? `En vivo · ${gym}` : 'En vivo'}
       </Text>
-      {verified ? <ShieldCheck color={colors.live} size={size.iconSm} strokeWidth={2} /> : null}
+      {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
     </View>
   );
 }
@@ -87,10 +92,11 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      hitSlop={{ top: 5, bottom: 5 }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
     >
-      <Text variant="bodySm" tone={selected ? 'onChipSelected' : 'primary'} style={styles.label}>
+      <Text variant="bodySm" tone={selected ? 'onChipSelected' : 'onChip'} style={styles.strong}>
         {label}
       </Text>
     </Pressable>
@@ -108,7 +114,17 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
   },
   small: { paddingVertical: space.xs, paddingHorizontal: space.sm + 2 },
+  live: {
+    // Un gym de nombre largo se corta: no empuja a los botones de los costados.
+    flexShrink: 1,
+    alignSelf: 'center',
+    gap: space.sm,
+    paddingVertical: 7,
+    paddingHorizontal: space.md + 2,
+    backgroundColor: colors.liveSurface,
+  },
   label: { flexShrink: 1, fontFamily: fonts.textMedium },
+  strong: { fontFamily: fonts.textSemibold },
   dot: {
     width: 8,
     height: 8,
@@ -116,8 +132,8 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.live,
   },
   chip: {
-    paddingVertical: space.sm,
-    paddingHorizontal: space.lg,
+    paddingVertical: 7,
+    paddingHorizontal: space.md + 1,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,

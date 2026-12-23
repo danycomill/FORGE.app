@@ -7,11 +7,12 @@ import { ActivityIndicator, View } from 'react-native';
 import { formatClock, recordLabels, recordValue } from '@/lib/labels';
 import { useWorkout } from '@/lib/workout';
 import { LightButton } from '@/ui/buttons';
+import { IconTile } from '@/ui/icon-tile';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
+import { radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 /** Resumen al terminar (T-11). Si no hay señal, espera a que la cola suba el entreno. */
@@ -83,9 +84,7 @@ export default function ResumenScreen() {
       ) : (
         newRecords.map((record) => (
           <View key={`${record.exerciseId}-${record.type}`} style={styles.record}>
-            <View style={styles.trophy}>
-              <Trophy color={colors.gold} size={size.icon} strokeWidth={size.iconStroke} />
-            </View>
+            <IconTile icon={Trophy} hot />
             <View style={styles.flex}>
               <Text variant="cardTitle">{catalog[record.exerciseId]?.name ?? 'Ejercicio'}</Text>
               <Text variant="bodySm" tone="secondary">
@@ -117,18 +116,10 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
+    borderRadius: radius.item,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-  },
-  trophy: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.input,
-    backgroundColor: colors.hotSurfaceStrong,
   },
   flex: { flex: 1 },
 }));

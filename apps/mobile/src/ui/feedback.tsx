@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextLink } from './buttons';
 import { PrimaryButton } from './primary-button';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { iconSize, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type BottomSheetProps = {
@@ -76,11 +76,7 @@ export function Toast({ message, tone = 'success', visible, onHide, duration = 2
       accessibilityLiveRegion="polite"
       style={[styles.toast, { top: insets.top + space.sm }]}
     >
-      <Icon
-        color={tone === 'success' ? colors.live : colors.danger}
-        size={size.icon - 4}
-        strokeWidth={2}
-      />
+      <Icon color={tone === 'success' ? colors.live : colors.danger} size={iconSize.row} />
       <Text variant="body" style={styles.toastText}>
         {message}
       </Text>
@@ -103,7 +99,7 @@ export function EmptyState({ icon: Icon, title, message, action }: EmptyStatePro
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon color={colors.fire} size={size.icon + 4} strokeWidth={size.iconStroke} />
+        <Icon color={colors.fire} size={iconSize.empty} />
       </View>
       <Text variant="cardTitle" style={styles.centered}>
         {title}

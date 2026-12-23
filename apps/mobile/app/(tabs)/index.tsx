@@ -26,13 +26,14 @@ import { IconButton, LightButton } from '@/ui/buttons';
 import { BottomSheet, EmptyState, Skeleton } from '@/ui/feedback';
 import { FriendRow, FriendsCard } from '@/ui/friends';
 import { WeekStrip } from '@/ui/heatmaps';
+import { IconTile } from '@/ui/icon-tile';
 import { Pill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
 import { RingGauge } from '@/ui/ring-gauge';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
+import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 /** Si la app se cerró con un entreno a medias, al abrirla se vuelve a él una sola vez (T-11). */
@@ -182,7 +183,7 @@ function GymLine({ userId }: { userId: string | undefined }) {
   if (!here && !profile?.gym) return null;
   return (
     <View style={styles.gym}>
-      <MapPin color={colors.textSecondary} size={size.iconSm} strokeWidth={2} />
+      <MapPin color={here ? colors.live : colors.textSecondary} size={iconSize.pill} />
       <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
         {here ? `Estás en ${here.name} · check-in automático` : `Tu gym: ${profile?.gym?.name}`}
       </Text>
@@ -242,7 +243,6 @@ function FriendsTraining({ now }: { now: number }) {
 }
 
 function ActiveWorkoutCard({ startedAt, title }: { startedAt: string; title: string }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const seconds = useSecondsSince(startedAt);
   return (
@@ -252,9 +252,7 @@ function ActiveWorkoutCard({ startedAt, title }: { startedAt: string; title: str
       onPress={() => router.push('/entreno')}
       style={({ pressed }) => [styles.active, pressed && styles.pressed]}
     >
-      <View style={styles.activeIcon}>
-        <Dumbbell color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
-      </View>
+      <IconTile icon={Dumbbell} hot />
       <View style={styles.activeText}>
         <Text variant="label" tone="live">
           Entreno en curso · {formatClock(seconds)}
@@ -281,19 +279,11 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
-    borderWidth: 1,
+    borderRadius: radius.item,
+    borderWidth: 1.5,
     borderColor: colors.fire,
     backgroundColor: colors.hotSurface,
   },
   pressed: { opacity: 0.8 },
-  activeIcon: {
-    width: size.iconButton,
-    height: size.iconButton,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.input,
-    backgroundColor: colors.hotSurfaceStrong,
-  },
   activeText: { flex: 1, gap: space.xs },
 }));

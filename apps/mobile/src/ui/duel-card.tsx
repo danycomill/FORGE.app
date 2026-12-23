@@ -1,10 +1,11 @@
+import { formatNumber } from '@forge/shared';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Crown, Swords } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from './avatar';
-import { Card } from './card';
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { fonts, iconSize, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type Duelist = {
@@ -23,77 +24,111 @@ type DuelCardProps = {
   bet?: string;
 };
 
-/** Duelo: eyebrow + tiempo, VS con dos avatares, puntajes, barra dividida y apuesta (pantalla 04). */
+/** Duelo: eyebrow + tiempo, dos avatares, puntajes, barra dividida y apuesta (pantalla 04). */
 export function DuelCard({ title, timeLeft, me, rival, bet }: DuelCardProps) {
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
   const styles = useStyles();
   const total = me.score + rival.score;
   const share = total > 0 ? me.score / total : 0.5;
 
   return (
-    <Card hot>
+    <LinearGradient colors={gradients.duel} style={styles.card}>
       <View style={styles.header}>
         <View style={styles.eyebrow}>
-          <Swords color={colors.fire} size={size.iconSm} strokeWidth={2} />
-          <Text variant="label" tone="fire">
+          <Swords color={colors.amberText} size={iconSize.pill} />
+          <Text variant="label" tone="amber" style={styles.shrink}>
             Duelo · {title}
           </Text>
         </View>
         {timeLeft ? (
-          <Text variant="bodySm" tone="secondary">
+          <Text variant="caption" tone="secondary" style={styles.regular}>
             {timeLeft}
           </Text>
         ) : null}
       </View>
 
-      <View style={styles.vs}>
-        <Side person={me} />
-        <Text variant="name" tone="tertiary">
+      <View style={styles.sides}>
+        <Side person={me} mine />
+        <Text variant="number" tone="tertiary">
           VS
         </Text>
         <Side person={rival} />
       </View>
 
       <View style={styles.bar}>
-        <View style={[styles.mine, { flex: share }]} />
+        <LinearGradient
+          colors={gradients.primary}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.mine, { flex: share }]}
+        />
+        <View style={styles.marker} />
         <View style={[styles.theirs, { flex: 1 - share }]} />
       </View>
 
       {bet ? (
-        <Text variant="bodySm" tone="secondary">
-          Apuesta: {bet}
-        </Text>
+        <View style={styles.bet}>
+          <Text variant="bodySm">
+            <Text variant="bodySm" tone="amber" style={styles.betLabel}>
+              Apuesta:{' '}
+            </Text>
+            {bet}
+          </Text>
+        </View>
       ) : null}
-    </Card>
+    </LinearGradient>
   );
 }
 
-function Side({ person }: { person: Duelist }) {
+function Side({ person, mine = false }: { person: Duelist; mine?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.side}>
+    <View style={[styles.side, !mine && styles.right]}>
       <View>
-        <Avatar name={person.name} uri={person.uri} size={52} />
+        <Avatar name={person.name} uri={person.uri} size={48} ring={mine} />
         {person.winner ? (
           <View accessible accessibilityLabel="Ganó el duelo" style={styles.crown}>
-            <Crown color={colors.gold} fill={colors.gold} size={size.iconSm} strokeWidth={2} />
+            <Crown color={colors.gold} fill={colors.gold} size={iconSize.pill} />
           </View>
         ) : null}
       </View>
-      <Text variant="bodySm" numberOfLines={1}>
+      <Text variant="rowTitle" numberOfLines={1}>
         {person.name}
       </Text>
-      <Text variant="stat">{person.score}</Text>
+      <Text
+        variant="score"
+        tone={mine ? 'duelMine' : 'duelRival'}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+      >
+        {formatNumber(person.score)}
+      </Text>
     </View>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  vs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
-  side: { flex: 1, alignItems: 'center', gap: space.xs },
+  card: {
+    gap: space.md + 2,
+    padding: space.lg + 2,
+    borderRadius: radius.sheet,
+    borderWidth: 1,
+    borderColor: colors.hotBorder,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
+  eyebrow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  shrink: { flexShrink: 1 },
+  regular: { fontFamily: fonts.text },
+  sides: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  side: { flex: 1, alignItems: 'flex-start', gap: space.sm },
+  right: { alignItems: 'flex-end' },
   crown: {
     position: 'absolute',
     top: -6,
@@ -102,13 +137,24 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.hotSurfaceStrong,
   },
-  bar: {
-    flexDirection: 'row',
-    height: 8,
-    gap: 3,
-    overflow: 'hidden',
-    borderRadius: radius.pill,
+  bar: { flexDirection: 'row', alignItems: 'center', height: 18 },
+  mine: {
+    height: 10,
+    borderTopLeftRadius: radius.pill,
+    borderBottomLeftRadius: radius.pill,
   },
-  mine: { borderRadius: radius.pill, backgroundColor: colors.fire },
-  theirs: { borderRadius: radius.pill, backgroundColor: colors.track },
+  theirs: {
+    height: 10,
+    borderTopRightRadius: radius.pill,
+    borderBottomRightRadius: radius.pill,
+    backgroundColor: colors.duelRivalBar,
+  },
+  marker: { width: 3, height: 18, borderRadius: radius.pill, backgroundColor: colors.text },
+  bet: {
+    paddingVertical: space.sm + 1,
+    paddingHorizontal: space.md,
+    borderRadius: radius.tile,
+    backgroundColor: colors.duelBet,
+  },
+  betLabel: { fontFamily: fonts.textSemibold },
 }));

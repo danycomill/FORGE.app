@@ -3,7 +3,7 @@
 > **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota. Link: https://www.figma.com/design/9ZNQKqvNiqKUsHJdp2JWwj/ (página "FORGE · App", nodo 0:1).
 > **Frame:** iPhone 393 × 852 pt. **Tema:** claro y oscuro, a elección del usuario (ver §2.1). Las pantallas y los componentes salen de "FORGE · App" (oscuro); del "FORGE v2 · Light (iOS)" (nodo 78:2) se toman **solo los colores** del tema claro y el feed de Social ("04 · Comunidad"). Sus funciones extra (Nutrición, registro con mapa) no entran.
 > **Fuentes (confirmadas en el archivo):** **Unbounded** (display) y **Geist** (texto).
-> **Colores y medidas:** medidos sobre capturas del Figma a 100 %. Son muy cercanos pero **no exactos**: en la task T-04 se confirman con Dev Mode (o con el MCP de Figma) y se corrige este archivo si algo difiere.
+> **Colores y medidas:** confirmados en la T-04, midiendo el Figma ampliado al 200–300 % y comparándolo con la app en el emulador. El archivo se ve sin permiso de edición, así que no hay Dev Mode: un color puede diferir del original en un par de unidades por canal, y una medida, en medio punto.
 
 ---
 
@@ -12,8 +12,8 @@
 1. **La app "quema".** Fondo negro cálido; todo lo importante va en el degradé de fuego (brasa → naranja → ámbar).
 2. **Los números son los protagonistas.** Racha, cronómetro, kilos y puestos van en Unbounded, grandes.
 3. **Una acción principal por pantalla:** pastilla con degradé (*Empezar entreno*, *Reservar*) o crema (*Terminar y publicar*).
-4. **Cards oscuras de radio grande.** La card "caliente" (la tuya en el ranking, el duelo, el plan destacado) lleva borde naranja y fondo tostado.
-5. **Colores semánticos con un solo significado:** verde = en vivo / verificado / subiste; rojo = bajaste; hielo = escudo o día congelado; dorado = mérito (Top 1 %, corona).
+4. **Cards oscuras de radio grande.** La card "caliente" (la tuya en el ranking, el plan destacado) lleva borde naranja y fondo tostado; la del duelo, un degradé tostado con un borde tenue.
+5. **Colores semánticos con un solo significado:** verde = en vivo / verificado / subiste; naranja = bajaste; rojo = errores y borrar; hielo = escudo o día congelado; dorado = mérito (Top 1 %, corona).
 6. **Pensado para una mano entre series:** objetivos táctiles grandes, todo lo importante en la mitad inferior.
 
 ---
@@ -24,70 +24,93 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 
 | Token | Hex | Uso |
 |---|---|---|
-| `bg` | `#0D0C0A` | Fondo de todas las pantallas (negro cálido, no gris) |
+| `bg` | `#0E0D0B` | Fondo de todas las pantallas (negro cálido, no gris) |
 | `surface` | `#171614` | Cards, filas de ranking, pills oscuras |
-| `surfaceRaised` | `#1F1D1A` | Botones-ícono circulares, tab bar flotante |
-| `track` | `#2B2723` | Pista del anillo de racha, barras vacías |
-| `cellEmpty` | `#231F1C` | Días futuros / sin actividad en mapas de calor |
-| `border` | `rgba(255,255,255,0.07)` | Borde sutil de cards |
+| `surfaceRaised` | `#1E1D1A` | Tab bar flotante y avisos |
+| `control` | `#231F1C` | Botones-ícono circulares y barra de descanso, sobre el fondo de la pantalla |
+| `track` | `#2C2924` | Lo vacío (anillo de racha, barras) y los controles adentro de una card: el cuadrado de un ícono, "−" y "+", "+15s". También los botones deshabilitados |
+| `cellEmpty` | `#231F1C` | Días futuros / sin actividad en mapas de calor, celdas de kg y reps |
+| `border` | `rgba(255,255,255,0.11)` | Borde sutil de cards |
 | `text` | `#F4F1EC` | Texto principal (blanco cálido) |
 | `textSecondary` | `#9C958D` | Subtítulos ("días seguidos", "Buenos Aires · 41.902 atletas") |
 | `textTertiary` | `#6B655E` | Letras de días (L M M J…), valores "anterior" en la tabla de series |
-| `ember` | `#A9360C` | Brasa: inicio del degradé, intensidad baja en mapas de calor |
+| `ember` | `#A8370E` | Brasa: inicio del degradé del anillo y de las barras, intensidad baja en mapas de calor |
 | `fire` | `#FF4D1A` | **Naranja primario**: ícono activo del tab bar, bordes calientes, botón "Unirme" |
 | `flame` | `#FD822B` | Naranja medio (centro del anillo) |
-| `amber` | `#FFB23E` | Ámbar: inicio del CTA, eyebrows ("RACHA", "TEMPORADA 4"), "Push day" |
+| `amber` | `#FFB23E` | Ámbar: inicio del CTA, barra del descanso, el día más intenso de la semana |
+| `amberText` | `#FFB23E` | El ámbar como texto o ícono: eyebrows ("RACHA", "TEMPORADA 4"), el ícono de una card, "#128". En claro es brasa |
 | `glow` | `#FCCA79` | Punta del anillo, máxima intensidad |
-| `hotSurface` | `#2A1610` | Fondo de card caliente (duelo, tu fila, plan destacado) |
-| `hotSurfaceStrong` | `#331A14` | Fondo de los íconos encendidos (entreno en curso en Forja, trofeo del resumen) y del badge "Top 1 %" |
-| `hotBorder` | `rgba(255,122,26,0.2)` | Borde de la pill de nivel ("Acero fundido") y del tile destacado del muro de récords |
-| `amberSurface` | `#2C1A0B` | Ámbar tostado: pill "Total 420 kg · Top 8 %" y fantasma del entreno |
+| `hotSurface` | `#221712` | Fondo de tu fila en el ranking y banda de la serie actual |
+| `hotSurfaceStrong` | `#331A14` | Cuadrado de un ícono encendido (entreno en curso en Forja, trofeo del resumen) |
+| `hotBorder` | `rgba(255,122,26,0.2)` | Borde de la pill de nivel ("Acero fundido"), del tile destacado del muro de récords y de la card del duelo |
+| `onHot` | `#D6BDAB` | Texto chico sobre `hotSurface` ("Subiste 14 puestos esta semana") |
+| `amberSurface` | `#2A1A0D` | Ámbar tostado: pill "Total 420 kg · Top 8 %" y fantasma del entreno |
 | `onAmber` | `#FFB23E` | Texto ámbar chico: sobre `amberSurface` y "2 récords" en una card |
+| `ghostText` | `#FBE0BB` | El texto del fantasma |
 | `ice` | `#8FC3DC` | Ícono copo de nieve |
 | `onIce` | `#D3EAF5` | Texto sobre `iceSurface` ("×2 escudos") |
-| `iceSurface` | `#18222B` | Fondo del día congelado y de la pill de escudos |
-| `live` | `#3DDC84` | Punto "en vivo", "▲14", check de verificado del gym |
-| `liveSurface` | `#0F2A1C` | Fondo de la pill "En vivo · Iron Club Palermo" |
-| `danger` | `#FF5A4F` | "▼" bajaste puestos, errores |
-| `gold` | `#FFC53D` | Badge "Top 1 % en Palermo", corona del #1 |
+| `iceSurface` | `#15232D` | Fondo del día congelado y de la pill de escudos |
+| `live` | `#3DDC84` | Punto "en vivo", flecha de quien subió, check de verificado del gym |
+| `liveText` | `#3DDC84` | El verde como texto ("▲ 14"). En claro es más oscuro, para que se lea |
+| `onLive` | `#CAF8DA` | Texto de la pill "En vivo · Iron Club Palermo" |
+| `liveSurface` | `#13301E` | Fondo de esa pill |
+| `danger` | `#FF5A4F` | Errores y acciones que borran |
+| `gold` / `onGold` | `#FFB23E` / `#0E0D0B` | Badge "Top 1 % en Palermo" y su texto; corona y aro del #1 |
+| `onAvatar` | `rgba(0,0,0,0.8)` | Iniciales sobre el degradé de un avatar |
 | `knob` | `#FFF1D6` | Perilla del anillo de racha |
 | `ringGlow` | `#4E1F0F` | Centro del brillo detrás del número de la racha |
-| `cream` | `#F2EEE6` | Botón claro, segmento seleccionado |
-| `onCream` | `#0D0C0A` | Texto sobre crema |
+| `cream` / `onCream` | `#F4F1EC` / `#0E0D0B` | Botón claro y segmento seleccionado, y su texto |
 | `segmentTrack` | `#171614` | Pista del `SegmentedControl` |
-| `chipSelected` / `onChipSelected` | `#F2EEE6` / `#0D0C0A` | Chip seleccionado y su texto |
-| `podiumSilver` | `#3A3734` | Bloque del puesto 2 |
-| `podiumBronze` | `#5A2A14` | Bloque del puesto 3 (degradé a `#3B1D10`) |
+| `onChip` | `#9C958D` | Texto de un chip sin elegir |
+| `chipSelected` / `onChipSelected` | `#F4F1EC` / `#0E0D0B` | Chip seleccionado y su texto |
+| `onAccent` | `#0E0D0B` | Texto e íconos sobre el naranja |
+| `duelMine` / `duelRival` | `#F4F1EC` / `#CAD6DF` | Los puntajes del duelo: el tuyo y el del rival |
+| `duelRivalBar` | `#394A54` | La parte del rival en la barra del duelo |
+| `duelBet` | `#110D0A` | Fondo de la línea de apuesta |
+| `overlay` | `rgba(0,0,0,0.6)` | Lo que queda detrás de una hoja inferior |
 
 ### 2.1 Tema claro y oscuro
 
 - El usuario elige **Claro** u **Oscuro** en Ajustes; la elección se guarda en el teléfono (MMKV) y se aplica al instante, sin reiniciar la app. Por defecto, oscuro.
 - `theme.ts` exporta las dos paletas con **los mismos tokens**; los componentes leen el tema activo con un hook (`useTheme()`), nunca un hex suelto.
+- El tema también se le pasa al sistema (`Appearance.setColorScheme` en `app/_layout.tsx`): las alertas y, en iPhone, el teclado y la hoja de compartir salen del mismo color que la app.
 - Valores del tema claro: salen de la página "FORGE v2 · Light (iOS)" (nodo 78:2). De esa página se toman los colores y, para Social, "04 · Comunidad".
 
-**Paleta clara (T-04).** Confirmados en la cabecera "Sistema visual" del Figma: Brasa `#FF4F1F`, Ámbar `#FF9F0A`, Verde `#34C759`, Azul `#0A84FF` y Gris sistema `#F2F2F7`. El resto (*provisorio*) sigue los grises de sistema de iOS que usa esa página; se confirma con Dev Mode cuando se pueda leer cada pantalla.
+**Paleta clara.** *Medido* es un color tomado de esa página; los que no están ahí se derivaron de sus vecinos.
 
-| Token | Claro | Nota |
+| Token | Claro | De dónde sale |
 |---|---|---|
-| `bg` | `#F2F2F7` | Gris sistema (confirmado) |
-| `surface` / `surfaceRaised` | `#FFFFFF` | Tarjetas blancas |
-| `track` / `cellEmpty` | `#E5E5EA` | Provisorio |
-| `border` | `rgba(60,60,67,0.12)` | Provisorio |
-| `text` · `textSecondary` · `textTertiary` | `#000000` · `#6E6E73` · `#AEAEB2` | Provisorio |
-| `fire` | `#FF4F1F` | Brasa (confirmado): único color de acción |
-| `amber` | `#FF9F0A` | Confirmado |
-| `live` | `#34C759` | Verde (confirmado) |
-| `ice` / `onIce` | `#0A84FF` | Azul (confirmado): escudos |
-| `knob` · `ringGlow` | `#FF4F1F` · `#FFD9CA` | Provisorio: una perilla blanca no se ve sobre el fondo claro |
-| `hotSurface` · `hotSurfaceStrong` | `#FFF0EA` · `#FFE2D6` | Provisorio |
-| `iceSurface` · `liveSurface` | `#E5F1FF` · `#E6F8EB` | Provisorio |
-| `danger` · `gold` | `#FF3B30` · `#E0A100` | Provisorio |
-| `hotBorder` · `amberSurface` | `rgba(255,79,31,0.25)` · `#FFF3DC` | Provisorio |
-| `onAmber` | `#9A5B00` | El ámbar no se lee como texto sobre blanco (contraste 1,9 a 1); este tono da más de 4,5 |
-| `cream` / `onCream` | `#FFFFFF` / `#000000` | Segmento seleccionado en blanco |
-| `segmentTrack` | `#E5E5EA` | Medido en la página clara ("Compartir logro"): pista gris, para que el segmento blanco se distinga |
-| `chipSelected` / `onChipSelected` | `#FF4F1F` / `#FFFFFF` | Medido en la página clara ("Descubrir"): el chip elegido va en brasa |
-| `onAccent` | `#FFFFFF` | Texto sobre el naranja (en oscuro es `#0D0C0A`) |
+| `bg` | `#F2F2F7` | Medido (gris sistema) |
+| `surface` · `surfaceRaised` · `control` | `#FFFFFF` | Medido: tarjetas, tab bar y botones-ícono blancos |
+| `track` | `#E5E5EA` | El Figma usa `#F0EFF4`, pero siempre sobre una tarjeta blanca. Nuestro anillo va directo sobre el fondo gris y ahí no se vería |
+| `cellEmpty` | `#EFEFF4` | Medido |
+| `border` | `rgba(60,60,67,0.12)` | Medido |
+| `text` · `textSecondary` · `textTertiary` | `#000000` · `#6E6E73` · `#8E8E93` | Medidos |
+| `ember` · `flame` · `glow` | `#DB3D12` · `#FF7112` · `#FF9F0A` | Medidos en el anillo: el claro también empieza oscuro |
+| `fire` | `#FF4F1F` | Medido (brasa): único color de acción |
+| `amber` | `#FF9F0A` | Medido |
+| `amberText` | `#FF4F1F` | Medido: "RACHA" va en brasa, porque el ámbar no se lee sobre blanco |
+| `hotSurface` · `onHot` | `#FFF0E9` · `#A8330F` | Medidos |
+| `hotSurfaceStrong` · `hotBorder` | `#FFE2D6` · `rgba(255,79,31,0.35)` | Derivados de la brasa |
+| `amberSurface` · `onAmber` · `ghostText` | `#FFF2CC` · `#8A6100` · `#8A6100` | Medidos |
+| `ice` · `iceSurface` | `#0A84FF` · `#E6F2FF` | Medidos: escudos |
+| `onIce` | `#0A66C2` | El azul, más oscuro para que se lea sobre `iceSurface` |
+| `live` | `#34C759` | Medido |
+| `liveText` · `onLive` | `#1E7B34` | Medido: el verde como texto va oscuro |
+| `liveSurface` | `#E6F8EB` | Derivado del verde |
+| `danger` · `gold` · `onGold` | `#FF3B30` · `#E0A100` · `#000000` | Rojo de sistema de iOS y un dorado que se distingue sobre blanco |
+| `cream` / `onCream` | `#FFFFFF` / `#000000` | Medido: segmento seleccionado en blanco |
+| `segmentTrack` | `#E5E5EA` | Medido: pista gris, para que el segmento blanco se distinga |
+| `onChip` | `#000000` | Medido |
+| `chipSelected` / `onChipSelected` | `#FF4F1F` / `#FFFFFF` | Medido: el chip elegido va en brasa |
+| `onAccent` | `#FFFFFF` | Medido: texto sobre el naranja |
+| `onAvatar` | `rgba(0,0,0,0.8)` | Igual en los dos temas, como los fondos de los avatares |
+| `knob` · `ringGlow` | `#FF4F1F` · `#FFD9CA` | El anillo claro del Figma no tiene perilla ni brillo; quedan, para que se vea en qué punto vas |
+| `duelMine` · `duelRival` · `duelRivalBar` | `#FF4F1F` · `#0A84FF` · `#0A84FF` | Medidos: el duelo claro es brasa contra azul |
+| `duelBet` | `#FFF0E9` | El mismo fondo que `hotSurface` |
+| `overlay` | `rgba(0,0,0,0.35)` | Derivado |
+
+**Contraste.** El texto da 4,5 a 1 o más sobre su fondo, salvo donde los colores ya vienen así del Figma o de iOS. En claro: la brasa como texto (3,3 sobre blanco y 2,9 sobre `bg`), el blanco sobre la brasa y el CTA (de 2,6 a 3,5), los puntajes del duelo (3,3 y 3,6), `danger` (de 3,2 a 3,5), `textTertiary` (de 2,9 a 3,3) y un segmento sin elegir (4). En oscuro, solo `textTertiary` (de 3,1 a 3,4). Se usan en números grandes, botones y textos cortos.
 
 Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/mobile/src/ui/theme.ts` (`gradientSets.light`).
 - La barra de estado acompaña al tema: clara sobre el tema oscuro, oscura sobre el claro.
@@ -96,14 +119,16 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 
 | Token | Paradas | Uso |
 |---|---|---|
-| `gradientPrimary` | `#FFB23E → #FF4D1A` (izq → der) | CTA principal, botón "+" del tab bar (vertical), bloque del #1 en el podio |
-| `gradientRing` | `#A9360C → #FF4D1A → #FD822B → #FFB23E → #FCCA79` | Anillo de racha, a lo largo del arco: cada color va en el 0, 30, 50, 66 y 80 % del recorrido, así el anillo se pone más claro cuanto más cerca está el nivel siguiente |
-| `gradientHeat` | 5 niveles: `#231F1C`, `#5C2311`, `#A9360C`, `#FF4D1A`, `#FFB23E` | Calendario del perfil (menos → más). La semana de Forja usa los tres últimos |
+| `primary` | `#FFB23E → #FF4D1A` (izq → der); en claro, `#FF783C → #FF3D14` | CTA principal, botón "+" del tab bar (vertical), tu parte en la barra del duelo. Dado vuelta, los segmentos del reto grupal |
+| `ring` | `#A8370E → #FF4D1A → #FD822B → #FFB23E → #FCCA79`; en claro, `#DB3D12 → #FF4F1F → #FF7112 → #FF8F0C → #FF9F0A` | Anillo de racha, a lo largo del arco: cada color va en el 0, 30, 50, 66 y 80 % del recorrido, así el anillo se pone más claro cuanto más cerca está el nivel siguiente |
+| `heat` | 5 niveles: `#231F1C`, `#582512`, `#A8370E`, `#FF4D1A`, `#FFB23E` | Calendario del perfil (menos → más). La semana de Forja usa los tres últimos |
 | `hotTile` | `#38160A → #1B1411` (arriba → abajo); en claro, `#FFE2D6 → #FFFFFF` | La marca más alta del muro de récords |
+| `duel` | `#25140B → #13110F` (arriba → abajo); en claro, `#FFE9DF → #FFFFFF` | Fondo de la card del duelo |
+| `podiumGold`, `podiumSilver`, `podiumBronze` | `#FFB23E → #FF4D1A`, `#37342F → #25221D`, `#572A13 → #2F1B10` (arriba → abajo) | Bloques del podio |
 | `shareColors.heat` | `#FF682F → #E8360E → #531705` (arriba → abajo, en el 0, 45 y 100 %) | Tarjeta para historias, plantilla Calor. Los colores de `shareColors` son iguales en los dos temas |
-| `shareColors.embers` | `#0D0C0A → #531705 → #E8360E` (arriba → abajo, en el 30, 75 y 100 %) | Tarjeta para historias, plantilla Recibo: el fondo detrás del papel |
+| `shareColors.embers` | `#0E0D0B → #531705 → #E8360E` (arriba → abajo, en el 30, 75 y 100 %) | Tarjeta para historias, plantilla Recibo: el fondo detrás del papel |
 | Brillo del anillo | radial `ringGlow` → transparente | Detrás del número de la racha; se apaga a 1,3 veces el diámetro del anillo |
-| `avatars` | 6 verticales: arena `#E8CDB9 → #BC8F70`, azul `#C9DAE3 → #73879A`, verde `#D3E4C9 → #768F63`, durazno `#F7CCB5 → #B8694D`, crudo `#E9E3D5 → #8F8876`, oro `#EDE0A8 → #937D4B` | Fondo del avatar sin foto, igual en los dos temas. El nombre decide cuál: cada persona tiene siempre el mismo |
+| `avatars` | 6 verticales: arena `#E7D1B6 → #B98E6C`, azul `#C8D5DC → #7D97AA`, verde `#D0DFC4 → #85A271`, durazno `#F1C4AF → #D27451`, crudo `#E2DCCF → #A39C88`, oro `#F5E1B2 → #CAA652` | Fondo del avatar sin foto, igual en los dos temas. El nombre decide cuál: cada persona tiene siempre el mismo |
 
 ---
 
@@ -112,24 +137,29 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 | Rol | Fuente | Peso | Tamaño / interlineado (pt) | Ejemplos |
 |---|---|---|---|---|
 | `hero` | Unbounded | 900 | 84 / 88, tracking −2 | "47" (racha) |
-| `timer` | Unbounded | 800 | 60 / 64, tracking −1 | "48:12" |
-| `stat` | Unbounded | 800 | 28 / 32 | "8.420", "32.400", "187 días" |
+| `wordmark` | Unbounded | 900 | 64 / 72, tracking −2 | "FORGE" en la bienvenida |
+| `timer` | Unbounded | 800 | 64 / 68 | "48:12" |
+| `place` | Unbounded | 900 | 32 / 36 | El "1" del podio; el "2" y el "3" van en `record` |
 | `title` | Unbounded | 800 | 30 / 34 | "Ligas", "Encuentra tu coach" |
-| `titleSm` | Unbounded | 700 | 20 / 24 | "Perfil" en la pantalla 08 |
+| `score` | Unbounded | 800 | 26 / 30 | "32.400" en el duelo |
 | `logo` | Unbounded | 900 | 24 / 28, tracking +1 | "FORGE" en la cabecera de Forja |
-| `name` | Unbounded | 700 | 22 / 26 | "Daniel C.", "Martina Ríos" |
 | `record` | Unbounded | 900 | 24 / 28 | "140 kg" en el muro de récords |
-| `counter` | Unbounded | 700 | 18 / 22 | "312", "1.284" en los contadores del perfil |
+| `name` | Unbounded | 700 | 22 / 26 | "Daniel C.", "Martina Ríos" |
+| `titleSm` | Unbounded | 700 | 20 / 24 | "Perfil" en la pantalla 08 |
+| `stat` | Unbounded | 700 | 20 / 24 | "8.420" en los tiles de números |
+| `counter` | Unbounded | 700 | 18 / 22 | "312", "1.284" en los contadores del perfil, "1:24" del descanso |
+| `number` | Unbounded | 700 | 15 / 20 | Celdas de kg y reps, el puesto en el ranking |
+| `value` | Unbounded | 800 | 13 / 18 | "187 días", "5.200 kg" al final de una fila |
 | `cardTitle` | Geist | 600 | 17 / 22 | "Esta semana", "Press banca con barra" |
+| `button` | Geist | 600 | 17 / 22 | "Empezar entreno" |
 | `sectionTitle` | Geist | 600 | 15 / 20 | "Muro de récords", "312 entrenos en 2026" |
-| `rowTitle` | Geist | 600 | 14 / 20 | "4 amigos entrenando ahora" |
 | `body` | Geist | 400 | 15 / 21 | Texto general |
-| `bodySm` | Geist | 400 | 13 / 18 | Subtítulos de filas ("SmartFit Belgrano") |
+| `rowTitle` | Geist | 600 | 14 / 20 | "4 amigos entrenando ahora", nombres en el ranking, segmentos |
+| `bodySm` | Geist | 400 | 13 / 18 | Subtítulos de una card, chips |
 | `caption` | Geist | 500 | 12 / 16 | "seguidores", "Sentadilla", "jun → nov", pills chicas |
-| `label` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +1,2 | "RACHA", "VIERNES 27 NOV", "SERIE · ANTERIOR · KG · REPS" |
-| `button` | Geist | 600 | 17 | "Empezar entreno" |
-| `tab` | Geist | 500 | 11 / 14 | "Forja", "Ligas": nombres del tab bar |
-| `number` | Geist | 600, `tabular-nums` | 15–17 | Celdas de kg y reps |
+| `label` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +1,2 | "VIERNES 27 NOV", "SERIE · ANTERIOR · KG · REPS" |
+| `eyebrow` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +2,4 | "RACHA" adentro del anillo |
+| `tab` | Geist | 500 | 10,5 / 14 | "Forja", "Ligas": nombres del tab bar. La activa va en 600 |
 
 En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paquete de Geist no está disponible, bajar los `.ttf` de Google Fonts y cargarlos con `expo-font`).
 
@@ -139,15 +169,17 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 
 - **Grilla de 4 pt.** Escala: 4, 8, 12, 16, 20, 24, 32.
 - **Margen lateral de pantalla:** 20 (medido en los frames 01, 02, 03 y 08); la tab bar flotante va a 16. **Padding de card:** 16. **Separación entre cards:** 12.
-- **Radios:** celdas de día 12 · celdas chicas, tags y esqueletos 8 · inputs de la tabla 10 · cards 20 · bottom sheet 28 · pills, chips, CTA y tab bar: totalmente redondos.
-- **Tamaños aproximados:** CTA principal 60 de alto · botón-ícono circular 44 · botón "+" del tab bar 56 · tab bar flotante 66 de alto con 12 de margen inferior · avatar de header 46 (aro de 2,5) · avatar de perfil 84 (aro de 3) · celda de día 38 × 38 · celda del calendario del perfil 10,4 · anillo de racha 232 de diámetro con trazo 12.
+- **Radios** (`radius` en `theme.ts`): celdas del calendario del perfil 2,5 · la parte de abajo del podio 5 · tags y esqueletos 8 · celdas de kg y reps, ✓ e inputs 10 · celdas de día 12 · cuadrado de un ícono y avisos adentro de una card 14 · filas del ranking 16 · tiles de números y podio 18 · muro de récords y tu fila en el ranking 20 · cards de una sola fila (amigos, un entreno, una rutina) 22 · cards 24 · bottom sheet y duelo 28 · pills, chips, CTA, barra de descanso y tab bar: totalmente redondos.
+- **Tamaños:** CTA principal 60 de alto · botón-ícono circular 42 · cuadrado de un ícono 46 · botón redondo con nombre 58 · tab bar flotante 68 de alto con 12 de margen inferior, y su "+" de 56 · barra de descanso 52 · avatar de header 46 · avatar de perfil 84 · celda de día 38 × 38 · celda del calendario del perfil 10,4 · anillo de racha 232 de diámetro con trazo 12.
 - **Elevación:** no hay sombras duras; la profundidad sale del contraste `bg` → `surface` → `surfaceRaised` y del brillo naranja en elementos calientes.
 
 ---
 
 ## 5. Iconografía
 
-Íconos de línea de ~1,75 de trazo, estilo **Lucide** (`lucide-react-native`): Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Snowflake, Search, Settings, Share, Heart, Download, X, ChevronDown, ChevronRight, MoreHorizontal, Timer, TrendingUp, ShieldCheck, Link, Swords, Crown, Camera, MessageCircle, Dumbbell. Activo = `fire`, inactivo = `textSecondary`.
+Íconos de línea, estilo **Lucide** (`lucide-react-native`). El trazo es de **2 pt a cualquier tamaño** (lo fija `LucideProvider` en `app/_layout.tsx`) y de 2,75 en los que tienen que pesar más: el "+" del tab bar, el "+" de hoy, el ✓ de una serie y las flechas del ranking. Tamaños (`iconSize` en `theme.ts`): 14 en pills y junto a un texto chico, 16 adentro de una card, 18 al final de una fila, 20 en botones, 22 en el cuadrado de una card y en las tabs, 24 en los botones redondos con nombre, 26 el "+" del tab bar y 28 en un estado vacío.
+
+Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Snowflake, Search, Settings, Share, Heart, Download, X, ChevronDown, ChevronRight, MoreHorizontal, Timer, TrendingUp, ShieldCheck, Link, Swords, Crown, Camera, MessageCircle, Dumbbell. Activo = `fire`, inactivo = `textSecondary`.
 
 ---
 
@@ -157,28 +189,30 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 |---|---|---|
 | `Screen` | todas | Fondo `bg`, margen lateral y safe areas. Lo que se desplaza no pasa por debajo de la hora |
 | `ScreenHeader` | 01, 03, 06, 08 | Eyebrow opcional (fecha) + título Unbounded + botones-ícono a la derecha |
-| `IconButton` | todas | Círculo `surfaceRaised` 44 pt |
-| `RoundButton` | 09 | Círculo de 58 con el nombre abajo; el principal, con `gradientPrimary` vertical |
-| `Avatar` | todas | Iniciales en Geist sobre uno de los 6 fondos de `avatars`, o foto; variante con aro naranja (racha activa); variante apilada (amigos) |
-| `RingGauge` | 01 | Arco de ~270° de puntas rectas con `gradientRing` y el resto en `track`, perilla `knob` con borde del color del fondo en el progreso, brillo en el centro, etiquetas de nivel actual y siguiente en los extremos ("ACERO" / "TITANIO"), centro: eyebrow + número `hero` + caption |
+| `IconButton` | todas | Círculo `control` de 42 pt, sin borde |
+| `IconTile` | 02, 08 | El cuadrado de 46 con un ícono en `amberText` al comienzo de una card, sobre `track`; `hot`, sobre `hotSurfaceStrong` |
+| `RoundButton` | 09 | Círculo de 58 con el nombre abajo, sobre `control`; el principal, con `primary` vertical |
+| `Avatar` | todas | Iniciales en Geist (36 % del diámetro) sobre uno de los 6 fondos de `avatars`, o foto; variante con aro naranja (racha activa) o dorado (el #1 del podio), de 2 pt, y de 3 desde los 60 de diámetro; variante apilada (amigos) |
+| `RingGauge` | 01 | Arco de ~270° de puntas rectas con `ring` y el resto en `track`, perilla `knob` con borde del color del fondo en el progreso, brillo en el centro, etiquetas de nivel actual y siguiente en los extremos ("ACERO" / "TITANIO"), centro: eyebrow + número `hero` + caption. El progreso entra animado, en 0,9 s |
 | `InfoPill` | 01, 02 | `Pill` con `tone="info"`: ícono `fire` + texto principal en pill `surface` con borde ("1.240° · Acero fundido · Titanio en 3 días") |
 | `WeekStrip` | 01 | Card con título, pills ("4/5 meta", "×2 escudos") y 7 celdas: intensidad 1-3 (`ember`, `fire`, `amber`), congelado (hielo), hoy pendiente (borde punteado `fire` + "+"), vacío. La letra de hoy va en `fire` |
-| `PrimaryButton` | 01, 07 | Pastilla `gradientPrimary`, ícono + texto oscuro |
-| `LightButton` | 02 | Pastilla `cream` con texto `onCream` |
-| `TabBar` | todas | Pastilla flotante `surfaceRaised`, 4 tabs con ícono y nombre + botón central "+" con degradé, adentro de la barra. Tab activa: ícono `fire` y nombre en `text` |
-| `LivePill` | 02 | Punto verde + "En vivo · {gym}" + escudo de verificado |
-| `StatTiles` | 02, 08 | 3 tiles con número `stat` + etiqueta; el destacado en `fire` |
+| `PrimaryButton` | 01, 07 | Pastilla `primary`, ícono + texto en `onAccent`. Deshabilitado: pastilla `track` con el texto en `textSecondary` |
+| `LightButton` | 02 | Pastilla `cream` con texto `onCream`. Deshabilitado, igual que `PrimaryButton` |
+| `TabBar` | todas | Pastilla flotante `surfaceRaised` de 68 pt, 4 tabs con ícono y nombre + botón central "+" con degradé, adentro de la barra. Tab activa: ícono `fire` y nombre en `text` |
+| `LivePill` | 02 | Pill `liveSurface`: punto verde + "En vivo · {gym}" en `onLive` + escudo de verificado. Un nombre largo se corta |
+| `StatTiles` | 02, 08 | 3 tiles centrados con número `stat` + etiqueta en `caption`; el destacado en `fire` |
 | `ExerciseCard` | 02 | Ícono en tile, nombre, "Pecho · Ejercicio 2 de 5", menú; contiene `GhostBanner` y `SetsTable` |
-| `GhostBanner` | 02 | Fondo `amberSurface`, ícono TrendingUp y texto en `onAmber`: "Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." |
-| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. Fila actual resaltada con inputs de borde naranja; serie PR con tag "PR"; check naranja relleno cuando está hecha. Con menos de 418 pt de ancho, KG y REPS de los steppers van arriba del número |
-| `RestBar` | 02 | Ícono timer + "Descanso 1:24" + barra de progreso + chip "+15s" |
+| `GhostBanner` | 02 | Fondo `amberSurface`, ícono TrendingUp en `onAmber` y texto en `ghostText`: "Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." Si la superas, pasa a `hotSurface` con borde y texto `fire` |
+| `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. La serie actual va sobre una banda `hotSurface`, con las celdas en `bg` y borde naranja; una serie récord lleva "PR" en lugar del número; check naranja relleno cuando está hecha. Con menos de 428 pt de ancho, KG y REPS de los steppers van arriba del número |
+| `RestBar` | 02 | Una pastilla `control` de una línea: ícono timer, "Descanso" + "1:24", barra ámbar fina, chip "+15s" y el ícono para saltar el descanso (no está en el Figma) |
+| `ProgressBar` | 08 | Barra de 8 pt sobre `track`: de `ember` a `fire`, o lisa en ámbar, verde o hielo. La fina, de 4, es la del descanso |
 | `SeasonBanner` | 03 | Tile con trofeo + eyebrow ámbar + texto + contador "12d restan" |
 | `SegmentedControl` | 03 | Pista `segmentTrack`; segmento activo en `cream` |
-| `Chip` | 05, 06, 09 | Pill `surface` con borde; el elegido, en `chipSelected` |
-| `Podium` | 03 | 3 avatares (corona en el #1), nombre, valor y bloques: oro (degradé), plata, bronce |
-| `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor `stat` + flecha de tendencia; variante "tuya" con borde naranja, "#128" y delta "▲14" |
-| `DuelCard` | 04 | Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" + tiempo restante, VS con dos avatares, puntajes, barra dividida, línea de apuesta. Con el duelo terminado, corona en el avatar de quien ganó |
-| `SegmentedProgress` | 04 | Barra de N segmentos (reto grupal 14/20) |
+| `Chip` | 05, 06, 09 | Pill `surface` con borde y texto en `onChip`; el elegido, en `chipSelected` |
+| `Podium` | 03 | 3 avatares (el #1 más grande, con corona y aro dorados), nombre, valor y bloques en degradé: oro, plata y bronce, de 72, 50 y 36 de alto |
+| `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor y flecha de tendencia (sube en `live`, baja en `fire`). La tuya va con borde naranja, "#128" en ámbar, "Tú · 47 días" y la pill "▲ 14" |
+| `DuelCard` | 04 | Fondo `duel` con borde `hotBorder`. Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" en ámbar + tiempo restante; tú a la izquierda y el rival a la derecha, con el puntaje en `score`; barra dividida con una marca en el medio y la línea de apuesta. Con el duelo terminado, corona en el avatar de quien ganó |
+| `SegmentedProgress` | 04 | Barra de N segmentos de 22 pt de alto (reto grupal 14/20), con el fuego arriba y el ámbar abajo |
 | `ProfileHeader` | 08 | Avatar de 84 con aro si hay racha activa, nombre, @usuario · gym y pill de nivel ("Acero fundido") |
 | `ProfileCounters` | 08 | Entrenos · seguidores · siguiendo. Los dos últimos abren su lista |
 | `YearHeatmap` | 08 | Card con "312 entrenos en 2026", rango "jun → nov" y leyenda "Menos … Más". Una columna por semana, de lunes a domingo, tantas como entren en el ancho (24 en 393 pt), con `gradientHeat` |

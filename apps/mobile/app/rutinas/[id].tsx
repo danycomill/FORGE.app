@@ -192,7 +192,7 @@ export default function RutinaScreen() {
               name={exercise?.name ?? 'Ejercicio'}
               subtitle={`${muscle}${index + 1} de ${items.length}`}
             >
-              <Text variant="number" tone="fire">
+              <Text variant="sectionTitle" tone="fire">
                 {targetLabel(exercise, item)}
               </Text>
               {item.notes ? (

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { Card } from './card';
 import { Pill } from './pill';
 import { Text } from './text';
-import { fonts, radius, size, space } from './theme';
+import { fonts, iconSize, iconStroke, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Estado de un día: intensidad 1-3, congelado (escudo), hoy pendiente o vacío. */
@@ -83,10 +83,10 @@ export function WeekStrip({
                 ]}
               >
                 {day.kind === 'frozen' ? (
-                  <Snowflake color={colors.ice} size={size.iconSm} strokeWidth={2} />
+                  <Snowflake color={colors.ice} size={iconSize.pill} />
                 ) : null}
                 {day.kind === 'today' ? (
-                  <Plus color={colors.fire} size={size.iconSm} strokeWidth={2.25} />
+                  <Plus color={colors.fire} size={iconSize.pill} strokeWidth={iconStroke.bold} />
                 ) : null}
               </View>
               <Text
@@ -209,6 +209,6 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: size.yearCell * 7 + YEAR_ROW_GAP * 6,
   },
   yearWeek: { gap: YEAR_ROW_GAP },
-  yearCell: { width: size.yearCell, height: size.yearCell, borderRadius: 2.5 },
+  yearCell: { width: size.yearCell, height: size.yearCell, borderRadius: radius.yearCell },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 }));

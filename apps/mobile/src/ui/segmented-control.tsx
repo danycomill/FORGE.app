@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
-import { Text } from './text';
-import { radius, space } from './theme';
+import { Text, useFitLabel } from './text';
+import { fonts, radius, space } from './theme';
 import { makeStyles } from './theme-provider';
 
 type SegmentedControlProps<T extends string> = {
@@ -17,6 +17,7 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   const styles = useStyles();
+  const fit = useFitLabel();
 
   return (
     <View accessibilityRole="tablist" style={styles.track}>
@@ -30,7 +31,12 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.selected]}
           >
-            <Text variant="bodySm" tone={selected ? 'onCream' : 'secondary'} style={styles.label}>
+            <Text
+              variant="rowTitle"
+              tone={selected ? 'onCream' : 'secondary'}
+              style={[styles.label, !selected && styles.idle]}
+              {...fit}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -52,13 +58,11 @@ const useStyles = makeStyles(({ colors }) => ({
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: space.sm,
+    paddingVertical: space.sm + 1,
+    paddingHorizontal: space.xs,
     borderRadius: radius.pill,
   },
-  selected: {
-    backgroundColor: colors.cream,
-  },
-  label: {
-    textAlign: 'center',
-  },
+  selected: { backgroundColor: colors.cream },
+  label: { textAlign: 'center' },
+  idle: { fontFamily: fonts.textMedium },
 }));

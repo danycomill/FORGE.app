@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from './text';
-import { radius, size, space } from './theme';
+import { iconSize, iconStroke, radius, size, space } from './theme';
 import { useTheme } from './theme-provider';
 
 export type ButtonProps = {
@@ -24,6 +24,7 @@ export function PrimaryButton({
   disabled = false,
 }: ButtonProps) {
   const { colors, gradients } = useTheme();
+  const tint = disabled ? colors.textSecondary : colors.onAccent;
 
   return (
     <Pressable
@@ -31,10 +32,10 @@ export function PrimaryButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [disabled && styles.disabled, pressed && styles.pressed]}
+      style={({ pressed }) => pressed && styles.pressed}
     >
       <LinearGradient
-        colors={gradients.primary}
+        colors={disabled ? [colors.track, colors.track] : gradients.primary}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={styles.button}
@@ -42,13 +43,13 @@ export function PrimaryButton({
         <View style={styles.row}>
           {Icon ? (
             <Icon
-              color={colors.onAccent}
-              fill={iconFill ? colors.onAccent : 'none'}
-              size={size.icon - 4}
-              strokeWidth={iconFill ? 0 : 2}
+              color={tint}
+              fill={iconFill ? tint : 'none'}
+              size={iconSize.button}
+              strokeWidth={iconFill ? 0 : iconStroke.regular}
             />
           ) : null}
-          <Text variant="button" tone="onAccent">
+          <Text variant="button" tone={disabled ? 'secondary' : 'onAccent'}>
             {label}
           </Text>
         </View>
