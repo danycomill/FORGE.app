@@ -202,7 +202,8 @@ function ExerciseBlock({
   const styles = useStyles();
   const info = useWorkout((s) => s.catalog[exercise.exerciseId]);
   const history = useWorkout((s) => s.history[exercise.exerciseId]);
-  const { updateSet, toggleSet, removeSet, addSet, removeExercise } = useWorkout.getState();
+  const { updateSet, stepSet, toggleSet, removeSet, addSet, removeExercise } =
+    useWorkout.getState();
 
   const prs = livePRs(info, history, exercise.sets);
   const name = info?.name ?? 'Ejercicio';
@@ -247,6 +248,7 @@ function ExerciseBlock({
         }))}
         previous={history?.lastSets ?? []}
         onChange={updateSet}
+        onStep={stepSet}
         onToggle={toggleSet}
         onLongPress={(clientId, i) =>
           Alert.alert(`¿Borrar la serie ${i + 1}?`, undefined, [

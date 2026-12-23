@@ -130,7 +130,7 @@ function ItemEditor({ item, index, total }: { item: DraftItem; index: number; to
   const { colors } = useTheme();
   const styles = useStyles();
   const exercise = useRoutineDraft((s) => s.exercises[item.exerciseId]);
-  const { updateItem, move, remove } = useRoutineDraft.getState();
+  const { updateItem, stepItem, move, remove } = useRoutineDraft.getState();
   const id = item.exerciseId;
   const name = exercise?.name ?? 'Ejercicio';
   const muscle = exercise ? `${muscleGroupLabels[exercise.muscleGroup]} · ` : '';
@@ -165,15 +165,15 @@ function ItemEditor({ item, index, total }: { item: DraftItem; index: number; to
           stacked
           label="Series"
           value={String(item.targetSets)}
-          onMinus={() => updateItem(id, { targetSets: item.targetSets - 1 })}
-          onPlus={() => updateItem(id, { targetSets: item.targetSets + 1 })}
+          onMinus={() => stepItem(id, 'targetSets', -1)}
+          onPlus={() => stepItem(id, 'targetSets', 1)}
         />
         <Stepper
           stacked
           label={timed ? 'Segundos' : 'Reps'}
           value={String(item.targetReps)}
-          onMinus={() => updateItem(id, { targetReps: item.targetReps - step })}
-          onPlus={() => updateItem(id, { targetReps: item.targetReps + step })}
+          onMinus={() => stepItem(id, 'targetReps', -step)}
+          onPlus={() => stepItem(id, 'targetReps', step)}
         />
       </View>
       <TextInput

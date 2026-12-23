@@ -36,6 +36,9 @@ import { userKey } from './users';
 
 /** Descanso por defecto al marcar una serie. */
 export const REST_SECONDS = 90;
+/** Los números de una serie y el tope de cada uno, el mismo del contrato. */
+const MAX_VALUE = { weightKg: 1000, reps: 1000, durationSec: 86_400 };
+type SetField = keyof typeof MAX_VALUE;
 /** Topes para que el orden de cada serie entre en el contrato (`order` de 0 a 500). */
 export const MAX_EXERCISES = 25;
 export const MAX_SETS = 20;
@@ -95,10 +98,9 @@ type WorkoutState = {
   addExercise: (exercise: Exercise) => void;
   removeExercise: (exerciseId: string) => void;
   addSet: (exerciseId: string) => void;
-  updateSet: (
-    clientId: string,
-    patch: Partial<Pick<LiveSet, 'weightKg' | 'reps' | 'durationSec'>>,
-  ) => void;
+  updateSet: (clientId: string, patch: Partial<Pick<LiveSet, SetField>>) => void;
+  /** Suma o resta desde lo guardado, no desde lo que se ve: así ningún toque seguido se pierde. */
+  stepSet: (clientId: string, field: SetField, by: number) => void;
   toggleSet: (clientId: string) => void;
   removeSet: (clientId: string) => void;
   addRest: (seconds: number) => void;
@@ -303,6 +305,14 @@ export const useWorkout = create<WorkoutState>()(
             },
             outbox: markDirty(outbox, [clientId]),
           })),
+
+        stepSet: (clientId, field, by) => {
+          const sets = get().active?.exercises.flatMap((exercise) => exercise.sets);
+          const current = sets?.find((s) => s.clientId === clientId);
+          if (!current) return;
+          const value = Math.max(0, Math.min(MAX_VALUE[field], (current[field] ?? 0) + by));
+          get().updateSet(clientId, { [field]: value });
+        },
 
         toggleSet: (clientId) =>
           change((active, outbox) => {

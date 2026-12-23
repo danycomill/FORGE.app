@@ -101,15 +101,16 @@ export type SetRow = {
   isPR: boolean;
 };
 
+type SetField = 'weightKg' | 'reps' | 'durationSec';
+
 type SetsTableProps = {
   trackingType: TrackingType;
   sets: readonly SetRow[];
   /** Series de la última vez, para la columna "Anterior". */
   previous: readonly PastSet[];
-  onChange: (
-    clientId: string,
-    patch: Partial<Pick<SetRow, 'weightKg' | 'reps' | 'durationSec'>>,
-  ) => void;
+  onChange: (clientId: string, patch: Partial<Pick<SetRow, SetField>>) => void;
+  /** Los botones − y +: cuánto sumarle al número que tenga la serie. */
+  onStep: (clientId: string, field: SetField, by: number) => void;
   onToggle: (clientId: string) => void;
   onLongPress: (clientId: string, index: number) => void;
 };
@@ -134,6 +135,7 @@ export function SetsTable({
   sets,
   previous,
   onChange,
+  onStep,
   onToggle,
   onLongPress,
 }: SetsTableProps) {
@@ -231,42 +233,24 @@ export function SetsTable({
               label="Kg"
               stacked={compact}
               value={formatNumber(current.weightKg ?? 0, 2)}
-              onMinus={() =>
-                onChange(current.clientId, {
-                  weightKg: Math.max(0, (current.weightKg ?? 0) - 2.5),
-                })
-              }
-              onPlus={() =>
-                onChange(current.clientId, {
-                  weightKg: Math.min(1000, (current.weightKg ?? 0) + 2.5),
-                })
-              }
+              onMinus={() => onStep(current.clientId, 'weightKg', -2.5)}
+              onPlus={() => onStep(current.clientId, 'weightKg', 2.5)}
             />
           ) : null}
           {trackingType === 'time' ? (
             <Stepper
               label="Seg"
               value={String(current.durationSec ?? 0)}
-              onMinus={() =>
-                onChange(current.clientId, {
-                  durationSec: Math.max(0, (current.durationSec ?? 0) - 5),
-                })
-              }
-              onPlus={() =>
-                onChange(current.clientId, { durationSec: (current.durationSec ?? 0) + 5 })
-              }
+              onMinus={() => onStep(current.clientId, 'durationSec', -5)}
+              onPlus={() => onStep(current.clientId, 'durationSec', 5)}
             />
           ) : (
             <Stepper
               label="Reps"
               stacked={compact}
               value={String(current.reps ?? 0)}
-              onMinus={() =>
-                onChange(current.clientId, { reps: Math.max(0, (current.reps ?? 0) - 1) })
-              }
-              onPlus={() =>
-                onChange(current.clientId, { reps: Math.min(1000, (current.reps ?? 0) + 1) })
-              }
+              onMinus={() => onStep(current.clientId, 'reps', -1)}
+              onPlus={() => onStep(current.clientId, 'reps', 1)}
             />
           )}
         </View>

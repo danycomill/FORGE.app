@@ -150,6 +150,8 @@ type RoutineDraft = {
   setText: (patch: Partial<Pick<RoutineDraft, 'title' | 'description'>>) => void;
   addExercise: (exercise: Exercise) => void;
   updateItem: (exerciseId: string, patch: Partial<Omit<DraftItem, 'exerciseId'>>) => void;
+  /** Suma o resta desde lo guardado, no desde lo que se ve: así ningún toque seguido se pierde. */
+  stepItem: (exerciseId: string, field: 'targetSets' | 'targetReps', by: number) => void;
   /** Sube (-1) o baja (+1) un ejercicio. */
   move: (exerciseId: string, by: -1 | 1) => void;
   remove: (exerciseId: string) => void;
@@ -161,7 +163,7 @@ export const MAX_TARGET_REPS = 100;
 export const MAX_ROUTINE_EXERCISES = MAX_EXERCISES;
 
 /** Rutina que se está editando. Vive fuera de la pantalla porque el selector le suma ejercicios. */
-export const useRoutineDraft = create<RoutineDraft>()((set) => ({
+export const useRoutineDraft = create<RoutineDraft>()((set, get) => ({
   ...blank,
 
   open: (routine) =>
@@ -224,6 +226,11 @@ export const useRoutineDraft = create<RoutineDraft>()((set) => ({
       }),
       dirty: true,
     })),
+
+  stepItem: (exerciseId, field, by) => {
+    const item = get().items.find((i) => i.exerciseId === exerciseId);
+    if (item) get().updateItem(exerciseId, { [field]: item[field] + by });
+  },
 
   move: (exerciseId, by) =>
     set((draft) => {
