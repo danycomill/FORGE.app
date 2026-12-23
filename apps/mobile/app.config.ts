@@ -82,6 +82,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Aviso del fin del descanso (T-11): sin alarmas exactas Android lo puede atrasar un minuto.
       // Desde Android 14 no viene dado: la app lo pide la primera vez que hace falta.
       permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
+      // La agrega expo-media-library y sirve para leer fotos: la app solo guarda la suya.
+      blockedPermissions: ['android.permission.READ_MEDIA_VISUAL_USER_SELECTED'],
     },
     plugins: [
       'expo-router',
@@ -103,6 +105,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           locationAlwaysPermission: false,
           locationFullAccuracyPermission: false,
           motionUsagePermission: false,
+        },
+      ],
+      // Guardar la historia del entreno (T-26). Sin `granularPermissions: []` pide leer las fotos,
+      // los videos y la música, y Google Play lo restringe.
+      [
+        'expo-media-library',
+        {
+          savePhotosPermission: 'FORGE guarda en tus fotos la imagen de tu entreno.',
+          photosPermission: 'FORGE usa tus fotos solo para guardar la imagen de tu entreno.',
+          granularPermissions: [],
         },
       ],
       // Ícono chico en blanco y color `fire` de src/ui/theme.ts.
