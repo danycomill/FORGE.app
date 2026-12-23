@@ -104,7 +104,6 @@ export type ThemeGradients = {
   heat: readonly [string, string, string, string, string];
   /** Tile destacado del muro de récords, de arriba hacia abajo. */
   hotTile: Stops;
-  share: Stops;
   podiumGold: Stops;
   podiumBronze: Stops;
   /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
@@ -126,7 +125,6 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     ring: ['#A9360C', '#FF4D1A', '#FD822B', '#FFB23E', '#FCCA79'],
     heat: ['#231F1C', '#5C2311', '#A9360C', '#FF4D1A', '#FFB23E'],
     hotTile: ['#38160A', '#1B1411'],
-    share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FFB23E', '#FF4D1A'],
     podiumBronze: ['#5A2A14', '#3B1D10'],
     avatars,
@@ -136,12 +134,35 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     ring: ['#FFB59C', '#FF4F1F', '#FF7A2E', '#FF9F0A', '#FFC56B'],
     heat: ['#E5E5EA', '#FFC9B5', '#FF9A73', '#FF6A3D', '#FF4F1F'],
     hotTile: ['#FFE2D6', '#FFFFFF'],
-    share: ['#FF5A1F', '#C2310E'],
     podiumGold: ['#FF9F0A', '#FF4F1F'],
     podiumBronze: ['#F2C6AE', '#E7A986'],
     avatars,
   },
 };
+
+/**
+ * La tarjeta para historias (T-26), medida del Figma 09. Sale de la app como imagen, así que sus
+ * colores son los mismos en los dos temas.
+ */
+export const shareColors = {
+  /** De arriba hacia abajo. El naranja más vivo cae un poco antes de la mitad. */
+  heat: { colors: ['#FF682F', '#E8360E', '#531705'], locations: [0, 0.45, 1] },
+  /** El fondo de la plantilla Recibo: los mismos naranjas, prendidos desde abajo. */
+  embers: { colors: ['#0D0C0A', '#531705', '#E8360E'], locations: [0.3, 0.75, 1] },
+  /** El brillo alrededor de la vista previa. */
+  glow: 'rgba(255,77,26,0.35)',
+  fire: '#FF4D1A',
+  ink: '#0D0C0A',
+  inkSoft: '#6B655E',
+  receipt: 'rgba(13,12,10,0.85)',
+  onReceipt: '#F4F1EC',
+  onReceiptSoft: '#9C958D',
+  line: 'rgba(255,255,255,0.2)',
+  amber: '#FFB23E',
+  cream: '#FFF1D6',
+  creamSoft: 'rgba(255,241,214,0.77)',
+  paper: '#F2EEE6',
+} as const;
 
 export const fonts = {
   displayBlack: 'Unbounded_900Black',
@@ -193,6 +214,8 @@ export const radius = { cell: 8, input: 10, day: 12, card: 20, sheet: 28, pill: 
 export const size = {
   cta: 60,
   iconButton: 44,
+  /** Botón redondo con su nombre abajo (pantalla 09). */
+  round: 58,
   avatarHeader: 46,
   avatarProfile: 84,
   tabBar: 66,

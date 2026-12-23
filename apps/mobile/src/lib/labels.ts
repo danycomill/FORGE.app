@@ -48,6 +48,10 @@ export const recordLabels: Record<RecordType, string> = {
 export const recordValue = (type: RecordType, value: number): string =>
   type === 'max_reps' || type === 'camera_reps' ? `${formatNumber(value)} reps` : formatKg(value);
 
+/** "1 serie", "4 series". */
+export const plural = (count: number, one: string, many: string): string =>
+  `${formatNumber(count)} ${count === 1 ? one : many}`;
+
 /** Para seguir una frase: "Hace 2 h" → "hace 2 h". */
 export const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 

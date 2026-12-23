@@ -7,6 +7,7 @@ import { duelTitle, postDetail, useFeedPost, useLike, workoutStats } from '@/lib
 import { recordLabels, recordValue } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import { copiesLabel, exercisesLabel } from '@/lib/routines';
+import { useSession } from '@/lib/session';
 import { useStartRoutine } from '@/lib/start-workout';
 import { DuelCard } from '@/ui/duel-card';
 import { PostCard, PostRecord, PostRecords, PostStats } from '@/ui/post';
@@ -55,6 +56,7 @@ type PostViewProps = {
 /** Una publicación con sus datos: el "me gusta" se guarda solo y cada tipo muestra lo suyo. */
 export function PostView({ post, now, full = false, onOpen, onComments, onError }: PostViewProps) {
   const like = useLike(post.id);
+  const isMine = useSession((s) => s.user?.id === post.author.id);
   const { author, workout, routine, record, duel } = post;
 
   return (
@@ -69,6 +71,7 @@ export function PostView({ post, now, full = false, onOpen, onComments, onError 
       onLike={(liked) => like.mutate(liked, { onError: (error) => onError(errorMessage(error)) })}
       onOpen={onOpen}
       onComments={onComments}
+      onShare={isMine && workout ? () => router.push(`/compartir/${workout.workoutId}`) : undefined}
     >
       {post.text ? <Text>{post.text}</Text> : null}
       {workout ? <Workout workout={workout} full={full} /> : null}

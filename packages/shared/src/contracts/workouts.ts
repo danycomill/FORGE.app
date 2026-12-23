@@ -100,6 +100,17 @@ export const finishWorkoutResponseSchema = z.object({
   postId: idSchema.nullable(),
 });
 
+/** `GET /workouts/:id/share`: lo que lleva la tarjeta para historias (T-26). Solo para su dueño. */
+export const workoutShareSchema = z.object({
+  workout: workoutSchema,
+  /** "Sesión #312": qué número es entre sus entrenos terminados. */
+  number: z.number().int().positive(),
+  /** La racha de hoy. */
+  streakDays: z.number().int(),
+  /** Su publicación, para copiar el link. `null` si no la publicó. */
+  postId: idSchema.nullable(),
+});
+
 /** `GET /users/:id/workouts`: lista sin series, paginada. */
 export const workoutSummarySchema = workoutSchema.omit({ sets: true, exercises: true });
 export const workoutListSchema = paginated(workoutSummarySchema);
@@ -130,6 +141,7 @@ export type UpsertSetRequest = z.infer<typeof upsertSetRequestSchema>;
 export type FinishWorkoutRequest = z.infer<typeof finishWorkoutRequestSchema>;
 export type NewRecord = z.infer<typeof newRecordSchema>;
 export type FinishWorkoutResponse = z.infer<typeof finishWorkoutResponseSchema>;
+export type WorkoutShare = z.infer<typeof workoutShareSchema>;
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
 export type WorkoutList = z.infer<typeof workoutListSchema>;
 export type PersonalRecord = z.infer<typeof personalRecordSchema>;

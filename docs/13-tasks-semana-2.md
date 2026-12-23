@@ -53,7 +53,7 @@
 - [x] Crear, buscar y elegir gym funciona desde el onboarding (T-07). (Probado en la vista previa con ubicación simulada; falta en un teléfono, con el GPS y la búsqueda por dirección reales.)
 - [x] Una sesión iniciada a 400 m no se verifica y a 50 m sí (tests).
 
-**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático". La tarjeta "Tu gym" de Ajustes (T-16) muestra el gym y abre el mismo buscador del onboarding (`GymPicker`). `expo-location` es un módulo nativo: hace falta una development build nueva; con una anterior la app anda, pero sin ubicación. Con sesiones verificadas, el perfil empieza a mostrar el "Top X %" del muro de récords.
+**Notas para Claude:** sin PostGIS en el MVP; con índices sobre lat/lng alcanza. Con el check-in listo, la línea del gym en Forja (T-15) pasa de "Tu gym: …" a "Estás en … · check-in automático". La tarjeta "Tu gym" de Ajustes (T-16) muestra el gym y abre el mismo buscador del onboarding (`GymPicker`). `expo-location` es un módulo nativo: viene en la development build desde el 23/12/2026; con una anterior la app anda, pero sin ubicación. Con esa build el check-in quedó probado en el emulador, con la ubicación simulada en el gym: pide el permiso y el entreno sale verificado. Con sesiones verificadas, el perfil empieza a mostrar el "Top X %" del muro de récords.
 
 ### T-11 · Entreno en vivo (Pantalla 02)
 **Dueño:** A · **Semana:** 2 · **Prioridad:** P0 · **Estimación:** 3 d · **Área:** Entreno · **Depende de:** T-04, T-08, T-09 · **Figma:** 02

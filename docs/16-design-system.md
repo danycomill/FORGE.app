@@ -100,7 +100,8 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 | `gradientRing` | `#A9360C → #FF4D1A → #FD822B → #FFB23E → #FCCA79` | Anillo de racha, a lo largo del arco: cada color va en el 0, 30, 50, 66 y 80 % del recorrido, así el anillo se pone más claro cuanto más cerca está el nivel siguiente |
 | `gradientHeat` | 5 niveles: `#231F1C`, `#5C2311`, `#A9360C`, `#FF4D1A`, `#FFB23E` | Calendario del perfil (menos → más). La semana de Forja usa los tres últimos |
 | `hotTile` | `#38160A → #1B1411` (arriba → abajo); en claro, `#FFE2D6 → #FFFFFF` | La marca más alta del muro de récords |
-| `gradientShare` | `#FF5A1F → #C2310E` (arriba → abajo, aprox.) | Tarjeta 9:16 para historias |
+| `shareColors.heat` | `#FF682F → #E8360E → #531705` (arriba → abajo, en el 0, 45 y 100 %) | Tarjeta para historias, plantilla Calor. Los colores de `shareColors` son iguales en los dos temas |
+| `shareColors.embers` | `#0D0C0A → #531705 → #E8360E` (arriba → abajo, en el 30, 75 y 100 %) | Tarjeta para historias, plantilla Recibo: el fondo detrás del papel |
 | Brillo del anillo | radial `ringGlow` → transparente | Detrás del número de la racha; se apaga a 1,3 veces el diámetro del anillo |
 | `avatars` | 6 verticales: arena `#E8CDB9 → #BC8F70`, azul `#C9DAE3 → #73879A`, verde `#D3E4C9 → #768F63`, durazno `#F7CCB5 → #B8694D`, crudo `#E9E3D5 → #8F8876`, oro `#EDE0A8 → #937D4B` | Fondo del avatar sin foto, igual en los dos temas. El nombre decide cuál: cada persona tiene siempre el mismo |
 
@@ -157,6 +158,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `Screen` | todas | Fondo `bg`, margen lateral y safe areas. Lo que se desplaza no pasa por debajo de la hora |
 | `ScreenHeader` | 01, 03, 06, 08 | Eyebrow opcional (fecha) + título Unbounded + botones-ícono a la derecha |
 | `IconButton` | todas | Círculo `surfaceRaised` 44 pt |
+| `RoundButton` | 09 | Círculo de 58 con el nombre abajo; el principal, con `gradientPrimary` vertical |
 | `Avatar` | todas | Iniciales en Geist sobre uno de los 6 fondos de `avatars`, o foto; variante con aro naranja (racha activa); variante apilada (amigos) |
 | `RingGauge` | 01 | Arco de ~270° de puntas rectas con `gradientRing` y el resto en `track`, perilla `knob` con borde del color del fondo en el progreso, brillo en el centro, etiquetas de nivel actual y siguiente en los extremos ("ACERO" / "TITANIO"), centro: eyebrow + número `hero` + caption |
 | `InfoPill` | 01, 02 | `Pill` con `tone="info"`: ícono `fire` + texto principal en pill `surface` con borde ("1.240° · Acero fundido · Titanio en 3 días") |
@@ -184,11 +186,11 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `WorkoutRow` | 08 | Un entreno: ícono, nombre + escudo de verificado, "Ayer · 48 min · 14 series", kilos y "2 récords" |
 | `FollowButton`, `PersonRow` | 08 y nuevas | "Seguir" en `fire` y "Siguiendo" apagado, del mismo ancho. La fila de una persona abre su perfil |
 | `LiveAvatars` | 04 · Comunidad | Quiénes entrenan ahora, en una fila que se desliza: avatar de 60 con aro naranja, punto verde y nombre |
-| `PostCard` | 04 · Comunidad | Avatar de 40, nombre, "Entreno · hace 2 h · Iron Club Palermo" + escudo, el contenido y abajo la mano ("me gusta") y los comentarios con sus números. Un toque abre la publicación; dos dan "me gusta", con la mano grande que aparece y se va |
+| `PostCard` | 04 · Comunidad | Avatar de 40, nombre, "Entreno · hace 2 h · Iron Club Palermo" + escudo, el contenido y abajo la mano ("me gusta") y los comentarios con sus números; en tus entrenos, a la derecha, el ícono de compartir. Un toque abre la publicación; dos dan "me gusta", con la mano grande que aparece y se va |
 | `PostStats`, `PostRecords`, `PostRecord` | 04 · Comunidad | Lo que va adentro de la card: volumen, tiempo y series en una línea; los récords del entreno sobre `amberSurface`; y un récord suelto con `hotTile` |
 | `CommentRow`, `CommentInput` | nuevas | Avatar de 36, nombre, hace cuánto y texto, con "Borrar" si el comentario o la publicación son tuyos. El campo crece hasta 5 líneas |
 | `MuscleBalance` | 08 | Alerta ámbar + barras por grupo muscular con % |
-| `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario; chips de plantilla y botones de destino |
+| `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario. **Calor** es la del Figma. **Recibo** no está dibujada ahí: un ticket de papel `#F2EEE6` sobre las brasas, con las series, la mejor y el total de cada ejercicio |
 | `MapPins`, `ClubCard` | 05 | Fase 2 |
 | `CoachCard`, `CoachHero`, `PlanCard`, `ReviewCard`, `BookingBar` | 06, 07 | Fase 3 |
 
@@ -212,7 +214,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 
 **08 · Perfil.** "Perfil" + ajustes → `ProfileHeader` → `ProfileCounters` → `YearHeatmap` ("312 entrenos en 2026") → `RecordsWall` → `MuscleBalance` → tab bar. En la app se abre desde el avatar de Forja, con "Volver" y sin tab bar. `MuscleBalance` queda para la Fase 2; en su lugar van "Rutinas publicadas" y "Últimos entrenos".
 
-**09 · Compartir sesión (story).** Cerrar + "Comparte tu sesión" + descargar → `ShareCard` → chips Calor · Recibo · Minimal · Foto + datos → destinos Historias · WhatsApp · Copiar link · Guardar.
+**09 · Compartir sesión (story).** Cerrar + "Comparte tu sesión" + descargar → `ShareCard` → chips Calor · Recibo · Minimal · Foto + datos → destinos Historias · WhatsApp · Copiar link · Guardar. En el MVP: chips Calor y Recibo, y destinos Compartir (la hoja del sistema, con Instagram y WhatsApp) · Copiar link · Guardar. Los demás chips y los botones directos quedan para la Fase 2.
 
 ---
 

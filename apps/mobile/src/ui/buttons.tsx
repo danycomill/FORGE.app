@@ -1,9 +1,10 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { buttonStyles, type ButtonProps } from './primary-button';
 import { Text } from './text';
-import { radius, size } from './theme';
+import { radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Botón secundario: pastilla `cream` con texto `onCream` ("Terminar y publicar"). */
@@ -51,10 +52,17 @@ type IconButtonProps = {
   onPress: () => void;
   /** Punto naranja arriba a la derecha (notificaciones nuevas). */
   badge?: boolean;
+  disabled?: boolean;
 };
 
 /** Círculo `surfaceRaised` de 44 pt con un ícono Lucide (campana, ajustes, buscar…). */
-export function IconButton({ icon: Icon, accessibilityLabel, onPress, badge }: IconButtonProps) {
+export function IconButton({
+  icon: Icon,
+  accessibilityLabel,
+  onPress,
+  badge,
+  disabled = false,
+}: IconButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
 
@@ -62,12 +70,74 @@ export function IconButton({ icon: Icon, accessibilityLabel, onPress, badge }: I
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       hitSlop={4}
       onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, pressed && buttonStyles.pressed]}
+      style={({ pressed }) => [
+        styles.iconButton,
+        disabled && buttonStyles.disabled,
+        pressed && buttonStyles.pressed,
+      ]}
     >
       <Icon color={colors.text} size={size.icon - 2} strokeWidth={size.iconStroke} />
       {badge ? <View style={styles.badge} /> : null}
+    </Pressable>
+  );
+}
+
+type RoundButtonProps = {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  /** Con el degradé del CTA. */
+  primary?: boolean;
+  /** Trabajando: gira en lugar del ícono. */
+  busy?: boolean;
+  disabled?: boolean;
+};
+
+/** Círculo de 58 pt con su nombre abajo: a dónde va lo que se comparte (pantalla 09). */
+export function RoundButton({
+  icon: Icon,
+  label,
+  onPress,
+  primary = false,
+  busy = false,
+  disabled = false,
+}: RoundButtonProps) {
+  const { colors, gradients } = useTheme();
+  const styles = useStyles();
+  const tint = primary ? colors.onAccent : colors.text;
+  const inside = busy ? (
+    <ActivityIndicator color={tint} />
+  ) : (
+    <Icon color={tint} size={size.icon} strokeWidth={size.iconStroke} />
+  );
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.round,
+        disabled && !busy && buttonStyles.disabled,
+        pressed && buttonStyles.pressed,
+      ]}
+    >
+      {primary ? (
+        <LinearGradient colors={gradients.primary} style={styles.circle}>
+          {inside}
+        </LinearGradient>
+      ) : (
+        <View style={[styles.circle, styles.plainCircle]}>{inside}</View>
+      )}
+      <Text variant="caption" tone="secondary">
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -84,6 +154,19 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
+  },
+  round: { alignItems: 'center', gap: space.sm, minWidth: size.round + space.lg },
+  circle: {
+    width: size.round,
+    height: size.round,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+  },
+  plainCircle: {
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,

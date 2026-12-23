@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Hand,
   MessageCircle,
+  Share,
   ShieldCheck,
   Trophy,
   type LucideIcon,
@@ -52,6 +53,8 @@ type PostCardProps = {
   /** Un toque en cualquier parte sin botón. Adentro de la publicación no hace falta. */
   onOpen?: () => void;
   onComments: () => void;
+  /** Solo si se puede compartir como historia. */
+  onShare?: () => void;
   children: ReactNode;
 };
 
@@ -67,6 +70,7 @@ export function PostCard({
   onLike,
   onOpen,
   onComments,
+  onShare,
   children,
 }: PostCardProps) {
   const { colors } = useTheme();
@@ -145,6 +149,11 @@ export function PostCard({
           count={commentsCount}
           onPress={onComments}
         />
+        {onShare ? (
+          <View style={styles.share}>
+            <PostAction icon={Share} label="Compartir" onPress={onShare} />
+          </View>
+        ) : null}
       </View>
 
       <View pointerEvents="none" style={styles.burst}>
@@ -159,27 +168,27 @@ export function PostCard({
 type PostActionProps = {
   icon: LucideIcon;
   label: string;
-  count: number;
+  count?: number;
   /** Encendido: ya le di "me gusta". */
   on?: boolean;
   onPress: () => void;
 };
 
-/** Un botón del pie de la publicación: ícono y cuántos van. */
+/** Un botón del pie de la publicación: ícono y, si se cuentan, cuántos van. */
 function PostAction({ icon: Icon, label, count, on = false, onPress }: PostActionProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${formatNumber(count)}`}
+      accessibilityLabel={count === undefined ? label : `${label}, ${formatNumber(count)}`}
       accessibilityState={{ selected: on }}
       hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}
     >
       <Icon color={on ? colors.fire : colors.textSecondary} size={20} strokeWidth={2} />
-      {count > 0 ? (
+      {count ? (
         <Text variant={on ? 'sectionTitle' : 'body'} tone={on ? 'primary' : 'secondary'}>
           {formatNumber(count)}
         </Text>
@@ -422,6 +431,7 @@ const useStyles = makeStyles(({ colors }) => ({
   detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   footer: { flexDirection: 'row', gap: space.xl },
   action: { flexDirection: 'row', alignItems: 'center', minHeight: 21, gap: space.xs + 2 },
+  share: { marginLeft: 'auto' },
   burst: {
     position: 'absolute',
     top: 0,

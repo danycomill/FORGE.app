@@ -73,6 +73,15 @@ export function formatDuration(seconds: number): string {
   return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 }
 
+/** Lo que duró una serie: `45` → `"45 s"`, `90` → `"1:30 min"`, `1800` → `"30 min"`. */
+export function formatSetTime(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const rest = total % 60;
+  if (total < 60) return `${total} s`;
+  if (rest === 0 || total >= 3600) return formatDuration(total);
+  return `${Math.floor(total / 60)}:${String(rest).padStart(2, '0')} min`;
+}
+
 /** Iniciales para un avatar: `"Martina Ríos"` → `"MR"`, `"ana.fit"` → `"A"`. */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

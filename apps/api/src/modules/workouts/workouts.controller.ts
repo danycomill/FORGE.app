@@ -21,11 +21,13 @@ import {
   workoutListSchema,
   workoutSchema,
   workoutSetSchema,
+  workoutShareSchema,
   type FinishWorkoutResponse,
   type MyRecordsResponse,
   type Workout,
   type WorkoutList,
   type WorkoutSet,
+  type WorkoutShare,
 } from '@forge/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { IdParamsDto, SetParamsDto } from '../../common/params';
@@ -40,6 +42,7 @@ class PaginationQueryDto extends createZodDto(paginationQuerySchema) {}
 class WorkoutDto extends createZodDto(workoutSchema) {}
 class WorkoutSetDto extends createZodDto(workoutSetSchema) {}
 class FinishWorkoutResponseDto extends createZodDto(finishWorkoutResponseSchema) {}
+class WorkoutShareDto extends createZodDto(workoutShareSchema) {}
 class WorkoutListDto extends createZodDto(workoutListSchema) {}
 class MyRecordsResponseDto extends createZodDto(myRecordsResponseSchema) {}
 
@@ -69,6 +72,13 @@ export class WorkoutsController {
   @ZodResponse({ status: 200, type: WorkoutDto })
   get(@CurrentUserId() userId: string, @Param() params: IdParamsDto): Promise<Workout> {
     return this.workouts.get(userId, params.id);
+  }
+
+  @Get(':id/share')
+  @ApiOperation({ summary: 'Un entreno mío terminado, para la tarjeta de historias' })
+  @ZodResponse({ status: 200, type: WorkoutShareDto })
+  share(@CurrentUserId() userId: string, @Param() params: IdParamsDto): Promise<WorkoutShare> {
+    return this.workouts.share(userId, params.id);
   }
 
   @Put(':id/sets/:clientId')

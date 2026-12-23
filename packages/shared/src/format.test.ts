@@ -7,6 +7,7 @@ import {
   formatMonth,
   formatNumber,
   formatPastDay,
+  formatSetTime,
   initials,
 } from './format';
 
@@ -118,6 +119,16 @@ describe('formatPastDay', () => {
   it('escribe la fecha de los demás días, con el año si es otro', () => {
     expect(formatPastDay(new Date(2026, 10, 25, 12), now)).toBe('Mié 25 nov');
     expect(formatPastDay(new Date(2025, 10, 28, 12), now)).toBe('Vie 28 nov 2025');
+  });
+});
+
+describe('formatSetTime', () => {
+  it('cuenta segundos, y minutos con sus segundos si hace falta', () => {
+    expect(formatSetTime(45)).toBe('45 s');
+    expect(formatSetTime(60)).toBe('1 min');
+    expect(formatSetTime(65)).toBe('1:05 min');
+    expect(formatSetTime(1800)).toBe('30 min');
+    expect(formatSetTime(3930)).toBe('1 h 5 min');
   });
 });
 

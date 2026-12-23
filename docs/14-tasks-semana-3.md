@@ -89,7 +89,7 @@
 - [x] Seguir a alguien hace que sus entrenos aparezcan en el feed. (Probado en el emulador: al volver del buscador ya están, sin refrescar, y dejar de seguir los saca.)
 - [x] Likes y comentarios se ven al instante y persisten al recargar. (Probado con la API demorada 5 s y sin señal: se ven antes de la respuesta, varios toques salen en orden y, si falla, el "me gusta" vuelve atrás y el comentario vuelve al campo.)
 
-**Notas para Claude:** `FlashList` si el feed se pone lento; con 100 publicaciones va fluido con `FlatList`. Un toque en la card abre la publicación (si comparte una rutina, abre la rutina) y el doble toque solo suma: para sacar el "me gusta" está el botón. Cada publicación vive una sola vez en memoria (`src/lib/feed.ts`) y el feed guarda solo el orden, así la card y el detalle siempre coinciden. Del Figma ("04 · Comunidad") quedaron afuera las pestañas, el menú "…" y compartir (T-26).
+**Notas para Claude:** `FlashList` si el feed se pone lento; con 100 publicaciones va fluido con `FlatList`. Un toque en la card abre la publicación (si comparte una rutina, abre la rutina) y el doble toque solo suma: para sacar el "me gusta" está el botón. Cada publicación vive una sola vez en memoria (`src/lib/feed.ts`) y el feed guarda solo el orden, así la card y el detalle siempre coinciden. Del Figma ("04 · Comunidad") quedaron afuera las pestañas y el menú "…"; el ícono de compartir sale solo en tus entrenos (T-26).
 
 ### T-20 · Motor de pose: conteo de reps con validación de rango
 **Dueño:** B · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2,5 d · **Área:** Cámara · **Depende de:** T-05 · **Figma:** nuevas (Arena)

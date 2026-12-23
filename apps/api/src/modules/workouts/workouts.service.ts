@@ -18,12 +18,14 @@ import {
   type Workout,
   type WorkoutList,
   type WorkoutSet,
+  type WorkoutShare,
 } from '@forge/shared';
 import { conflict, notFound } from '../../common/errors';
 import { decodeCursor, encodeCursor } from '../../common/cursor';
 import type { Prisma, WorkoutSession } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GymsService } from '../gyms/gyms.service';
+import { StreakService } from '../stats/streak.service';
 import { RecordsService } from './records.service';
 import {
   setOrder,
@@ -64,6 +66,7 @@ export class WorkoutsService {
     private readonly prisma: PrismaService,
     private readonly records: RecordsService,
     private readonly gyms: GymsService,
+    private readonly streaks: StreakService,
   ) {}
 
   /** Empieza un entreno. Hay uno en curso por usuario: el lock evita dos inicios a la vez. */
@@ -139,6 +142,34 @@ export class WorkoutsService {
       (session.status === 'active' && session.userId !== userId);
     if (hidden) throw workoutNotFound();
     return toWorkout(session);
+  }
+
+  /** Lo que lleva la tarjeta para historias (T-26). Solo la arma su dueño: lleva su racha y su @. */
+  async share(userId: string, workoutId: string): Promise<WorkoutShare> {
+    const mine = { userId, status: 'finished' } as const;
+    const session = await this.prisma.workoutSession.findFirst({
+      where: { id: workoutId, ...mine },
+      include: {
+        ...workoutInclude,
+        posts: { where: { type: 'workout' }, select: { id: true }, take: 1 },
+      },
+    });
+    if (!session) throw workoutNotFound();
+    const { startedAt, posts } = session;
+
+    const earlier = await this.prisma.workoutSession.count({
+      where: {
+        ...mine,
+        OR: [{ startedAt: { lt: startedAt } }, { startedAt, id: { lt: workoutId } }],
+      },
+    });
+    const { streakDays } = await this.streaks.evaluate(userId);
+    return {
+      workout: toWorkout(session),
+      number: earlier + 1,
+      streakDays,
+      postId: posts[0]?.id ?? null,
+    };
   }
 
   /** Crea o edita una serie. Es idempotente: el `clientId` lo genera la app. */

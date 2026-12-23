@@ -135,6 +135,7 @@ function RootStack() {
             }}
           />
           <Stack.Screen name="resumen" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="compartir/[id]" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="rutinas/index" />
           <Stack.Screen name="rutinas/[id]" />
           <Stack.Screen name="rutinas/editar" />

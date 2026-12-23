@@ -1,11 +1,23 @@
 import { addDays, formatKg, formatNumber, type CalendarDay } from '@forge/shared';
 import { router } from 'expo-router';
-import { Bell, Flame, Inbox, Play, Settings, Snowflake, Trophy, X } from 'lucide-react-native';
+import {
+  Bell,
+  Download,
+  Flame,
+  Inbox,
+  Link,
+  Play,
+  Settings,
+  Share,
+  Snowflake,
+  Trophy,
+  X,
+} from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Avatar, AvatarStack } from '@/ui/avatar';
-import { IconButton, LightButton } from '@/ui/buttons';
+import { IconButton, LightButton, RoundButton } from '@/ui/buttons';
 import { Card } from '@/ui/card';
 import { DuelCard } from '@/ui/duel-card';
 import { BottomSheet, EmptyState, Skeleton, Toast } from '@/ui/feedback';
@@ -35,6 +47,7 @@ import { RingGauge } from '@/ui/ring-gauge';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { SegmentedControl } from '@/ui/segmented-control';
+import { ShareCard, shareTemplates, type ShareContent } from '@/ui/share-card';
 import { ProgressBar, SegmentedProgress, StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
@@ -56,6 +69,36 @@ const SCOPES = [
   { value: 'country', label: 'País' },
   { value: 'world', label: 'Mundo' },
 ] as const;
+
+/** La sesión del Figma 09. */
+const STORY: ShareContent = {
+  session: 'Sesión #312',
+  day: 'viernes 27 nov',
+  title: 'Push day',
+  detail: '1 h 12 min · Iron Club',
+  hero: { value: '8.420', label: 'kg levantados' },
+  total: '8.420 kg',
+  exercises: [
+    { name: 'Press banca', isPR: true, best: '82,5 kg × 6', sets: '4 series', total: '2.240 kg' },
+    {
+      name: 'Press inclinado',
+      isPR: false,
+      best: '28 kg × 10',
+      sets: '4 series',
+      total: '2.180 kg',
+    },
+    { name: 'Fondos', isPR: true, best: '+10 kg × 12', sets: '4 series', total: '420 kg' },
+    {
+      name: 'Extensión polea',
+      isPR: false,
+      best: '35 kg × 12',
+      sets: '4 series',
+      total: '3.580 kg',
+    },
+  ].map((exercise) => ({ ...exercise, id: exercise.name })),
+  streak: '47 días de racha',
+  username: '@dani',
+};
 
 /** Datos de ejemplo del calendario: medio año con volumen que varía. */
 const YEAR_END = '2026-11-27';
@@ -284,6 +327,19 @@ export default function DevUiScreen() {
             maxLength={500}
             onSend={() => setComment('')}
           />
+        </Section>
+
+        <Section title="Compartir">
+          <View style={styles.row}>
+            {shareTemplates.map(({ value }) => (
+              <ShareCard key={value} template={value} content={STORY} width={160} />
+            ))}
+          </View>
+          <View style={styles.row}>
+            <RoundButton primary icon={Share} label="Compartir" onPress={() => undefined} />
+            <RoundButton icon={Link} label="Copiar link" onPress={() => undefined} />
+            <RoundButton busy icon={Download} label="Guardar" onPress={() => undefined} />
+          </View>
         </Section>
 
         <Section title="Estadísticas y progreso">

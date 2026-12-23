@@ -99,9 +99,9 @@
 - Destinos: guardar en galería, hoja de compartir del sistema (Instagram, WhatsApp) y copiar link.
 
 **Criterios de aceptación:**
-- [ ] La imagen exportada mide 1080 × 1920 y se ve igual que el Figma 09.
+- [x] La imagen exportada mide 1080 × 1920 y se ve igual que el Figma 09. (Probado en el emulador: mide lo mismo exportada desde un teléfono chico, uno mediano y uno grande, y al lado del Figma al 300 % las diferencias son de menos de 1 pt. Falta en un teléfono real, sobre todo en iPhone.)
 
-**Notas para Claude:** `react-native-view-shot` + `expo-sharing` + `expo-media-library`.
+**Notas para Claude:** `react-native-view-shot` + `expo-sharing` + `expo-media-library` + `expo-clipboard`: son módulos nativos y vienen en la development build desde el 23/12/2026; con una anterior la pantalla abre, pero no puede exportar. Se llega desde el resumen y desde el ícono de compartir de tus entrenos en Social. La tarjeta (`src/ui/share-card.tsx`) se dibuja a 1080 × 1920 píxeles y en pantalla se ve achicada, así la imagen no depende del teléfono ni del tamaño de letra. La lista tiene 6 renglones: si no entran todos los ejercicios, quedan primero los que tienen récord y el último renglón dice cuántos faltan. La racha es la de hoy, aunque el entreno sea viejo. Los botones "Historias" y "WhatsApp" del Figma quedan para la Fase 2: abrir Historias directo pide una app registrada en Meta, y mientras tanto las dos están en la hoja del sistema. El link abre `GET /p/:id` ([04-arquitectura.md](04-arquitectura.md) §4) y le sirve a otra gente recién cuando la API esté publicada.
 
 ### T-27 · Beta cerrada: QA, monitoreo y builds
 **Dueño:** A + B · **Semana:** 4 · **Prioridad:** P0 · **Estimación:** 1 d c/u · **Área:** Release · **Depende de:** todas las P0 · **Figma:** —

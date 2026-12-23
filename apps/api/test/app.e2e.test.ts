@@ -126,6 +126,16 @@ describe('API base', () => {
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   });
 
+  it('GET /p/:id es una página pública que abre la publicación en la app', async () => {
+    const id = '0b6c6f3e-6a3b-4b8e-9d1a-2f4c5e6a7b8c';
+    const res = await http()
+      .get(`/p/${id}`)
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    expect(res.text).toContain(`href="forge://publicacion/${id}"`);
+    await http().get('/p/"><script>').expect(400);
+  });
+
   it('publica Swagger en /docs', async () => {
     await http().get('/docs').expect(200);
     const res = await http().get('/docs-json').expect(200);

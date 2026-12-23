@@ -89,10 +89,11 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Usuarios y social | `GET /users/:id` · `GET /users/search` · `GET /users/suggestions` · `POST/DELETE /users/:id/follow` · `GET /users/:id/followers` · `/following` |
 | Gyms | `GET /gyms` · `POST /gyms` · `PUT /me/gym` |
 | Ejercicios | `GET /exercises` · `GET /exercises/:id/history` |
-| Entrenos | `POST /workouts` · `GET /workouts/active` · `PUT/DELETE /workouts/:id/sets/:clientId` · `POST /workouts/:id/finish` · `GET /users/:id/workouts` |
+| Entrenos | `POST /workouts` · `GET /workouts/active` · `PUT/DELETE /workouts/:id/sets/:clientId` · `POST /workouts/:id/finish` · `GET /workouts/:id/share` · `GET /users/:id/workouts` |
 | Rutinas | CRUD `/routines` · `POST /routines/:id/publish` · `POST /routines/:id/copy` · `GET /users/:id/routines` |
 | Estadísticas | `GET /me/forge` · `GET /users/:id/stats` · `GET /me/records` · `GET /me/friends-training` |
 | Feed | `GET /feed` · `GET /posts/:id` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
+| Links | `GET /p/:id`: página pública con el botón "Abrir en FORGE" |
 | Duelos | `POST /duels` · `POST /duels/:id/accept` · `/decline` · `/cancel` · `POST /duels/:id/attempts` · `GET /duels` · `GET /duels/:id` |
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
 | Archivos | `POST /uploads/presign` |
@@ -100,6 +101,8 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Tiempo real | Canal de Supabase Realtime por duelo: `join`, `ready`, `countdown`, `rep`, `state`, `finish`, `result` |
 
 Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }`. Paginación por cursor (`?cursor=&limit=`).
+
+**Links para compartir (T-26):** WhatsApp no deja tocar un link `forge://`, así que "Copiar link" copia `{API_URL}/p/<id del post>`. La página no consulta la base ni dice de quién es el entreno: solo tiene el botón que abre la publicación en la app. Con un dominio propio se puede pasar a App Links y Universal Links, que abren la app directo.
 
 ## 5. Reglas por usar Vercel y Supabase
 

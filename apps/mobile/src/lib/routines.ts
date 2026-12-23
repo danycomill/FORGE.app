@@ -12,6 +12,7 @@ import { create } from 'zustand';
 
 import { api } from './api';
 import { feedKey } from './feed';
+import { plural } from './labels';
 import { pagePath, paging, queryClient } from './query';
 import { useSession } from './session';
 import { userKey } from './users';
@@ -100,8 +101,6 @@ export const useDeleteRoutine = () =>
   });
 
 // ─── Textos ─────────────────────────────────────────────────────────────────────
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export const exercisesLabel = (count: number) => plural(count, 'ejercicio', 'ejercicios');
 export const copiesLabel = (count: number) => plural(count, 'copia', 'copias');

@@ -1,12 +1,13 @@
 import { formatNumber, trainedDayMinDurationSec } from '@forge/shared';
 import { router } from 'expo-router';
-import { Trophy } from 'lucide-react-native';
+import { Share, Trophy } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { formatClock, recordLabels, recordValue } from '@/lib/labels';
 import { useWorkout } from '@/lib/workout';
 import { LightButton } from '@/ui/buttons';
+import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
@@ -98,6 +99,11 @@ export default function ResumenScreen() {
         ))
       )}
 
+      <PrimaryButton
+        label="Compartir"
+        icon={Share}
+        onPress={() => router.push(`/compartir/${workout.id}`)}
+      />
       <LightButton label="Listo" onPress={() => router.dismissTo('/')} />
     </Screen>
   );

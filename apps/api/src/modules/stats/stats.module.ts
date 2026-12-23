@@ -8,5 +8,6 @@ import { StreakService } from './streak.service';
 @Module({
   controllers: [MyStatsController, UserStatsController, StreakJobController],
   providers: [StatsService, StreakService, StreakJobService, CronGuard],
+  exports: [StreakService],
 })
 export class StatsModule {}

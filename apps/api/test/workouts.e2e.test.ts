@@ -10,6 +10,7 @@ import {
   workoutListSchema,
   workoutSchema,
   workoutSetSchema,
+  workoutShareSchema,
   type FinishWorkoutResponse,
   type Workout,
   type WorkoutSet,
@@ -528,6 +529,37 @@ describe('Entrenos', () => {
       const badCursor = await as(beto.token).get(`${url}?cursor=nope`).expect(400);
       expect(errorCode(badCursor.body)).toBe('BAD_REQUEST');
       await as(beto.token).get(`/users/${randomUUID()}/workouts`).expect(404);
+    });
+  });
+
+  describe('compartir', () => {
+    it('trae el número de sesión, la racha de hoy y la publicación, solo para su dueño', async () => {
+      const ana = await signUp('ana');
+      const beto = await signUp('beto');
+      const share = async (id: string) =>
+        workoutShareSchema.parse(
+          (await as(ana.token).get(`/workouts/${id}/share`).expect(200)).body,
+        );
+
+      const discarded = await startWorkout(ana.token);
+      await as(ana.token).delete(`/workouts/${discarded.id}`).expect(204);
+      const first = await startWorkout(ana.token);
+      await putSet(ana.token, first.id, 0, { exercise: 'bench', weightKg: 60, reps: 10 });
+      await as(ana.token).get(`/workouts/${first.id}/share`).expect(404); // en curso
+      await moveStart(first.id, 90);
+      const { postId } = await finish(ana.token, first.id);
+      const second = await startWorkout(ana.token);
+      await putSet(ana.token, second.id, 0, { exercise: 'pullUps', reps: 8 });
+      await moveStart(second.id, 30);
+      await finish(ana.token, second.id, { publish: false });
+
+      const shared = await share(first.id);
+      expect(shared).toMatchObject({ number: 1, streakDays: 1, postId });
+      expect(shared.workout).toEqual(await getWorkout(ana.token, first.id));
+      // Los descartados no cuentan, y sin publicar no hay link.
+      expect(await share(second.id)).toMatchObject({ number: 2, streakDays: 1, postId: null });
+
+      await as(beto.token).get(`/workouts/${first.id}/share`).expect(404);
     });
   });
 
