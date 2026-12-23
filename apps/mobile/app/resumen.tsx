@@ -1,10 +1,10 @@
-import { formatKg, formatNumber, trainedDayMinDurationSec, type RecordType } from '@forge/shared';
+import { formatNumber, trainedDayMinDurationSec } from '@forge/shared';
 import { router } from 'expo-router';
 import { Trophy } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { formatClock } from '@/lib/labels';
+import { formatClock, recordLabels, recordValue } from '@/lib/labels';
 import { useWorkout } from '@/lib/workout';
 import { LightButton } from '@/ui/buttons';
 import { Screen } from '@/ui/screen';
@@ -12,16 +12,6 @@ import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
 import { radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
-
-const recordLabels: Record<RecordType, string> = {
-  max_weight: 'Peso máximo',
-  est_1rm: '1RM estimado',
-  max_reps: 'Reps máximas',
-  camera_reps: 'Reps con cámara',
-};
-
-const recordValue = (type: RecordType, value: number) =>
-  type === 'max_reps' || type === 'camera_reps' ? `${value} reps` : formatKg(value);
 
 /** Resumen al terminar (T-11). Si no hay señal, espera a que la cola suba el entreno. */
 export default function ResumenScreen() {

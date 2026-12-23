@@ -54,6 +54,16 @@ export function formatPastDay(date: Date, now: Date): string {
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getDate()} ${months[date.getMonth()]}${year}`;
 }
 
+/** Hace cuánto pasó algo: `"Ahora"`, `"Hace 5 min"`, `"Hace 3 h"` y, desde las 24 horas, el día. */
+export function formatAgo(date: Date, now: Date): string {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  // Con el reloj del teléfono atrasado, algo recién hecho queda en el futuro: también es "Ahora".
+  if (minutes < 1) return 'Ahora';
+  if (minutes < 60) return `Hace ${minutes} min`;
+  if (minutes < 24 * 60) return `Hace ${Math.floor(minutes / 60)} h`;
+  return formatPastDay(date, now);
+}
+
 /** Cuánto duró: `2892` → `"48 min"`, `3900` → `"1 h 5 min"`. Menos de un minuto cuenta como uno. */
 export function formatDuration(seconds: number): string {
   const total = Math.max(1, Math.floor(seconds / 60));

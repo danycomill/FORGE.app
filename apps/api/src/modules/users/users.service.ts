@@ -31,6 +31,9 @@ function decodeSearchCursor(cursor: string): z.infer<typeof searchCursorSchema> 
   }
 }
 
+/** Cuánta gente se sugiere: una sola página. */
+const SUGGESTIONS = 20;
+
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -182,19 +185,49 @@ export class UsersService {
     `;
 
     const page = found.slice(0, query.limit);
-    const users = await this.prisma.user.findMany({
-      where: { id: { in: page.map(({ id }) => id) } },
-      select: userListItemSelect(viewerId),
-    });
-    const byId = new Map(users.map((user) => [user.id, toUserListItem(user)]));
     const last = page.at(-1);
     return {
-      items: page.flatMap(({ id }) => byId.get(id) ?? []),
+      items: await this.listItems(viewerId, page),
       nextCursor:
         found.length > query.limit && last
           ? Buffer.from(JSON.stringify([last.rank, last.username])).toString('base64url')
           : null,
     };
+  }
+
+  /**
+   * Gente de mi gym que todavía no sigo. Primero quienes entrenaron hace menos: al seguirlos, el feed
+   * se llena. Sin gym no hay a quién sugerir.
+   */
+  async suggestions(viewerId: string): Promise<UserList> {
+    const found = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT u.id FROM "User" u
+      WHERE u."gymId" = (SELECT "gymId" FROM "User" WHERE id = ${viewerId}::uuid)
+        AND u.id <> ${viewerId}::uuid
+        AND NOT EXISTS (
+          SELECT 1 FROM "Follow" f
+          WHERE f."followerId" = ${viewerId}::uuid AND f."followingId" = u.id
+        )
+      ORDER BY (
+        SELECT MAX(w."startedAt") FROM "WorkoutSession" w
+        WHERE w."userId" = u.id AND w.status = 'finished'
+      ) DESC NULLS LAST, u.username
+      LIMIT ${SUGGESTIONS}
+    `;
+    return { items: await this.listItems(viewerId, found), nextCursor: null };
+  }
+
+  /** Los usuarios de una consulta que solo trajo ids, en el mismo orden. */
+  private async listItems(
+    viewerId: string,
+    found: readonly { id: string }[],
+  ): Promise<UserList['items']> {
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: found.map(({ id }) => id) } },
+      select: userListItemSelect(viewerId),
+    });
+    const byId = new Map(users.map((user) => [user.id, toUserListItem(user)]));
+    return found.flatMap(({ id }) => byId.get(id) ?? []);
   }
 
   private async followState(viewerId: string, userId: string): Promise<FollowResponse> {

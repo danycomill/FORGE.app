@@ -16,7 +16,7 @@ import { api } from './api';
 import { currentLocation } from './location';
 import { queryClient } from './query';
 import { useSession } from './session';
-import { userKey } from './users';
+import { suggestionsKey, userKey } from './users';
 
 /** Gyms (T-10): buscar, crear, elegir el mío y saber en cuál estoy. */
 
@@ -75,4 +75,5 @@ export async function saveMyGym(gymId: string | null): Promise<void> {
   const key = userKey(useSession.getState().user?.id);
   queryClient.setQueryData<UserProfile>(key, (profile) => profile && { ...profile, gym });
   void queryClient.invalidateQueries({ queryKey: key });
+  void queryClient.invalidateQueries({ queryKey: suggestionsKey });
 }

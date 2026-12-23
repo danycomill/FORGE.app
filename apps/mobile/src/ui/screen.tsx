@@ -8,6 +8,11 @@ import { makeStyles } from './theme-provider';
 /** Alto que ocupa el tab bar flotante (barra + margen inferior), sin contar el safe area. */
 const TAB_BAR_SPACE = size.tabBar + space.md;
 
+/** Margen de abajo de una pantalla: el del sistema y, en una tab, el lugar de la barra flotante. */
+export function useBottomSpace(withTabBar = false): number {
+  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? TAB_BAR_SPACE : 0);
+}
+
 type ScreenProps = {
   children: ReactNode;
   /** Deja lugar abajo para el tab bar flotante. */
@@ -21,10 +26,7 @@ type ScreenProps = {
 export function Screen({ children, withTabBar = true, scroll = false, style }: ScreenProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const padding = {
-    paddingTop: space.lg,
-    paddingBottom: insets.bottom + space.lg + (withTabBar ? TAB_BAR_SPACE : 0),
-  };
+  const padding = { paddingTop: space.lg, paddingBottom: useBottomSpace(withTabBar) };
 
   // El margen de arriba va por fuera del scroll: el contenido no pasa por debajo de la hora.
   return (

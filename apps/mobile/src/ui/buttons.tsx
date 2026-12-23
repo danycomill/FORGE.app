@@ -34,6 +34,17 @@ export function LightButton({ label, onPress, icon: Icon, disabled = false }: Bu
   );
 }
 
+/** Acción de texto en `fire`, para el costado de un título o de un mensaje. */
+export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" hitSlop={12} onPress={onPress}>
+      <Text variant="rowTitle" tone="fire">
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 type IconButtonProps = {
   icon: LucideIcon;
   accessibilityLabel: string;

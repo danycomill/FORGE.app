@@ -1,4 +1,12 @@
-import type { Equipment, HeatState, MetalLevel, MuscleGroup } from '@forge/shared';
+import {
+  formatKg,
+  formatNumber,
+  type Equipment,
+  type HeatState,
+  type MetalLevel,
+  type MuscleGroup,
+  type RecordType,
+} from '@forge/shared';
 
 /** Nombres en español de los grupos musculares del catálogo. */
 export const muscleGroupLabels: Record<MuscleGroup, string> = {
@@ -27,6 +35,21 @@ export const equipmentLabels: Record<Equipment, string> = {
   band: 'Banda',
   other: 'Otro',
 };
+
+/** Tipos de récord (docs/05-reglas.md §3). */
+export const recordLabels: Record<RecordType, string> = {
+  max_weight: 'Peso máximo',
+  est_1rm: '1RM estimado',
+  max_reps: 'Reps máximas',
+  camera_reps: 'Reps con cámara',
+};
+
+/** "102,5 kg" o "13 reps". */
+export const recordValue = (type: RecordType, value: number): string =>
+  type === 'max_reps' || type === 'camera_reps' ? `${formatNumber(value)} reps` : formatKg(value);
+
+/** Para seguir una frase: "Hace 2 h" → "hace 2 h". */
+export const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Niveles de metal (docs/05-reglas.md §2). */
 export const metalLabels: Record<MetalLevel, string> = {

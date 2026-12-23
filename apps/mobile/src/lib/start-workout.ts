@@ -1,7 +1,10 @@
 import type { Routine } from '@forge/shared';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { errorMessage } from './query';
+import { fetchRoutine } from './routines';
 import { useSession } from './session';
 import { useWorkout } from './workout';
 
@@ -29,4 +32,23 @@ export function startWorkout(routine?: Routine, { replace = false } = {}): void 
   if (!active) start(useSession.getState().user?.id ?? null, routine);
   if (replace) router.replace('/entreno');
   else router.navigate('/entreno');
+}
+
+/**
+ * Empezar una rutina con un toque desde una lista o una publicación. Ahí no están sus ejercicios: se
+ * piden recién al empezar. `starting` es el id de la que se está abriendo.
+ */
+export function useStartRoutine() {
+  const [starting, setStarting] = useState<string | null>(null);
+  const start = async (routineId: string) => {
+    setStarting(routineId);
+    try {
+      startWorkout(await fetchRoutine(routineId));
+    } catch (error) {
+      Alert.alert('No pudimos abrir la rutina', errorMessage(error));
+    } finally {
+      setStarting(null);
+    }
+  };
+  return { starting, start: (routineId: string) => void start(routineId) };
 }

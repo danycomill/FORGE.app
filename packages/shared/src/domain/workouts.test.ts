@@ -1,6 +1,7 @@
 import {
   detectRecords,
   estimateOneRepMaxKg,
+  mainRecords,
   setVolumeKg,
   workoutVolumeKg,
   type SetValues,
@@ -98,5 +99,21 @@ describe('detectRecords', () => {
   it('los ejercicios por tiempo no tienen récords', () => {
     const result = detectRecords('time', {}, [done(null, null)]);
     expect(result).toEqual({ isPR: [false], records: [] });
+  });
+});
+
+describe('mainRecords', () => {
+  it('deja uno por ejercicio: el peso máximo antes que el 1RM estimado', () => {
+    const bench = { exerciseName: 'Press de banca', type: 'max_weight', value: 102.5 } as const;
+    const pullUps = { exerciseName: 'Dominadas', type: 'max_reps', value: 13 } as const;
+    const benchOneRepMax = { ...bench, type: 'est_1rm', value: 119.6 } as const;
+    expect(mainRecords([benchOneRepMax, pullUps, bench])).toEqual([bench, pullUps]);
+    expect(mainRecords([bench, benchOneRepMax])).toEqual([bench]);
+  });
+
+  it('muestra el 1RM estimado si es lo único que mejoró', () => {
+    const squat = { exerciseName: 'Sentadilla', type: 'est_1rm', value: 150 } as const;
+    expect(mainRecords([squat])).toEqual([squat]);
+    expect(mainRecords([])).toEqual([]);
   });
 });

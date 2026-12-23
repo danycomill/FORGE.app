@@ -2,14 +2,14 @@ import type { UserProfile, UserStats } from '@forge/shared';
 import { router } from 'expo-router';
 import { Settings, WifiOff } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useNow } from '@/lib/clock';
 import { levelLabel } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
-import { fetchRoutine, routineSubtitle } from '@/lib/routines';
+import { routineSubtitle } from '@/lib/routines';
 import { useSession } from '@/lib/session';
-import { startWorkout } from '@/lib/start-workout';
+import { useStartRoutine } from '@/lib/start-workout';
 import {
   personDetail,
   useUserProfile,
@@ -20,8 +20,8 @@ import {
   yearLabel,
 } from '@/lib/users';
 import { BackLink } from '@/ui/back-link';
-import { IconButton } from '@/ui/buttons';
-import { EmptyState, Skeleton, Toast } from '@/ui/feedback';
+import { IconButton, TextLink } from '@/ui/buttons';
+import { EmptyState, Retry, Skeleton, Toast } from '@/ui/feedback';
 import { YearHeatmap } from '@/ui/heatmaps';
 import {
   ProfileCounters,
@@ -182,20 +182,8 @@ function PublishedRoutines({ userId, isMe }: { userId: string; isMe: boolean }) 
   const styles = useStyles();
   const { data, error, isFetching, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useUserRoutines(userId);
-  const [starting, setStarting] = useState<string | null>(null);
+  const { starting, start } = useStartRoutine();
   const routines = data?.pages.flatMap((page) => page.items) ?? [];
-
-  // La lista no trae los ejercicios: se piden al empezar.
-  const start = async (id: string) => {
-    setStarting(id);
-    try {
-      startWorkout(await fetchRoutine(id));
-    } catch (reason) {
-      Alert.alert('No pudimos abrir la rutina', errorMessage(reason));
-    } finally {
-      setStarting(null);
-    }
-  };
 
   // En un perfil ajeno, una sección vacía no dice nada.
   if (!isMe && data && routines.length === 0) return null;
@@ -216,7 +204,7 @@ function PublishedRoutines({ userId, isMe }: { userId: string; isMe: boolean }) 
           subtitle={routineSubtitle(routine, true)}
           starting={starting === routine.id}
           onPress={() => router.push(`/rutinas/${routine.id}`)}
-          onStart={() => void start(routine.id)}
+          onStart={() => start(routine.id)}
         />
       ))}
       {data ? (
@@ -282,16 +270,6 @@ function LatestWorkouts({ userId, isMe }: { userId: string; isMe: boolean }) {
   );
 }
 
-function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" hitSlop={12} onPress={onPress}>
-      <Text variant="rowTitle" tone="fire">
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 function More({ loading, onPress }: { loading: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (
@@ -305,27 +283,6 @@ function More({ loading, onPress }: { loading: boolean; onPress: () => void }) {
         {loading ? 'Cargando…' : 'Ver más'}
       </Text>
     </Pressable>
-  );
-}
-
-/** Falló una parte de la pantalla: el resto sigue a la vista. */
-function Retry({
-  message,
-  loading,
-  onPress,
-}: {
-  message: string;
-  loading: boolean;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  return (
-    <View style={styles.retry}>
-      <Text variant="bodySm" tone="secondary" style={styles.flex}>
-        {message}
-      </Text>
-      <TextLink label={loading ? 'Cargando…' : 'Reintentar'} onPress={onPress} />
-    </View>
   );
 }
 
@@ -359,10 +316,8 @@ const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   screen: { gap: space.lg },
   section: { gap: space.md },
-  flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   more: { minHeight: size.iconButton, alignItems: 'center', justifyContent: 'center' },
-  retry: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   identityText: { flex: 1, gap: space.sm },
 }));

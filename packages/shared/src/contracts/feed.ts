@@ -39,9 +39,12 @@ const recordPostSchema = z.object({
 const duelPostSchema = z.object({
   duelId: idSchema,
   exerciseName: z.string(),
-  winner: userSummarySchema.nullable(),
+  challenger: userSummarySchema,
+  opponent: userSummarySchema,
   challengerReps: z.number().int(),
   opponentReps: z.number().int(),
+  /** `null` si empataron. */
+  winner: userSummarySchema.nullable(),
 });
 
 export const postSchema = z.object({
@@ -74,9 +77,12 @@ export const commentSchema = z.object({
 /** `GET /posts/:id/comments`: del más viejo al más nuevo. */
 export const commentListSchema = paginated(commentSchema);
 
+/** Letras que entran en un comentario. */
+export const commentMaxLength = 500;
+
 /** `POST /posts/:id/comments`. */
 export const createCommentRequestSchema = z.object({
-  text: z.string().trim().min(1).max(500),
+  text: z.string().trim().min(1).max(commentMaxLength),
 });
 
 /** Respuesta de `POST/DELETE /posts/:id/like` (idempotentes). */

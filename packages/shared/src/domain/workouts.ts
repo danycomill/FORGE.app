@@ -39,6 +39,21 @@ export const recordTypesByTracking: Record<TrackingType, readonly RecordType[]> 
   time: [],
 };
 
+/**
+ * Los récords de un entreno para mostrar en una publicación: uno por ejercicio. Va el peso máximo,
+ * que se entiende sin explicar, y el 1RM estimado solo si es lo único que mejoró.
+ */
+export function mainRecords<T extends { exerciseName: string; type: RecordType }>(
+  records: readonly T[],
+): T[] {
+  const byExercise = new Map<string, T>();
+  for (const record of records) {
+    const shown = byExercise.get(record.exerciseName);
+    if (!shown || shown.type === 'est_1rm') byExercise.set(record.exerciseName, record);
+  }
+  return [...byExercise.values()];
+}
+
 /** Minutos mínimos para que un entreno cuente como día entrenado (docs/05-reglas.md §1). */
 export const trainedDayMinDurationSec = 10 * 60;
 

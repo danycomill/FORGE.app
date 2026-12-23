@@ -11,7 +11,8 @@ import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { create } from 'zustand';
 
 import { api } from './api';
-import { queryClient } from './query';
+import { feedKey } from './feed';
+import { pagePath, paging, queryClient } from './query';
 import { useSession } from './session';
 import { userKey } from './users';
 import { MAX_EXERCISES, MAX_SETS } from './workout';
@@ -33,11 +34,8 @@ export function useMyRoutines() {
   return useInfiniteQuery({
     queryKey: keys.mine,
     queryFn: ({ pageParam }) =>
-      api(`/routines${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ''}`, {
-        schema: routineListSchema,
-      }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.nextCursor,
+      api(pagePath('/routines', 20, pageParam), { schema: routineListSchema }),
+    ...paging,
   });
 }
 
@@ -47,11 +45,12 @@ export const useRoutine = (id: string) => useQuery(routineQuery(id));
 export const fetchRoutine = (id: string): Promise<Routine> =>
   queryClient.fetchQuery(routineQuery(id));
 
-/** Refresca mis listas: "Mis rutinas" y las publicadas de mi perfil. */
+/** Refresca donde aparecen mis rutinas: "Mis rutinas", mi perfil y el feed. */
 function refreshMine(): void {
   const me = useSession.getState().user?.id;
   void queryClient.invalidateQueries({ queryKey: keys.mine });
   void queryClient.invalidateQueries({ queryKey: [...userKey(me), 'routines'] });
+  void queryClient.invalidateQueries({ queryKey: feedKey });
 }
 
 /** Guarda una rutina que devolvió la API y refresca las listas. */

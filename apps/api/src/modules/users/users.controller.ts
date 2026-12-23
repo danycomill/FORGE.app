@@ -27,12 +27,19 @@ class FollowResponseDto extends createZodDto(followResponseSchema) {}
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
-  // Antes de `:id`: si no, "search" se toma como un id.
+  // Antes de `:id`: si no, "search" y "suggestions" se toman como un id.
   @Get('search')
   @ApiOperation({ summary: 'Buscar personas por usuario, nombre o gym' })
   @ZodResponse({ status: 200, type: UserListDto })
   search(@CurrentUserId() userId: string, @Query() query: UserSearchQueryDto): Promise<UserList> {
     return this.users.search(userId, query);
+  }
+
+  @Get('suggestions')
+  @ApiOperation({ summary: 'Gente de mi gym que todavía no sigo' })
+  @ZodResponse({ status: 200, type: UserListDto })
+  suggestions(@CurrentUserId() userId: string): Promise<UserList> {
+    return this.users.suggestions(userId);
   }
 
   @Get(':id')

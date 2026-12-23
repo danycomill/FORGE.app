@@ -1,7 +1,7 @@
 # 16 · Design system (extraído del Figma)
 
 > **Fuente:** archivo Figma *"PULSE — Gym app prototype (iPhone)"*, página *"FORGE · App"*: 9 pantallas, cada una con su nota. Link: https://www.figma.com/design/9ZNQKqvNiqKUsHJdp2JWwj/ (página "FORGE · App", nodo 0:1).
-> **Frame:** iPhone 393 × 852 pt. **Tema:** claro y oscuro, a elección del usuario (ver §2.1). Las pantallas y los componentes salen de "FORGE · App" (oscuro); del "FORGE v2 · Light (iOS)" (nodo 78:2) se toman **solo los colores** del tema claro. Sus funciones extra (Nutrición, registro con mapa) no entran.
+> **Frame:** iPhone 393 × 852 pt. **Tema:** claro y oscuro, a elección del usuario (ver §2.1). Las pantallas y los componentes salen de "FORGE · App" (oscuro); del "FORGE v2 · Light (iOS)" (nodo 78:2) se toman **solo los colores** del tema claro y el feed de Social ("04 · Comunidad"). Sus funciones extra (Nutrición, registro con mapa) no entran.
 > **Fuentes (confirmadas en el archivo):** **Unbounded** (display) y **Geist** (texto).
 > **Colores y medidas:** medidos sobre capturas del Figma a 100 %. Son muy cercanos pero **no exactos**: en la task T-04 se confirman con Dev Mode (o con el MCP de Figma) y se corrige este archivo si algo difiere.
 
@@ -63,7 +63,7 @@ La tabla es la paleta del **tema oscuro**. Los nombres de los tokens son los mis
 
 - El usuario elige **Claro** u **Oscuro** en Ajustes; la elección se guarda en el teléfono (MMKV) y se aplica al instante, sin reiniciar la app. Por defecto, oscuro.
 - `theme.ts` exporta las dos paletas con **los mismos tokens**; los componentes leen el tema activo con un hook (`useTheme()`), nunca un hex suelto.
-- Valores del tema claro: salen de la página "FORGE v2 · Light (iOS)" (nodo 78:2). De esa página se toman solo los colores.
+- Valores del tema claro: salen de la página "FORGE v2 · Light (iOS)" (nodo 78:2). De esa página se toman los colores y, para Social, "04 · Comunidad".
 
 **Paleta clara (T-04).** Confirmados en la cabecera "Sistema visual" del Figma: Brasa `#FF4F1F`, Ámbar `#FF9F0A`, Verde `#34C759`, Azul `#0A84FF` y Gris sistema `#F2F2F7`. El resto (*provisorio*) sigue los grises de sistema de iOS que usa esa página; se confirma con Dev Mode cuando se pueda leer cada pantalla.
 
@@ -175,7 +175,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `Chip` | 05, 06, 09 | Pill `surface` con borde; el elegido, en `chipSelected` |
 | `Podium` | 03 | 3 avatares (corona en el #1), nombre, valor y bloques: oro (degradé), plata, bronce |
 | `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor `stat` + flecha de tendencia; variante "tuya" con borde naranja, "#128" y delta "▲14" |
-| `DuelCard` | 04 | Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" + tiempo restante, VS con dos avatares, puntajes, barra dividida, línea de apuesta |
+| `DuelCard` | 04 | Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" + tiempo restante, VS con dos avatares, puntajes, barra dividida, línea de apuesta. Con el duelo terminado, corona en el avatar de quien ganó |
 | `SegmentedProgress` | 04 | Barra de N segmentos (reto grupal 14/20) |
 | `ProfileHeader` | 08 | Avatar de 84 con aro si hay racha activa, nombre, @usuario · gym y pill de nivel ("Acero fundido") |
 | `ProfileCounters` | 08 | Entrenos · seguidores · siguiendo. Los dos últimos abren su lista |
@@ -183,6 +183,10 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 | `RecordsWall` | 08 | Encabezado + pill "Total 420 kg · Top 8 %" + 3 tiles (sentadilla, banca, peso muerto). La marca más alta va con `hotTile`; sin marca, "—". El total aparece con las tres marcas, y el "Top X %", cuando hay récords verificados |
 | `WorkoutRow` | 08 | Un entreno: ícono, nombre + escudo de verificado, "Ayer · 48 min · 14 series", kilos y "2 récords" |
 | `FollowButton`, `PersonRow` | 08 y nuevas | "Seguir" en `fire` y "Siguiendo" apagado, del mismo ancho. La fila de una persona abre su perfil |
+| `LiveAvatars` | 04 · Comunidad | Quiénes entrenan ahora, en una fila que se desliza: avatar de 60 con aro naranja, punto verde y nombre |
+| `PostCard` | 04 · Comunidad | Avatar de 40, nombre, "Entreno · hace 2 h · Iron Club Palermo" + escudo, el contenido y abajo la mano ("me gusta") y los comentarios con sus números. Un toque abre la publicación; dos dan "me gusta", con la mano grande que aparece y se va |
+| `PostStats`, `PostRecords`, `PostRecord` | 04 · Comunidad | Lo que va adentro de la card: volumen, tiempo y series en una línea; los récords del entreno sobre `amberSurface`; y un récord suelto con `hotTile` |
+| `CommentRow`, `CommentInput` | nuevas | Avatar de 36, nombre, hace cuánto y texto, con "Borrar" si el comentario o la publicación son tuyos. El campo crece hasta 5 líneas |
 | `MuscleBalance` | 08 | Alerta ámbar + barras por grupo muscular con % |
 | `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario; chips de plantilla y botones de destino |
 | `MapPins`, `ClubCard` | 05 | Fase 2 |
@@ -220,8 +224,10 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 |---|---|---|
 | Bienvenida / Login / Registro | Logo FORGE sobre el brillo del anillo, CTA degradé "Crear cuenta", link "Ya tengo cuenta" | `PrimaryButton`, inputs oscuros |
 | Onboarding (4 pasos) | Usuario y foto → gym (buscar o crear) → meta semanal (3–6 días) → peso corporal opcional | `SegmentedControl`, `RankingRow` como resultado de búsqueda |
-| Social (feed) | Cards de post: entreno (stats + PRs), rutina, récord, resultado de duelo; likes y comentarios | `StatTiles`, `DuelCard`, `Avatar` |
-| Buscar personas / perfil ajeno | Pantalla 08 con botón "Seguir" en el header, en lugar de Ajustes | `ProfileHeader`, `FollowButton` |
+| Social (feed) | Quiénes entrenan ahora y las publicaciones: entreno, rutina, récord y duelo. Sale de "04 · Comunidad", en la página "FORGE v2 · Light (iOS)" del Figma, con los colores de cada tema | `LiveAvatars`, `PostCard`, `RoutineCard`, `DuelCard` |
+| Publicación | La misma card con todos los récords, sus comentarios y el campo para escribir, siempre a la vista | `PostCard`, `CommentRow`, `CommentInput` |
+| Buscar personas | Buscador por nombre, usuario o gym. Vacío, muestra "De tu gym" | `PersonRow`, `FollowButton` |
+| Perfil ajeno | Pantalla 08 con botón "Seguir" en el header, en lugar de Ajustes | `ProfileHeader`, `FollowButton` |
 | Seguidores / Siguiendo | Lista paginada; cada fila abre el perfil y tiene su botón de seguir | `PersonRow`, `FollowButton` |
 | Rutinas | Lista, detalle (ejercicios × series × reps), editor, "Empezar rutina", "Guardar en mis rutinas" | `ExerciseCard` en modo lectura |
 | Arena (hub) | Banner con tu ELO y récord de cámara, segmentos Retos · En curso · Historial, lista de `DuelCard`, CTA "Retar a alguien" | `SeasonBanner`, `SegmentedControl`, `DuelCard` |

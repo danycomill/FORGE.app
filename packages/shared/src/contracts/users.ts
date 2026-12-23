@@ -82,7 +82,7 @@ export const userListItemSchema = userSummarySchema.extend({
   isFollowing: z.boolean(),
 });
 
-/** Resultados de búsqueda y listas de seguidores y seguidos. */
+/** Resultados de búsqueda, gente sugerida y listas de seguidores y seguidos. */
 export const userListSchema = paginated(userListItemSchema);
 
 /** Respuesta de `POST/DELETE /users/:id/follow` (idempotentes). */

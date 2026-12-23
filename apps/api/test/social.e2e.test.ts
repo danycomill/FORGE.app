@@ -250,6 +250,56 @@ describe('Social', () => {
     });
   });
 
+  describe('sugerencias', () => {
+    const suggested = async (who: Session) =>
+      userListSchema.parse((await as(who).get('/users/suggestions').expect(200)).body).items;
+
+    it('trae gente de mi gym que no sigo, primero quien entrenó hace menos', async () => {
+      const ana = await signUp('ana');
+      const beto = await signUp('beto');
+      const caro = await signUp('caro');
+      const dani = await signUp('dani');
+      const eze = await signUp('eze');
+      await signUp('flor');
+      const members = [ana, beto, caro, dani, eze].map((user) => user.userId);
+      await prisma.user.updateMany({ where: { id: { in: members } }, data: { gymId } });
+      const workout = (who: Session, day: number, status: 'finished' | 'discarded') =>
+        prisma.workoutSession.create({
+          data: {
+            userId: who.userId,
+            title: 'Push',
+            status,
+            startedAt: new Date(Date.UTC(2026, 11, day)),
+          },
+        });
+      await workout(caro, 1, 'finished');
+      await workout(dani, 3, 'finished');
+      // Un entreno descartado no cuenta.
+      await workout(beto, 5, 'discarded');
+
+      const names = async () => (await suggested(ana)).map((user) => user.username);
+      // Sin mí, y sin Flor, que no es del gym.
+      expect(await names()).toEqual(['dani', 'caro', 'beto', 'eze']);
+      expect((await suggested(ana))[0]).toMatchObject({
+        gymName: 'Iron Club Núñez',
+        isFollowing: false,
+      });
+
+      await follow(ana, dani);
+      expect(await names()).toEqual(['caro', 'beto', 'eze']);
+      // Que me sigan no me saca a nadie de la lista.
+      await follow(caro, ana);
+      expect(await names()).toEqual(['caro', 'beto', 'eze']);
+    });
+
+    it('viene vacía si no tengo gym y pide sesión', async () => {
+      const ana = await signUp('ana');
+      await signUp('beto');
+      expect(await suggested(ana)).toEqual([]);
+      await http().get('/users/suggestions').set('X-Forwarded-For', ip).expect(401);
+    });
+  });
+
   describe('feed', () => {
     it('muestra el entreno con sus récords y la rutina publicada de quien sigo', async () => {
       const ana = await signUp('ana');
@@ -312,6 +362,56 @@ describe('Social', () => {
         type: 'max_weight',
         value: 100,
       });
+    });
+
+    it('muestra el resultado de un duelo con los dos competidores', async () => {
+      const ana = await signUp('ana', 'Ana Paz');
+      const beto = await signUp('beto', 'Beto Ruiz');
+      const attempt = ({ userId }: Session, reps: number) => ({
+        userId,
+        exerciseId,
+        reps,
+        durationSec: 60,
+        formScore: 90,
+        repTimestamps: [],
+        angleSummary: {},
+        avgConfidence: 0.9,
+        device: 'prueba',
+        appVersion: '0.0.0',
+      });
+      const addDuel = async (winnerId: string | null, reps: [number, number]) => {
+        const duel = await prisma.duel.create({
+          data: {
+            challengerId: beto.userId,
+            opponentId: ana.userId,
+            exerciseId,
+            status: 'completed',
+            expiresAt: new Date(),
+            winnerId,
+            attempts: { create: [attempt(ana, reps[1]), attempt(beto, reps[0])] },
+          },
+        });
+        await prisma.post.create({
+          data: { authorId: beto.userId, type: 'duel', duelId: duel.id },
+        });
+      };
+      await addDuel(null, [30, 30]);
+      await addDuel(beto.userId, [42, 37]);
+
+      const [won, tied] = (await feed(beto)).items;
+      expect(won).toMatchObject({
+        type: 'duel',
+        workout: null,
+        duel: {
+          exerciseName: exerciseData.name,
+          challenger: { username: 'beto', displayName: 'Beto Ruiz' },
+          opponent: { username: 'ana', displayName: 'Ana Paz' },
+          challengerReps: 42,
+          opponentReps: 37,
+          winner: { username: 'beto' },
+        },
+      });
+      expect(tied!.duel).toMatchObject({ winner: null, challengerReps: 30, opponentReps: 30 });
     });
 
     it('trae propios y de seguidos en orden, y pagina sin duplicados ni huecos', async () => {

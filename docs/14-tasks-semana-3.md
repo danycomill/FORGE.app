@@ -38,7 +38,7 @@
 - [x] Perfil propio y ajeno se ven como el Figma 08 con datos reales. (En el emulador, lado a lado con la misma escena del Figma. El "Top X %" aparece cuando el check-in de T-10 verifique récords: hasta entonces la pastilla dice solo el total.)
 - [x] Seguir y dejar de seguir actualiza los contadores al instante (optimistic update). (Probado con la API demorada 5 s: cambia antes de la respuesta, varios toques salen en orden y sin señal vuelve atrás con un aviso.)
 
-**Notas para Claude:** el Balance muscular del Figma queda para Fase 2. Para el perfil, `GET /users/:id/stats` suma `today` (el día local del usuario), `heat` (para "Acero fundido") y `sessions` en cada día del calendario (para "312 entrenos en 2026"). `GET /users/:id/routines` devuelve solo las públicas, también al dueño: es lo que ve la gente en el perfil, y las privadas siguen en `GET /routines`. `PATCH /me` acepta un peso corporal de 20 a 400 kg y sus mensajes de error van en español, porque la app los muestra en el campo. En Ajustes, el gym se ve pero todavía no se cambia (T-10) y la foto son las iniciales (T-18).
+**Notas para Claude:** el Balance muscular del Figma queda para Fase 2. Para el perfil, `GET /users/:id/stats` suma `today` (el día local del usuario), `heat` (para "Acero fundido") y `sessions` en cada día del calendario (para "312 entrenos en 2026"). `GET /users/:id/routines` devuelve solo las públicas, también al dueño: es lo que ve la gente en el perfil, y las privadas siguen en `GET /routines`. `PATCH /me` acepta un peso corporal de 20 a 400 kg y sus mensajes de error van en español, porque la app los muestra en el campo. En Ajustes, la foto son las iniciales hasta T-18.
 
 ### T-17 · API social: seguir, buscar, feed, likes y comentarios
 **Dueño:** B · **Semana:** 3 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-09, T-12 · **Figma:** 08 y nuevas
@@ -49,6 +49,8 @@
 - `POST/DELETE /users/:id/follow`, `GET /users/:id/followers`, `GET /users/:id/following`, `GET /users/search?q=` (usuario, nombre o gym), `GET /users/:id` con contadores e `isFollowing`.
 - Posts automáticos: entreno terminado (con PRs destacados), rutina publicada, resultado de duelo.
 - `GET /feed` (seguidos + propios, paginado por cursor), `GET /posts/:id`, `POST/DELETE /posts/:id/like`, `GET/POST /posts/:id/comments`, `DELETE /comments/:id` (autor del comentario o dueño del post).
+- El post de un duelo trae a los dos competidores con sus repeticiones y quién ganó (`null` si fue empate).
+- `GET /users/suggestions` (se agregó en T-19): hasta 20 personas de tu gym que todavía no seguís, primero las que entrenaron hace menos. Es la misma lista que devuelve la búsqueda, sin más páginas; sin gym, viene vacía.
 - Seguir, dejar de seguir y los likes son idempotentes. Nadie se sigue a sí mismo. La búsqueda ignora mayúsculas y acentos, no te incluye a vos y pone primero las coincidencias de usuario.
 
 **Criterios de aceptación:**
@@ -70,7 +72,7 @@
 - [ ] Cambiar la foto de perfil se refleja en Forja, Perfil y feed.
 - [ ] Se rechazan archivos de más de 5 MB o de otro tipo.
 
-**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API. La foto se elige en Ajustes › Tu perfil (`app/ajustes/perfil.tsx`) y en el primer paso del onboarding: los dos dicen hoy "Pronto podrás subir tu foto".
+**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API. La foto se elige en Ajustes › Tu perfil (`app/ajustes/perfil.tsx`) y en el primer paso del onboarding: los dos dicen hoy "Pronto podrás subir tu foto". La foto de una publicación (`imageUrl`) ya viaja en la API, pero la card del feed todavía no la muestra.
 
 ### T-19 · Social en la app: feed, posts, comentarios y búsqueda
 **Dueño:** A · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-17 · **Figma:** nuevas
@@ -84,10 +86,10 @@
 - Pull-to-refresh y scroll infinito.
 
 **Criterios de aceptación:**
-- [ ] Seguir a alguien hace que sus entrenos aparezcan en el feed.
-- [ ] Likes y comentarios se ven al instante y persisten al recargar.
+- [x] Seguir a alguien hace que sus entrenos aparezcan en el feed. (Probado en el emulador: al volver del buscador ya están, sin refrescar, y dejar de seguir los saca.)
+- [x] Likes y comentarios se ven al instante y persisten al recargar. (Probado con la API demorada 5 s y sin señal: se ven antes de la respuesta, varios toques salen en orden y, si falla, el "me gusta" vuelve atrás y el comentario vuelve al campo.)
 
-**Notas para Claude:** `FlashList` si el feed se pone lento.
+**Notas para Claude:** `FlashList` si el feed se pone lento; con 100 publicaciones va fluido con `FlatList`. Un toque en la card abre la publicación (si comparte una rutina, abre la rutina) y el doble toque solo suma: para sacar el "me gusta" está el botón. Cada publicación vive una sola vez en memoria (`src/lib/feed.ts`) y el feed guarda solo el orden, así la card y el detalle siempre coinciden. Del Figma ("04 · Comunidad") quedaron afuera las pestañas, el menú "…" y compartir (T-26).
 
 ### T-20 · Motor de pose: conteo de reps con validación de rango
 **Dueño:** B · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2,5 d · **Área:** Cámara · **Depende de:** T-05 · **Figma:** nuevas (Arena)

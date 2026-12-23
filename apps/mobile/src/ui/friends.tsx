@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Avatar, AvatarStack } from './avatar';
 import { Text } from './text';
@@ -54,6 +54,46 @@ export function FriendsCard({ people, title, detail, onPress }: FriendsCardProps
   );
 }
 
+type LiveAvatarsProps = {
+  people: readonly (Person & { id: string })[];
+  onPress: (id: string) => void;
+};
+
+/** Quiénes entrenan ahora, en una fila que se desliza: avatar con aro y punto en vivo (Social). */
+export function LiveAvatars({ people, onPress }: LiveAvatarsProps) {
+  const styles = useStyles();
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.live}
+      contentContainerStyle={styles.liveContent}
+    >
+      {people.map(({ id, name, uri }) => (
+        <Pressable
+          key={id}
+          accessibilityRole="button"
+          accessibilityLabel={`${name} está entrenando`}
+          accessibilityHint="Abre su perfil"
+          onPress={() => onPress(id)}
+          style={({ pressed }) => [styles.livePerson, pressed && styles.pressed]}
+        >
+          <View>
+            <Avatar name={name} uri={uri} size={LIVE_AVATAR} ring />
+            <View style={styles.liveDot} />
+          </View>
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
+            {name.split(' ')[0]}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+const LIVE_AVATAR = 60;
+
 type FriendRowProps = Person & {
   /** Gym y hace cuánto empezó. */
   detail: string;
@@ -107,6 +147,21 @@ const useStyles = makeStyles(({ colors }) => ({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.live },
   shrink: { flexShrink: 1 },
+  // Llega hasta los bordes de la pantalla: el margen va por dentro.
+  live: { flexGrow: 0, marginHorizontal: -space.xl },
+  liveContent: { gap: space.md + 2, paddingHorizontal: space.xl },
+  livePerson: { width: LIVE_AVATAR, alignItems: 'center', gap: space.xs },
+  liveDot: {
+    position: 'absolute',
+    right: 1,
+    bottom: 1,
+    width: 16,
+    height: 16,
+    borderRadius: radius.pill,
+    borderWidth: 3,
+    borderColor: colors.bg,
+    backgroundColor: colors.live,
+  },
   // El ícono trae su propio aire: así el título entra en una línea en un iPhone de 393.
   chevron: { marginHorizontal: -space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },

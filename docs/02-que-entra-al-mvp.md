@@ -56,7 +56,7 @@ Mismo tab bar del Figma (pastilla flotante con "+" central), con estas entradas 
 - El "+" abre: Empezar entreno · Empezar rutina · Retar a alguien.
 
 ### 2.4 Pantallas nuevas
-No están en el Figma: auth y onboarding, Social, Rutinas, Arena (hub, crear reto, preparar cámara, intento, resultado) y Ajustes. Se arman con los componentes existentes; detalle en [16-design-system.md](16-design-system.md) §8.
+No están en el Figma: auth y onboarding, Rutinas, Arena (hub, crear reto, preparar cámara, intento, resultado) y Ajustes. Se arman con los componentes existentes; detalle en [16-design-system.md](16-design-system.md) §8. El feed de Social sí tiene diseño: "04 · Comunidad", en la página clara del Figma.
 
 ---
 

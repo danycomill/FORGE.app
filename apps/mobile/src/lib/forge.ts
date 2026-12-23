@@ -13,7 +13,7 @@ import { useIsFocused } from 'expo-router';
 import type { DayCell } from '@/ui/heatmaps';
 
 import { api } from './api';
-import { levelLabel, metalLabels } from './labels';
+import { levelLabel, lowerFirst, metalLabels } from './labels';
 
 /** Datos de Forja (T-15). Con `subscribed`, una pantalla tapada no pide nada y al volver se refresca. */
 
@@ -72,8 +72,7 @@ export function friendsDetail(friends: readonly FriendTraining[]): string {
   if (!friend) return '';
   const name = friend.user.displayName.split(' ')[0];
   if (!friend.lastSet) return `${name} acaba de empezar`;
-  const { exerciseName } = friend.lastSet;
-  return `${name} va en ${exerciseName.charAt(0).toLowerCase()}${exerciseName.slice(1)}`;
+  return `${name} va en ${lowerFirst(friend.lastSet.exerciseName)}`;
 }
 
 /** "Recién empezó", "Hace 25 min", "Hace 1 h 5 min". */

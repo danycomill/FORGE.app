@@ -1,4 +1,5 @@
 import {
+  formatAgo,
   formatDay,
   formatDuration,
   formatDistance,
@@ -76,6 +77,32 @@ describe('formatMonth', () => {
     expect(formatMonth('2026-06-15')).toBe('jun');
     expect(formatMonth('2026-11-27')).toBe('nov');
     expect(formatMonth('2027-01-01')).toBe('ene');
+  });
+});
+
+describe('formatAgo', () => {
+  const now = new Date(2026, 10, 27, 1, 0, 0);
+  const ago = (ms: number) => formatAgo(new Date(now.getTime() - ms), now);
+  const minute = 60_000;
+  const hour = 60 * minute;
+
+  it('cuenta minutos y horas durante el primer día', () => {
+    expect(ago(0)).toBe('Ahora');
+    expect(ago(minute - 1)).toBe('Ahora');
+    expect(ago(minute)).toBe('Hace 1 min');
+    expect(ago(hour - 1)).toBe('Hace 59 min');
+    // Aunque haya sido "ayer": a la 1 de la mañana, las 23 fueron hace 2 horas.
+    expect(ago(2 * hour)).toBe('Hace 2 h');
+    expect(ago(24 * hour - 1)).toBe('Hace 23 h');
+  });
+
+  it('después nombra el día', () => {
+    expect(ago(24 * hour)).toBe('Ayer');
+    expect(ago(26 * hour)).toBe('Mié 25 nov');
+  });
+
+  it('no muestra tiempos negativos si el reloj del teléfono atrasa', () => {
+    expect(ago(-5 * minute)).toBe('Ahora');
   });
 });
 

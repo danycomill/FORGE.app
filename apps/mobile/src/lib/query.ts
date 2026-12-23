@@ -39,6 +39,18 @@ export function useQueryLifecycle(): void {
   }, []);
 }
 
+/** La ruta de una página de una lista: `?limit=&cursor=`. */
+export function pagePath(path: string, limit: number, cursor: string | null): string {
+  const next = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+  return `${path}${path.includes('?') ? '&' : '?'}limit=${limit}${next}`;
+}
+
+/** Lo común a todas las listas infinitas: la API pagina por cursor. */
+export const paging = {
+  initialPageParam: null as string | null,
+  getNextPageParam: (last: { nextCursor: string | null }) => last.nextCursor,
+};
+
 /** Mensaje para mostrar de cualquier error. */
 export const errorMessage = (error: unknown): string =>
   error instanceof ApiRequestError ? error.message : 'Algo salió mal. Prueba de nuevo.';

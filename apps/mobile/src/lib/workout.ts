@@ -22,6 +22,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { api, ApiRequestError } from './api';
+import { feedKey } from './feed';
 import { forgeKey } from './forge';
 import { currentLocation } from './location';
 import { queryClient } from './query';
@@ -755,9 +756,11 @@ async function finishOnServer(
     result = { workout, newRecords: [], postId: null };
   }
   useWorkout.setState({ active: null, outbox: emptyOutbox, lastResult: result });
-  // La racha, la temperatura y la semana de Forja cuentan este entreno, y mi perfil también.
+  // La racha, la temperatura y la semana de Forja cuentan este entreno, y mi perfil también. Si se
+  // publicó, está en el feed.
   void queryClient.invalidateQueries({ queryKey: forgeKey });
   void queryClient.invalidateQueries({ queryKey: userKey(result.workout.userId) });
+  void queryClient.invalidateQueries({ queryKey: feedKey });
   // Este entreno cambió las marcas: se renuevan ahora que hay señal, para el próximo entreno.
   for (const { id } of result.workout.exercises) void loadHistory(id);
 }

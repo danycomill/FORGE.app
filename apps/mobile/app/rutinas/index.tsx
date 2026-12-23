@@ -1,11 +1,9 @@
 import { router } from 'expo-router';
 import { ListChecks, Plus, WifiOff } from 'lucide-react-native';
-import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { errorMessage } from '@/lib/query';
-import { fetchRoutine, routineSubtitle, useMyRoutines, useRoutineDraft } from '@/lib/routines';
-import { startWorkout } from '@/lib/start-workout';
+import { routineSubtitle, useMyRoutines, useRoutineDraft } from '@/lib/routines';
+import { useStartRoutine } from '@/lib/start-workout';
 import { BackLink } from '@/ui/back-link';
 import { IconButton, LightButton } from '@/ui/buttons';
 import { EmptyState, Skeleton } from '@/ui/feedback';
@@ -22,20 +20,8 @@ function openNew() {
 export default function RutinasScreen() {
   const { data, error, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useMyRoutines();
-  const [starting, setStarting] = useState<string | null>(null);
+  const { starting, start } = useStartRoutine();
   const routines = data?.pages.flatMap((page) => page.items) ?? [];
-
-  // La lista no trae los ejercicios: se piden al empezar.
-  const start = async (id: string) => {
-    setStarting(id);
-    try {
-      startWorkout(await fetchRoutine(id));
-    } catch (reason) {
-      Alert.alert('No pudimos abrir la rutina', errorMessage(reason));
-    } finally {
-      setStarting(null);
-    }
-  };
 
   return (
     <Screen withTabBar={false} scroll>
@@ -72,7 +58,7 @@ export default function RutinasScreen() {
           subtitle={routineSubtitle(routine)}
           starting={starting === routine.id}
           onPress={() => router.push(`/rutinas/${routine.id}`)}
-          onStart={() => void start(routine.id)}
+          onStart={() => start(routine.id)}
         />
       ))}
 

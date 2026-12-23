@@ -9,23 +9,35 @@ type RoutineCardProps = {
   title: string;
   /** "5 ejercicios · Publicada · 3 copias". */
   subtitle: string;
-  onPress: () => void;
+  /** Abre el detalle. Sin esto, el toque le llega a lo que la contiene (una publicación). */
+  onPress?: () => void;
   /** Empezarla sin pasar por el detalle. */
   onStart: () => void;
   starting?: boolean;
+  /** Adentro de una publicación: sin fondo ni borde propios. */
+  plain?: boolean;
 };
 
 /** Rutina en una lista: tocarla abre el detalle y el botón de play la empieza. */
-export function RoutineCard({ title, subtitle, onPress, onStart, starting }: RoutineCardProps) {
+export function RoutineCard({
+  title,
+  subtitle,
+  onPress,
+  onStart,
+  starting,
+  plain = false,
+}: RoutineCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
 
   return (
     <Pressable
+      accessible={onPress !== undefined}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${subtitle}`}
+      disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, !plain && styles.card, pressed && styles.pressed]}
     >
       <View style={styles.tile}>
         <ListChecks color={colors.fire} size={size.icon} strokeWidth={size.iconStroke} />
@@ -57,10 +69,8 @@ export function RoutineCard({ title, subtitle, onPress, onStart, starting }: Rou
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
     padding: space.lg,
     borderRadius: radius.card,
     borderWidth: 1,

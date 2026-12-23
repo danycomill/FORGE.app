@@ -10,6 +10,16 @@ export function useNow(intervalMs: number): number {
   return now;
 }
 
+/** Un valor que cambia seguido (lo que se escribe), recién cuando se queda quieto `delayMs`. */
+export function useDebounced<T>(value: T, delayMs: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), delayMs);
+    return () => clearTimeout(id);
+  }, [value, delayMs]);
+  return settled;
+}
+
 /** Segundos que faltan hasta una fecha. */
 export function useSecondsUntil(iso: string): number {
   const now = useNow(500);

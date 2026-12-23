@@ -9,8 +9,18 @@ import { IconButton, LightButton } from '@/ui/buttons';
 import { Card } from '@/ui/card';
 import { DuelCard } from '@/ui/duel-card';
 import { BottomSheet, EmptyState, Skeleton, Toast } from '@/ui/feedback';
+import { LiveAvatars } from '@/ui/friends';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
 import { Chip, LivePill, Pill } from '@/ui/pill';
+import {
+  CommentInput,
+  CommentRow,
+  PostCard,
+  PostRecord,
+  PostRecords,
+  PostSkeleton,
+  PostStats,
+} from '@/ui/post';
 import { PrimaryButton } from '@/ui/primary-button';
 import {
   FollowButton,
@@ -65,6 +75,8 @@ export default function DevUiScreen() {
   const [toast, setToast] = useState(false);
   const [ring, setRing] = useState(0.74);
   const [following, setFollowing] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [comment, setComment] = useState('');
 
   return (
     <View style={styles.root}>
@@ -222,6 +234,55 @@ export default function DevUiScreen() {
                 onPress={() => setFollowing(!following)}
               />
             }
+          />
+        </Section>
+
+        <Section title="Publicaciones">
+          <LiveAvatars
+            people={FRIENDS.map(({ name }) => ({ id: name, name }))}
+            onPress={() => undefined}
+          />
+          <PostCard
+            author={{ name: 'Ana Fit' }}
+            detail="Entreno · hace 2 h · Iron Club Palermo"
+            verified
+            liked={liked}
+            likesCount={liked ? 25 : 24}
+            commentsCount={3}
+            onAuthor={() => undefined}
+            onLike={setLiked}
+            onComments={() => undefined}
+          >
+            <Text variant="cardTitle">Push Day</Text>
+            <PostStats
+              stats={[
+                { value: formatKg(8420), label: 'volumen' },
+                { value: '58 min', label: 'tiempo' },
+                { value: '16', label: 'series' },
+              ]}
+            />
+            <PostRecords
+              records={[
+                { name: 'Press de banca', value: formatKg(102.5) },
+                { name: 'Press militar', value: formatKg(60) },
+              ]}
+              more={2}
+            />
+          </PostCard>
+          <PostRecord exercise="Flexiones" label="Reps con cámara" value="47 reps" />
+          <PostSkeleton />
+          <CommentRow
+            author={{ name: 'Sofi Run' }}
+            text="¡Qué banca, Ana!"
+            when="Hace 5 min"
+            onAuthor={() => undefined}
+            onDelete={() => undefined}
+          />
+          <CommentInput
+            value={comment}
+            onChangeText={setComment}
+            maxLength={500}
+            onSend={() => setComment('')}
           />
         </Section>
 

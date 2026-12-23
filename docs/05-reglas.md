@@ -30,6 +30,7 @@
 - Al terminar un entreno, las series sin marcar se descartan: empezar una rutina y hacer solo una parte no deja ejercicios que no hiciste.
 - **Volumen** de un entreno = suma de kg × reps de sus series marcadas. Las de peso corporal sin peso extra suman 0.
 - El **total** existe cuando hay marca en los tres básicos. El percentil compara solo marcas verificadas de atletas con total en la misma ciudad.
+- Una publicación muestra **un récord por ejercicio**: el peso máximo, y el 1RM estimado solo si fue lo único que mejoró.
 - El muro de récords muestra el peso máximo de sentadilla, banca y peso muerto, su total y el percentil del atleta en su ciudad ("Top 8 %").
 
 ## 4. Check-in por ubicación

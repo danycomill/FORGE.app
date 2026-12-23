@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TextLink } from './buttons';
 import { PrimaryButton } from './primary-button';
 import { Text } from './text';
 import { radius, size, space } from './theme';
@@ -117,6 +118,25 @@ export function EmptyState({ icon: Icon, title, message, action }: EmptyStatePro
   );
 }
 
+type RetryProps = {
+  message: string;
+  loading: boolean;
+  onPress: () => void;
+};
+
+/** Falló una parte de la pantalla: el resto sigue a la vista. */
+export function Retry({ message, loading, onPress }: RetryProps) {
+  const styles = useStyles();
+  return (
+    <View style={styles.retry}>
+      <Text variant="bodySm" tone="secondary" style={styles.flex}>
+        {message}
+      </Text>
+      <TextLink label={loading ? 'Cargando…' : 'Reintentar'} onPress={onPress} />
+    </View>
+  );
+}
+
 type SkeletonProps = {
   width?: DimensionValue;
   height?: number;
@@ -178,6 +198,8 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceRaised,
   },
   toastText: { flex: 1 },
+  retry: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
   empty: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
   emptyIcon: {
     width: 64,

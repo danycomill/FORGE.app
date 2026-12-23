@@ -16,6 +16,7 @@ import {
   type WorkoutSummary,
 } from '@forge/shared';
 import {
+  keepPreviousData,
   skipToken,
   useInfiniteQuery,
   useMutation,
@@ -26,16 +27,17 @@ import {
 import { useIsFocused } from 'expo-router';
 
 import { api } from './api';
+import { feedKey } from './feed';
 import { forgeKey } from './forge';
-import { queryClient } from './query';
+import { pagePath, paging, queryClient } from './query';
 import { useSession } from './session';
 
-/** Perfiles (T-16): datos, progreso, listas, seguir y editar el propio. */
+/** Personas (T-16, T-19): perfiles, listas, búsqueda, seguir y editar el propio. */
 
 /** Todo lo de una persona cuelga de acá: invalidarla refresca su perfil entero. */
 export const userKey = (userId: string | undefined) => ['users', userId] as const;
 
-export type PeopleList = 'followers' | 'following';
+export type FollowList = 'followers' | 'following';
 
 /** Perfil público de una persona (T-17): datos, gym y contadores. Sin id todavía, no pide nada. */
 export function useUserProfile(userId: string | undefined) {
@@ -55,17 +57,8 @@ export function useUserStats(userId: string | undefined) {
   });
 }
 
-function pagePath(path: string, limit: number, cursor: string | null): string {
-  return `${path}?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
-}
-
 /** En el perfil se ven 3 de cada lista; "Ver más" trae de a 10. */
 const previewLimit = (cursor: string | null) => (cursor ? 10 : 3);
-
-const paging = {
-  initialPageParam: null as string | null,
-  getNextPageParam: (last: { nextCursor: string | null }) => last.nextCursor,
-};
 
 /** Sus rutinas publicadas, de la más nueva a la más vieja. */
 export function useUserRoutines(userId: string) {
@@ -94,7 +87,7 @@ export function useUserWorkouts(userId: string) {
 }
 
 /** Seguidores o seguidos, del más reciente al más viejo. */
-export function usePeople(userId: string, list: PeopleList) {
+export function usePeople(userId: string, list: FollowList) {
   return useInfiniteQuery({
     queryKey: [...userKey(userId), list],
     queryFn: ({ pageParam }) =>
@@ -104,10 +97,42 @@ export function usePeople(userId: string, list: PeopleList) {
   });
 }
 
+/** Personas por usuario, nombre o gym. Mientras llega lo nuevo quedan los resultados anteriores. */
+export function useSearchPeople(text: string) {
+  const query = text.trim();
+  return useInfiniteQuery({
+    queryKey: ['users', 'search', query.toLowerCase()],
+    queryFn: query
+      ? ({ pageParam }) =>
+          api(pagePath(`/users/search?q=${encodeURIComponent(query)}`, 20, pageParam), {
+            schema: userListSchema,
+          })
+      : skipToken,
+    ...paging,
+    placeholderData: keepPreviousData,
+    subscribed: useIsFocused(),
+  });
+}
+
+/** Cambiar de gym la invalida. */
+export const suggestionsKey = ['users', 'suggestions'] as const;
+
+/** Gente de mi gym que todavía no sigo: una sola página. */
+export function useSuggestions() {
+  return useInfiniteQuery({
+    queryKey: suggestionsKey,
+    queryFn: () => api('/users/suggestions', { schema: userListSchema }),
+    ...paging,
+    subscribed: useIsFocused(),
+  });
+}
+
 // ─── Seguir ─────────────────────────────────────────────────────────────────────
 
-const isPeopleQuery = ({ queryKey }: Query) =>
-  queryKey[0] === 'users' && (queryKey[2] === 'followers' || queryKey[2] === 'following');
+/** Listas de personas: búsquedas, sugerencias, seguidores y seguidos. */
+const isPeopleQuery = ({ queryKey: [scope, id, list] }: Query) =>
+  scope === 'users' &&
+  (id === 'search' || id === 'suggestions' || list === 'followers' || list === 'following');
 
 /** Si la sigo, según lo último que se cargó: su perfil o cualquier lista donde aparezca. */
 function followsNow(userId: string): boolean | undefined {
@@ -152,9 +177,12 @@ function showFollow(me: string | undefined, userId: string, follow: boolean): vo
   );
 }
 
+/** Lo último que confirmó la API de cada persona con un "Seguir" en camino. */
+const confirmedFollows = new Map<string, boolean>();
+
 /**
- * Seguir (`true`) o dejar de seguir (`false`). Se ve al instante; si el pedido falla, vuelve atrás.
- * Varios toques seguidos salen de a uno y en orden: gana el último.
+ * Seguir (`true`) o dejar de seguir (`false`). Se ve al instante. Varios toques seguidos salen de a
+ * uno y en orden; si el último falla, queda lo que confirmó la API.
  */
 export function useFollow(userId: string) {
   const me = useSession((s) => s.user?.id);
@@ -171,6 +199,9 @@ export function useFollow(userId: string) {
         schema: followResponseSchema,
       }),
     onMutate: async (follow) => {
+      if (!confirmedFollows.has(userId)) {
+        confirmedFollows.set(userId, followsNow(userId) ?? !follow);
+      }
       // Un refresco que ya estaba en camino pisaría el cambio. Sin datos todavía, que siga cargando.
       await queryClient.cancelQueries({
         predicate: (query) =>
@@ -183,6 +214,7 @@ export function useFollow(userId: string) {
       showFollow(me, userId, follow);
     },
     onSuccess: ({ isFollowing, followersCount }) => {
+      confirmedFollows.set(userId, isFollowing);
       if (!isLast()) return;
       queryClient.setQueryData<UserProfile>(
         userKey(userId),
@@ -190,11 +222,14 @@ export function useFollow(userId: string) {
       );
     },
     onError: (_error, follow) => {
-      showFollow(me, userId, !follow);
+      if (!isLast()) return;
+      showFollow(me, userId, confirmedFollows.get(userId) ?? !follow);
       void queryClient.invalidateQueries({ queryKey: userKey(userId), exact: true });
     },
     onSettled: () => {
       if (!isLast()) return;
+      confirmedFollows.delete(userId);
+      void queryClient.invalidateQueries({ queryKey: feedKey });
       // Lo que no está en pantalla se vuelve a pedir recién cuando se abra.
       const later = { refetchType: 'none' } as const;
       void queryClient.invalidateQueries({ queryKey: userKey(me), exact: true, ...later });
@@ -206,7 +241,7 @@ export function useFollow(userId: string) {
 
 // ─── Mi cuenta ──────────────────────────────────────────────────────────────────
 
-/** Guarda los cambios de Ajustes y refresca donde se ven: el perfil, el "Top X %" y la racha. */
+/** Guarda los cambios de Ajustes y refresca donde se ven: el perfil, la racha y mis publicaciones. */
 export function useUpdateMe() {
   const updateMe = useSession((s) => s.updateMe);
   return useMutation({
@@ -222,6 +257,7 @@ export function useUpdateMe() {
       );
       void queryClient.invalidateQueries({ queryKey: userKey(user.id) });
       void queryClient.invalidateQueries({ queryKey: forgeKey });
+      void queryClient.invalidateQueries({ queryKey: feedKey });
     },
   });
 }

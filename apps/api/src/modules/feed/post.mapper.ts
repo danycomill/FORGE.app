@@ -21,6 +21,8 @@ export const postInclude = (viewerId: string) =>
     duel: {
       include: {
         exercise: { select: { name: true } },
+        challenger: { select: userSummarySelect },
+        opponent: { select: userSummarySelect },
         winner: { select: userSummarySelect },
         attempts: { select: { userId: true, reps: true } },
       },
@@ -80,9 +82,11 @@ export function toPost(row: PostRow): Post {
     duel: duel && {
       duelId: duel.id,
       exerciseName: duel.exercise.name,
-      winner: duel.winner,
+      challenger: duel.challenger,
+      opponent: duel.opponent,
       challengerReps: repsOf(duel.challengerId),
       opponentReps: repsOf(duel.opponentId),
+      winner: duel.winner,
     },
   };
 }

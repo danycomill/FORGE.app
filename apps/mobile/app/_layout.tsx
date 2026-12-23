@@ -110,6 +110,8 @@ function RootStack() {
         </Stack.Protected>
         <Stack.Protected guard={isSignedIn && onboarded} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="buscar" />
+          <Stack.Screen name="publicacion/[id]" />
           <Stack.Screen name="perfil/index" />
           <Stack.Screen name="perfil/[id]/index" />
           <Stack.Screen name="perfil/[id]/seguidores" />
