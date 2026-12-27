@@ -11,6 +11,7 @@ import { ExercisesModule } from './modules/exercises/exercises.module';
 import { FeedModule } from './modules/feed/feed.module';
 import { GymsModule } from './modules/gyms/gyms.module';
 import { HealthModule } from './modules/health/health.module';
+import { LeaderboardsModule } from './modules/leaderboards/leaderboards.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
@@ -20,7 +21,13 @@ import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validate: validateEnv,
+      // Los tests ponen sus propias variables: nunca usan las claves reales de `.env`.
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
+    }),
     LoggerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
@@ -54,6 +61,7 @@ import { PrismaModule } from './prisma/prisma.module';
     UsersModule,
     FeedModule,
     GymsModule,
+    LeaderboardsModule,
     UploadsModule,
   ],
   providers: [

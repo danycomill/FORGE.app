@@ -45,7 +45,14 @@
 - **Alcances:** Amigos (a quienes seguís + vos) · **Gym** · Ciudad · País · Mundo.
 - **Métricas:** racha actual · volumen de la semana · asistencia de la semana · banca · sentadilla · peso muerto · total · flexiones (cámara) · sentadillas (cámara) · ELO de duelos.
 - **Fuente:** solo sesiones verificadas e intentos de cámara no marcados como sospechosos.
-- **Movimiento semanal:** snapshot cada domingo a las 23:59; "Subiste 14 puestos" compara contra el último snapshot.
+- **Período:** volumen y asistencia son siempre de esta semana; racha y ELO, siempre los de ahora. Los levantamientos y las flexiones y sentadillas con cámara se pueden ver de siempre (así arrancan) o de esta semana. La semana es la de cada atleta, en su zona horaria.
+- **Volumen** suma los kg de las sesiones verificadas. **Asistencia** cuenta los días con una sesión verificada de al menos 10 minutos.
+- **Levantamientos:** el peso máximo de una serie marcada en una sesión verificada. Si tu récord fue sin check-in, cuenta tu mejor marca con check-in. El **total** pide marca en los tres básicos dentro del mismo período.
+- **Racha:** es la misma de Forja, y para aparecer hace falta al menos una sesión verificada dentro de esa racha.
+- **ELO:** el más alto entre sus ejercicios, con al menos un duelo jugado.
+- **Empates:** comparten puesto y el siguiente se saltea (1, 2, 2, 4).
+- **Gym, ciudad y país** salen del perfil. Sin ese dato, el ranking de ese alcance viene vacío. Dos ciudades con el mismo nombre en distintos países no se mezclan.
+- **Movimiento semanal:** snapshot cada domingo a las 23:59 de Buenos Aires; "Subiste 14 puestos" compara contra el último snapshot. Se guarda un solo ranking, el mundial, y el puesto anterior en cada alcance se calcula con esos valores entre quienes lo integran hoy. Los snapshots se borran a las 8 semanas.
 - **Temporadas:** el banner existe en el MVP con una temporada fija; el reinicio cada 8 semanas con premios es Fase 2.
 
 ---

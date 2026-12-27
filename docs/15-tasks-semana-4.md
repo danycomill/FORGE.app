@@ -48,11 +48,12 @@
 - `GET /leaderboards?metric=&scope=&period=` → podio, filas paginadas y tu posición.
 - Alcances y métricas de [05-reglas.md](05-reglas.md) §5.
 - Solo cuentan sesiones verificadas e intentos de cámara válidos.
-- Snapshot semanal (domingo 23:59) para mostrar "Subiste 14 puestos".
+- Snapshot semanal (domingo 23:59) para mostrar "Subiste 14 puestos". El endpoint del job está listo; falta programarlo en Supabase cuando la API tenga URL pública.
+- La cámara y el ELO ya tienen su ranking, vacío hasta que existan los intentos (T-20) y los duelos (T-21).
 
 **Criterios de aceptación:**
-- [ ] Con datos de seed, cada combinación alcance × métrica responde en menos de 300 ms.
-- [ ] Tu posición aparece aunque no estés en la primera página.
+- [x] Con datos de seed, cada combinación alcance × métrica responde en menos de 300 ms. (Test con 1.000 atletas y 20 entrenos cada uno.)
+- [x] Tu posición aparece aunque no estés en la primera página.
 
 **Notas para Claude:** SQL con `RANK() OVER (...)` vía `prisma.$queryRaw`; vistas materializadas recién si hace falta.
 

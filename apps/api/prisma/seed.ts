@@ -1,5 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
+import { createHash } from 'node:crypto';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { exercises } from './seed-data/exercises';
 
@@ -66,13 +67,22 @@ const gyms = [
 /** Contraseña de todos los usuarios demo. Solo existe en bases de desarrollo. */
 const DEMO_PASSWORD = 'forge-demo-1234';
 
+/** `lifts`: kg de banca, sentadilla y peso muerto. */
 const demoUsers = [
-  { username: 'ana.fit', displayName: 'Ana', gym: 0, weeklyGoal: 4 },
-  { username: 'tomi.lifts', displayName: 'Tomi', gym: 0, weeklyGoal: 5 },
-  { username: 'sofi.run', displayName: 'Sofi', gym: 1, weeklyGoal: 3 },
-  { username: 'nico.power', displayName: 'Nico', gym: 2, weeklyGoal: 6 },
-  { username: 'vale.strong', displayName: 'Vale', gym: 3, weeklyGoal: 4 },
+  { username: 'ana.fit', displayName: 'Ana', gym: 0, weeklyGoal: 4, lifts: [50, 80, 95] },
+  { username: 'tomi.lifts', displayName: 'Tomi', gym: 0, weeklyGoal: 5, lifts: [95, 130, 160] },
+  { username: 'sofi.run', displayName: 'Sofi', gym: 1, weeklyGoal: 3, lifts: [42.5, 70, 85] },
+  { username: 'nico.power', displayName: 'Nico', gym: 2, weeklyGoal: 6, lifts: [120, 170, 210] },
+  { username: 'vale.strong', displayName: 'Vale', gym: 3, weeklyGoal: 4, lifts: [60, 100, 120] },
 ];
+
+const liftSlugs = ['press-banca', 'sentadilla', 'peso-muerto'];
+
+/** El mismo texto da siempre el mismo UUID: correr el seed otra vez no duplica entrenos. */
+function stableId(text: string): string {
+  const hex = createHash('sha256').update(text).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
 
 async function seedExercises(): Promise<void> {
   for (const exercise of exercises) {
@@ -138,6 +148,60 @@ async function seedDemoUsers(): Promise<void> {
   console.log(`Usuarios demo: ${ids.length} (contraseña: ${DEMO_PASSWORD})`);
 }
 
+/** Entrenos verificados de los últimos 14 días, para que Ligas tenga marcas de esta semana. */
+async function seedDemoWorkouts(): Promise<void> {
+  const found = await prisma.exercise.findMany({ where: { slug: { in: liftSlugs } } });
+  const exerciseIds = liftSlugs.map((slug) => found.find((row) => row.slug === slug)?.id);
+  let created = 0;
+  for (const demo of demoUsers) {
+    const user = await prisma.user.findUniqueOrThrow({ where: { username: demo.username } });
+    for (let daysAgo = 0; daysAgo < 14; daysAgo++) {
+      const startedAt = new Date(Date.now() - daysAgo * 86_400_000 - 2 * 3_600_000);
+      const date = new Date(startedAt.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+      const day = new Date(`${date}T00:00:00.000Z`);
+      // Entrena los primeros `weeklyGoal` días de cada semana, de lunes a domingo.
+      if ((day.getUTCDay() + 6) % 7 >= demo.weeklyGoal) continue;
+      const id = stableId(`${demo.username}:${date}`);
+      if (await prisma.workoutSession.findUnique({ where: { id }, select: { id: true } })) continue;
+      const sets = demo.lifts.flatMap((weightKg, index) => {
+        const exerciseId = exerciseIds[index];
+        const set = { order: index, weightKg, reps: 5, completedAt: startedAt };
+        return exerciseId ? [{ ...set, id: stableId(`${id}:${index}`), exerciseId }] : [];
+      });
+      const volumeKg = sets.reduce((total, { weightKg, reps }) => total + weightKg * reps, 0);
+      await prisma.workoutSession.create({
+        data: {
+          id,
+          userId: user.id,
+          gymId: user.gymId,
+          title: 'Fuerza',
+          status: 'finished',
+          startedAt,
+          endedAt: new Date(startedAt.getTime() + 3_600_000),
+          durationSec: 3600,
+          volumeKg,
+          setsCount: sets.length,
+          verified: true,
+          checkinDistanceM: 20,
+          sets: { create: sets },
+        },
+      });
+      const activity = { sessions: 1, volumeKg, verified: true, state: 'trained' as const };
+      await prisma.dailyActivity.upsert({
+        where: { userId_date: { userId: user.id, date: day } },
+        create: { ...activity, userId: user.id, date: day },
+        update: {
+          ...activity,
+          sessions: { increment: 1 },
+          volumeKg: { increment: volumeKg },
+        },
+      });
+      created += 1;
+    }
+  }
+  console.log(`Entrenos demo nuevos: ${created}`);
+}
+
 async function main(): Promise<void> {
   await seedExercises();
   await seedGyms();
@@ -145,6 +209,7 @@ async function main(): Promise<void> {
     console.log('Usuarios demo: omitidos en producción.');
   } else {
     await seedDemoUsers();
+    await seedDemoWorkouts();
   }
 }
 
