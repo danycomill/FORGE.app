@@ -61,13 +61,13 @@ Hace falta un dev build nuevo solo si cambia algo nativo: una dependencia con c�
 | `preview`     | FORGE Preview (`com.forgeapp.forge.preview`) | APK interno para probar sin computadora   |
 | `production`  | FORGE (`com.forgeapp.forge`)                 | Tiendas                                   |
 
-Cada perfil define su `API_URL` en `apps/mobile/eas.json`. Hasta que la API tenga URL pública, `preview` y `production` apuntan a `https://forge-api.invalid`, un dominio que nunca resuelve.
+Cada perfil define su `API_URL` en `apps/mobile/eas.json`. `preview` y `production` usan la API publicada en Railway.
 
 ## Cómo trabajamos
 
-Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI corre lint, typecheck, migraciones, tests y build en cada PR. Las credenciales van en `.env` (ignorado por git) o en Vercel, nunca en el repo.
+Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI corre lint, typecheck, migraciones, tests y build en cada PR. Las credenciales van en `.env` (ignorado por git) o en Railway, nunca en el repo.
 
-## Deploy en Vercel y Supabase
+## Deploy en Railway y Supabase
 
 **Supabase**
 
@@ -75,13 +75,20 @@ Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI
 2. Apagar la Data API en la configuración de API. La app solo habla con nuestra API; con la Data API prendida, las tablas sin RLS quedarían expuestas.
 3. En **Connect**, copiar las dos conexiones del pooler: transacción (6543) y sesión (5432).
 
-**Vercel**
+**Railway**
 
-1. Importar este repo con **Root Directory** `apps/api` y permitir archivos fuera de esa carpeta.
-2. Cargar las variables, solo en el entorno Production:
-   - `DATABASE_URL`: la conexión 6543, con `?uselibpqcompat=true&sslmode=require` al final.
-   - `DIRECT_URL`: la conexión 5432, con `?sslmode=require` al final.
+El proyecto es `forge`, con un servicio, `forge-api`, conectado a la rama `main` de este repo. URL pública: `https://forge-api-production-8292236f.up.railway.app`.
+
+1. Configuración del servicio (Settings):
+   - Build: `pnpm --filter @forge/shared build && pnpm --filter api build`
+   - Pre-deploy, que aplica las migraciones: `pnpm --filter api db:deploy`
+   - Start: `node apps/api/dist/main.js`
+   - Healthcheck: `/health`. Región: US East, la más cercana a São Paulo que ofrece Railway.
+2. Variables del servicio:
+   - `NODE_ENV=production`, `PORT=3000` y `LOG_LEVEL=info`.
+   - `DATABASE_URL`: la conexión 5432, con `?uselibpqcompat=true&sslmode=require` al final. También la usan las migraciones.
+   - `JWT_ACCESS_SECRET` y `CRON_SECRET`: al azar, de 32 caracteres o más, distintos de los locales.
    - `SUPABASE_URL` y `SUPABASE_SECRET_KEY`: para las fotos (T-18). El bucket se crea una vez con `pnpm --filter api storage:setup`.
 3. Desplegar y abrir `/health` y `/docs`.
 
-Cada merge a `main` compila, aplica las migraciones pendientes y publica. Si una migración falla, sigue en línea la versión anterior. Los previews no migran y necesitan una `DATABASE_URL` de otra base para arrancar. Reglas completas en [docs/04-arquitectura.md](docs/04-arquitectura.md) §5.
+Cada push a `main` que toca la API o `shared` compila, aplica las migraciones pendientes y publica. Si algo falla, sigue en línea la versión anterior. `apps/api/vercel.json` queda como alternativa: Vercel sí tiene región en São Paulo. Reglas completas en [docs/04-arquitectura.md](docs/04-arquitectura.md) §5.

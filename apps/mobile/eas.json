@@ -24,7 +24,7 @@
       "distribution": "internal",
       "env": {
         "APP_ENV": "preview",
-        "API_URL": "https://forge-api.invalid"
+        "API_URL": "https://forge-api-production-8292236f.up.railway.app"
       },
       "android": {
         "buildType": "apk"
@@ -35,7 +35,7 @@
       "autoIncrement": true,
       "env": {
         "APP_ENV": "production",
-        "API_URL": "https://forge-api.invalid"
+        "API_URL": "https://forge-api-production-8292236f.up.railway.app"
       }
     }
   },

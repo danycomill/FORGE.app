@@ -11,7 +11,7 @@
 
 **Incluye:**
 - Repo privado en GitHub con acceso para los dos; `main` protegida y trabajo por PR.
-- Cuentas: Expo (EAS), Vercel, Supabase y Sentry. Iniciar ya la inscripción en Apple Developer (USD 99/año, puede tardar 24–48 h) y Google Play Console (USD 25, pago único).
+- Cuentas: Expo (EAS), Railway, Supabase y Sentry. Iniciar ya la inscripción en Apple Developer (USD 99/año, puede tardar 24–48 h) y Google Play Console (USD 25, pago único).
 - Acceso al Figma para los dos. Conectar el MCP de Figma a Claude Code, o exportar cada frame como PNG a `docs/figma/`.
 - Confirmar las decisiones de [10-antes-de-arrancar.md](10-antes-de-arrancar.md) y anotarlas ahí.
 - Mover el proyecto a una ruta corta y sin espacios (p. ej. `C:\dev\forge`) antes de crear el repo: la ruta actual (`…\WEB DEVELOPMENT\GYMAPP`) tiene un espacio y los builds nativos de Android en Windows fallan con espacios o rutas largas.
@@ -73,11 +73,11 @@
 - Config validada con zod; Prisma + PostgreSQL (Docker Compose en local).
 - `GET /health`, validación global con zod (`nestjs-zod`), errores con formato único `{ error: { code, message } }`, logger pino, helmet, CORS y rate limit.
 - Swagger en `/docs`.
-- Deploy en Vercel (API) y Supabase (Postgres) con migraciones automáticas en cada deploy de producción.
+- Deploy en Railway (API) y Supabase (Postgres) con migraciones automáticas en cada deploy de producción.
 
 **Criterios de aceptación:**
-- [ ] `GET https://<staging>/health` responde 200.
-- [ ] Swagger visible en staging.
+- [x] `GET https://<staging>/health` responde 200.
+- [x] Swagger visible en staging.
 - [ ] Una migración nueva se aplica sola al mergear a `main`.
 
 **Notas para Claude:** ver [04-arquitectura.md](04-arquitectura.md) §2 para la estructura de módulos.
@@ -150,7 +150,7 @@
 - Cerrar sesión desde Ajustes.
 
 **Criterios de aceptación:**
-- [ ] Registro → onboarding → Forja en un dispositivo real contra staging. (Local: listo en el emulador. Staging: falta el deploy de Vercel + Supabase.)
+- [ ] Registro → onboarding → Forja en un dispositivo real contra staging. (Local: listo en el emulador. Staging: la API ya está publicada en Railway; falta probarlo en el teléfono.)
 - [x] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
 - [x] Los errores de validación aparecen en el campo que corresponde.
 

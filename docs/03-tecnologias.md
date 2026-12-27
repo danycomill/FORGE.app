@@ -10,10 +10,10 @@
 | Builds | **EAS Build** con *development builds* | La cámara con ML usa módulos nativos y no corre en Expo Go. EAS compila iOS en la nube: no hace falta Mac |
 | Backend | **Node.js + TypeScript con NestJS** | Ver §2 |
 | Base de datos | **PostgreSQL + Prisma** | Datos relacionales (seguidores, rankings con funciones de ventana), migraciones y cliente tipado |
-| Tiempo real | **Supabase Realtime** | Duelo en vivo (T-28). Vercel reparte las conexiones entre instancias, así que las salas no pueden vivir en la memoria de la API |
+| Tiempo real | **Supabase Realtime** | Duelo en vivo (T-28). La API se reinicia en cada deploy y puede tener varias instancias, así que las salas no pueden vivir en su memoria |
 | Archivos | **Supabase Storage** + URLs firmadas | Mismo proveedor que la base |
 | Push | **Expo Notifications** | Un servicio para iOS y Android, gratis |
-| Hosting | **Vercel** (API) + **Supabase** (Postgres) | Decidido el 03/12/2026. Deploy desde GitHub; consecuencias en [04-arquitectura.md](04-arquitectura.md) §5 |
+| Hosting | **Railway** (API) + **Supabase** (Postgres) | Decidido el 27/12/2026 (antes, Vercel). Deploy desde GitHub; consecuencias en [04-arquitectura.md](04-arquitectura.md) §5 |
 | Errores | **Sentry** (app + API) | El plan gratis alcanza para la beta |
 | Pose | Ver [06-camara-y-duelos.md](06-camara-y-duelos.md) | Corre en el teléfono: el servidor nunca ve video |
 

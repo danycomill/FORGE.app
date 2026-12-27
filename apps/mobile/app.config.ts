@@ -23,13 +23,12 @@ const VARIANTS: Record<AppEnv, { name: string; idSuffix: string }> = {
 
 /**
  * Si `API_URL` no viene definida (en local, por `.env`; en EAS, por eas.json), se usa esta.
- * Provisorio: la API en Vercel todavía no tiene URL. `.invalid` es un dominio reservado que nunca
- * resuelve, así un build no le habla por error a un servidor ajeno.
+ * `preview` y `production` hablan con la API publicada en Railway (README, "Deploy").
  */
 const DEFAULT_API_URL: Record<AppEnv, string> = {
   development: 'http://localhost:3000',
-  preview: 'https://forge-api.invalid',
-  production: 'https://forge-api.invalid',
+  preview: 'https://forge-api-production-8292236f.up.railway.app',
+  production: 'https://forge-api-production-8292236f.up.railway.app',
 };
 
 function readAppEnv(): AppEnv {

@@ -11,8 +11,8 @@ flowchart LR
     Pose["Motor de pose<br/>cámara → esqueleto → reps"]
     Local["MMKV<br/>entreno en curso"]
   end
-  subgraph Cloud["Vercel + Supabase"]
-    API["NestJS API (Vercel)<br/>REST"]
+  subgraph Cloud["Railway + Supabase"]
+    API["NestJS API (Railway)<br/>REST"]
     DB[("PostgreSQL (Supabase)")]
     Jobs["Supabase Cron<br/>racha · rankings · vencimientos"]
     RT["Supabase Realtime"]
@@ -104,16 +104,16 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 
 **Links para compartir (T-26):** WhatsApp no deja tocar un link `forge://`, así que "Copiar link" copia `{API_URL}/p/<id del post>`. La página no consulta la base ni dice de quién es el entreno: solo tiene el botón que abre la publicación en la app. Con un dominio propio se puede pasar a App Links y Universal Links, que abren la app directo.
 
-## 5. Reglas por usar Vercel y Supabase
+## 5. Reglas por usar Railway y Supabase
 
-- **La API no guarda estado en memoria:** Vercel levanta y apaga instancias. Nada de timers, `@nestjs/schedule` ni salas en memoria.
-- **Dos conexiones a la base:** `DATABASE_URL` usa el pooler en modo transacción (6543) y `DIRECT_URL`, el de modo sesión (5432), solo para migraciones.
-- **Migraciones:** se aplican en el build de producción de Vercel. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy. Los previews no migran.
+- **La API no guarda estado en memoria:** Railway la reinicia en cada deploy, y puede haber más de una instancia. Nada de timers, `@nestjs/schedule` ni salas en memoria.
+- **Conexión a la base:** `DATABASE_URL` usa el pooler en modo sesión (5432), siempre cifrada, y sirve también para las migraciones. Si algún día hay muchas instancias, pasa al modo transacción (6543) y las migraciones usan `DIRECT_URL` (5432).
+- **Migraciones:** se aplican en Railway antes de publicar cada versión. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy.
 - **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria. `POST /internal/jobs/leaderboards` (T-23) también se llama una vez por hora: guarda los rankings de la última semana cerrada, y si ya los guardó no hace nada.
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
 - **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
 - **Fotos (T-18):** van a un bucket público de Storage, `fotos`, con tope de 5 MB y solo JPG, PNG y WebP: esos límites los hace cumplir el bucket. La API firma la subida de un archivo en `<tipo>/<id del usuario>/<uuid>`, y al guardar la foto comprueba que el link sea de esa carpeta. Quien tenga el link puede ver la foto. `SUPABASE_SECRET_KEY` vive solo en la API.
-- **Región:** API y base en São Paulo (`gru1` y `sa-east-1`).
+- **Región:** base en São Paulo (`sa-east-1`) y API en US East, porque Railway no tiene región en Sudamérica. Cada consulta suma unos 130 ms: conviene hacer pocas por pedido, y en paralelo.
 
 ---
 
