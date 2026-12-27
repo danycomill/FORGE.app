@@ -3,7 +3,7 @@
 > Salir a correr como un juego de conquistar tu ciudad. **Propuesta de la Fase 2:** nada de esto está construido y las decisiones de §7 están abiertas.
 
 ## 1. La idea en una frase
-Corres, **calientas** las zonas del mapa por donde pasas y las haces tuyas y de tu gym. Si nadie vuelve, se **enfrían** y cualquiera las puede forjar de nuevo.
+Corres, **calientas** las zonas del mapa por donde pasas y las haces tuyas. **Juega cualquiera que corra, vaya o no a un gym.** Si tienes gym, además suman para él. Si nadie vuelve, se **enfrían** y cualquiera las puede forjar de nuevo.
 
 ## 2. Qué mejora frente a INTVL
 INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan. Lo que sabemos sale de su ficha en la tienda, de una reseña y de resúmenes de terceros; no encontramos su reglamento oficial. Antes de construir hay que usarla una semana y corregir esta tabla.
@@ -17,19 +17,20 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 | Más terreno para quien más corre | Ligas por kilómetros semanales: compites con gente de tu nivel |
 
 ## 3. Reglas del juego
+- **Quién juega:** cualquiera. Conquistar, robar, cerrar circuitos, las ligas y los duelos no piden gym ni entrenos de fuerza. El gym solo agrega: el blindaje y la guerra de gyms.
 - **Zonas:** el mapa se divide en hexágonos de unos 150 m de punta a punta (H3, resolución 10).
 - **Conquistar:** cruzar una zona le suma **100°** tuyos, una vez por día y con tope de 300°. La zona es de quien tenga más grados ahí.
 - **Cerrar un circuito** de hasta 5 km también suma 50° a las zonas de adentro. Uno más largo suma solo por donde pasaste.
 - **Enfriamiento:** tus grados en una zona bajan a la mitad cada 7 días. Por debajo de 10° la zona queda libre. Nadie es dueño para siempre, y quien llega tarde siempre puede entrar.
 - **Robar:** pasas y, si quedas con más grados que el dueño, es tuya. Al dueño le quedan los suyos: puede volver por ella.
-- **Blindaje:** un entreno verificado en tu gym frena el enfriamiento de todas tus zonas por 48 h.
+- **Blindaje (extra, con gym):** un entreno verificado en tu gym frena el enfriamiento de todas tus zonas por 48 h.
 - **Racha:** correr 10 minutos o más cuenta como día entrenado, igual que un entreno.
 
 *(Números iniciales: se ajustan con datos de la beta.)*
 
 ## 4. Con quién se juega
 - **Tu mapa:** tus zonas con tu nivel de metal, y el barrio que te falta.
-- **Guerra de gyms:** cada zona suma también para tu gym. De lunes a domingo gana el gym con más zonas de la ciudad; se cuenta el promedio por corredor activo, para que un gym chico le gane a uno grande.
+- **Guerra de gyms (solo con gym):** cada zona suma también para tu gym. De lunes a domingo gana el gym con más zonas de la ciudad; se cuenta el promedio por corredor activo, para que un gym chico le gane a uno grande.
 - **Ligas por nivel:** menos de 10 km, de 10 a 25 y más de 25 km por semana.
 - **Duelo de barrio:** retas a un amigo por un grupo de zonas durante 3 días.
 
@@ -41,6 +42,7 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 ## 6. Privacidad
 - El recorrido exacto se queda **en el teléfono**. A la API llegan las zonas, la distancia, el tiempo y las señales de juego limpio.
 - Las zonas a menos de 300 m de donde empieza y termina la carrera no se conquistan ni se mandan. Se puede agregar una zona privada, como el trabajo.
+- Publicar la imagen del recorrido es decisión de cada uno, carrera por carrera. La imagen que arma la app sale sin los primeros ni los últimos 300 m, y viaja como cualquier foto (T-18).
 - Lo que conquistaste se ve al terminar, nunca en vivo, y sin la hora.
 - Guardar zonas **es** guardar por dónde anda alguien, aunque sea aproximado. Hoy la regla es no guardar nunca la ubicación ([05-reglas.md](05-reglas.md) §4): hay que cambiarla a propósito, pedir permiso aparte y dejar borrar el historial.
 
@@ -60,6 +62,7 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 **Incluye:**
 - GPS en segundo plano (permiso nuevo y development build nueva), pausa y guardado tramo a tramo.
 - Mapa de la carrera en el teléfono y resumen al terminar.
+- Publicar la imagen del recorrido en Social o en un comentario, con las fotos de T-18 y recortada como dice §6.
 - La carrera suma a la racha.
 
 **Criterios de aceptación:**
@@ -80,6 +83,7 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 
 **Criterios de aceptación:**
 - [ ] Dos cuentas se roban una zona y el mapa muestra al dueño correcto (tests).
+- [ ] Una cuenta sin gym conquista, roba y entra a las ligas igual que las demás (tests).
 - [ ] La API nunca recibe el recorrido ni las zonas cerca del inicio y del final (tests).
 - [ ] Un tramo en auto no conquista.
 
