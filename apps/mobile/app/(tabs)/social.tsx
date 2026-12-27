@@ -1,5 +1,5 @@
 import { router, useScrollToTop } from 'expo-router';
-import { Search, Users, WifiOff } from 'lucide-react-native';
+import { ImagePlus, Search, Users, WifiOff } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import { RefreshControl, View, type FlatList } from 'react-native';
 
@@ -81,11 +81,18 @@ export default function SocialScreen() {
               <ScreenHeader
                 title="Social"
                 right={
-                  <IconButton
-                    icon={Search}
-                    accessibilityLabel="Buscar personas"
-                    onPress={openSearch}
-                  />
+                  <View style={styles.actions}>
+                    <IconButton
+                      icon={ImagePlus}
+                      accessibilityLabel="Publicar una foto"
+                      onPress={() => router.push('/publicar')}
+                    />
+                    <IconButton
+                      icon={Search}
+                      accessibilityLabel="Buscar personas"
+                      onPress={openSearch}
+                    />
+                  </View>
                 }
               />
               {training.length > 0 ? (
@@ -141,5 +148,6 @@ const useStyles = makeStyles(({ colors }) => ({
   screen: { paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0 },
   list: { gap: space.lg, paddingTop: space.lg, paddingHorizontal: space.xl },
   header: { gap: space.lg },
+  actions: { flexDirection: 'row', gap: space.sm },
   end: { alignItems: 'center', gap: space.xs, paddingVertical: space.sm },
 }));

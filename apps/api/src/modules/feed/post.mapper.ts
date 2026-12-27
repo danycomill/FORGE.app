@@ -97,6 +97,7 @@ export function toComment(row: CommentRow): Comment {
     postId: row.postId,
     author: row.author,
     text: row.text,
+    imageUrl: row.imageUrl,
     createdAt: row.createdAt.toISOString(),
   };
 }

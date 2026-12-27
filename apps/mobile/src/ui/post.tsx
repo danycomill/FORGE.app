@@ -3,14 +3,16 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowUp,
   Hand,
+  ImagePlus,
   MessageCircle,
   Share,
   ShieldCheck,
   Trophy,
+  X,
   type LucideIcon,
 } from 'lucide-react-native';
 import { Fragment, useEffect, useRef, type ReactNode, type Ref } from 'react';
-import { Pressable, TextInput, View, type TextInputInstance } from 'react-native';
+import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -24,6 +26,7 @@ import { Avatar } from './avatar';
 import { Card } from './card';
 import { Skeleton } from './feedback';
 import { IconTile } from './icon-tile';
+import { Photo } from './photo';
 import { Text } from './text';
 import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -309,7 +312,9 @@ export function PostRecord({ exercise, label, value }: PostRecordProps) {
 
 type CommentRowProps = {
   author: Person;
+  /** Vacío si es solo una foto. */
   text: string;
+  photo?: string | null;
   /** "Hace 5 min" o "Enviando…". */
   when: string;
   /** Todavía no llegó a la API: va apagado. */
@@ -323,6 +328,7 @@ type CommentRowProps = {
 export function CommentRow({
   author,
   text,
+  photo,
   when,
   sending = false,
   onAuthor,
@@ -360,7 +366,8 @@ export function CommentRow({
             </Pressable>
           ) : null}
         </View>
-        <Text>{text}</Text>
+        {text ? <Text>{text}</Text> : null}
+        {photo ? <Photo uri={photo} label={`Foto de ${author.name}`} small zoom /> : null}
       </View>
     </View>
   );
@@ -371,39 +378,87 @@ type CommentInputProps = {
   value: string;
   onChangeText: (text: string) => void;
   maxLength: number;
+  /** La foto elegida, antes de enviar. */
+  photo?: string | null;
+  onPickPhoto: () => void;
+  onRemovePhoto: () => void;
   onSend: () => void;
 };
 
-/** El campo para comentar: crece hasta 5 líneas y se envía con la flecha. */
-export function CommentInput({ ref, value, onChangeText, maxLength, onSend }: CommentInputProps) {
+/** El campo para comentar: texto, una foto o las dos cosas. Crece hasta 5 líneas. */
+export function CommentInput({
+  ref,
+  value,
+  onChangeText,
+  maxLength,
+  photo,
+  onPickPhoto,
+  onRemovePhoto,
+  onSend,
+}: CommentInputProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const empty = value.trim() === '';
+  const empty = value.trim() === '' && !photo;
   return (
-    <View style={styles.composer}>
-      <TextInput
-        ref={ref}
-        accessibilityLabel="Escribe un comentario"
-        placeholder="Escribe un comentario…"
-        placeholderTextColor={colors.textSecondary}
-        selectionColor={colors.fire}
-        multiline
-        maxLength={maxLength}
-        value={value}
-        onChangeText={onChangeText}
-        style={styles.input}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Enviar comentario"
-        accessibilityState={{ disabled: empty }}
-        disabled={empty}
-        hitSlop={4}
-        onPress={onSend}
-        style={({ pressed }) => [styles.send, empty && styles.sendEmpty, pressed && styles.pressed]}
-      >
-        <ArrowUp color={empty ? colors.textSecondary : colors.onAccent} size={iconSize.button} />
-      </Pressable>
+    <View style={styles.composerBox}>
+      {photo ? (
+        <View style={styles.attached}>
+          <Image
+            source={{ uri: photo }}
+            accessible
+            accessibilityLabel="La foto que elegiste"
+            accessibilityIgnoresInvertColors
+            style={styles.attachedImage}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Quitar la foto"
+            hitSlop={12}
+            onPress={onRemovePhoto}
+            style={({ pressed }) => [styles.detach, pressed && styles.pressed]}
+          >
+            <X color={colors.text} size={iconSize.pill} />
+          </Pressable>
+        </View>
+      ) : null}
+      <View style={styles.composer}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={photo ? 'Cambiar la foto' : 'Sumar una foto'}
+          hitSlop={4}
+          onPress={onPickPhoto}
+          style={({ pressed }) => [styles.pick, pressed && styles.pressed]}
+        >
+          <ImagePlus color={colors.textSecondary} size={iconSize.tile} />
+        </Pressable>
+        <TextInput
+          ref={ref}
+          accessibilityLabel="Escribe un comentario"
+          placeholder="Escribe un comentario…"
+          placeholderTextColor={colors.textSecondary}
+          selectionColor={colors.fire}
+          multiline
+          maxLength={maxLength}
+          value={value}
+          onChangeText={onChangeText}
+          style={styles.input}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Enviar comentario"
+          accessibilityState={{ disabled: empty }}
+          disabled={empty}
+          hitSlop={4}
+          onPress={onSend}
+          style={({ pressed }) => [
+            styles.send,
+            empty && styles.sendEmpty,
+            pressed && styles.pressed,
+          ]}
+        >
+          <ArrowUp color={empty ? colors.textSecondary : colors.onAccent} size={iconSize.button} />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -460,6 +515,20 @@ const useStyles = makeStyles(({ colors }) => ({
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sending: { opacity: 0.6 },
   delete: { marginLeft: 'auto' },
+  composerBox: { gap: space.sm },
+  attached: { alignSelf: 'flex-start' },
+  attachedImage: { width: 72, height: 90, borderRadius: radius.input },
+  detach: {
+    position: 'absolute',
+    top: -space.sm,
+    right: -space.sm,
+    padding: space.xs + 1,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
+  },
+  pick: { height: size.iconButton, justifyContent: 'center' },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   input: {
     ...type.body,

@@ -3,21 +3,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Alert, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { z } from 'zod';
 
 import { parseBodyweight } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { useUpdateMe } from '@/lib/users';
-import { Avatar } from '@/ui/avatar';
+import { AvatarPicker } from '@/ui/avatar-picker';
 import { BackLink } from '@/ui/back-link';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { size, space } from '@/ui/theme';
 
 const BIO_MAX = 160;
 
@@ -82,15 +81,7 @@ function ProfileForm({ user }: { user: Me }) {
 
   return (
     <>
-      <View style={styles.avatar}>
-        <Avatar name={user.displayName} uri={user.avatarUrl} size={size.avatarProfile} />
-        <View style={styles.flex}>
-          <Text variant="cardTitle">@{user.username}</Text>
-          <Text variant="bodySm" tone="secondary">
-            Pronto podrás subir tu foto. Por ahora usamos tus iniciales.
-          </Text>
-        </View>
-      </View>
+      <AvatarPicker name={user.displayName} uri={user.avatarUrl} title={`@${user.username}`} />
 
       <Controller
         control={control}
@@ -183,5 +174,4 @@ function ProfileForm({ user }: { user: Me }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  avatar: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
 });

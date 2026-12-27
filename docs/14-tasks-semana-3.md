@@ -62,17 +62,21 @@
 ### T-18 · Subida de imágenes (avatar y fotos) con R2
 **Dueño:** B · **Semana:** 3 · **Prioridad:** P1 · **Estimación:** 0,5 d · **Área:** API · **Depende de:** T-03 · **Figma:** —
 
-**Objetivo:** Fotos de perfil (y opcionalmente de posts) sin pasar archivos por la API.
+**Objetivo:** Fotos de perfil, en publicaciones y en comentarios, sin pasar archivos por la API.
 
 **Incluye:**
 - `POST /uploads/presign` con tipo y tamaño validados → URL firmada de subida a Supabase Storage y URL pública para leer.
 - En la app: `expo-image-picker`, compresión y subida directa.
+- Publicar una foto con o sin texto (`POST /posts`, tipo `photo`): del entreno, del recorrido de una carrera, de lo que sea. Quien la publicó la puede borrar (`DELETE /posts/:id`).
+- Comentar con texto, con una foto o con las dos cosas.
 
 **Criterios de aceptación:**
-- [ ] Cambiar la foto de perfil se refleja en Forja, Perfil y feed.
-- [ ] Se rechazan archivos de más de 5 MB o de otro tipo.
+- [ ] Cambiar la foto de perfil se refleja en Forja, Perfil y feed. (Probado en una vista previa con un storage de mentira. Falta crear el bucket en Supabase y probar en un teléfono.)
+- [x] Se rechazan archivos de más de 5 MB o de otro tipo (tests).
+- [x] Una foto publicada o comentada la ven los demás y, al borrarla, se borra también el archivo (tests con un storage de mentira).
+- [x] Nadie puede usar una foto subida por otra persona ni un link de afuera (tests).
 
-**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API. La foto se elige en Ajustes › Tu perfil (`app/ajustes/perfil.tsx`) y en el primer paso del onboarding: los dos dicen hoy "Pronto podrás subir tu foto". La foto de una publicación (`imageUrl`) ya viaja en la API, pero la card del feed todavía no la muestra.
+**Notas para Claude:** el título menciona R2, pero se usa Supabase Storage (decisión del 03/12/2026). La clave secreta de Supabase vive solo en la API. La foto se elige en Ajustes › Tu perfil (`app/ajustes/perfil.tsx`) y en el primer paso del onboarding: los dos dicen hoy "Pronto podrás subir tu foto". La app vuelve a guardar cada foto como JPG antes de subirla: queda liviana y sin la ubicación que guarda la cámara. Solo se eligen fotos de la galería; sacar una desde la app espera a la cámara (T-05). `expo-image-picker` y `expo-image-manipulator` son módulos nativos: hace falta una development build nueva, y con una anterior la app avisa. Sin `SUPABASE_URL` y `SUPABASE_SECRET_KEY` la API responde `503 UPLOADS_UNAVAILABLE`.
 
 ### T-19 · Social en la app: feed, posts, comentarios y búsqueda
 **Dueño:** A · **Semana:** 3–4 · **Prioridad:** P0 · **Estimación:** 2 d · **Área:** Social · **Depende de:** T-17 · **Figma:** nuevas

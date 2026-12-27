@@ -23,6 +23,7 @@ import { useState } from 'react';
 
 import { api, ApiRequestError } from './api';
 import { lowerFirst } from './labels';
+import { uploadPhoto, type Photo } from './photos';
 import { pagePath, paging, queryClient } from './query';
 import { useSession } from './session';
 
@@ -117,6 +118,36 @@ async function changePost(postId: string, change: (post: Post) => Post): Promise
   queryClient.setQueryData<Post>(postKey(postId), (post) => post && change(post));
 }
 
+// ─── Fotos (T-18) ────────────────────────────────────────────────────────────────
+
+/** Publicar una foto en Social, con o sin texto. */
+export function usePublishPhoto() {
+  return useMutation({
+    mutationFn: async ({ photo, text }: { photo: Photo; text: string }) =>
+      api('/posts', {
+        method: 'POST',
+        body: { imageUrl: await uploadPhoto('post_image', photo), text },
+        schema: postSchema,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: feedKey }),
+  });
+}
+
+/** Borrar una foto que publiqué. */
+export function useDeletePost(postId: string) {
+  return useMutation({
+    mutationFn: async () => {
+      try {
+        await api(`/posts/${postId}`, { method: 'DELETE' });
+      } catch (error) {
+        // Ya estaba borrada, por ejemplo desde otro teléfono.
+        if (!isGone(error)) throw error;
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: feedKey }),
+  });
+}
+
 // ─── Me gusta ───────────────────────────────────────────────────────────────────
 
 /** Lo último que confirmó la API de cada post con un "me gusta" en camino. */
@@ -201,8 +232,12 @@ export function useComments(postId: string) {
   const create = useMutation({
     mutationKey,
     scope: { id: `comment-${postId}` },
-    mutationFn: (text: string) =>
-      api(`/posts/${postId}/comments`, { method: 'POST', body: { text }, schema: commentSchema }),
+    mutationFn: async ({ text, photo }: { text: string; photo: Photo | null }) =>
+      api(`/posts/${postId}/comments`, {
+        method: 'POST',
+        body: { text, imageUrl: photo && (await uploadPhoto('comment_image', photo)) },
+        schema: commentSchema,
+      }),
     onMutate: () => count(1),
     onError: () => count(-1),
     onSettled: refresh,
@@ -224,7 +259,7 @@ export function useComments(postId: string) {
     onSettled: refresh,
   });
 
-  const send = async (text: string): Promise<void> => {
+  const send = async (text: string, photo: Photo | null): Promise<void> => {
     if (!me) return;
     const { id, username, displayName, avatarUrl } = me;
     drafts += 1;
@@ -233,12 +268,13 @@ export function useComments(postId: string) {
       postId,
       author: { id, username, displayName, avatarUrl },
       text,
+      imageUrl: photo?.uri ?? null,
       createdAt: new Date().toISOString(),
       sending: true,
     };
     setSent((list) => [...list, draft]);
     try {
-      const comment = await create.mutateAsync(text);
+      const comment = await create.mutateAsync({ text, photo });
       setSent((list) => list.map((item) => (item.id === draft.id ? comment : item)));
     } catch (error) {
       setSent((list) => list.filter((item) => item.id !== draft.id));
@@ -272,6 +308,7 @@ const typeLabels: Record<Post['type'], string> = {
   routine: 'Rutina',
   record: 'Récord',
   duel: 'Duelo',
+  photo: 'Foto',
 };
 
 /** "Entreno · hace 2 h · Iron Club Palermo". */

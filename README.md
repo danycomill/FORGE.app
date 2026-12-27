@@ -81,6 +81,7 @@ Una task por rama (`feat/T-11-entreno-en-vivo`) y siempre por PR a `main`. La CI
 2. Cargar las variables, solo en el entorno Production:
    - `DATABASE_URL`: la conexión 6543, con `?uselibpqcompat=true&sslmode=require` al final.
    - `DIRECT_URL`: la conexión 5432, con `?sslmode=require` al final.
+   - `SUPABASE_URL` y `SUPABASE_SECRET_KEY`: para las fotos (T-18). El bucket se crea una vez con `pnpm --filter api storage:setup`.
 3. Desplegar y abrir `/health` y `/docs`.
 
 Cada merge a `main` compila, aplica las migraciones pendientes y publica. Si una migración falla, sigue en línea la versión anterior. Los previews no migran y necesitan una `DATABASE_URL` de otra base para arrancar. Reglas completas en [docs/04-arquitectura.md](docs/04-arquitectura.md) §5.

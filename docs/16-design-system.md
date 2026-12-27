@@ -222,7 +222,8 @@ Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Sno
 | `LiveAvatars` | 04 · Comunidad | Quiénes entrenan ahora, en una fila que se desliza: avatar de 60 con aro naranja, punto verde y nombre |
 | `PostCard` | 04 · Comunidad | Avatar de 40, nombre, "Entreno · hace 2 h · Iron Club Palermo" + escudo, el contenido y abajo la mano ("me gusta") y los comentarios con sus números; en tus entrenos, a la derecha, el ícono de compartir. Un toque abre la publicación; dos dan "me gusta", con la mano grande que aparece y se va |
 | `PostStats`, `PostRecords`, `PostRecord` | 04 · Comunidad | Lo que va adentro de la card: volumen, tiempo y series en una línea; los récords del entreno sobre `amberSurface`; y un récord suelto con `hotTile` |
-| `CommentRow`, `CommentInput` | nuevas | Avatar de 36, nombre, hace cuánto y texto, con "Borrar" si el comentario o la publicación son tuyos. El campo crece hasta 5 líneas |
+| `CommentRow`, `CommentInput` | nuevas | Avatar de 36, nombre, hace cuánto y texto, con "Borrar" si el comentario o la publicación son tuyos. El campo crece hasta 5 líneas y a la izquierda tiene el botón para sumar una foto |
+| `Photo` | nueva | Foto de una publicación (4:5) o de un comentario (180 de ancho), con radio `tile`. Un toque la abre entera sobre `bg` |
 | `MuscleBalance` | 08 | Alerta ámbar + barras por grupo muscular con % |
 | `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario. **Calor** es la del Figma. **Recibo** no está dibujada ahí: un ticket de papel `#F2EEE6` sobre las brasas, con las series, la mejor y el total de cada ejercicio |
 | `MapPins`, `ClubCard` | 05 | Fase 2 |
@@ -260,8 +261,9 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 |---|---|---|
 | Bienvenida / Login / Registro | Logo FORGE sobre el brillo del anillo, CTA degradé "Crear cuenta", link "Ya tengo cuenta" | `PrimaryButton`, inputs oscuros |
 | Onboarding (4 pasos) | Usuario y foto → gym (buscar o crear) → meta semanal (3–6 días) → peso corporal opcional | `SegmentedControl`, `RankingRow` como resultado de búsqueda |
-| Social (feed) | Quiénes entrenan ahora y las publicaciones: entreno, rutina, récord y duelo. Sale de "04 · Comunidad", en la página "FORGE v2 · Light (iOS)" del Figma, con los colores de cada tema | `LiveAvatars`, `PostCard`, `RoutineCard`, `DuelCard` |
+| Social (feed) | Quiénes entrenan ahora y las publicaciones: entreno, rutina, récord, duelo y foto. Arriba, el botón para publicar una foto. Sale de "04 · Comunidad", en la página "FORGE v2 · Light (iOS)" del Figma, con los colores de cada tema | `LiveAvatars`, `PostCard`, `RoutineCard`, `DuelCard` |
 | Publicación | La misma card con todos los récords, sus comentarios y el campo para escribir, siempre a la vista | `PostCard`, `CommentRow`, `CommentInput` |
+| Publicar una foto | Elegir la foto, verla, escribir algo si quieres y publicar | `Photo`, `TextField`, `PrimaryButton` |
 | Buscar personas | Buscador por nombre, usuario o gym. Vacío, muestra "De tu gym" | `PersonRow`, `FollowButton` |
 | Perfil ajeno | Pantalla 08 con botón "Seguir" en el header, en lugar de Ajustes | `ProfileHeader`, `FollowButton` |
 | Seguidores / Siguiendo | Lista paginada; cada fila abre el perfil y tiene su botón de seguir | `PersonRow`, `FollowButton` |

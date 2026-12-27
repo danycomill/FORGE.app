@@ -65,6 +65,7 @@ enum PostType {
   routine
   record
   duel
+  photo
 }
 
 enum DayState {
@@ -422,6 +423,7 @@ model Comment {
   postId    String   @db.Uuid
   authorId  String   @db.Uuid
   text      String
+  imageUrl  String?
   createdAt DateTime @default(now())
 
   post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)

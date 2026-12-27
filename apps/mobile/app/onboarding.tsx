@@ -6,7 +6,7 @@ import { ApiRequestError } from '@/lib/api';
 import { saveMyGym } from '@/lib/gyms';
 import { parseBodyweight } from '@/lib/labels';
 import { useSession } from '@/lib/session';
-import { Avatar } from '@/ui/avatar';
+import { AvatarPicker } from '@/ui/avatar-picker';
 import { GoalPicker } from '@/ui/goal-picker';
 import { GymPicker } from '@/ui/gym-picker';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -75,12 +75,7 @@ export default function OnboardingScreen() {
         {step === 0 ? (
           <>
             <Text variant="title">¿Cómo te llamamos?</Text>
-            <View style={styles.avatarRow}>
-              <Avatar name={displayName || user?.username || '?'} size={72} />
-              <Text variant="bodySm" tone="tertiary" style={styles.flex}>
-                Pronto podrás subir tu foto. Por ahora usamos tus iniciales.
-              </Text>
-            </View>
+            <AvatarPicker name={displayName || user?.username || '?'} uri={user?.avatarUrl} />
             <TextField
               label="Nombre"
               value={displayName}
@@ -158,7 +153,6 @@ const useStyles = makeStyles(({ colors }) => ({
   content: { flexGrow: 1 },
   spacer: { flexGrow: 1 },
   link: { alignItems: 'center', paddingVertical: space.md },
-  avatarRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   progress: { flexDirection: 'row', gap: space.xs },
   bar: { flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.track },
   barActive: { backgroundColor: colors.fire },

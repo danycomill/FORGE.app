@@ -13,6 +13,7 @@ import { GymsModule } from './modules/gyms/gyms.module';
 import { HealthModule } from './modules/health/health.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -53,6 +54,7 @@ import { PrismaModule } from './prisma/prisma.module';
     UsersModule,
     FeedModule,
     GymsModule,
+    UploadsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

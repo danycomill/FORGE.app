@@ -12,6 +12,12 @@ const envSchema = z.object({
     (value) => (value === '' ? undefined : value),
     z.string().min(32, 'tiene que tener al menos 32 caracteres').optional(),
   ),
+  // Fotos en Supabase Storage (T-18). Sin las dos, subir fotos responde 503.
+  SUPABASE_URL: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+  SUPABASE_SECRET_KEY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   CORS_ORIGINS: z
     .string()
     .default('')

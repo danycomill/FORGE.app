@@ -522,6 +522,8 @@ export function SocialSection() {
         value={comment}
         onChangeText={setComment}
         maxLength={500}
+        onPickPhoto={noop}
+        onRemovePhoto={noop}
         onSend={() => setComment('')}
       />
     </Section>

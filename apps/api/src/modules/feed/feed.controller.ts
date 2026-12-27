@@ -14,6 +14,7 @@ import {
   commentListSchema,
   commentSchema,
   createCommentRequestSchema,
+  createPostRequestSchema,
   feedSchema,
   likeResponseSchema,
   paginationQuerySchema,
@@ -31,6 +32,7 @@ import { FeedService } from './feed.service';
 
 class FeedQueryDto extends createZodDto(paginationQuerySchema) {}
 class CreateCommentRequestDto extends createZodDto(createCommentRequestSchema) {}
+class CreatePostRequestDto extends createZodDto(createPostRequestSchema) {}
 class FeedDto extends createZodDto(feedSchema) {}
 class PostDto extends createZodDto(postSchema) {}
 class LikeResponseDto extends createZodDto(likeResponseSchema) {}
@@ -48,6 +50,20 @@ export class FeedController {
   @ZodResponse({ status: 200, type: FeedDto })
   list(@CurrentUserId() userId: string, @Query() query: FeedQueryDto): Promise<Feed> {
     return this.feed.feed(userId, query);
+  }
+
+  @HttpPost('posts')
+  @ApiOperation({ summary: 'Publicar una foto propia, con o sin texto' })
+  @ZodResponse({ status: 201, type: PostDto })
+  createPost(@CurrentUserId() userId: string, @Body() body: CreatePostRequestDto): Promise<Post> {
+    return this.feed.createPost(userId, body);
+  }
+
+  @Delete('posts/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Borrar una foto que publiqué' })
+  async deletePost(@CurrentUserId() userId: string, @Param() params: IdParamsDto): Promise<void> {
+    await this.feed.deletePost(userId, params.id);
   }
 
   @Get('posts/:id')

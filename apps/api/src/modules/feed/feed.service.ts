@@ -4,6 +4,7 @@ import {
   type Comment,
   type CommentList,
   type CreateCommentRequest,
+  type CreatePostRequest,
   type Feed,
   type LikeResponse,
   type PaginationQuery,
@@ -13,6 +14,7 @@ import { notFound } from '../../common/errors';
 import { parseCursor, toPage } from '../../common/page';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { StorageService } from '../uploads/storage.service';
 import { commentInclude, postInclude, toComment, toPost } from './post.mapper';
 
 const postNotFound = () => notFound('No encontramos esa publicación.');
@@ -20,7 +22,10 @@ const commentNotFound = () => notFound('No encontramos ese comentario.');
 
 @Injectable()
 export class FeedService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   /** Posts propios y de quienes sigo, del más nuevo al más viejo. */
   async feed(userId: string, query: PaginationQuery): Promise<Feed> {
@@ -55,6 +60,39 @@ export class FeedService {
     });
     if (!row) throw postNotFound();
     return toPost(row);
+  }
+
+  async createPost(userId: string, { imageUrl, text }: CreatePostRequest): Promise<Post> {
+    this.storage.assertOwn(imageUrl, 'post_image', userId);
+    const row = await this.prisma.post.create({
+      data: { authorId: userId, type: 'photo', imageUrl, text: text || null },
+      include: postInclude(userId),
+    });
+    return toPost(row);
+  }
+
+  /** Solo las fotos: los demás posts cuentan algo que sigue en el historial. */
+  async deletePost(userId: string, postId: string): Promise<void> {
+    const images = await this.prisma.$transaction(async (tx) => {
+      await this.lockPost(tx, postId);
+      const post = await tx.post.findUniqueOrThrow({
+        where: { id: postId },
+        select: {
+          authorId: true,
+          type: true,
+          imageUrl: true,
+          comments: { where: { imageUrl: { not: null } }, select: { imageUrl: true } },
+        },
+      });
+      if (post.authorId !== userId || post.type !== 'photo') {
+        throw new ForbiddenException({
+          error: { code: errorCodes.forbidden, message: 'No puedes borrar esta publicación.' },
+        });
+      }
+      await tx.post.delete({ where: { id: postId } });
+      return [post.imageUrl, ...post.comments.map(({ imageUrl }) => imageUrl)];
+    });
+    await this.storage.remove(images);
   }
 
   async like(userId: string, postId: string): Promise<LikeResponse> {
@@ -105,12 +143,13 @@ export class FeedService {
   async createComment(
     userId: string,
     postId: string,
-    input: CreateCommentRequest,
+    { text, imageUrl }: CreateCommentRequest,
   ): Promise<Comment> {
+    if (imageUrl) this.storage.assertOwn(imageUrl, 'comment_image', userId);
     return this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, postId);
       const row = await tx.comment.create({
-        data: { postId, authorId: userId, text: input.text },
+        data: { postId, authorId: userId, text, imageUrl },
         include: commentInclude,
       });
       await this.addTo(tx, postId, 'commentsCount', 1);
@@ -120,10 +159,15 @@ export class FeedService {
 
   /** Lo borra quien lo escribió o el dueño del post. */
   async deleteComment(userId: string, commentId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
+    const image = await this.prisma.$transaction(async (tx) => {
       const comment = await tx.comment.findUnique({
         where: { id: commentId },
-        select: { postId: true, authorId: true, post: { select: { authorId: true } } },
+        select: {
+          postId: true,
+          authorId: true,
+          imageUrl: true,
+          post: { select: { authorId: true } },
+        },
       });
       if (!comment) throw commentNotFound();
       if (comment.authorId !== userId && comment.post.authorId !== userId) {
@@ -135,7 +179,9 @@ export class FeedService {
       const { count } = await tx.comment.deleteMany({ where: { id: commentId } });
       if (count === 0) throw commentNotFound();
       await this.addTo(tx, comment.postId, 'commentsCount', -count);
+      return comment.imageUrl;
     });
+    await this.storage.remove([image]);
   }
 
   /**

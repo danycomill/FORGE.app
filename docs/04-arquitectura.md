@@ -66,9 +66,9 @@ GYMAPP/                      ← raíz del repo
 | `Routine` | id, authorId, title, description, isPublic, copiedFromId?, copiesCount, createdAt, updatedAt |
 | `RoutineExercise` | routineId, exerciseId, order, targetSets, targetReps, notes |
 | `Follow` | followerId, followingId, createdAt (clave compuesta) |
-| `Post` | id, authorId, type (`workout` · `routine` · `record` · `duel`), workoutSessionId?, routineId?, duelId?, recordId?, text?, imageUrl?, likesCount, commentsCount, createdAt |
+| `Post` | id, authorId, type (`workout` · `routine` · `record` · `duel` · `photo`), workoutSessionId?, routineId?, duelId?, recordId?, text?, imageUrl?, likesCount, commentsCount, createdAt |
 | `Like` | postId, userId (clave compuesta) |
-| `Comment` | id, postId, authorId, text, createdAt |
+| `Comment` | id, postId, authorId, text (vacío si es solo una foto), imageUrl?, createdAt |
 | `DailyActivity` | userId + date (clave), sessions, volumeKg, verified, state (`trained` · `rest` · `frozen` · `broken`) |
 | `UserStats` | userId, streakDays, streakStartedOn, longestStreak, shields, temperature, level, lastEvaluatedOn |
 | `Duel` | id, challengerId, opponentId, exerciseId, mode, status, betText?, expiresAt, winnerId?, createdAt, completedAt |
@@ -92,7 +92,7 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Entrenos | `POST /workouts` · `GET /workouts/active` · `PUT/DELETE /workouts/:id/sets/:clientId` · `POST /workouts/:id/finish` · `GET /workouts/:id/share` · `GET /users/:id/workouts` |
 | Rutinas | CRUD `/routines` · `POST /routines/:id/publish` · `POST /routines/:id/copy` · `GET /users/:id/routines` |
 | Estadísticas | `GET /me/forge` · `GET /users/:id/stats` · `GET /me/records` · `GET /me/friends-training` |
-| Feed | `GET /feed` · `GET /posts/:id` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
+| Feed | `GET /feed` · `POST /posts` (una foto) · `GET/DELETE /posts/:id` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
 | Links | `GET /p/:id`: página pública con el botón "Abrir en FORGE" |
 | Duelos | `POST /duels` · `POST /duels/:id/accept` · `/decline` · `/cancel` · `POST /duels/:id/attempts` · `GET /duels` · `GET /duels/:id` |
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
@@ -112,6 +112,7 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 - **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria.
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
 - **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
+- **Fotos (T-18):** van a un bucket público de Storage, `fotos`, con tope de 5 MB y solo JPG, PNG y WebP: esos límites los hace cumplir el bucket. La API firma la subida de un archivo en `<tipo>/<id del usuario>/<uuid>`, y al guardar la foto comprueba que el link sea de esa carpeta. Quien tenga el link puede ver la foto. `SUPABASE_SECRET_KEY` vive solo en la API.
 - **Región:** API y base en São Paulo (`gru1` y `sa-east-1`).
 
 ---

@@ -10,6 +10,7 @@ import {
 import * as argon2 from 'argon2';
 import { Prisma, type User } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { StorageService } from '../uploads/storage.service';
 import { AuthRateLimitService, type RateLimitRule } from './auth-rate-limit.service';
 import { hashRefreshToken, TokensService } from './tokens.service';
 
@@ -91,6 +92,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
     private readonly rateLimit: AuthRateLimitService,
+    private readonly storage: StorageService,
   ) {}
 
   async register(input: RegisterRequest, ip: string): Promise<AuthResponse> {
@@ -185,8 +187,20 @@ export class AuthService {
 
   /** `PATCH /me`: onboarding y Ajustes. Solo cambia los campos que vienen en el pedido. */
   async updateMe(userId: string, input: UpdateMeRequest): Promise<Me> {
+    const { avatarUrl } = input;
+    const before =
+      avatarUrl === undefined
+        ? null
+        : await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { avatarUrl: true },
+          });
+    const changed = before !== null && before.avatarUrl !== avatarUrl;
+    if (changed && avatarUrl) this.storage.assertOwn(avatarUrl, 'avatar', userId);
     try {
       const user = await this.prisma.user.update({ where: { id: userId }, data: input });
+      // La foto anterior ya no la usa nadie.
+      if (changed) await this.storage.remove([before.avatarUrl]);
       return toMe(user);
     } catch (error) {
       // La cuenta se borró después de emitir el access token.

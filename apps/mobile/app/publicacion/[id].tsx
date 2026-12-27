@@ -15,10 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PostView } from '@/features/social/post-view';
 import { ApiRequestError } from '@/lib/api';
 import { useNow } from '@/lib/clock';
-import { useComments, usePost, type ShownComment } from '@/lib/feed';
+import { useComments, useDeletePost, usePost, type ShownComment } from '@/lib/feed';
+import { pickPhoto, type Photo } from '@/lib/photos';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
-import { BackLink } from '@/ui/back-link';
+import { BackLink, goBack } from '@/ui/back-link';
+import { TextLink } from '@/ui/buttons';
 import { EmptyState, Retry, Toast } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
 import { CommentInput, CommentRow, PostSkeleton } from '@/ui/post';
@@ -42,23 +44,51 @@ export default function PublicacionScreen() {
   const input = useRef<TextInputInstance>(null);
   /** Recién comentó: cuando su comentario entra en la lista, se baja hasta él. */
   const goToEnd = useRef(false);
+  const deletePost = useDeletePost(id);
   const [text, setText] = useState('');
+  const [photo, setPhoto] = useState<Photo | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
 
   const onSend = async () => {
     const comment = text.trim();
+    const attached = photo;
     setText('');
+    setPhoto(null);
     goToEnd.current = true;
     try {
-      await send(comment);
+      await send(comment, attached);
     } catch (reason) {
       goToEnd.current = false;
       // Vuelve al campo, junto con lo que haya escrito mientras tanto.
       setText((typed) => [typed, comment].filter(Boolean).join('\n'));
+      setPhoto((picked) => picked ?? attached);
       setNotice(errorMessage(reason));
     }
   };
+
+  const onPickPhoto = async () => {
+    try {
+      const picked = await pickPhoto('comment_image');
+      if (picked) setPhoto(picked);
+    } catch (reason) {
+      setNotice(errorMessage(reason));
+    }
+  };
+
+  const onDeletePost = () =>
+    Alert.alert('¿Borrar la publicación?', 'Se borran la foto y sus comentarios.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Borrar',
+        style: 'destructive',
+        onPress: () =>
+          deletePost.mutate(undefined, {
+            onSuccess: goBack,
+            onError: (reason) => setNotice(errorMessage(reason)),
+          }),
+      },
+    ]);
 
   const onDelete = (comment: ShownComment) =>
     Alert.alert('¿Borrar el comentario?', 'No se puede deshacer.', [
@@ -132,6 +162,12 @@ export default function PublicacionScreen() {
               ) : (
                 <PostSkeleton />
               )}
+              {post?.type === 'photo' && post.author.id === myId ? (
+                <TextLink
+                  label={deletePost.isPending ? 'Borrando…' : 'Borrar la publicación'}
+                  onPress={onDeletePost}
+                />
+              ) : null}
               {comments.length > 0 ? <SectionHeader title="Comentarios" /> : null}
             </View>
           }
@@ -154,6 +190,7 @@ export default function PublicacionScreen() {
             <CommentRow
               author={{ name: item.author.displayName, uri: item.author.avatarUrl }}
               text={item.text}
+              photo={item.imageUrl}
               when={item.sending ? 'Enviando…' : formatAgo(new Date(item.createdAt), new Date(now))}
               sending={item.sending}
               onAuthor={() => router.push(`/perfil/${item.author.id}`)}
@@ -172,6 +209,9 @@ export default function PublicacionScreen() {
           value={text}
           onChangeText={setText}
           maxLength={commentMaxLength}
+          photo={photo?.uri}
+          onPickPhoto={() => void onPickPhoto()}
+          onRemovePhoto={() => setPhoto(null)}
           onSend={() => void onSend()}
         />
       </View>

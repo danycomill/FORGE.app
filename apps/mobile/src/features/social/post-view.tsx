@@ -9,6 +9,7 @@ import { errorMessage } from '@/lib/query';
 import { copiesLabel, exercisesLabel } from '@/lib/routines';
 import { useSession } from '@/lib/session';
 import { useStartRoutine } from '@/lib/start-workout';
+import { Photo } from '@/ui/photo';
 import { DuelCard } from '@/ui/duel-card';
 import { PostCard, PostRecord, PostRecords, PostStats } from '@/ui/post';
 import { RoutineCard } from '@/ui/routine';
@@ -74,6 +75,9 @@ export function PostView({ post, now, full = false, onOpen, onComments, onError 
       onShare={isMine && workout ? () => router.push(`/compartir/${workout.workoutId}`) : undefined}
     >
       {post.text ? <Text>{post.text}</Text> : null}
+      {post.imageUrl ? (
+        <Photo uri={post.imageUrl} label={`Foto de ${author.displayName}`} zoom={full} />
+      ) : null}
       {workout ? <Workout workout={workout} full={full} /> : null}
       {routine ? <Routine routine={routine} full={full} /> : null}
       {record ? (

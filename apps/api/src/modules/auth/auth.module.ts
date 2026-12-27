@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import type { Env } from '../../config/env';
+import { UploadsModule } from '../uploads/uploads.module';
 import { AccessTokenGuard } from './access-token.guard';
 import { AuthController, MeController } from './auth.controller';
 import { AuthRateLimitService } from './auth-rate-limit.service';
@@ -11,6 +12,7 @@ import { TokensService } from './tokens.service';
 
 @Module({
   imports: [
+    UploadsModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({

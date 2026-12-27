@@ -119,6 +119,7 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="buscar" />
           <Stack.Screen name="publicacion/[id]" />
+          <Stack.Screen name="publicar" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="perfil/index" />
           <Stack.Screen name="perfil/[id]/index" />
           <Stack.Screen name="perfil/[id]/seguidores" />

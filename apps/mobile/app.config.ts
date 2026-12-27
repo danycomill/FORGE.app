@@ -117,6 +117,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           granularPermissions: [],
         },
       ],
+      // Elegir una foto (T-18): solo la galería, con el selector del sistema.
+      [
+        'expo-image-picker',
+        {
+          photosPermission:
+            'FORGE usa solo las fotos que eliges para tu perfil y tus publicaciones.',
+          cameraPermission: false,
+          microphonePermission: false,
+        },
+      ],
       // Ícono chico en blanco y color `fire` de src/ui/theme.ts.
       ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#FF4D1A' }],
     ],
