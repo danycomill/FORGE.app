@@ -27,6 +27,7 @@ import { forgeKey } from './forge';
 import { leaderboardsKey } from './leaderboards';
 import { currentLocation } from './location';
 import { queryClient } from './query';
+import { useSession } from './session';
 import { userKey } from './users';
 
 /**
@@ -619,7 +620,8 @@ async function runSync(): Promise<void> {
 async function syncOnce(): Promise<void> {
   const state = useWorkout.getState();
   const { active, outbox } = state;
-  if (!active) return;
+  // Sin sesión espera en el teléfono: al volver a entrar, `useWorkoutSync` pide sincronizar.
+  if (!active || useSession.getState().status === 'signedOut') return;
   useWorkout.setState({ sync: { status: 'syncing', error: null } });
 
   if (outbox.discard) {

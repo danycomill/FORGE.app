@@ -26,6 +26,8 @@ type SessionState = {
   user: Me | null;
   /** Si la cuenta ya completó el onboarding (T-07). */
   onboarded: boolean;
+  /** Si la sesión la cerró la persona desde Ajustes. Si venció sola, queda en `false`. */
+  closedByUser: boolean;
   /** Al abrir la app: recupera la sesión guardada y trae la cuenta. */
   restore: () => Promise<void>;
   register: (input: RegisterRequest) => Promise<void>;
@@ -38,7 +40,12 @@ type SessionState = {
 };
 
 export const useSession = create<SessionState>()((set, get) => {
-  const signedOut = { status: 'signedOut' as const, user: null, onboarded: false };
+  const signedOut = {
+    status: 'signedOut' as const,
+    user: null,
+    onboarded: false,
+    closedByUser: false,
+  };
 
   async function start({ user, tokens }: AuthResponse) {
     await saveTokens(tokens);
@@ -46,6 +53,7 @@ export const useSession = create<SessionState>()((set, get) => {
       status: 'signedIn',
       user,
       onboarded: sessionStorage.getBoolean(onboardedKey(user.id)) ?? false,
+      closedByUser: false,
     });
   }
 
@@ -55,6 +63,7 @@ export const useSession = create<SessionState>()((set, get) => {
     status: 'loading',
     user: null,
     onboarded: false,
+    closedByUser: false,
 
     restore: async () => {
       if (!(await loadTokens())) return set(signedOut);
@@ -66,12 +75,13 @@ export const useSession = create<SessionState>()((set, get) => {
           onboarded: sessionStorage.getBoolean(onboardedKey(user.id)) ?? false,
         });
       } catch (error) {
-        // Sin red se queda con la sesión guardada: entra a la app y reintenta después.
-        if (error instanceof ApiRequestError && error.code === 'NETWORK_ERROR') {
-          return set({ status: 'signedIn', onboarded: true });
+        if (error instanceof ApiRequestError && error.status === 401) {
+          await clearTokens();
+          return set(signedOut);
         }
-        await clearTokens();
-        set(signedOut);
+        // Sin red, o con la API caída, entra con la sesión guardada: `useSessionRecovery` trae la
+        // cuenta cuando se pueda.
+        set({ status: 'signedIn', onboarded: true });
       }
     },
 
@@ -133,7 +143,7 @@ export const useSession = create<SessionState>()((set, get) => {
         }).catch(() => undefined);
       }
       await clearTokens();
-      set(signedOut);
+      set({ ...signedOut, closedByUser: true });
     },
   };
 });

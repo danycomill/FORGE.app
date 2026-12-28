@@ -73,7 +73,7 @@
 **Criterios de aceptación:**
 - [ ] Un entreno de 5 ejercicios se completa sin cortes en un Android real. (Emulador Android 15: listo. Falta el Android real.)
 - [x] Si se mata la app a mitad de entreno, al abrirla se recupera tal cual.
-- [x] Sin conexión las series se guardan y se sincronizan al volver la señal.
+- [x] Sin conexión las series se guardan y se sincronizan al volver la señal. (También con más de 15 minutos sin señal, cuando ya venció el token. Si la sesión vence de verdad, el entreno espera en el teléfono a que esa cuenta vuelva a entrar; si se cierra sesión a mano o entra otra cuenta, se descarta.)
 - [x] El tag PR aparece al superar la marca y coincide con lo que calcula el servidor.
 
 **Notas para Claude:** es la pantalla más usada de la app; priorizar velocidad de carga de datos sobre animaciones.

@@ -151,7 +151,7 @@
 
 **Criterios de aceptación:**
 - [ ] Registro → onboarding → Forja en un dispositivo real contra staging. (Local: listo en el emulador. Staging: la API ya está publicada en Railway; falta probarlo en el teléfono.)
-- [x] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo.
+- [x] Cerrar y reabrir la app mantiene la sesión; un access token vencido se renueva solo. (Sin señal, o con la API caída, la sesión sigue abierta: solo se cierra desde Ajustes o si la API responde que venció.)
 - [x] Los errores de validación aparecen en el campo que corresponde.
 
 **Notas para Claude:** formularios con react-hook-form + los schemas zod de `packages/shared`.

@@ -49,8 +49,9 @@ async function refreshAccessToken(): Promise<string | null> {
       await saveTokens(response.tokens);
       return response.tokens.accessToken;
     } catch (error) {
-      // Sin red no se cierra la sesión: el próximo pedido lo vuelve a intentar.
-      if (error instanceof ApiRequestError) return null;
+      // Solo un 401 dice que el refresh token ya no sirve. Sin red, o con la API caída, la sesión
+      // sigue: este pedido falla y el próximo lo vuelve a intentar.
+      if (error instanceof ApiRequestError && error.status === 401) return null;
       throw error;
     }
   })().finally(() => {
