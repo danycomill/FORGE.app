@@ -28,6 +28,7 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState(0);
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [gym, setGym] = useState<Gym | null>(null);
+  const [addingGym, setAddingGym] = useState(false);
   const [goal, setGoal] = useState(user?.weeklyGoal ?? 4);
   const [weight, setWeight] = useState(
     user?.bodyweightKg ? formatNumber(user.bodyweightKg, 2) : '',
@@ -59,6 +60,14 @@ export default function OnboardingScreen() {
   }
 
   const next = () => (step < STEPS - 1 ? setStep(step + 1) : void finish());
+  const nextLabel =
+    step === STEPS - 1
+      ? saving
+        ? 'Guardando…'
+        : 'Empezar a entrenar'
+      : step === 1 && !gym
+        ? 'Seguir sin gym'
+        : 'Siguiente';
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
@@ -93,7 +102,12 @@ export default function OnboardingScreen() {
             <Text tone="secondary">
               Con tu gym verificamos tus entrenos y te comparamos con tu gente.
             </Text>
-            <GymPicker value={gym} onChange={setGym} />
+            <GymPicker
+              value={gym}
+              onChange={setGym}
+              creating={addingGym}
+              onCreatingChange={setAddingGym}
+            />
           </>
         ) : null}
 
@@ -126,23 +140,27 @@ export default function OnboardingScreen() {
 
         {error ? <Text tone="danger">{error}</Text> : null}
 
-        <View style={styles.spacer} />
-        <PrimaryButton
-          label={step < STEPS - 1 ? 'Siguiente' : saving ? 'Guardando…' : 'Empezar a entrenar'}
-          onPress={next}
-          disabled={saving || (step === 0 && !nameValid) || (step === 3 && !bodyweight.success)}
-        />
-        {step > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setStep(step - 1)}
-            style={styles.link}
-          >
-            <Text variant="cardTitle" tone="secondary">
-              Atrás
-            </Text>
-          </Pressable>
-        ) : null}
+        {addingGym ? null : (
+          <>
+            <View style={styles.spacer} />
+            <PrimaryButton
+              label={nextLabel}
+              onPress={next}
+              disabled={saving || (step === 0 && !nameValid) || (step === 3 && !bodyweight.success)}
+            />
+            {step > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setStep(step - 1)}
+                style={styles.link}
+              >
+                <Text variant="cardTitle" tone="secondary">
+                  Atrás
+                </Text>
+              </Pressable>
+            ) : null}
+          </>
+        )}
       </Screen>
     </KeyboardAvoidingView>
   );

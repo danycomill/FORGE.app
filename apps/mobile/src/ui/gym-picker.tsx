@@ -9,6 +9,7 @@ import { currentLocation, locateAddress } from '@/lib/location';
 import { errorMessage } from '@/lib/query';
 import { LightButton } from '@/ui/buttons';
 import { Skeleton } from '@/ui/feedback';
+import { PrimaryButton } from '@/ui/primary-button';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
@@ -19,11 +20,23 @@ type GymPickerProps = {
   value: Gym | null;
   /** Tocar el elegido lo quita. */
   onChange: (gym: Gym | null) => void;
+  /**
+   * El formulario de agregar está abierto. Tiene sus propios botones: la pantalla esconde los suyos,
+   * porque seguir desde ahí descarta lo escrito.
+   */
+  creating: boolean;
+  onCreatingChange: (creating: boolean) => void;
   disabled?: boolean;
 };
 
 /** Buscar, encontrar cerca o crear un gym (T-10). Se usa en el onboarding y en Ajustes. */
-export function GymPicker({ value, onChange, disabled = false }: GymPickerProps) {
+export function GymPicker({
+  value,
+  onChange,
+  creating,
+  onCreatingChange,
+  disabled = false,
+}: GymPickerProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const [text, setText] = useState('');
@@ -31,7 +44,6 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
   const [near, setNear] = useState<Coordinates | null>(null);
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
   const gyms = useGyms(query, near);
 
   // Espera a que deje de escribir: un pedido por búsqueda y no por letra.
@@ -54,9 +66,9 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
     return (
       <CreateGym
         initialName={text.trim()}
-        onCancel={() => setCreating(false)}
+        onCancel={() => onCreatingChange(false)}
         onCreated={(gym) => {
-          setCreating(false);
+          onCreatingChange(false);
           setText(gym.name);
           onChange(gym);
         }}
@@ -155,7 +167,7 @@ export function GymPicker({ value, onChange, disabled = false }: GymPickerProps)
       <Pressable
         accessibilityRole="button"
         disabled={disabled}
-        onPress={() => setCreating(true)}
+        onPress={() => onCreatingChange(true)}
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
       >
         <Plus color={colors.fire} size={iconSize.row} />
@@ -277,7 +289,7 @@ function CreateGym({
         Con ese punto se verifican los entrenos.
       </Text>
       {error ? <Text tone="danger">{error}</Text> : null}
-      <LightButton
+      <PrimaryButton
         label={busy ? 'Agregando…' : 'Agregar gym'}
         disabled={busy}
         onPress={() => void submit()}

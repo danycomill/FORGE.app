@@ -21,6 +21,7 @@ export default function CambiarGymScreen() {
   const { data: profile } = useUserProfile(userId);
   // `undefined`: todavía no tocó nada, vale el gym guardado.
   const [picked, setPicked] = useState<Gym | null | undefined>(undefined);
+  const [adding, setAdding] = useState(false);
   const save = useMutation({ mutationFn: saveMyGym, onSuccess: () => router.back() });
 
   const current = profile?.gym ?? null;
@@ -33,13 +34,21 @@ export default function CambiarGymScreen() {
         <ScreenHeader title="Tu gym" />
         {profile ? (
           <>
-            <GymPicker value={gym} onChange={setPicked} disabled={save.isPending} />
-            {save.error ? <Text tone="danger">{errorMessage(save.error)}</Text> : null}
-            <PrimaryButton
-              label={save.isPending ? 'Guardando…' : gym ? 'Guardar' : 'Quedar sin gym'}
-              disabled={save.isPending || gym?.id === current?.id}
-              onPress={() => save.mutate(gym?.id ?? null)}
+            <GymPicker
+              value={gym}
+              onChange={setPicked}
+              creating={adding}
+              onCreatingChange={setAdding}
+              disabled={save.isPending}
             />
+            {save.error ? <Text tone="danger">{errorMessage(save.error)}</Text> : null}
+            {adding ? null : (
+              <PrimaryButton
+                label={save.isPending ? 'Guardando…' : gym ? 'Guardar' : 'Quedar sin gym'}
+                disabled={save.isPending || gym?.id === current?.id}
+                onPress={() => save.mutate(gym?.id ?? null)}
+              />
+            )}
           </>
         ) : (
           <Text tone="secondary">Esperando conexión…</Text>
