@@ -13,7 +13,7 @@ import { makeStyles } from '@/ui/theme-provider';
 type Action = {
   icon: LucideIcon;
   title: string;
-  /** Texto de abajo: qué hace, o en qué task llega. */
+  /** Texto de abajo: qué hace, o que todavía no está. */
   detail: string;
   onPress?: () => void;
 };
@@ -37,7 +37,8 @@ export default function NuevoScreen() {
       detail: 'Elige una de las tuyas o crea una nueva',
       onPress: () => router.replace('/rutinas'),
     },
-    { icon: Swords, title: 'Retar a alguien', detail: 'Llega en T-22' },
+    // Llega en T-22.
+    { icon: Swords, title: 'Retar a alguien', detail: 'Muy pronto' },
   ];
 
   return (

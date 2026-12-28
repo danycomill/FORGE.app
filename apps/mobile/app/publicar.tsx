@@ -64,26 +64,27 @@ export default function PublicarScreen() {
           onPress={() => void pick()}
         />
         {photo ? (
-          <>
-            <TextField
-              label="Texto (opcional)"
-              placeholder="¿Qué quieres contar?"
-              multiline
-              maxLength={postTextMaxLength}
-              value={text}
-              onChangeText={setText}
-            />
-            <PrimaryButton
-              label={publish.isPending ? 'Publicando…' : 'Publicar'}
-              disabled={publish.isPending}
-              onPress={onPublish}
-            />
-          </>
+          <TextField
+            label="Texto (opcional)"
+            placeholder="¿Qué quieres contar?"
+            multiline
+            maxLength={postTextMaxLength}
+            value={text}
+            onChangeText={setText}
+          />
         ) : null}
+        {/* Arriba del botón: debajo quedaba fuera de la pantalla. */}
         {error ? (
           <Text tone="danger" accessibilityLiveRegion="polite">
             {error}
           </Text>
+        ) : null}
+        {photo ? (
+          <PrimaryButton
+            label={publish.isPending ? 'Publicando…' : 'Publicar'}
+            disabled={publish.isPending}
+            onPress={onPublish}
+          />
         ) : null}
       </Screen>
     </KeyboardAvoidingView>

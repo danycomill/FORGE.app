@@ -37,15 +37,16 @@ export async function pickPhoto(kind: UploadKind): Promise<Photo | null> {
     import('expo-image-picker'),
     import('expo-image-manipulator'),
   ]);
-  const result = await Picker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    // El recorte del sistema es cuadrado en iPhone: solo sirve para el perfil.
-    ...(kind === 'avatar' ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : {}),
-  });
-  const asset = result.assets?.[0];
-  if (!asset) return null;
-
   try {
+    // También falla si la foto elegida no se puede leer: dañada, o en la nube y sin señal.
+    const result = await Picker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      // El recorte del sistema es cuadrado en iPhone: solo sirve para el perfil.
+      ...(kind === 'avatar' ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : {}),
+    });
+    const asset = result.assets?.[0];
+    if (!asset) return null;
+
     const context = ImageManipulator.manipulate(asset.uri);
     const max = MAX_SIDE[kind];
     if (Math.max(asset.width, asset.height) > max) {
