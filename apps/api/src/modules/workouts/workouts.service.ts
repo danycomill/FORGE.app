@@ -20,37 +20,38 @@ import {
   type WorkoutSet,
   type WorkoutShare,
 } from '@forge/shared';
+import { toDbDate } from '../../common/db-date';
 import { conflict, notFound } from '../../common/errors';
 import { decodeCursor, encodeCursor } from '../../common/cursor';
-import type { Prisma, WorkoutSession } from '../../generated/prisma/client';
+import type { Prisma, User, WorkoutSession } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GymsService } from '../gyms/gyms.service';
 import { StreakService } from '../stats/streak.service';
 import { RecordsService } from './records.service';
 import {
-  setOrder,
   summaryInclude,
   toWorkout,
   toWorkoutSet,
   toWorkoutSummary,
   workoutInclude,
+  type WorkoutWithSets,
 } from './workout.mapper';
 
 type Db = Prisma.TransactionClient;
 
-const setWithTracking = {
-  exercise: { select: { trackingType: true } },
-} satisfies Prisma.WorkoutSetInclude;
-
-type SetRow = Prisma.WorkoutSetGetPayload<{ include: typeof setWithTracking }>;
+type SetRow = WorkoutWithSets['sets'][number];
 
 /** Resultado de recalcular una sesión: totales y récords por ejercicio, en el orden del entreno. */
 type Recalculation = {
-  volumeKg: number;
-  setsCount: number;
-  prCount: number;
+  totals: { volumeKg: number; setsCount: number; prCount: number };
+  /** Todas, ya con su `isPR`. */
+  sets: SetRow[];
   byExercise: { exerciseId: string; sets: SetRow[]; detection: RecordDetection }[];
 };
+
+/** La sesión en curso ya bloqueada, con la zona horaria de su dueño y el nombre del gym. */
+type LockedSession = Pick<WorkoutSession, 'userId' | 'status' | 'startedAt' | 'verified'> &
+  Pick<User, 'timezone'> & { gymName: string | null };
 
 const workoutNotFound = () => notFound('No encontramos ese entreno.');
 
@@ -147,13 +148,16 @@ export class WorkoutsService {
   /** Lo que lleva la tarjeta para historias (T-26). Solo la arma su dueño: lleva su racha y su @. */
   async share(userId: string, workoutId: string): Promise<WorkoutShare> {
     const mine = { userId, status: 'finished' } as const;
-    const session = await this.prisma.workoutSession.findFirst({
-      where: { id: workoutId, ...mine },
-      include: {
-        ...workoutInclude,
-        posts: { where: { type: 'workout' }, select: { id: true }, take: 1 },
-      },
-    });
+    const [session, { streakDays }] = await Promise.all([
+      this.prisma.workoutSession.findFirst({
+        where: { id: workoutId, ...mine },
+        include: {
+          ...workoutInclude,
+          posts: { where: { type: 'workout' }, select: { id: true }, take: 1 },
+        },
+      }),
+      this.streaks.evaluate(userId),
+    ]);
     if (!session) throw workoutNotFound();
     const { startedAt, posts } = session;
 
@@ -163,7 +167,6 @@ export class WorkoutsService {
         OR: [{ startedAt: { lt: startedAt } }, { startedAt, id: { lt: workoutId } }],
       },
     });
-    const { streakDays } = await this.streaks.evaluate(userId);
     return {
       workout: toWorkout(session),
       number: earlier + 1,
@@ -179,19 +182,14 @@ export class WorkoutsService {
     clientId: string,
     input: UpsertSetRequest,
   ): Promise<WorkoutSet> {
+    // Antes de la transacción van a la vez; adentro irían de a una (docs/04-arquitectura.md §5).
+    const [exercise, existing] = await Promise.all([
+      this.prisma.exercise.findUnique({ where: { id: input.exerciseId }, select: { id: true } }),
+      this.prisma.workoutSet.findUnique({ where: { id: clientId }, select: { sessionId: true } }),
+    ]);
     return this.prisma.$transaction(async (tx) => {
       await this.lockActive(tx, userId, workoutId);
-
-      const exercise = await tx.exercise.findUnique({
-        where: { id: input.exerciseId },
-        select: { id: true },
-      });
       if (!exercise) throw notFound('No encontramos ese ejercicio.');
-
-      const existing = await tx.workoutSet.findUnique({
-        where: { id: clientId },
-        select: { sessionId: true },
-      });
       if (existing && existing.sessionId !== workoutId) {
         throw conflict(workoutErrorCodes.setIdTaken, 'Esa serie ya es de otro entreno.');
       }
@@ -209,8 +207,9 @@ export class WorkoutsService {
         create: { id: clientId, sessionId: workoutId, ...data },
         update: data,
       });
-      await this.recalculate(tx, userId, workoutId);
-      return toWorkoutSet(await tx.workoutSet.findUniqueOrThrow({ where: { id: clientId } }));
+      const { totals, sets } = await this.recalculate(tx, userId, workoutId);
+      await tx.workoutSession.update({ where: { id: workoutId }, data: totals });
+      return toWorkoutSet(sets.find(({ id }) => id === clientId)!);
     });
   }
 
@@ -219,7 +218,8 @@ export class WorkoutsService {
     await this.prisma.$transaction(async (tx) => {
       await this.lockActive(tx, userId, workoutId);
       await tx.workoutSet.deleteMany({ where: { id: clientId, sessionId: workoutId } });
-      await this.recalculate(tx, userId, workoutId);
+      const { totals } = await this.recalculate(tx, userId, workoutId);
+      await tx.workoutSession.update({ where: { id: workoutId }, data: totals });
     });
   }
 
@@ -234,8 +234,8 @@ export class WorkoutsService {
   ): Promise<FinishWorkoutResponse> {
     return this.prisma.$transaction(async (tx) => {
       const session = await this.lockActive(tx, userId, workoutId);
-      const result = await this.recalculate(tx, userId, workoutId);
-      if (result.setsCount === 0) {
+      const { totals, sets, byExercise } = await this.recalculate(tx, userId, workoutId);
+      if (totals.setsCount === 0) {
         throw conflict(
           workoutErrorCodes.empty,
           'Marca al menos una serie para terminar el entreno.',
@@ -243,7 +243,9 @@ export class WorkoutsService {
       }
 
       // Las que quedaron sin marcar no se hicieron: no van al historial (docs/05-reglas.md §3).
-      await tx.workoutSet.deleteMany({ where: { sessionId: workoutId, completedAt: null } });
+      if (sets.some(({ completedAt }) => completedAt === null)) {
+        await tx.workoutSet.deleteMany({ where: { sessionId: workoutId, completedAt: null } });
+      }
 
       const endedAt = new Date();
       const durationSec = Math.max(
@@ -252,22 +254,21 @@ export class WorkoutsService {
       );
 
       const newRecords: NewRecord[] = [];
-      for (const { exerciseId, sets, detection } of result.byExercise) {
+      const records: Prisma.PersonalRecordCreateManyInput[] = [];
+      for (const { exerciseId, sets: done, detection } of byExercise) {
         for (const record of detection.records) {
-          const set = sets[record.setIndex];
+          const set = done[record.setIndex];
           if (!set) continue;
-          await tx.personalRecord.create({
-            data: {
-              userId,
-              exerciseId,
-              type: record.type,
-              value: record.value,
-              weightKg: set.weightKg,
-              reps: set.reps,
-              sessionId: workoutId,
-              verified: session.verified,
-              achievedAt: set.completedAt ?? endedAt,
-            },
+          records.push({
+            userId,
+            exerciseId,
+            type: record.type,
+            value: record.value,
+            weightKg: set.weightKg,
+            reps: set.reps,
+            sessionId: workoutId,
+            verified: session.verified,
+            achievedAt: set.completedAt ?? endedAt,
           });
           newRecords.push({
             exerciseId,
@@ -277,24 +278,21 @@ export class WorkoutsService {
           });
         }
       }
+      if (records.length > 0) await tx.personalRecord.createMany({ data: records });
 
       const finished = await tx.workoutSession.update({
         where: { id: workoutId },
         data: {
+          ...totals,
           status: 'finished',
           endedAt,
           durationSec,
           ...(input.title ? { title: input.title } : {}),
         },
-        include: workoutInclude,
       });
 
       // Actividad del día (docs/05-reglas.md §1): cuenta el día en que empezó, en la zona del usuario.
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: { timezone: true },
-      });
-      const date = new Date(`${localDate(session.startedAt, user.timezone)}T00:00:00.000Z`);
+      const date = toDbDate(localDate(session.startedAt, session.timezone));
       const trained = durationSec >= trainedDayMinDurationSec;
       await tx.dailyActivity.upsert({
         where: { userId_date: { userId, date } },
@@ -302,13 +300,13 @@ export class WorkoutsService {
           userId,
           date,
           sessions: 1,
-          volumeKg: result.volumeKg,
+          volumeKg: totals.volumeKg,
           verified: session.verified,
           state: trained ? 'trained' : 'rest',
         },
         update: {
           sessions: { increment: 1 },
-          volumeKg: { increment: result.volumeKg },
+          volumeKg: { increment: totals.volumeKg },
           ...(session.verified ? { verified: true } : {}),
           ...(trained ? { state: 'trained' as const } : {}),
         },
@@ -326,7 +324,12 @@ export class WorkoutsService {
           })
         : null;
 
-      return { workout: toWorkout(finished), newRecords, postId: post?.id ?? null };
+      const workout = toWorkout({
+        ...finished,
+        gym: session.gymName === null ? null : { name: session.gymName },
+        sets: sets.filter(({ completedAt }) => completedAt !== null),
+      });
+      return { workout, newRecords, postId: post?.id ?? null };
     });
   }
 
@@ -383,9 +386,15 @@ export class WorkoutsService {
   }
 
   /** Bloquea la sesión hasta el fin de la transacción y valida que sea del usuario y siga en curso. */
-  private async lockActive(tx: Db, userId: string, workoutId: string): Promise<WorkoutSession> {
-    await tx.$queryRaw`SELECT 1 FROM "WorkoutSession" WHERE id = ${workoutId}::uuid FOR UPDATE`;
-    const session = await tx.workoutSession.findUnique({ where: { id: workoutId } });
+  private async lockActive(tx: Db, userId: string, workoutId: string): Promise<LockedSession> {
+    const [session] = await tx.$queryRaw<LockedSession[]>`
+      SELECT s."userId", s.status, s."startedAt", s.verified, u.timezone, g.name AS "gymName"
+      FROM "WorkoutSession" s
+      JOIN "User" u ON u.id = s."userId"
+      LEFT JOIN "Gym" g ON g.id = s."gymId"
+      WHERE s.id = ${workoutId}::uuid
+      FOR UPDATE OF s
+    `;
     if (!session || session.userId !== userId) throw workoutNotFound();
     if (session.status !== 'active') {
       throw conflict(workoutErrorCodes.notActive, 'Este entreno ya no está en curso.');
@@ -395,13 +404,13 @@ export class WorkoutsService {
 
   /**
    * Recalcula el PR de cada serie y los totales de la sesión contra las marcas vigentes, con la
-   * misma función que usa la app para el tag "PR" en vivo (docs/05-reglas.md §3).
+   * misma función que usa la app para el tag "PR" en vivo (docs/05-reglas.md §3). Guarda los PR; los
+   * totales, quien la llama.
    */
   private async recalculate(tx: Db, userId: string, workoutId: string): Promise<Recalculation> {
     const sets = await tx.workoutSet.findMany({
       where: { sessionId: workoutId },
-      include: setWithTracking,
-      orderBy: setOrder,
+      ...workoutInclude.sets,
     });
 
     const groups = new Map<string, { trackingType: TrackingType; sets: SetRow[] }>();
@@ -436,12 +445,14 @@ export class WorkoutsService {
     }
 
     const values = sets.map(toSetValues);
-    const totals = {
-      volumeKg: workoutVolumeKg(values),
-      setsCount: values.filter((set) => set.completed).length,
-      prCount: [...isPR.values()].filter(Boolean).length,
+    return {
+      totals: {
+        volumeKg: workoutVolumeKg(values),
+        setsCount: values.filter((set) => set.completed).length,
+        prCount: [...isPR.values()].filter(Boolean).length,
+      },
+      sets: sets.map((set) => ({ ...set, isPR: isPR.get(set.id) ?? false })),
+      byExercise,
     };
-    await tx.workoutSession.update({ where: { id: workoutId }, data: totals });
-    return { ...totals, byExercise };
   }
 }

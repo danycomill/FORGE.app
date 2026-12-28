@@ -9,6 +9,9 @@ import { PrismaClient } from '../generated/prisma/client';
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(config: ConfigService<Env, true>) {
     super({
+      // Prisma corta una transacción a los 5 segundos. Con la base en São Paulo cada consulta tarda
+      // unos 130 ms y adentro van de a una (docs/04-arquitectura.md §5).
+      transactionOptions: { maxWait: 5_000, timeout: 15_000 },
       adapter: new PrismaPg({
         connectionString: config.get('DATABASE_URL', { infer: true }),
         connectionTimeoutMillis: 5_000,

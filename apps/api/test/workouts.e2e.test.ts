@@ -346,6 +346,8 @@ describe('Entrenos', () => {
       ]);
       // La serie de 100 kg sin marcar no queda en el entreno terminado.
       expect(workout.sets).toHaveLength(6);
+      // Lo que responde al terminar es lo que quedó guardado.
+      expect(workout).toEqual(await getWorkout(ana.token, id));
       expect(await prisma.workoutSet.count({ where: { sessionId: id } })).toBe(6);
       expect(newRecords).toEqual([
         { exerciseId: ids.bench, type: 'max_weight', value: 62.5, previousValue: null },
@@ -353,7 +355,25 @@ describe('Entrenos', () => {
         { exerciseId: ids.pullUps, type: 'max_reps', value: 10, previousValue: null },
       ]);
 
-      expect(await prisma.personalRecord.count({ where: { userId: ana.userId } })).toBe(3);
+      // Cada récord queda con la serie que lo logró, que no es siempre la misma.
+      const records = await prisma.personalRecord.findMany({ where: { userId: ana.userId } });
+      const completedAt = (order: number) =>
+        workout.sets.find((set) => set.order === order)?.completedAt;
+      expect(
+        records
+          .map((record) => ({
+            type: record.type,
+            weightKg: record.weightKg?.toNumber() ?? null,
+            reps: record.reps,
+            sessionId: record.sessionId,
+            achievedAt: record.achievedAt.toISOString(),
+          }))
+          .sort((a, b) => a.type.localeCompare(b.type)),
+      ).toEqual([
+        { type: 'est_1rm', weightKg: 60, reps: 10, sessionId: id, achievedAt: completedAt(0) },
+        { type: 'max_reps', weightKg: null, reps: 10, sessionId: id, achievedAt: completedAt(5) },
+        { type: 'max_weight', weightKg: 62.5, reps: 8, sessionId: id, achievedAt: completedAt(2) },
+      ]);
       const [activity] = await prisma.dailyActivity.findMany({ where: { userId: ana.userId } });
       expect(activity).toMatchObject({ sessions: 1, state: 'trained', verified: false });
       expect(activity?.volumeKg.toNumber()).toBe(1700);

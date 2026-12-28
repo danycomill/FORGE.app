@@ -113,7 +113,7 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
 - **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
 - **Fotos (T-18):** van a un bucket público de Storage, `fotos`, con tope de 5 MB y solo JPG, PNG y WebP: esos límites los hace cumplir el bucket. La API firma la subida de un archivo en `<tipo>/<id del usuario>/<uuid>`, y al guardar la foto comprueba que el link sea de esa carpeta. Quien tenga el link puede ver la foto. `SUPABASE_SECRET_KEY` vive solo en la API.
-- **Región:** base en São Paulo (`sa-east-1`) y API en US East, porque Railway no tiene región en Sudamérica. Cada consulta suma unos 130 ms: conviene hacer pocas por pedido, y en paralelo.
+- **Región:** base en São Paulo (`sa-east-1`) y API en US East, porque Railway no tiene región en Sudamérica. Cada consulta suma unos 130 ms: conviene hacer pocas por pedido, y en paralelo. Dentro de una transacción van de a una, y se corta a los 15 segundos: nada de una consulta por fila. Con los 5 segundos que trae Prisma y un récord por consulta, un primer entreno de 12 ejercicios no se podía terminar.
 
 ---
 
