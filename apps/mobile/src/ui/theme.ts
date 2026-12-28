@@ -126,7 +126,7 @@ export type ThemeGradients = {
   ring: readonly [string, string, string, string, string];
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
   heat: readonly [string, string, string, string, string];
-  /** Tile destacado del muro de récords, de arriba hacia abajo. */
+  /** Tile destacado del muro de récords, de arriba hacia abajo, y el banner de la temporada. */
   hotTile: Stops;
   /** Fondo de la tarjeta de duelo, de arriba hacia abajo. */
   duel: Stops;
@@ -134,6 +134,8 @@ export type ThemeGradients = {
   podiumGold: Stops;
   podiumSilver: Stops;
   podiumBronze: Stops;
+  /** De nada al fondo de la pantalla: la lista se apaga detrás de lo que queda fijo abajo. */
+  fade: Stops;
   /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
   avatars: readonly Stops[];
 };
@@ -157,6 +159,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     podiumGold: ['#FFB23E', '#FF4D1A'],
     podiumSilver: ['#37342F', '#25221D'],
     podiumBronze: ['#572A13', '#2F1B10'],
+    fade: ['rgba(14,13,11,0)', '#0E0D0B'],
     avatars,
   },
   light: {
@@ -168,6 +171,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     podiumGold: ['#FF9F0A', '#FF4F1F'],
     podiumSilver: ['#DCDCE1', '#C9C9CE'],
     podiumBronze: ['#F2C6AE', '#E7A986'],
+    fade: ['rgba(242,242,247,0)', '#F2F2F7'],
     avatars,
   },
 };

@@ -122,9 +122,10 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 | `primary` | `#FFB23E → #FF4D1A` (izq → der); en claro, `#FF783C → #FF3D14` | CTA principal, botón "+" del tab bar (vertical), tu parte en la barra del duelo. Dado vuelta, los segmentos del reto grupal |
 | `ring` | `#A8370E → #FF4D1A → #FD822B → #FFB23E → #FCCA79`; en claro, `#DB3D12 → #FF4F1F → #FF7112 → #FF8F0C → #FF9F0A` | Anillo de racha, a lo largo del arco: cada color va en el 0, 30, 50, 66 y 80 % del recorrido, así el anillo se pone más claro cuanto más cerca está el nivel siguiente |
 | `heat` | 5 niveles: `#231F1C`, `#582512`, `#A8370E`, `#FF4D1A`, `#FFB23E` | Calendario del perfil (menos → más). La semana de Forja usa los tres últimos |
-| `hotTile` | `#38160A → #1B1411` (arriba → abajo); en claro, `#FFE2D6 → #FFFFFF` | La marca más alta del muro de récords |
+| `hotTile` | `#38160A → #1B1411` (arriba → abajo); en claro, `#FFE2D6 → #FFFFFF` | La marca más alta del muro de récords, y el banner de la temporada (de izquierda a derecha) |
 | `duel` | `#25140B → #13110F` (arriba → abajo); en claro, `#FFE9DF → #FFFFFF` | Fondo de la card del duelo |
 | `podiumGold`, `podiumSilver`, `podiumBronze` | `#FFB23E → #FF4D1A`, `#37342F → #25221D`, `#572A13 → #2F1B10` (arriba → abajo) | Bloques del podio |
+| `fade` | `bg` transparente → `bg` (arriba → abajo) | La lista del ranking se apaga detrás de tu fila |
 | `shareColors.heat` | `#FF682F → #E8360E → #531705` (arriba → abajo, en el 0, 45 y 100 %) | Tarjeta para historias, plantilla Calor. Los colores de `shareColors` son iguales en los dos temas |
 | `shareColors.embers` | `#0E0D0B → #531705 → #E8360E` (arriba → abajo, en el 30, 75 y 100 %) | Tarjeta para historias, plantilla Recibo: el fondo detrás del papel |
 | Brillo del anillo | radial `ringGlow` → transparente | Detrás del número de la racha; se apaga a 1,3 veces el diámetro del anillo |
@@ -155,11 +156,11 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 | `sectionTitle` | Geist | 600 | 15 / 20 | "Muro de récords", "312 entrenos en 2026" |
 | `body` | Geist | 400 | 15 / 21 | Texto general |
 | `rowTitle` | Geist | 600 | 14 / 20 | "4 amigos entrenando ahora", nombres en el ranking, segmentos |
-| `bodySm` | Geist | 400 | 13 / 18 | Subtítulos de una card, chips |
+| `bodySm` | Geist | 400 | 13 / 18 | Subtítulos, chips. En 600, los nombres del podio |
 | `caption` | Geist | 500 | 12 / 16 | "seguidores", "Sentadilla", "jun → nov", pills chicas |
 | `label` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +1,2 | "VIERNES 27 NOV", "SERIE · ANTERIOR · KG · REPS" |
 | `eyebrow` | Geist | 600 | 11 / 14, MAYÚSCULAS, tracking +2,4 | "RACHA" adentro del anillo |
-| `tab` | Geist | 500 | 10,5 / 14 | "Forja", "Ligas": nombres del tab bar. La activa va en 600 |
+| `tab` | Geist | 500 | 10,5 / 14 | "Forja", "Ligas": nombres del tab bar. La activa va en 600. En 400, el "restan" de la temporada |
 
 En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paquete de Geist no está disponible, bajar los `.ttf` de Google Fonts y cargarlos con `expo-font`).
 
@@ -179,7 +180,7 @@ En Expo: `@expo-google-fonts/unbounded` y `@expo-google-fonts/geist` (si el paqu
 
 Íconos de línea, estilo **Lucide** (`lucide-react-native`). El trazo es de **2 pt a cualquier tamaño** (lo fija `LucideProvider` en `app/_layout.tsx`) y de 2,75 en los que tienen que pesar más: el "+" del tab bar, el "+" de hoy, el ✓ de una serie y las flechas del ranking. Tamaños (`iconSize` en `theme.ts`): 14 en pills y junto a un texto chico, 16 adentro de una card, 18 al final de una fila, 20 en botones, 22 en el cuadrado de una card y en las tabs, 24 en los botones redondos con nombre, 26 el "+" del tab bar y 28 en un estado vacío.
 
-Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Snowflake, Search, Settings, Share, Heart, Download, X, ChevronDown, ChevronRight, MoreHorizontal, Timer, TrendingUp, ShieldCheck, Link, Swords, Crown, Camera, MessageCircle, Dumbbell. Activo = `fire`, inactivo = `textSecondary`.
+Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Snowflake, Search, Settings, Share, Heart, Download, X, ChevronDown, ChevronRight, MoreHorizontal, Timer, TrendingUp, ShieldCheck, Link, Swords, Crown, Camera, MessageCircle, Dumbbell, ChevronUp, Globe, Users. Activo = `fire`, inactivo = `textSecondary`.
 
 ---
 
@@ -188,9 +189,9 @@ Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Sno
 | Componente | Dónde aparece | Notas |
 |---|---|---|
 | `Screen` | todas | Fondo `bg`, margen lateral y safe areas. Lo que se desplaza no pasa por debajo de la hora |
-| `ScreenHeader` | 01, 03, 06, 08 | Eyebrow opcional (fecha) + título Unbounded + botones-ícono a la derecha |
+| `ScreenHeader` | 01, 03, 06, 08 | Eyebrow opcional (fecha) + título Unbounded + subtítulo de una línea en `bodySm` + botones-ícono a la derecha |
 | `IconButton` | todas | Círculo `control` de 42 pt, sin borde |
-| `IconTile` | 02, 08 | El cuadrado de 46 con un ícono en `amberText` al comienzo de una card, sobre `track`; `hot`, sobre `hotSurfaceStrong` |
+| `IconTile` | 02, 03, 08 | El cuadrado de 46 con un ícono en `amberText` al comienzo de una card, sobre `track`; `hot`, sobre `hotSurfaceStrong`; `primary`, con el degradé del CTA (el trofeo de la temporada) |
 | `RoundButton` | 09 | Círculo de 58 con el nombre abajo, sobre `control`; el principal, con `primary` vertical |
 | `Avatar` | todas | Iniciales en Geist (36 % del diámetro) sobre uno de los 6 fondos de `avatars`, o foto; variante con aro naranja (racha activa) o dorado (el #1 del podio), de 2 pt, y de 3 desde los 60 de diámetro; variante apilada (amigos) |
 | `RingGauge` | 01 | Arco de ~270° de puntas rectas con `ring` y el resto en `track`, perilla `knob` con borde del color del fondo en el progreso, brillo en el centro, etiquetas de nivel actual y siguiente en los extremos ("ACERO" / "TITANIO"), centro: eyebrow + número `hero` + caption. El progreso entra animado, en 0,9 s |
@@ -206,11 +207,13 @@ Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Sno
 | `SetsTable` | 02 | Columnas SERIE · ANTERIOR · KG · REPS · ✓. La serie actual va sobre una banda `hotSurface`, con las celdas en `bg` y borde naranja; una serie récord lleva "PR" en lugar del número; check naranja relleno cuando está hecha. Con menos de 428 pt de ancho, KG y REPS de los steppers van arriba del número |
 | `RestBar` | 02 | Una pastilla `control` de una línea: ícono timer, "Descanso" + "1:24", barra ámbar fina, chip "+15s" y el ícono para saltar el descanso (no está en el Figma) |
 | `ProgressBar` | 08 | Barra de 8 pt sobre `track`: de `ember` a `fire`, o lisa en ámbar, verde o hielo. La fina, de 4, es la del descanso |
-| `SeasonBanner` | 03 | Tile con trofeo + eyebrow ámbar + texto + contador "12d restan" |
-| `SegmentedControl` | 03 | Pista `segmentTrack`; segmento activo en `cream` |
-| `Chip` | 05, 06, 09 | Pill `surface` con borde y texto en `onChip`; el elegido, en `chipSelected` |
-| `Podium` | 03 | 3 avatares (el #1 más grande, con corona y aro dorados), nombre, valor y bloques en degradé: oro, plata y bronce, de 72, 50 y 36 de alto |
-| `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor y flecha de tendencia (sube en `live`, baja en `fire`). La tuya va con borde naranja, "#128" en ámbar, "Tú · 47 días" y la pill "▲ 14" |
+| `SeasonBanner` | 03 | Tile con trofeo + eyebrow ámbar + texto + contador "12d restan", sobre `hotTile` con borde `hotBorder`. Cuando termina la temporada, no está |
+| `SegmentedControl` | 03 | Pista `segmentTrack`; segmento activo en `cream`. En Ligas son 5, con Gym |
+| `Chip`, `ChipRow` | 03, 05, 06, 09 | Pill `surface` con borde y texto en `onChip`; el elegido, en `chipSelected`. `ChipRow` es una fila que se desliza de borde a borde: la métrica de Ligas y el músculo al elegir ejercicios. La elegida queda al centro |
+| `Podium` | 03 | 3 avatares (el #1 más grande, con corona y aro dorados), nombre, valor y bloques en degradé: oro, plata y bronce, de 72, 50 y 36 de alto. En un empate se repiten el número, el color y el alto; con menos de 3 personas, su lugar queda vacío |
+| `RankingRow` | 03, 04 | Puesto, avatar, nombre + gym, valor y flecha de tendencia (sube en `live`, baja en `fire`); si no se movió, el lugar de la flecha queda libre. La tuya va sobre `hotSurface`. En el ranking de un gym, "@usuario" en lugar del gym |
+| `MyRankingRow` | 03 | Tu fila fija abajo: borde naranja, "#128" en ámbar, "Tú · 47 días", "Subiste esta semana" y la pill "▲ 14". El Figma dice "Subiste 14 puestos esta semana", que no entra en un teléfono |
+| `RankingSkeleton` | 03 | El podio y tres filas mientras cargan, del mismo alto que los de verdad |
 | `DuelCard` | 04 | Fondo `duel` con borde `hotBorder`. Eyebrow "⚔ DUELO · VOLUMEN SEMANAL" en ámbar + tiempo restante; tú a la izquierda y el rival a la derecha, con el puntaje en `score`; barra dividida con una marca en el medio y la línea de apuesta. Con el duelo terminado, corona en el avatar de quien ganó |
 | `SegmentedProgress` | 04 | Barra de N segmentos de 22 pt de alto (reto grupal 14/20), con el fuego arriba y el ámbar abajo |
 | `ProfileHeader` | 08 | Avatar de 84 con aro si hay racha activa, nombre, @usuario · gym y pill de nivel ("Acero fundido") |
@@ -237,7 +240,7 @@ Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Sno
 
 **02 · Entreno en vivo.** Botón colapsar + `LivePill` + menú → cronómetro "48:12" + "Push · Pecho, hombro y tríceps" → `StatTiles` (kg volumen, series, récords) → `ExerciseCard` con `GhostBanner` y `SetsTable` → `RestBar` → botón crema "Terminar y publicar".
 
-**03 · Ligas.** "Ligas" + "Buenos Aires · 41.902 atletas" + buscar → `SeasonBanner` → `SegmentedControl` (Amigos · Ciudad · País · Mundo) → ubicación + "Semana 47" → `Podium` → `RankingRow` × N → tu fila fija abajo → tab bar.
+**03 · Ligas.** "Ligas" + "Buenos Aires · 41.902 atletas" + buscar → `SeasonBanner` → `SegmentedControl` (Amigos · Ciudad · País · Mundo) → ubicación + "Semana 47" → `Podium` → `RankingRow` × N → tu fila fija abajo → tab bar. En la app se suman el alcance Gym, que es el que se ve al entrar, y un `ChipRow` con la métrica debajo del banner. En banca, sentadilla, peso muerto, total y cámara, "Semana 47" cambia por Siempre · Semana. Tu fila queda a 16 de la tab bar; si no estás en el ranking, ahí dice cómo entrar. Tocar a alguien, en el podio o en una fila, abre su perfil. El banner no promete premios ([05-reglas.md](05-reglas.md) §5).
 
 **04 · Espacio privado + Duelos** *(Fase 2)*. Header del grupo (ícono, nombre, "Espacio privado · 8 miembros") → link de invitación + "Invitar" → `DuelCard` → reto grupal 14/20 → "Rachas del grupo" con botón "Empujar".
 

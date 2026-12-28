@@ -51,9 +51,9 @@
 - **Racha:** es la misma de Forja, y para aparecer hace falta al menos una sesión verificada dentro de esa racha.
 - **ELO:** el más alto entre sus ejercicios, con al menos un duelo jugado.
 - **Empates:** comparten puesto y el siguiente se saltea (1, 2, 2, 4).
-- **Gym, ciudad y país** salen del perfil. Sin ese dato, el ranking de ese alcance viene vacío. Dos ciudades con el mismo nombre en distintos países no se mezclan.
+- **Gym, ciudad y país** salen del perfil. Sin ese dato, el ranking de ese alcance viene vacío. La ciudad y el país se toman del gym elegido y cambian con él, salvo que la persona escriba otros en su perfil. Dos ciudades con el mismo nombre en distintos países no se mezclan.
 - **Movimiento semanal:** snapshot cada domingo a las 23:59 de Buenos Aires; "Subiste 14 puestos" compara contra el último snapshot. Se guarda un solo ranking, el mundial, y el puesto anterior en cada alcance se calcula con esos valores entre quienes lo integran hoy. Los snapshots se borran a las 8 semanas.
-- **Temporadas:** el banner existe en el MVP con una temporada fija; el reinicio cada 8 semanas con premios es Fase 2.
+- **Temporadas:** en el MVP hay una sola, fija: Temporada 1 · Verano, hasta el 20 de marzo de 2027 inclusive. El banner cuenta los días que faltan, no promete premios y desaparece cuando termina. El reinicio cada 8 semanas con premios es Fase 2.
 
 ---
 

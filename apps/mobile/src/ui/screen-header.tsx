@@ -37,7 +37,11 @@ export function ScreenHeader({
         <Text variant={titleVariant} accessibilityRole="header">
           {title}
         </Text>
-        {subtitle ? <Text tone="secondary">{subtitle}</Text> : null}
+        {subtitle ? (
+          <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.subtitle}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
       {right ? <View style={styles.actions}>{right}</View> : null}
     </View>
@@ -47,5 +51,6 @@ export function ScreenHeader({
 const useStyles = makeStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   text: { flex: 1, gap: space.xs },
+  subtitle: { marginTop: -space.xs / 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 }));

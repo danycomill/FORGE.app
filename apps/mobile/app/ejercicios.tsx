@@ -2,17 +2,22 @@ import { muscleGroups, type Exercise, type MuscleGroup } from '@forge/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { equipmentLabels, muscleGroupLabels } from '@/lib/labels';
 import { useRoutineDraft } from '@/lib/routines';
 import { loadCatalog, useWorkout } from '@/lib/workout';
-import { Chip } from '@/ui/pill';
+import { ChipRow } from '@/ui/pill';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
 import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+
+const groupOptions = [
+  { value: null, label: 'Todos' },
+  ...muscleGroups.map((value) => ({ value, label: muscleGroupLabels[value] })),
+];
 
 /** Sin mayúsculas ni acentos, igual que la búsqueda de la API. */
 const normalize = (text: string) =>
@@ -78,24 +83,7 @@ export default function EjerciciosScreen() {
         onChangeText={setQuery}
         autoCorrect={false}
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        // Con el teclado abierto, el primer toque en un filtro ya cuenta.
-        keyboardShouldPersistTaps="handled"
-        style={styles.chipsScroll}
-        contentContainerStyle={styles.chips}
-      >
-        <Chip label="Todos" selected={group === null} onPress={() => setGroup(null)} />
-        {muscleGroups.map((g) => (
-          <Chip
-            key={g}
-            label={muscleGroupLabels[g]}
-            selected={group === g}
-            onPress={() => setGroup(g)}
-          />
-        ))}
-      </ScrollView>
+      <ChipRow options={groupOptions} value={group} onChange={setGroup} />
 
       {error ? (
         <Text variant="bodySm" tone="danger">
@@ -154,9 +142,6 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.xl,
     backgroundColor: colors.surface,
   },
-  // Alto fijo de una fila de chips: si no, la lista de abajo le roba alto o la fila se estira.
-  chipsScroll: { flexGrow: 0, flexShrink: 0, height: 44 },
-  chips: { gap: space.sm, paddingVertical: space.xs, alignItems: 'center' },
   list: { gap: space.sm },
   row: {
     flexDirection: 'row',

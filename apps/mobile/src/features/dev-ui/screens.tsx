@@ -1,4 +1,12 @@
-import { addDays, formatKg, formatNumber, type CalendarDay, type PastSet } from '@forge/shared';
+import {
+  addDays,
+  formatKg,
+  formatNumber,
+  type CalendarDay,
+  type LeaderboardMetric,
+  type LeaderboardScope,
+  type PastSet,
+} from '@forge/shared';
 import {
   ChevronDown,
   Download,
@@ -14,12 +22,13 @@ import {
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { metricOptions, scopeOptions } from '@/lib/leaderboards';
 import { IconButton, LightButton, RoundButton } from '@/ui/buttons';
 import { Card } from '@/ui/card';
 import { DuelCard } from '@/ui/duel-card';
 import { FriendRow, FriendsCard, LiveAvatars } from '@/ui/friends';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
-import { Chip, LivePill, Pill } from '@/ui/pill';
+import { Chip, ChipRow, LivePill, Pill } from '@/ui/pill';
 import {
   CommentInput,
   CommentRow,
@@ -38,9 +47,10 @@ import {
   RecordsWall,
   WorkoutRow,
 } from '@/ui/profile';
-import { Podium, RankingRow } from '@/ui/ranking';
+import { MyRankingRow, Podium, RankingRow, RankingSkeleton } from '@/ui/ranking';
 import { RingGauge } from '@/ui/ring-gauge';
 import { RoutineCard } from '@/ui/routine';
+import { SeasonBanner } from '@/ui/season-banner';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { ShareCard, shareTemplates, type ShareContent } from '@/ui/share-card';
 import { ProgressBar, SegmentedProgress, StatTiles } from '@/ui/stats';
@@ -216,25 +226,26 @@ function SampleRest() {
 
 // ─── 03 · Ligas ─────────────────────────────────────────────────────────────────
 
-const SCOPES = [
-  { value: 'friends', label: 'Amigos' },
-  { value: 'city', label: 'Ciudad' },
-  { value: 'country', label: 'País' },
-  { value: 'world', label: 'Mundo' },
-] as const;
-
 export function LigasSection() {
   const styles = useStyles();
-  const [scope, setScope] = useState<(typeof SCOPES)[number]['value']>('city');
+  const [metric, setMetric] = useState<LeaderboardMetric>('streak');
+  const [scope, setScope] = useState<LeaderboardScope>('city');
+  const me = { name: 'Daniel C.', value: '47 días', onPress: noop };
 
   return (
     <Section title="03 · Ligas">
-      <SegmentedControl options={SCOPES} value={scope} onChange={setScope} />
+      <SeasonBanner
+        title="Temporada 4 · Verano"
+        message="Top 100 de tu ciudad gana la insignia Obsidiana"
+        daysLeft={12}
+      />
+      <ChipRow options={metricOptions} value={metric} onChange={setMetric} />
+      <SegmentedControl options={scopeOptions} value={scope} onChange={setScope} />
       <Podium
         top={[
-          { name: 'Valen R.', value: '301 días' },
-          { name: 'Mateo G.', value: '214 días' },
-          { name: 'Lucía P.', value: '198 días' },
+          { rank: 1, name: 'Valen R.', value: '301 días', onPress: noop },
+          { rank: 2, name: 'Mateo G.', value: '214 días', onPress: noop },
+          { rank: 3, name: 'Lucía P.', value: '198 días', onPress: noop },
         ]}
       />
       <View style={styles.ranking}>
@@ -244,6 +255,7 @@ export function LigasSection() {
           subtitle="SmartFit Belgrano"
           value="187 días"
           delta={2}
+          onPress={noop}
         />
         <RankingRow
           rank={5}
@@ -251,25 +263,20 @@ export function LigasSection() {
           subtitle="Iron Club Palermo"
           value="176 días"
           delta={-1}
+          onPress={noop}
         />
-        <RankingRow rank={12} name="Nico Power" subtitle="Iron Club Palermo" value="98 días" />
+        <RankingRow {...me} rank={12} subtitle="Iron Club Palermo" delta={null} mine />
       </View>
-      <RankingRow
-        rank={128}
-        name="Tú"
-        subtitle="Subiste 14 puestos esta semana"
-        value="47 días"
-        delta={14}
-        mine
+      <MyRankingRow {...me} rank={128} subtitle="Iron Club Palermo" delta={14} />
+      <MyRankingRow {...me} rank={131} subtitle="Iron Club Palermo" delta={-3} />
+      <MyRankingRow {...me} rank={9} subtitle="Iron Club Palermo" delta={null} />
+      <Podium
+        top={[
+          { rank: 1, name: 'Camila S.', value: '100 kg', onPress: noop },
+          { rank: 1, name: 'Tomás B.', value: '100 kg', onPress: noop },
+        ]}
       />
-      <RankingRow
-        rank={131}
-        name="Tú"
-        subtitle="Bajaste 3 puestos esta semana"
-        value="47 días"
-        delta={-3}
-        mine
-      />
+      <RankingSkeleton />
     </Section>
   );
 }

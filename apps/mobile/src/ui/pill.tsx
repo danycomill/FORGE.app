@@ -1,5 +1,13 @@
 import { ShieldCheck, type LucideIcon } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { useRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type LayoutRectangle,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { Text, type TextTone } from './text';
 import { fonts, iconSize, radius, space, type ThemeColors } from './theme';
@@ -80,26 +88,88 @@ export function LivePill({ gym, verified = true }: { gym?: string; verified?: bo
 
 type ChipProps = {
   label: string;
+  icon?: LucideIcon;
+  /** Si el texto solo no alcanza ("Flexiones con cámara"). */
+  accessibilityLabel?: string;
   selected?: boolean;
   onPress?: () => void;
 };
 
 /** Chip seleccionable (filtros, plantillas, deportes). */
-export function Chip({ label, selected = false, onPress }: ChipProps) {
+export function Chip({
+  label,
+  icon: Icon,
+  accessibilityLabel,
+  selected = false,
+  onPress,
+}: ChipProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       hitSlop={{ top: 5, bottom: 5 }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
     >
+      {Icon ? (
+        <Icon color={selected ? colors.onChipSelected : colors.onChip} size={iconSize.pill} />
+      ) : null}
       <Text variant="bodySm" tone={selected ? 'onChipSelected' : 'onChip'} style={styles.strong}>
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+type ChipRowProps<T> = {
+  options: readonly (Pick<ChipProps, 'label' | 'icon' | 'accessibilityLabel'> & { value: T })[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+/** Una fila de chips que se desliza hasta los bordes de la pantalla. La elegida queda al centro. */
+export function ChipRow<T extends string | null>({ options, value, onChange }: ChipRowProps<T>) {
+  const styles = useStyles();
+  const { width } = useWindowDimensions();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const places = useRef(new Map<T, LayoutRectangle>());
+  const contentWidth = useRef(0);
+
+  const choose = (next: T) => {
+    const chip = places.current.get(next);
+    if (chip) {
+      const x = chip.x + chip.width / 2 - width / 2;
+      scroll.current?.scrollTo({ x: Math.max(0, Math.min(x, contentWidth.current - width)) });
+    }
+    onChange(next);
+  };
+
+  return (
+    <ScrollView
+      ref={scroll}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      // Con el teclado abierto, el primer toque en un chip ya cuenta.
+      keyboardShouldPersistTaps="handled"
+      onContentSizeChange={(size) => {
+        contentWidth.current = size;
+      }}
+      style={styles.chipRow}
+      contentContainerStyle={styles.chips}
+    >
+      {options.map(({ value: option, ...chip }) => (
+        <View
+          key={chip.label}
+          onLayout={({ nativeEvent }) => places.current.set(option, nativeEvent.layout)}
+        >
+          <Chip {...chip} selected={option === value} onPress={() => choose(option)} />
+        </View>
+      ))}
+    </ScrollView>
   );
 }
 
@@ -131,7 +201,13 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.live,
   },
+  // Llega hasta los bordes de la pantalla: el margen va por dentro.
+  chipRow: { flexGrow: 0, flexShrink: 0, marginHorizontal: -space.xl },
+  chips: { gap: space.sm, paddingHorizontal: space.xl },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs + 2,
     paddingVertical: 7,
     paddingHorizontal: space.md + 1,
     borderRadius: radius.pill,

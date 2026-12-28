@@ -18,3 +18,10 @@ export function weekStart(date: string): string {
   const weekday = new Date(toMs(date)).getUTCDay();
   return addDays(date, -((weekday + 6) % 7));
 }
+
+/** Número de la semana en el año (ISO 8601): `"2026-11-18"` → 47. */
+export function weekNumber(date: string): number {
+  // Una semana es del año donde cae su jueves.
+  const thursday = addDays(weekStart(date), 3);
+  return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1;
+}

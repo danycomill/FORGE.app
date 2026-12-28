@@ -5,6 +5,7 @@ import {
   CHECKIN_RADIUS_M,
   checkinGym,
   gymErrorCodes,
+  placeAfterGymChange,
   type Coordinates,
   type CreateGymRequest,
   type Gym,
@@ -80,13 +81,23 @@ export class GymsService {
     });
   }
 
+  /** Elige mi gym. La ciudad y el país del perfil lo siguen (docs/05-reglas.md §5). */
   async setMine(userId: string, gymId: string | null): Promise<MyGymResponse> {
-    const gym = gymId
-      ? await this.prisma.gym.findUnique({ where: { id: gymId }, select: gymSelect })
-      : null;
+    const place = { city: true, country: true } as const;
+    const [gym, profile] = await Promise.all([
+      gymId ? this.prisma.gym.findUnique({ where: { id: gymId }, select: gymSelect }) : null,
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { ...place, gym: { select: place } },
+      }),
+    ]);
     if (gymId && !gym) throw notFound('No encontramos ese gym.');
-    await this.prisma.user.update({ where: { id: userId }, data: { gymId } });
-    return { gym };
+    const { city, country } = await this.prisma.user.update({
+      where: { id: userId },
+      data: { gymId, ...placeAfterGymChange(profile, profile.gym, gym) },
+      select: place,
+    });
+    return { gym, city, country };
   }
 
   /** Check-in (docs/05-reglas.md §4). Devuelve solo el resultado: la ubicación no sale de acá. */

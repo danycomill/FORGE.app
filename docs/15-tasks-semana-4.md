@@ -68,8 +68,8 @@
 - `SeasonBanner` (temporada fija en el MVP), podio, filas con gym y tendencia, y tu fila fija abajo con el delta semanal.
 
 **Criterios de aceptación:**
-- [ ] Cambiar alcance o métrica no parpadea (cache con TanStack Query).
-- [ ] Tocar una fila abre el perfil de ese atleta.
+- [x] Cambiar alcance o métrica no parpadea (cache con TanStack Query).
+- [x] Tocar una fila abre el perfil de ese atleta.
 
 **Notas para Claude:** —
 

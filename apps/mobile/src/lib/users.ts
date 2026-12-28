@@ -29,6 +29,7 @@ import { useIsFocused } from 'expo-router';
 import { api } from './api';
 import { feedKey } from './feed';
 import { forgeKey } from './forge';
+import { leaderboardsKey } from './leaderboards';
 import { pagePath, paging, queryClient } from './query';
 import { useSession } from './session';
 
@@ -235,13 +236,14 @@ export function useFollow(userId: string) {
       void queryClient.invalidateQueries({ queryKey: userKey(me), exact: true, ...later });
       void queryClient.invalidateQueries({ predicate: isPeopleQuery, ...later });
       void queryClient.invalidateQueries({ queryKey: ['me', 'friends-training'], ...later });
+      void queryClient.invalidateQueries({ queryKey: leaderboardsKey, ...later });
     },
   });
 }
 
 // ─── Mi cuenta ──────────────────────────────────────────────────────────────────
 
-/** Guarda los cambios de Ajustes y refresca donde se ven: el perfil, la racha y mis publicaciones. */
+/** Guarda los cambios de Ajustes y refresca donde se ven: perfil, racha, publicaciones y rankings. */
 export function useUpdateMe() {
   const updateMe = useSession((s) => s.updateMe);
   return useMutation({
@@ -258,6 +260,7 @@ export function useUpdateMe() {
       void queryClient.invalidateQueries({ queryKey: userKey(user.id) });
       void queryClient.invalidateQueries({ queryKey: forgeKey });
       void queryClient.invalidateQueries({ queryKey: feedKey });
+      void queryClient.invalidateQueries({ queryKey: leaderboardsKey });
     },
   });
 }

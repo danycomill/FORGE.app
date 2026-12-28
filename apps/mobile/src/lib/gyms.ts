@@ -13,6 +13,7 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 
 import { api } from './api';
+import { leaderboardsKey } from './leaderboards';
 import { currentLocation } from './location';
 import { queryClient } from './query';
 import { useSession } from './session';
@@ -65,15 +66,23 @@ export function useCreateGym() {
   });
 }
 
-/** Elige mi gym (o ninguno, con `null`) y lo muestra en mi perfil sin esperar otra carga. */
+/**
+ * Elige mi gym (o ninguno, con `null`) y lo muestra en mi perfil sin esperar otra carga. La ciudad y
+ * el país pueden cambiar con él.
+ */
 export async function saveMyGym(gymId: string | null): Promise<void> {
-  const { gym } = await api('/me/gym', {
+  const { gym, city, country } = await api('/me/gym', {
     method: 'PUT',
     body: { gymId },
     schema: myGymResponseSchema,
   });
+  useSession.setState(({ user }) => ({ user: user && { ...user, gymId, city, country } }));
   const key = userKey(useSession.getState().user?.id);
-  queryClient.setQueryData<UserProfile>(key, (profile) => profile && { ...profile, gym });
+  queryClient.setQueryData<UserProfile>(
+    key,
+    (profile) => profile && { ...profile, gym, city, country },
+  );
   void queryClient.invalidateQueries({ queryKey: key });
   void queryClient.invalidateQueries({ queryKey: suggestionsKey });
+  void queryClient.invalidateQueries({ queryKey: leaderboardsKey });
 }

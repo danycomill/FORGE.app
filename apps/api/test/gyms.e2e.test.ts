@@ -92,6 +92,7 @@ describe('Gyms y check-in', () => {
       get: (url: string) => auth(http().get(url)),
       post: (url: string, body: object = {}) => auth(http().post(url)).send(body),
       put: (url: string, body: object) => auth(http().put(url)).send(body),
+      patch: (url: string, body: object) => auth(http().patch(url)).send(body),
     };
   }
 
@@ -137,6 +138,12 @@ describe('Gyms y check-in', () => {
     workoutSchema.parse((await as(ana).post('/workouts', body).expect(201)).body);
 
   const setMyGym = (gymId: string | null) => as(ana).put('/me/gym', { gymId });
+
+  const chooseGym = async (gymId: string | null) =>
+    myGymResponseSchema.parse((await setMyGym(gymId).expect(200)).body);
+
+  const myProfile = async () =>
+    userProfileSchema.parse((await as(ana).get(`/users/${ana.userId}`).expect(200)).body);
 
   describe('gyms', () => {
     it('busca por nombre, dirección o ciudad, sin acentos y palabra por palabra', async () => {
@@ -187,15 +194,28 @@ describe('Gyms y check-in', () => {
 
     it('elige mi gym, lo cambia y lo quita', async () => {
       const gym = await createGym('Iron Club');
-      const chosen = myGymResponseSchema.parse((await setMyGym(gym.id).expect(200)).body);
-      expect(chosen).toEqual({ gym });
-      const profile = userProfileSchema.parse(
-        (await as(ana).get(`/users/${ana.userId}`).expect(200)).body,
-      );
-      expect(profile.gym).toEqual(gym);
-      expect((await setMyGym(null).expect(200)).body).toEqual({ gym: null });
+      expect((await chooseGym(gym.id)).gym).toEqual(gym);
+      expect((await myProfile()).gym).toEqual(gym);
+      expect((await chooseGym(null)).gym).toBeNull();
       await setMyGym(randomUUID()).expect(404);
       await as(ana).put('/me/gym', {}).expect(400);
+    });
+
+    it('la ciudad y el país del perfil siguen al gym hasta que los escribo yo', async () => {
+      const palermo = await createGym('Iron Club');
+      const bogota = { city: 'Bogotá', country: 'Colombia' };
+      const chapinero = await createGym('Body Tech', 500, bogota);
+
+      expect(await chooseGym(palermo.id)).toMatchObject({
+        city: 'Buenos Aires',
+        country: 'Argentina',
+      });
+      expect(await chooseGym(chapinero.id)).toMatchObject(bogota);
+      expect(await myProfile()).toMatchObject(bogota);
+      expect(await chooseGym(null)).toMatchObject(bogota);
+
+      await as(ana).patch('/me', { city: 'La Plata', country: 'Argentina' }).expect(200);
+      expect(await chooseGym(palermo.id)).toMatchObject({ city: 'La Plata' });
     });
   });
 

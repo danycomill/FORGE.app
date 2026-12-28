@@ -36,6 +36,8 @@ export function PagedList<T>({ pages, end, ...props }: PagedListProps<T>) {
 
   return (
     <FlatList
+      // Si `renderItem` no cambió, las filas que ya están no se vuelven a dibujar.
+      strictMode
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       onEndReachedThreshold={0.5}

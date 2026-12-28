@@ -65,8 +65,12 @@ export const setMyGymRequestSchema = z.object({
   gymId: idSchema.nullable(),
 });
 
-/** Respuesta de `PUT /me/gym`: el gym elegido. */
-export const myGymResponseSchema = z.object({ gym: gymSchema.nullable() });
+/** Respuesta de `PUT /me/gym`: el gym elegido y cómo quedaron la ciudad y el país del perfil. */
+export const myGymResponseSchema = z.object({
+  gym: gymSchema.nullable(),
+  city: z.string().nullable(),
+  country: z.string().nullable(),
+});
 
 export type Gym = z.infer<typeof gymSchema>;
 export type GymsQuery = z.infer<typeof gymsQuerySchema>;
