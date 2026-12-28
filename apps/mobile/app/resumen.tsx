@@ -1,4 +1,4 @@
-import { formatNumber, trainedDayMinDurationSec } from '@forge/shared';
+import { formatNumber, mainRecords, trainedDayMinDurationSec } from '@forge/shared';
 import { router } from 'expo-router';
 import { Share, Trophy } from 'lucide-react-native';
 import { useEffect } from 'react';
@@ -51,7 +51,14 @@ export default function ResumenScreen() {
     );
   }
 
-  const { workout, newRecords } = result;
+  const { workout } = result;
+  // Uno por ejercicio, como en la publicación: el número coincide con el del entreno y el perfil.
+  const records = mainRecords(
+    result.newRecords.map((record) => ({
+      ...record,
+      exerciseName: catalog[record.exerciseId]?.name ?? 'Ejercicio',
+    })),
+  );
 
   return (
     <Screen withTabBar={false} scroll>
@@ -75,18 +82,18 @@ export default function ResumenScreen() {
       ) : null}
 
       <Text variant="label" tone="tertiary">
-        {newRecords.length === 0
+        {records.length === 0
           ? 'Récords'
-          : `${newRecords.length} ${newRecords.length === 1 ? 'récord nuevo' : 'récords nuevos'}`}
+          : `${records.length} ${records.length === 1 ? 'récord nuevo' : 'récords nuevos'}`}
       </Text>
-      {newRecords.length === 0 ? (
+      {records.length === 0 ? (
         <Text tone="secondary">Hoy no hubo récords. La próxima vas por ellos.</Text>
       ) : (
-        newRecords.map((record) => (
-          <View key={`${record.exerciseId}-${record.type}`} style={styles.record}>
+        records.map((record) => (
+          <View key={record.exerciseId} style={styles.record}>
             <IconTile icon={Trophy} hot />
             <View style={styles.flex}>
-              <Text variant="cardTitle">{catalog[record.exerciseId]?.name ?? 'Ejercicio'}</Text>
+              <Text variant="cardTitle">{record.exerciseName}</Text>
               <Text variant="bodySm" tone="secondary">
                 {recordLabels[record.type]}: {recordValue(record.type, record.value)}
                 {record.previousValue !== null

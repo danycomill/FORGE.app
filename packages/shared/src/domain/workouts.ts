@@ -40,8 +40,8 @@ export const recordTypesByTracking: Record<TrackingType, readonly RecordType[]> 
 };
 
 /**
- * Los récords de un entreno para mostrar en una publicación: uno por ejercicio. Va el peso máximo,
- * que se entiende sin explicar, y el 1RM estimado solo si es lo único que mejoró.
+ * Los récords de un entreno para mostrar en una publicación y en el resumen: uno por ejercicio. Va el
+ * peso máximo, que se entiende sin explicar, y el 1RM estimado solo si es lo único que mejoró.
  */
 export function mainRecords<T extends { exerciseName: string; type: RecordType }>(
   records: readonly T[],

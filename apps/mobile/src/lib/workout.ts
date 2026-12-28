@@ -82,7 +82,8 @@ type Outbox = {
   discard: boolean;
 };
 
-export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
+/** Cómo terminó el último intento. Mientras reintenta no cambia: el aviso de sin señal no parpadea. */
+export type SyncStatus = 'idle' | 'offline' | 'error';
 
 type WorkoutState = {
   active: ActiveWorkout | null;
@@ -622,7 +623,6 @@ async function syncOnce(): Promise<void> {
   const { active, outbox } = state;
   // Sin sesión espera en el teléfono: al volver a entrar, `useWorkoutSync` pide sincronizar.
   if (!active || useSession.getState().status === 'signedOut') return;
-  useWorkout.setState({ sync: { status: 'syncing', error: null } });
 
   if (outbox.discard) {
     if (active.serverId) {

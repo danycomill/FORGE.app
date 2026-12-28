@@ -14,7 +14,7 @@ import { LivePill } from '@/ui/pill';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
 import { Text, useFitLabel } from '@/ui/text';
-import { fonts, iconSize, radius, size, space } from '@/ui/theme';
+import { fonts, iconSize, radius, size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ExerciseCard, GhostBanner, RestBar, SetsTable } from '@/ui/workout';
 
@@ -26,7 +26,7 @@ export default function EntrenoScreen() {
   const outbox = useWorkout((s) => s.outbox);
   const catalog = useWorkout((s) => s.catalog);
   const history = useWorkout((s) => s.history);
-  const sync = useWorkout((s) => s.sync);
+  const offline = useWorkout((s) => s.sync.status === 'offline');
   const { addRest, skipRest, finish, discard } = useWorkout.getState();
 
   const onRestDone = useCallback(() => {
@@ -97,11 +97,12 @@ export default function EntrenoScreen() {
   // pie es absoluto: se queda abajo, tapado por el teclado.
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
-      {/* Lugar para el pie fijo: el botón y, si hay descanso, su barra. */}
+      {/* Lugar para el pie fijo, siempre con la barra de descanso: si se achicara cuando termina el
+          descanso, la lista saltaría justo cuando se va a tocar la serie que sigue. */}
       <Screen
         withTabBar={false}
         scroll
-        style={{ paddingBottom: insets.bottom + (active.rest ? size.restBar + 122 : 110) }}
+        style={{ paddingBottom: insets.bottom + size.restBar + 106 }}
       >
         <View style={styles.topBar}>
           <IconButton
@@ -153,11 +154,14 @@ export default function EntrenoScreen() {
           </Text>
         </Pressable>
 
-        {sync.status === 'offline' ? (
-          <Text variant="bodySm" tone="tertiary" style={styles.center}>
-            Sin señal: tus series quedan guardadas en el teléfono y se suben solas.
-          </Text>
-        ) : null}
+        {/* Guarda su lugar aunque haya señal, también para que la lista no salte. */}
+        <View style={styles.offline}>
+          {offline ? (
+            <Text variant="bodySm" tone="tertiary" style={styles.center}>
+              Sin señal: tus series quedan guardadas en el teléfono y se suben solas.
+            </Text>
+          ) : null}
+        </View>
       </Screen>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
@@ -285,6 +289,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   center: { textAlign: 'center' },
   medium: { fontFamily: fonts.textMedium },
+  offline: { minHeight: type.bodySm.lineHeight * 2 },
   addExercise: {
     flexDirection: 'row',
     alignItems: 'center',
