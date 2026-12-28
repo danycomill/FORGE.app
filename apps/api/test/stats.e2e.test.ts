@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import {
+  addDays,
   forgeSchema,
   friendsTrainingResponseSchema,
   userStatsSchema,
@@ -18,7 +19,7 @@ const cronSecret = 'cron-de-prueba-'.padEnd(40, 'x');
 process.env.CRON_SECRET = cronSecret;
 
 import { AppModule } from '../src/app.module';
-import { toDbDate } from '../src/common/db-date';
+import { fromDbDate, toDbDate } from '../src/common/db-date';
 import { StatsService } from '../src/modules/stats/stats.service';
 import { StreakJobService } from '../src/modules/stats/streak-job.service';
 import { StreakService } from '../src/modules/stats/streak.service';
@@ -165,8 +166,49 @@ describe('Racha y estadísticas', () => {
           { date: '2026-12-20', state: null, intensity: 0, isToday: false },
         ],
       });
-      // Abrir la app de nuevo no cambia nada.
+      // Abrir la app de nuevo no cambia nada, ni siquiera escribe en la base.
+      const saved = await prisma.userStats.findUniqueOrThrow({ where: { userId: ana } });
       expect(await stats.forge(ana, noon('2026-12-16'))).toEqual(forge);
+      expect(await prisma.userStats.findUniqueOrThrow({ where: { userId: ana } })).toEqual(saved);
+    });
+
+    it('tras una ausencia larga gasta los escudos semana a semana y después corta', async () => {
+      const ana = await user('ana');
+      await prisma.userStats.create({ data: { userId: ana, shields: 3 } });
+      await train(ana, ['2026-11-02']);
+      // Un entreno demasiado corto para contar: el día se congela y conserva lo que hizo.
+      await prisma.dailyActivity.create({
+        data: {
+          userId: ana,
+          date: toDbDate('2026-11-04'),
+          sessions: 1,
+          volumeKg: 500,
+          state: 'rest',
+        },
+      });
+
+      const result = await streaks.evaluate(ana, noon('2026-12-14'));
+      expect(result).toMatchObject({ streakDays: 0, shields: 0, longestStreak: 25 });
+      const days = await prisma.dailyActivity.findMany({
+        where: { userId: ana },
+        orderBy: { date: 'asc' },
+      });
+      const datesIn = (state: string) =>
+        days.filter((day) => day.state === state).map((day) => fromDbDate(day.date));
+      // Del 3 al 22 de noviembre, tres semanas; el viernes de la cuarta ya no llegaba a la meta.
+      expect(datesIn('frozen')).toEqual(
+        Array.from({ length: 20 }, (_, index) => addDays('2026-11-03', index)),
+      );
+      expect(datesIn('broken')).toEqual(['2026-11-27']);
+      expect(result.activity.get('2026-11-04')).toEqual({
+        state: 'frozen',
+        sessions: 1,
+        volumeKg: 500,
+      });
+      expect(days.find((day) => fromDbDate(day.date) === '2026-11-04')).toMatchObject({
+        sessions: 1,
+        state: 'frozen',
+      });
     });
 
     it('dos evaluaciones a la vez gastan un solo escudo', async () => {

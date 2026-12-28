@@ -45,12 +45,15 @@ export class StatsService {
   }
 
   async userStats(userId: string, now: Date = new Date()): Promise<UserStats> {
-    const snapshot = await this.streaks.evaluate(userId, now);
-    const totals = await this.prisma.workoutSession.aggregate({
-      where: { userId, status: 'finished' },
-      _count: true,
-      _sum: { volumeKg: true },
-    });
+    const [snapshot, totals, recordsWall] = await Promise.all([
+      this.streaks.evaluate(userId, now),
+      this.prisma.workoutSession.aggregate({
+        where: { userId, status: 'finished' },
+        _count: true,
+        _sum: { volumeKg: true },
+      }),
+      this.recordsWall(userId),
+    ]);
     const from = addDays(snapshot.today, 1 - calendarDays);
     const days = [...snapshot.activity].sort(([a], [b]) => (a < b ? -1 : 1));
     return {
@@ -67,7 +70,7 @@ export class StatsService {
         volumeKg: totals._sum.volumeKg?.toNumber() ?? 0,
         trainingDays: days.filter(([, day]) => day.state === 'trained').length,
       },
-      recordsWall: await this.recordsWall(userId),
+      recordsWall,
     };
   }
 
@@ -119,9 +122,11 @@ export class StatsService {
       });
       return _max.value?.toNumber() ?? null;
     };
-    const squatKg = await best(bigThree.squat);
-    const benchKg = await best(bigThree.bench);
-    const deadliftKg = await best(bigThree.deadlift);
+    const [squatKg, benchKg, deadliftKg] = await Promise.all([
+      best(bigThree.squat),
+      best(bigThree.bench),
+      best(bigThree.deadlift),
+    ]);
     const totalKg =
       squatKg === null || benchKg === null || deadliftKg === null
         ? null

@@ -69,16 +69,20 @@ export class LeaderboardsService {
   ): Promise<Leaderboard> {
     const after = cursor ? decodeCursor(cursor) : null;
     const period = resolveLeaderboardPeriod(metric, requested);
-    const viewer = await this.prisma.user.findUnique({
-      where: { id: viewerId },
-      select: {
-        id: true,
-        gymId: true,
-        city: true,
-        country: true,
-        gym: { select: { name: true } },
-      },
-    });
+    const [viewer] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: viewerId },
+        select: {
+          id: true,
+          gymId: true,
+          city: true,
+          country: true,
+          gym: { select: { name: true } },
+        },
+      }),
+      // Tu racha acá tiene que ser la misma que ves en Forja.
+      metric === 'streak' ? this.streaks.evaluate(viewerId, now) : null,
+    ]);
     if (!viewer) throw notFound('No encontramos ese usuario.');
 
     const base = { metric, scope, period, scopeName: scopeName(scope, viewer) };
@@ -86,8 +90,6 @@ export class LeaderboardsService {
     if (!members) {
       return { ...base, athletes: 0, podium: [], rows: [], nextCursor: null, me: null };
     }
-    // Tu racha acá tiene que ser la misma que ves en Forja.
-    if (metric === 'streak') await this.streaks.evaluate(viewerId, now);
 
     const start = after
       ? Prisma.sql`GREATEST(${PODIUM}, (
