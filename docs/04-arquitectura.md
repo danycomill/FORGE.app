@@ -107,7 +107,7 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 ## 5. Reglas por usar Railway y Supabase
 
 - **La API no guarda estado en memoria:** Railway la reinicia en cada deploy, y puede haber más de una instancia. Nada de timers, `@nestjs/schedule` ni salas en memoria.
-- **Conexión a la base:** `DATABASE_URL` usa el pooler en modo sesión (5432), siempre cifrada, y sirve también para las migraciones. Si algún día hay muchas instancias, pasa al modo transacción (6543) y las migraciones usan `DIRECT_URL` (5432).
+- **Conexión a la base:** `DATABASE_URL` usa el pooler en modo sesión (5432), siempre cifrada, y sirve también para las migraciones. La API deja abiertas hasta 5 conexiones durante 10 minutos sin uso, porque abrir una nueva suma casi un segundo al pedido. Si algún día hay muchas instancias, pasa al modo transacción (6543) y las migraciones usan `DIRECT_URL` (5432).
 - **Migraciones:** se aplican en Railway antes de publicar cada versión. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy.
 - **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria. `POST /internal/jobs/leaderboards` (T-23) también se llama una vez por hora: guarda los rankings de la última semana cerrada, y si ya los guardó no hace nada.
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
