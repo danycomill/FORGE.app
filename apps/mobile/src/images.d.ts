@@ -7,3 +7,8 @@ declare module '*.webp' {
   const source: import('react-native').ImageRequireSource;
   export default source;
 }
+/** Lo mismo con una fuente que su paquete no exporta por peso. */
+declare module '*.ttf' {
+  const source: number;
+  export default source;
+}

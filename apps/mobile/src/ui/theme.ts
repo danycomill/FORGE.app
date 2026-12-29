@@ -7,15 +7,21 @@
 export type ColorScheme = 'dark' | 'light';
 
 const dark = {
-  bg: '#0A0B0D',
+  bg: '#0B0D11',
   /** Lo que flota sobre la pantalla: hojas, tu puesto, avisos. */
-  surface: '#15171B',
+  surface: '#171B21',
   /** Botones callados y campos de texto. */
-  control: '#1E2126',
-  track: '#2B2F36',
+  control: '#232830',
+  track: '#2F3640',
+  /** Detrás del dibujo de un ejercicio. */
+  paper: '#E3E7EC',
+  /** Detrás de un objeto de acero: oscuro en los dos temas, para que brille. */
+  anvil: '#12161B',
   /** La opción elegida de un selector. */
   thumb: '#444A54',
-  border: 'rgba(255,255,255,0.10)',
+  border: 'rgba(214,228,255,0.11)',
+  /** El filo de una placa: la luz le pega de arriba. */
+  edge: 'rgba(214,228,255,0.16)',
   text: '#F4F6F8',
   textSecondary: '#A3AAB4',
   textTertiary: '#8A919B',
@@ -33,11 +39,11 @@ const dark = {
   dangerSurface: '#2C1412',
   /** El botón principal: lo contrario del fondo. */
   cream: '#F4F6F8',
-  onCream: '#0A0B0D',
+  onCream: '#0B0D11',
   /** Iniciales sobre el fondo de un avatar. */
   onAvatar: 'rgba(0,0,0,0.8)',
   /** La barra de abajo deja adivinar lo que pasa por detrás. */
-  bar: 'rgba(10,11,13,0.94)',
+  bar: 'rgba(14,17,21,0.96)',
   overlay: 'rgba(0,0,0,0.62)',
   shadow: '#000000',
   /** La chispa del anillo del logo. */
@@ -48,15 +54,18 @@ const dark = {
 export type ThemeColors = { readonly [K in keyof typeof dark]: string };
 
 const light: ThemeColors = {
-  bg: '#F3F4F6',
+  bg: '#EDF0F3',
   surface: '#FFFFFF',
-  control: '#E4E7EB',
+  control: '#DDE2E8',
   track: '#D5D9DF',
+  paper: '#EAEDF1',
+  anvil: '#1B2027',
   thumb: '#FFFFFF',
   border: 'rgba(12,14,17,0.12)',
+  edge: 'rgba(255,255,255,0.95)',
   text: '#0C0E11',
-  textSecondary: '#4F565F',
-  textTertiary: '#5C636D',
+  textSecondary: '#495059',
+  textTertiary: '#555C66',
   heat: '#FF5A1F',
   onHeat: '#190700',
   fire: '#B83604',
@@ -70,7 +79,7 @@ const light: ThemeColors = {
   cream: '#0C0E11',
   onCream: '#FFFFFF',
   onAvatar: 'rgba(0,0,0,0.8)',
-  bar: 'rgba(243,244,246,0.95)',
+  bar: 'rgba(248,250,251,0.97)',
   overlay: 'rgba(12,14,17,0.4)',
   shadow: '#0C0E11',
   logoDot: '#0C0E11',
@@ -86,6 +95,16 @@ export type ThemeGradients = {
   heat: readonly [string, string, string, string, string];
   /** De nada al fondo de la pantalla: la lista se apaga detrás de lo que queda fijo abajo. */
   fade: Stops;
+  /** La luz del taller, que entra por arriba: fría siempre, tibia donde hay fuego. */
+  light: Stops;
+  /** Una placa de acero, iluminada de arriba. */
+  plate: Stops;
+  /** La misma placa, recién salida del fuego. */
+  hotPlate: Stops;
+  /** Un botón que enciende algo. */
+  ember: Stops;
+  /** El reflejo que recorre el metal encendido. */
+  shine: Stops;
   /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
   avatars: readonly Stops[];
 };
@@ -101,13 +120,23 @@ const avatars: readonly Stops[] = [
 
 export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   dark: {
-    heat: ['#1E2126', '#5E1F0E', '#B23A12', '#FF5A1F', '#FFB347'],
-    fade: ['rgba(10,11,13,0)', '#0A0B0D'],
+    heat: ['#262C34', '#6A2310', '#B93C12', '#FF5A1F', '#FFB347'],
+    fade: ['rgba(11,13,17,0)', '#0B0D11'],
+    light: ['#2A333F', '#161B22', 'rgba(11,13,17,0)'],
+    plate: ['#20262E', '#161A20'],
+    hotPlate: ['#4A1D0D', '#1D1412'],
+    ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
+    shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
     avatars,
   },
   light: {
     heat: ['#DFE2E7', '#FFC9B2', '#FF9A6E', '#FF5A1F', '#B93406'],
-    fade: ['rgba(243,244,246,0)', '#F3F4F6'],
+    fade: ['rgba(237,240,243,0)', '#EDF0F3'],
+    light: ['#C9D3DE', '#E0E6EC', 'rgba(237,240,243,0)'],
+    plate: ['#FFFFFF', '#F7F9FA'],
+    hotPlate: ['#FFD9C6', '#FFF1EA'],
+    ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
+    shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
     avatars,
   },
 };
@@ -137,7 +166,7 @@ export const territoryColors = [
  * temas.
  */
 export const shareColors = {
-  steel: '#0A0B0D',
+  steel: '#0B0D11',
   fire: '#FF5A1F',
   amber: '#FFB347',
   ink: '#0C0E11',
@@ -147,51 +176,37 @@ export const shareColors = {
   line: 'rgba(255,255,255,0.18)',
   /** Apaga la pieza de "Calor" hacia abajo. */
   fade: {
-    colors: ['rgba(10,11,13,0)', 'rgba(10,11,13,0)', '#0A0B0D'],
+    colors: ['rgba(11,13,17,0)', 'rgba(11,13,17,0)', '#0B0D11'],
     locations: [0, 0.22, 0.5],
   },
 } as const;
 
-/** Una sola familia: la jerarquía sale del tamaño y del peso. */
+/**
+ * Dos familias. Big Shoulders, angosta y de taller, para cifras y títulos: entra enorme en un
+ * teléfono. Geist para todo lo que se lee y lo que se toca.
+ */
 export const fonts = {
+  display: 'BigShouldersDisplay_800ExtraBold',
+  displayBold: 'BigShouldersDisplay_700Bold',
   text: 'Geist_400Regular',
   textMedium: 'Geist_500Medium',
   textSemibold: 'Geist_600SemiBold',
   textBold: 'Geist_700Bold',
 } as const;
 
-/** Las cifras no se mueven al cambiar: todas ocupan lo mismo. */
-const tabular: { fontVariant: ['tabular-nums'] } = { fontVariant: ['tabular-nums'] };
-
 export const type = {
   /** La racha: el número más grande de la app. */
-  hero: { fontFamily: fonts.textBold, fontSize: 116, lineHeight: 118, letterSpacing: -7 },
+  hero: { fontFamily: fonts.display, fontSize: 184, lineHeight: 184, letterSpacing: -3 },
+  /** El número que manda dentro de una placa. */
+  big: { fontFamily: fonts.display, fontSize: 60, lineHeight: 62, letterSpacing: -0.5 },
   /** El cronómetro de una carrera y los números de la serie en curso. */
-  timer: {
-    fontFamily: fonts.textSemibold,
-    fontSize: 60,
-    lineHeight: 66,
-    letterSpacing: -2.8,
-    ...tabular,
-  },
-  title: { fontFamily: fonts.textBold, fontSize: 34, lineHeight: 40, letterSpacing: -1.3 },
-  name: { fontFamily: fonts.textBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.7 },
-  stat: {
-    fontFamily: fonts.textSemibold,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.8,
-    ...tabular,
-  },
+  timer: { fontFamily: fonts.displayBold, fontSize: 84, lineHeight: 88, letterSpacing: -0.5 },
+  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: 0 },
+  name: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 32, letterSpacing: 0.1 },
+  stat: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 36, letterSpacing: 0 },
   cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
   /** Cifras en una fila. */
-  value: {
-    fontFamily: fonts.textSemibold,
-    fontSize: 17,
-    lineHeight: 23,
-    letterSpacing: -0.3,
-    ...tabular,
-  },
+  value: { fontFamily: fonts.displayBold, fontSize: 23, lineHeight: 27, letterSpacing: 0.2 },
   body: { fontFamily: fonts.text, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
   bodySm: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20 },
   /** Nombre de un campo, encabezado de una columna. */
@@ -219,7 +234,7 @@ export const size = {
   touch: 48,
   avatar: 44,
   avatarProfile: 88,
-  tabBar: 58,
+  tabBar: 64,
   restBar: 64,
   yearCell: 10.4,
 } as const;

@@ -1,5 +1,5 @@
 import type { CalendarDay } from '../contracts/stats';
-import { heatLevels, workoutsInYear, yearHeatmap } from './heatmap';
+import { heatLevels, workoutsInYear, yearHeatmap, weeklyVolumes } from './heatmap';
 
 const day = (
   date: string,
@@ -62,5 +62,23 @@ describe('workoutsInYear', () => {
       day('2026-12-16', 0, 'frozen', 0),
     ];
     expect(workoutsInYear(calendar, '2026-12-16')).toBe(3);
+  });
+});
+
+describe('weeklyVolumes', () => {
+  it('junta los días de cada semana y deja en cero las que no tienen nada', () => {
+    const day = (date: string, volumeKg: number) =>
+      ({ date, state: 'trained', volumeKg, sessions: 1 }) as const;
+    // 2026-12-28 es lunes.
+    const weeks = weeklyVolumes(
+      [day('2026-12-14', 500), day('2026-12-20', 100), day('2026-12-28', 300)],
+      '2026-12-29',
+      3,
+    );
+    expect(weeks.map(({ from, volumeKg, sessions }) => [from, volumeKg, sessions])).toEqual([
+      ['2026-12-14', 600, 2],
+      ['2026-12-21', 0, 0],
+      ['2026-12-28', 300, 1],
+    ]);
   });
 });

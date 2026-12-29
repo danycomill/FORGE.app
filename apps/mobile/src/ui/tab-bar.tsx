@@ -1,7 +1,16 @@
 import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/js-tabs';
 import { Plus, type LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { springs } from './motion';
 
 import { Text } from './text';
 import { iconSize, iconStroke, radius, size, space } from './theme';
@@ -11,12 +20,24 @@ import { Touch } from './touch';
 /** Ícono de una tab: más oscuro y con el trazo más firme si está activa. */
 export function TabGlyph({ icon: Icon, focused }: { icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
+  const hop = useSharedValue(0);
+  useEffect(() => {
+    // Al elegirla, el ícono da un golpe de martillo.
+    if (focused) {
+      hop.value = withSequence(withTiming(1, { duration: 90 }), withSpring(0, springs.pop));
+    }
+  }, [focused, hop]);
+  const strike = useAnimatedStyle(() => ({
+    transform: [{ translateY: -hop.value * 4 }, { rotate: `${-hop.value * 10}deg` }],
+  }));
   return (
-    <Icon
-      color={focused ? colors.text : colors.textTertiary}
-      size={iconSize.tab}
-      strokeWidth={focused ? iconStroke.bold : iconStroke.regular}
-    />
+    <Animated.View style={strike}>
+      <Icon
+        color={focused ? colors.text : colors.textTertiary}
+        size={iconSize.tab}
+        strokeWidth={focused ? iconStroke.bold : iconStroke.regular}
+      />
+    </Animated.View>
   );
 }
 
@@ -48,6 +69,18 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const middle = Math.ceil(tabs.length / 2);
+  const focusedTab = tabs.findIndex(({ focused }) => focused);
+  // El "+" ocupa el lugar del medio.
+  const place = focusedTab < middle ? focusedTab : focusedTab + 1;
+  const [width, setWidth] = useState(0);
+  const slot = width / (tabs.length + 1);
+  const at = useSharedValue(place);
+  useEffect(() => {
+    if (place >= 0) at.value = withSpring(place, springs.move);
+  }, [at, place]);
+  const pill = useAnimatedStyle(() => ({
+    transform: [{ translateX: at.value * slot + (slot - PILL) / 2 }],
+  }));
 
   const items = tabs.map(({ key, label, icon, focused, onPress, onLongPress, testID }) => (
     <Touch
@@ -60,7 +93,7 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
       onLongPress={onLongPress}
       style={styles.tab}
     >
-      {icon}
+      <View style={styles.glyph}>{icon}</View>
       <Text
         variant="tab"
         tone={focused ? 'primary' : 'tertiary'}
@@ -73,7 +106,12 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
   ));
 
   return (
-    <View accessibilityRole="tablist" style={styles.row}>
+    <View
+      accessibilityRole="tablist"
+      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      style={styles.row}
+    >
+      {width > 0 && focusedTab >= 0 ? <Animated.View style={[styles.pill, pill]} /> : null}
       {items.slice(0, middle)}
       <Touch
         accessibilityRole="button"
@@ -137,6 +175,9 @@ export function TabBar({
   );
 }
 
+/** La pastilla detrás del ícono elegido: se desliza de una tab a la otra. */
+const PILL = 56;
+
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
     position: 'absolute',
@@ -153,7 +194,17 @@ const useStyles = makeStyles(({ colors }) => ({
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 1,
+  },
+  glyph: { height: 32, justifyContent: 'center' },
+  pill: {
+    position: 'absolute',
+    left: 0,
+    top: 7,
+    width: PILL,
+    height: 32,
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
   },
   plus: {
     width: size.avatar,

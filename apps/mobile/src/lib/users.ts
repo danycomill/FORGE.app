@@ -8,8 +8,12 @@ import {
   userListSchema,
   userProfileSchema,
   userStatsSchema,
+  workoutSchema,
   workoutListSchema,
   workoutsInYear,
+  muscleSets,
+  type Exercise,
+  type MuscleSets,
   type UserList,
   type UserProfile,
   type UserStats,
@@ -20,6 +24,7 @@ import {
   skipToken,
   useInfiniteQuery,
   useMutation,
+  useQueries,
   useQuery,
   type InfiniteData,
   type Query,
@@ -84,6 +89,53 @@ export function useUserWorkouts(userId: string) {
       }),
     ...paging,
     subscribed: useIsFocused(),
+  });
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+export type MuscleWeek = {
+  sets: MuscleSets;
+  /** Los ejercicios con más series primero. */
+  exercises: Exercise[];
+};
+
+/**
+ * Series por músculo y ejercicios de los últimos 7 días, sumando sus entrenos terminados. `null` mientras falta
+ * alguno: a medias diría algo que no es.
+ */
+export function useWeekMuscles(userId: string | undefined): MuscleWeek | null {
+  const subscribed = useIsFocused();
+  const recent = useQuery({
+    queryKey: [...userKey(userId), 'week-workouts'],
+    queryFn: userId
+      ? () => api(pagePath(`/users/${userId}/workouts`, 20, null), { schema: workoutListSchema })
+      : skipToken,
+    select: ({ items }) => {
+      const since = Date.now() - WEEK_MS;
+      return items.filter(({ startedAt }) => Date.parse(startedAt) >= since).map(({ id }) => id);
+    },
+    subscribed,
+  });
+  return useQueries({
+    queries: (recent.data ?? []).map((id) => ({
+      queryKey: ['workouts', id, 'detail'],
+      queryFn: () => api(`/workouts/${id}`, { schema: workoutSchema }),
+      // Un entreno terminado ya no cambia.
+      staleTime: Infinity,
+      subscribed,
+    })),
+    combine: (results) => {
+      const workouts = results.flatMap(({ data }) => (data ? [data] : []));
+      if (!recent.data || workouts.length < results.length) return null;
+      const done = workouts.flatMap(({ sets }) => sets);
+      const count = (id: string) => done.filter(({ exerciseId }) => exerciseId === id).length;
+      const exercises = new Map(workouts.flatMap((each) => each.exercises.map((e) => [e.id, e])));
+      return {
+        sets: muscleSets(workouts),
+        exercises: [...exercises.values()].sort((a, b) => count(b.id) - count(a.id)),
+      };
+    },
   });
 }
 

@@ -1,7 +1,16 @@
 import { formatMonth, yearHeatmap, type CalendarDay } from '@forge/shared';
 import { Snowflake } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
+
+import { springs, STAGGER } from './motion';
 
 import { Text } from './text';
 import { iconSize, radius, size, space } from './theme';
@@ -33,17 +42,38 @@ type WeekStripProps = {
 };
 
 /** Qué parte de la barra se llena según cuánto entrenaste ese día. */
-const FILL = { 1: '40%', 2: '70%', 3: '100%' } as const;
+const FILL = { 1: 0.45, 2: 0.72, 3: 1 } as const;
+const DAY_HEIGHT = 72;
+
+function DayFill({ intensity, order }: { intensity: 1 | 2 | 3; order: number }) {
+  const { gradients } = useTheme();
+  const styles = useStyles();
+  const rise = useSharedValue(0);
+  useEffect(() => {
+    rise.value = withDelay(200 + order * STAGGER, withSpring(FILL[intensity], springs.drop));
+  }, [intensity, order, rise]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - rise.value) * DAY_HEIGHT }],
+  }));
+  return (
+    <Animated.View style={[styles.fill, style]}>
+      <LinearGradient
+        colors={[gradients.heat[4], gradients.heat[3], gradients.heat[2]]}
+        style={StyleSheet.absoluteFill}
+      />
+    </Animated.View>
+  );
+}
 
 /** La semana: siete barras de acero que se calientan de abajo hacia arriba, la meta y los escudos. */
 export function WeekStrip({ days, todayIndex, goal, shields }: WeekStripProps) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
 
   return (
     <View style={styles.weekBlock}>
       <View style={styles.header}>
-        <Text variant="cardTitle">
+        <Text variant="name" accessibilityRole="header">
           {goal
             ? `${goal.done} de ${goal.target} ${goal.target === 1 ? 'día' : 'días'} esta semana`
             : 'Esta semana'}
@@ -75,12 +105,7 @@ export function WeekStrip({ days, todayIndex, goal, shields }: WeekStripProps) {
                 ]}
               >
                 {day.kind === 'trained' ? (
-                  <View
-                    style={{
-                      height: FILL[day.intensity],
-                      backgroundColor: gradients.heat[day.intensity === 3 ? 4 : 3],
-                    }}
-                  />
+                  <DayFill intensity={day.intensity} order={index} />
                 ) : null}
                 {day.kind === 'frozen' ? (
                   <View style={styles.mark}>
@@ -182,12 +207,13 @@ const useStyles = makeStyles(({ colors }) => ({
   day: { flex: 1, alignItems: 'center', gap: space.sm },
   bar: {
     alignSelf: 'stretch',
-    height: 44,
-    justifyContent: 'flex-end',
+    height: DAY_HEIGHT,
     overflow: 'hidden',
     borderRadius: radius.small,
     backgroundColor: colors.control,
   },
+  // Más alta que la barra: al caer no deja ver el fondo.
+  fill: { position: 'absolute', left: 0, right: 0, top: 0, height: DAY_HEIGHT * 1.3 },
   frozen: { backgroundColor: colors.iceSurface },
   today: { borderWidth: 1.5, borderColor: colors.fire, backgroundColor: 'transparent' },
   mark: { flex: 1, alignItems: 'center', justifyContent: 'center' },

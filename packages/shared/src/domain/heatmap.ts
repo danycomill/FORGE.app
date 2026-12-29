@@ -54,3 +54,25 @@ export function workoutsInYear(calendar: readonly CalendarDay[], today: string):
     .filter((day) => day.date.startsWith(year) && day.date <= today)
     .reduce((total, day) => total + day.sessions, 0);
 }
+
+export type WeekVolume = { from: string; to: string; volumeKg: number; sessions: number };
+
+/** Kilos y entrenos de cada una de las últimas `weeks` semanas, de lunes a domingo; la última es esta. */
+export function weeklyVolumes(
+  calendar: readonly CalendarDay[],
+  today: string,
+  weeks: number,
+): WeekVolume[] {
+  const first = addDays(weekStart(today), -7 * (weeks - 1));
+  return Array.from({ length: weeks }, (_, week) => {
+    const from = addDays(first, week * 7);
+    const to = addDays(from, 6);
+    const days = calendar.filter((day) => day.date >= from && day.date <= to && day.date <= today);
+    return {
+      from,
+      to,
+      volumeKg: days.reduce((total, day) => total + day.volumeKg, 0),
+      sessions: days.reduce((total, day) => total + day.sessions, 0),
+    };
+  });
+}

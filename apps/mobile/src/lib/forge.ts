@@ -1,9 +1,7 @@
 import {
   forgeSchema,
   formatKg,
-  formatNumber,
   friendsTrainingResponseSchema,
-  type Forge,
   type FriendTraining,
   type WeekDay,
 } from '@forge/shared';
@@ -13,7 +11,7 @@ import { useIsFocused } from 'expo-router';
 import type { DayCell } from '@/ui/heatmaps';
 
 import { api } from './api';
-import { levelLabel, lowerFirst, metalLabels } from './labels';
+import { lowerFirst } from './labels';
 
 /** Datos de Forja (T-15). Con `subscribed`, una pantalla tapada no pide nada y al volver se refresca. */
 
@@ -36,19 +34,6 @@ export function useFriendsTraining() {
     subscribed: useIsFocused(),
     refetchInterval: 60_000,
   });
-}
-
-/** "1.240° · Acero fundido · Titanio en 3 días". */
-export function temperatureLabel({
-  temperature,
-  level,
-  heat,
-  nextLevel,
-  daysToNextLevel: days,
-}: Forge): string {
-  const now = `${formatNumber(temperature)}° · ${levelLabel(level, heat)}`;
-  if (!nextLevel || days === null) return now;
-  return `${now} · ${metalLabels[nextLevel]} en ${formatNumber(days)} ${days === 1 ? 'día' : 'días'}`;
 }
 
 /** La celda de un día de la semana. La intensidad va de un tercio a 1: un color por tercio. */

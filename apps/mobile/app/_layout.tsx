@@ -1,4 +1,6 @@
 // Un import por peso: el índice de cada paquete arrastra al bundle todos los pesos de la familia.
+import BigShouldersDisplay_700Bold from '@expo-google-fonts/big-shoulders-display/BigShouldersDisplay_700Bold.ttf';
+import BigShouldersDisplay_800ExtraBold from '@expo-google-fonts/big-shoulders-display/BigShouldersDisplay_800ExtraBold.ttf';
 import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
 import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
 import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
@@ -29,6 +31,7 @@ import { useWorkoutSync } from '@/lib/workout-sync';
 import { iconSize, iconStroke, radius } from '@/ui/theme';
 import { ThemeProvider, useTheme } from '@/ui/theme-provider';
 import { DialogHost } from '@/ui/dialog';
+import { IgniteHost } from '@/ui/ignite';
 
 // El splash queda visible hasta que cargan las fuentes, así no se ve texto con la fuente del sistema.
 void SplashScreen.preventAutoHideAsync();
@@ -72,6 +75,8 @@ function RootStack() {
   }, [colors.bg, scheme]);
 
   const [fontsLoaded, fontError] = useFonts({
+    BigShouldersDisplay_700Bold,
+    BigShouldersDisplay_800ExtraBold,
     Geist_400Regular,
     Geist_500Medium,
     Geist_600SemiBold,
@@ -176,6 +181,7 @@ function RootStack() {
           <Stack.Screen name="dev/ui" />
         </Stack.Protected>
       </Stack>
+      <IgniteHost />
       <DialogHost />
     </NavigationThemeProvider>
   );

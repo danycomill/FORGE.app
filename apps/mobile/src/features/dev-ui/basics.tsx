@@ -66,6 +66,7 @@ export function ColorsSection() {
 /** Un ejemplo por variante. Si se suma una sin su ejemplo, TypeScript avisa. */
 const samples: Record<TextVariant, string> = {
   hero: '47',
+  big: '8.420',
   timer: '42:18',
   title: 'Social',
   name: 'Muro de récords',

@@ -3,17 +3,24 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ask } from './dialog';
+import { ignite } from './ignite';
 import { errorMessage } from './query';
 import { fetchRoutine } from './routines';
 import { useSession } from './session';
 import { useWorkout } from './workout';
 
+type StartOptions = { replace?: boolean; from?: { x: number; y: number } };
+
 /**
  * Empieza un entreno, vacío o desde una rutina, y abre su pantalla. Hay uno por usuario: si ya hay
  * uno en curso ofrece volver a él, y si el anterior todavía se está subiendo, avisa. Con
- * `replace` cierra la pantalla actual (la hoja del "+").
+ * `replace` cierra la pantalla actual (la hoja del "+") y, con `from`, la pantalla se enciende desde el
+ * punto que se tocó.
  */
-export function startWorkout(routine?: Routine, { replace = false } = {}): void {
+export function startWorkout(
+  routine?: Routine,
+  { replace = false, from }: StartOptions = {},
+): void {
   const { active, outbox, start } = useWorkout.getState();
   if (outbox.finish || outbox.discard) {
     ask(
@@ -29,9 +36,14 @@ export function startWorkout(routine?: Routine, { replace = false } = {}): void 
     ]);
     return;
   }
-  if (!active) start(useSession.getState().user?.id ?? null, routine);
-  if (replace) router.replace('/entreno');
-  else router.navigate('/entreno');
+  const open = () => (replace ? router.replace('/entreno') : router.navigate('/entreno'));
+  if (active) {
+    open();
+    return;
+  }
+  start(useSession.getState().user?.id ?? null, routine);
+  if (from) ignite(from, open);
+  else open();
 }
 
 /**

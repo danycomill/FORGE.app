@@ -1,15 +1,15 @@
-import { formatDay, formatNumber, levelProgress, type Forge } from '@forge/shared';
+import { formatDay, formatNumber, levelProgress, weeklyVolumes, type Forge } from '@forge/shared';
 import { router } from 'expo-router';
 import { Bell, ChevronRight, CloudUpload, MapPin, WifiOff, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useNow, useSecondsSince } from '@/lib/clock';
 import {
   friendsDetail,
   lastSetLabel,
   startedLabel,
-  temperatureLabel,
   toDayCell,
   useForge,
   useFriendsTraining,
@@ -20,21 +20,26 @@ import { useHasUnread } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { startWorkout } from '@/lib/start-workout';
-import { useUserProfile } from '@/lib/users';
+import { useUserProfile, useUserStats, useWeekMuscles } from '@/lib/users';
 import { useWorkout } from '@/lib/workout';
 import { Avatar } from '@/ui/avatar';
 import { IconButton, LightButton } from '@/ui/buttons';
 import { BottomSheet, EmptyState, Skeleton } from '@/ui/feedback';
 import { FriendRow, FriendsLine } from '@/ui/friends';
+import { HeatGauge } from '@/ui/heat-gauge';
 import { WeekStrip } from '@/ui/heatmaps';
+import { MusclePlate } from '@/ui/muscle-plate';
 import { Piece } from '@/ui/piece';
 import { PieceStage } from '@/ui/piece-stage';
+import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Roll } from '@/ui/roll';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
-import { iconSize, radius, size, space, type } from '@/ui/theme';
+import { iconSize, radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
+import { VolumeChart } from '@/ui/volume-chart';
 
 /** Si la app se cerró con un entreno a medias, al abrirla se vuelve a él una sola vez (T-11). */
 let resumedOnLaunch = false;
@@ -47,6 +52,8 @@ export default function ForjaScreen() {
   const forge = useForge();
   const hasUnread = useHasUnread();
   const now = useNow(60_000);
+  const scrollY = useSharedValue(0);
+  const heat = forge.data ? levelProgress(forge.data.temperature, forge.data.level) : 0;
 
   useEffect(() => {
     // navigate y no push: si la abrió el aviso del descanso, los dos piden la misma pantalla.
@@ -57,7 +64,7 @@ export default function ForjaScreen() {
   }, []);
 
   return (
-    <Screen scroll style={styles.screen}>
+    <Screen scroll glow={heat && 0.35 + heat * 0.65} scrollY={scrollY} style={styles.screen}>
       <View style={styles.top}>
         <Text variant="label" tone="secondary" style={styles.date}>
           {formatDay(new Date(now))}
@@ -78,7 +85,7 @@ export default function ForjaScreen() {
       </View>
 
       {forge.data ? (
-        <Streak forge={forge.data} />
+        <Streak forge={forge.data} scrollY={scrollY} />
       ) : forge.error ? (
         <View style={styles.block}>
           <EmptyState
@@ -105,59 +112,72 @@ export default function ForjaScreen() {
             label="Empezar entreno"
             icon={Zap}
             iconFill
-            onPress={() => startWorkout()}
+            onPress={({ nativeEvent: { pageX, pageY } }) =>
+              startWorkout(undefined, { from: { x: pageX, y: pageY } })
+            }
           />
         )}
         <SavingWorkout />
         <GymLine userId={user?.id} />
       </View>
 
-      {forge.data ? <Week forge={forge.data} /> : null}
       <FriendsTraining now={now} />
+      {forge.data ? <Week forge={forge.data} /> : null}
+      <Progress userId={user?.id} />
     </Screen>
   );
 }
 
 /** La pieza, que se sale por la derecha, y sobre su borde la racha: lo primero que se lee. */
-function Streak({ forge }: { forge: Forge }) {
+function Streak({ forge, scrollY }: { forge: Forge; scrollY: SharedValue<number> }) {
   const styles = useStyles();
   const { streakDays } = forge;
+  const heat = levelProgress(forge.temperature, forge.level);
 
   return (
-    <PieceStage
-      piece={(side) => <Piece heat={levelProgress(forge.temperature, forge.level)} size={side} />}
-    >
+    <PieceStage piece={(side) => <Piece heat={heat} size={side} />} heat={heat} scrollY={scrollY}>
       <View accessible accessibilityRole="header">
-        <Text
-          variant="hero"
-          maxFontSizeMultiplier={1}
-          numberOfLines={1}
-          style={streakDays > 999 && styles.longStreak}
-        >
-          {formatNumber(streakDays)}
-        </Text>
+        {/* Cuatro cifras con su punto entran a lo ancho. */}
+        <Roll value={formatNumber(streakDays)} variant="hero" scale={streakDays > 999 ? 0.8 : 1} />
         <Text variant="name" style={styles.unit}>
           {streakDays === 1 ? 'día seguido' : 'días seguidos'}
         </Text>
       </View>
-      <Text tone="secondary">
-        {/* Quien nunca tuvo racha no necesita su temperatura: necesita saber cómo se enciende. */}
-        {forge.longestStreak === 0
-          ? 'Entrena 10 minutos y enciende tu racha'
-          : temperatureLabel(forge)}
-      </Text>
+      {/* Quien nunca tuvo racha no necesita su temperatura: necesita saber cómo se enciende. */}
+      {forge.longestStreak === 0 ? (
+        <Text tone="secondary">Entrena 10 minutos y enciende tu racha</Text>
+      ) : (
+        <HeatGauge forge={forge} />
+      )}
     </PieceStage>
   );
 }
 
 function Week({ forge }: { forge: Forge }) {
   return (
-    <WeekStrip
-      days={forge.week.map(toDayCell)}
-      todayIndex={forge.week.findIndex((day) => day.isToday)}
-      goal={{ done: forge.trainedThisWeek, target: forge.weeklyGoal }}
-      shields={forge.shields}
-    />
+    <Plate>
+      <WeekStrip
+        days={forge.week.map(toDayCell)}
+        todayIndex={forge.week.findIndex((day) => day.isToday)}
+        goal={{ done: forge.trainedThisWeek, target: forge.weeklyGoal }}
+        shields={forge.shields}
+      />
+    </Plate>
+  );
+}
+
+const WEEKS = 8;
+
+/** Qué trabajaste estos días y cuántos kilos moviste por semana. Sin entrenos todavía, no aparece. */
+function Progress({ userId }: { userId: string | undefined }) {
+  const muscles = useWeekMuscles(userId);
+  const stats = useUserStats(userId).data;
+  const weeks = stats ? weeklyVolumes(stats.calendar, stats.today, WEEKS) : [];
+  return (
+    <>
+      {muscles ? <MusclePlate title="Últimos 7 días" week={muscles} /> : null}
+      {weeks.some(({ volumeKg }) => volumeKg > 0) ? <VolumeChart weeks={weeks} /> : null}
+    </>
   );
 }
 
@@ -275,15 +295,13 @@ function ActiveWorkout({ startedAt, title }: { startedAt: string; title: string 
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  screen: { gap: space.xxl, paddingTop: space.sm },
+  screen: { gap: space.lg, paddingTop: space.sm },
   top: { zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   date: { flex: 1 },
   block: { gap: space.sm },
-  // Cuatro cifras con su punto entran a lo ancho.
-  longStreak: { fontSize: type.hero.fontSize * 0.72 },
-  unit: { marginTop: -space.sm },
+  unit: { marginTop: -space.sm, marginBottom: space.sm },
   loading: { gap: space.lg },
-  start: { gap: space.md, marginTop: -space.xs },
+  start: { gap: space.md, marginVertical: space.sm },
   note: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   shrink: { flexShrink: 1 },
   list: { gap: space.xs },
