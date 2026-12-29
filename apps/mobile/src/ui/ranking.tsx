@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from './avatar';
+import { Bar } from './bar';
 import { RowsSkeleton, Skeleton } from './feedback';
 import { Text } from './text';
 import { iconSize, iconStroke, radius, space } from './theme';
@@ -35,6 +36,8 @@ type RankingRowProps = RankedPerson & {
   delta: number | null;
   /** Eres tú: sobre una banda, para encontrarte en la lista. */
   mine?: boolean;
+  /** 0 a 1, respecto de quien va primero: dibuja la distancia que los separa. */
+  share?: number;
 };
 
 /** Fila de ranking: puesto, avatar, nombre + gym, valor y tendencia. */
@@ -46,6 +49,7 @@ export function RankingRow({
   value,
   delta,
   mine = false,
+  share,
   onPress,
 }: RankingRowProps) {
   const { colors } = useTheme();
@@ -82,6 +86,11 @@ export function RankingRow({
             {subtitle}
           </Text>
         ) : null}
+        {share === undefined ? null : (
+          <View style={styles.bar}>
+            <Bar share={share} order={rank - 1} cold={!mine} />
+          </View>
+        )}
       </View>
       <View style={styles.score}>
         <Text variant="value">{value}</Text>
@@ -255,6 +264,7 @@ const useStyles = makeStyles(({ colors }) => ({
   rank: { minWidth: 24 },
   longRank: { minWidth: 38 },
   who: { flex: 1 },
+  bar: { paddingTop: space.sm },
   lines: { gap: space.md },
   score: { alignItems: 'flex-end' },
   trend: { flexDirection: 'row', alignItems: 'center', gap: 2 },

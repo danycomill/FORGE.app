@@ -8,6 +8,7 @@ import { errorMessage } from '@/lib/query';
 import { useRun } from '@/lib/run';
 import { formatArea, formatKm, useEraseTerritory, useRuns } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
+import { Bar } from '@/ui/bar';
 import { LightButton, TextLink } from '@/ui/buttons';
 import { BottomSheet, EmptyState, Retry, RowsSkeleton } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
@@ -18,8 +19,6 @@ import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
 
-const renderRun = ({ item }: { item: Run }) => <RunRow run={item} />;
-
 /** Mis carreras (T-29) y borrar todo mi historial de Territorio (docs/17 §6). */
 export default function CarrerasScreen() {
   const styles = useStyles();
@@ -29,6 +28,7 @@ export default function CarrerasScreen() {
   const erase = useEraseTerritory();
   const [asking, setAsking] = useState(false);
   const { data, error, isFetching, refetch } = runs;
+  const longest = Math.max(1, ...(data ?? []).map(({ distanceM }) => distanceM));
 
   return (
     <Screen withTabBar={false} style={styles.screen}>
@@ -36,13 +36,16 @@ export default function CarrerasScreen() {
         pages={runs}
         data={data ?? []}
         keyExtractor={({ id }) => id}
-        renderItem={renderRun}
+        renderItem={({ item, index }) => (
+          <RunRow run={item} order={index} share={item.distanceM / longest} />
+        )}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottom }}
+        style={styles.list}
+        contentContainerStyle={[styles.content, { paddingBottom: bottom }]}
         ListHeaderComponent={
           <View style={styles.header}>
             <BackLink />
-            <ScreenHeader title="Mis carreras" />
+            <ScreenHeader object="pin" title="Mis carreras" />
             {pending > 0 ? (
               <Text variant="bodySm" tone="secondary">
                 {plural(pending, 'carrera espera', 'carreras esperan')} señal para subirse.
@@ -59,7 +62,6 @@ export default function CarrerasScreen() {
             />
           ) : data ? (
             <EmptyState
-              object="pin"
               title="Todavía no corriste"
               message="Tu primera carrera ya puede ganar territorio."
               action={{ label: 'Salir a correr', onPress: () => router.push('/correr') }}
@@ -100,24 +102,28 @@ export default function CarrerasScreen() {
   );
 }
 
-function RunRow({ run }: { run: Run }) {
+/** `share`: cuánto mide respecto de la más larga de la lista. */
+function RunRow({ run, share, order }: { run: Run; share: number; order: number }) {
   const styles = useStyles();
   const won = run.capturedM2 + run.stolenM2;
   const pace = formatPace(run.distanceM, run.durationSec);
   return (
-    <View style={styles.row}>
-      <View style={styles.flex}>
-        <Text variant="cardTitle">{formatDay(new Date(run.startedAt))}</Text>
-        <Text variant="caption" tone="secondary">
-          {[formatClock(run.durationSec), pace && `${pace} min/km`].filter(Boolean).join(' · ')}
-        </Text>
+    <View style={styles.run}>
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Text variant="cardTitle">{formatDay(new Date(run.startedAt))}</Text>
+          <Text variant="caption" tone="secondary">
+            {[formatClock(run.durationSec), pace && `${pace} min/km`].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+        <View style={styles.right}>
+          <Text variant="stat">{formatKm(run.distanceM)}</Text>
+          <Text variant="caption" tone={won > 0 ? 'fire' : 'secondary'}>
+            {!run.counts ? 'No suma' : won > 0 ? `+${formatArea(won)}` : 'Sin cerrar vuelta'}
+          </Text>
+        </View>
       </View>
-      <View style={styles.right}>
-        <Text variant="stat">{formatKm(run.distanceM)}</Text>
-        <Text variant="caption" tone={won > 0 ? 'fire' : 'secondary'}>
-          {!run.counts ? 'No suma' : won > 0 ? `+${formatArea(won)}` : 'Sin cerrar vuelta'}
-        </Text>
-      </View>
+      <Bar share={share} order={order} cold={won === 0} />
     </View>
   );
 }
@@ -125,15 +131,17 @@ function RunRow({ run }: { run: Run }) {
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   screen: { paddingBottom: 0 },
+  // De borde a borde: si no, la lista corta la luz del objeto.
+  list: { marginHorizontal: -space.xl },
+  content: { paddingHorizontal: space.xl },
   header: { gap: space.lg, paddingBottom: space.sm },
-  row: {
-    minHeight: 72,
-    flexDirection: 'row',
-    alignItems: 'center',
+  run: {
     gap: space.md,
+    paddingVertical: space.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   right: { alignItems: 'flex-end' },
   erase: { alignItems: 'flex-start', paddingVertical: space.xl },
 }));

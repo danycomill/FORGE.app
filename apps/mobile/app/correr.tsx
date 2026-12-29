@@ -16,6 +16,7 @@ import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
 import { Pill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Roll } from '@/ui/roll';
 import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -29,6 +30,8 @@ import { makeStyles, useTheme } from '@/ui/theme-provider';
 const LOST_MS = 25_000;
 /** Con menos que esto no hay carrera que guardar. */
 const MIN_RUN_M = 100;
+/** Cifras que entran a lo ancho en el tamaño más grande. */
+const HERO_FITS = 4;
 
 /** Grabar una carrera (T-29): mapa, distancia, tiempo y ritmo. */
 export default function CorrerScreen() {
@@ -129,6 +132,7 @@ function Running() {
   // El reloj de la pantalla va hasta un segundo atrás del que empezó la carrera.
   const seconds = Math.max(0, runSeconds(active, now));
   const last = track.at(-1);
+  const [amount = '', unit = ''] = formatKm(distanceM).split(/\s/);
 
   // En pausa el GPS se apaga: no gasta batería si alguien se la olvida.
   const onPause = () => {
@@ -177,11 +181,9 @@ function Running() {
         </View>
       </View>
       <View accessible>
-        <Text variant="hero" numberOfLines={1} adjustsFontSizeToFit>
-          {formatKm(distanceM)}
-        </Text>
-        <Text variant="caption" tone="secondary">
-          distancia
+        <Roll fixed value={amount} variant="hero" scale={Math.min(1, HERO_FITS / amount.length)} />
+        <Text variant="name" tone="secondary">
+          {unit}
         </Text>
       </View>
       <StatTiles

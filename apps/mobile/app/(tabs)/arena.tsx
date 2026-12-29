@@ -33,6 +33,7 @@ import {
 import { useUserProfile } from '@/lib/users';
 import { Avatar } from '@/ui/avatar';
 import { IconButton } from '@/ui/buttons';
+import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
 import { EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -350,6 +351,7 @@ function League() {
             value={formatKm(distanceM)}
             delta={null}
             mine={user.id === myId}
+            share={distanceM / Math.max(1, data.rows[0]?.distanceM ?? 1)}
             onPress={() => router.push(`/perfil/${user.id}`)}
           />
         ))
@@ -391,13 +393,22 @@ function Gyms() {
       {data.gyms.length === 0 ? (
         <EmptyState object="cup" title="Ningún gym tiene territorio todavía" />
       ) : (
-        data.gyms.map((gym) => <GymRow key={gym.gymId} gym={gym} />)
+        data.gyms.map((gym, index) => (
+          <GymRow
+            key={gym.gymId}
+            gym={gym}
+            order={index}
+            share={gym.areaPerRunnerM2 / Math.max(1, ...data.gyms.map((g) => g.areaPerRunnerM2))}
+          />
+        ))
       )}
     </ScrollView>
   );
 }
 
-function GymRow({ gym }: { gym: GymWar['gyms'][number] }) {
+type GymRowProps = { gym: GymWar['gyms'][number]; share: number; order: number };
+
+function GymRow({ gym, share, order }: GymRowProps) {
   const styles = useStyles();
   return (
     <View style={[styles.gym, gym.isMine && styles.mine]}>
@@ -411,6 +422,9 @@ function GymRow({ gym }: { gym: GymWar['gyms'][number] }) {
         <Text variant="bodySm" tone="secondary">
           {formatArea(gym.areaM2)} · {plural(gym.runners, 'corredor', 'corredores')}
         </Text>
+        <View style={styles.bar}>
+          <Bar share={share} order={order} cold={!gym.isMine} />
+        </View>
       </View>
       <View style={styles.average}>
         <Text variant="value">{formatArea(gym.areaPerRunnerM2)}</Text>
@@ -472,7 +486,7 @@ const useStyles = makeStyles(({ colors }) => ({
   dot: { width: 10, height: 10, borderRadius: radius.pill },
   owner: { flexDirection: 'row', alignItems: 'center' },
   gym: {
-    minHeight: 68,
+    minHeight: 84,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
@@ -480,6 +494,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.sm,
     borderRadius: radius.control,
   },
+  bar: { paddingTop: space.sm },
   mine: { backgroundColor: colors.control },
   rank: { minWidth: 24 },
   average: { alignItems: 'flex-end' },
