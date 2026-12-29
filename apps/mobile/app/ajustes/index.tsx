@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronRight, MapPin } from 'lucide-react-native';
+import { Bell, ChevronRight, MapPin } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -93,6 +93,23 @@ export default function AjustesScreen() {
             </Text>
           </Section>
         ) : null}
+
+        <Section title="Avisos">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/ajustes/notificaciones')}
+            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+          >
+            <Bell color={colors.fire} size={iconSize.row} />
+            <View style={styles.flex}>
+              <Text variant="cardTitle">Notificaciones</Text>
+              <Text variant="bodySm" tone="secondary">
+                Elige qué te avisamos
+              </Text>
+            </View>
+            <ChevronRight color={colors.textSecondary} size={iconSize.row} />
+          </Pressable>
+        </Section>
 
         <Section title="Tema">
           <ThemeSwitch />

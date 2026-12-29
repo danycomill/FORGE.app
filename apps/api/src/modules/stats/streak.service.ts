@@ -29,6 +29,8 @@ export type StreakSnapshot = {
   longestStreak: number;
   shields: number;
   temperature: Temperature;
+  /** Si hoy termina sin entrenar, se corta la racha o se gasta un escudo. */
+  atRisk: boolean;
   /** Toda la actividad del usuario por día local. */
   activity: Map<string, Pick<DailyActivity, 'state' | 'sessions'> & { volumeKg: number }>;
 };
@@ -179,6 +181,19 @@ function compute(
     });
   }
 
+  // Lo que pasaría mañana si hoy queda sin entrenar.
+  const tomorrow = evaluateStreak({
+    state,
+    trainedDays: daysIn('trained'),
+    frozenDays: daysIn('frozen'),
+    weeklyGoal: user.weeklyGoal,
+    today: addDays(today, 1),
+  }).state;
+  const atRisk =
+    !open &&
+    state.startedOn !== null &&
+    (tomorrow.startedOn === null || tomorrow.shields < state.shields);
+
   const weekAgo = addDays(today, -6);
   const days = streakDays(state);
   const temperature = computeTemperature({
@@ -201,6 +216,7 @@ function compute(
       longestStreak: state.longest,
       shields: state.shields,
       temperature,
+      atRisk,
       activity,
     },
     changes,

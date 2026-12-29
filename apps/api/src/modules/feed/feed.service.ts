@@ -14,6 +14,7 @@ import { notFound } from '../../common/errors';
 import { parseCursor, toPage } from '../../common/page';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { StorageService } from '../uploads/storage.service';
 import { commentInclude, postInclude, toComment, toPost } from './post.mapper';
 
@@ -25,6 +26,7 @@ export class FeedService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Posts propios y de quienes sigo, del más nuevo al más viejo. */
@@ -96,24 +98,28 @@ export class FeedService {
   }
 
   async like(userId: string, postId: string): Promise<LikeResponse> {
-    return this.prisma.$transaction(async (tx) => {
+    const { count, likesCount } = await this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, postId);
       const { count } = await tx.like.createMany({
         data: { postId, userId },
         skipDuplicates: true,
       });
       const likesCount = await this.addTo(tx, postId, 'likesCount', count);
-      return { liked: true, likesCount };
+      return { count, likesCount };
     });
+    if (count > 0) this.notifications.postActivity('likes', postId);
+    return { liked: true, likesCount };
   }
 
   async unlike(userId: string, postId: string): Promise<LikeResponse> {
-    return this.prisma.$transaction(async (tx) => {
+    const { count, likesCount } = await this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, postId);
       const { count } = await tx.like.deleteMany({ where: { postId, userId } });
       const likesCount = await this.addTo(tx, postId, 'likesCount', -count);
-      return { liked: false, likesCount };
+      return { count, likesCount };
     });
+    if (count > 0) this.notifications.postActivityRemoved('likes', postId);
+    return { liked: false, likesCount };
   }
 
   /** Del más viejo al más nuevo, como se lee una conversación. */
@@ -146,7 +152,7 @@ export class FeedService {
     { text, imageUrl }: CreateCommentRequest,
   ): Promise<Comment> {
     if (imageUrl) this.storage.assertOwn(imageUrl, 'comment_image', userId);
-    return this.prisma.$transaction(async (tx) => {
+    const comment = await this.prisma.$transaction(async (tx) => {
       await this.lockPost(tx, postId);
       const row = await tx.comment.create({
         data: { postId, authorId: userId, text, imageUrl },
@@ -155,11 +161,13 @@ export class FeedService {
       await this.addTo(tx, postId, 'commentsCount', 1);
       return toComment(row);
     });
+    this.notifications.postActivity('comments', postId);
+    return comment;
   }
 
   /** Lo borra quien lo escribió o el dueño del post. */
   async deleteComment(userId: string, commentId: string): Promise<void> {
-    const image = await this.prisma.$transaction(async (tx) => {
+    const { imageUrl, postId } = await this.prisma.$transaction(async (tx) => {
       const comment = await tx.comment.findUnique({
         where: { id: commentId },
         select: {
@@ -179,9 +187,10 @@ export class FeedService {
       const { count } = await tx.comment.deleteMany({ where: { id: commentId } });
       if (count === 0) throw commentNotFound();
       await this.addTo(tx, comment.postId, 'commentsCount', -count);
-      return comment.imageUrl;
+      return comment;
     });
-    await this.storage.remove([image]);
+    this.notifications.postActivityRemoved('comments', postId);
+    await this.storage.remove([imageUrl]);
   }
 
   /**

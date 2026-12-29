@@ -9,5 +9,6 @@ import { LeaderboardsService } from './leaderboards.service';
   imports: [StatsModule],
   controllers: [LeaderboardsController, LeaderboardJobController],
   providers: [LeaderboardsService, LeaderboardJobService, CronGuard],
+  exports: [LeaderboardJobService],
 })
 export class LeaderboardsModule {}

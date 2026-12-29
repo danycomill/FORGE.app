@@ -14,6 +14,7 @@ import { parseCursor, toPage } from '../../common/page';
 import { normalize, plain } from '../../common/text-search';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { toUserListItem, userListItemSelect, userSummarySelect } from './user.mapper';
 
 const userNotFound = () => notFound('No encontramos ese usuario.');
@@ -36,7 +37,10 @@ const SUGGESTIONS = 20;
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   /** Los perfiles son públicos (docs/10 §2.6). */
   async profile(viewerId: string, userId: string): Promise<UserProfile> {
@@ -84,10 +88,11 @@ export class UsersService {
       throw conflict(userErrorCodes.cannotFollowSelf, 'No puedes seguirte a ti.');
     }
     await this.assertExists(userId);
-    await this.prisma.follow.createMany({
+    const { count } = await this.prisma.follow.createMany({
       data: { followerId: viewerId, followingId: userId },
       skipDuplicates: true,
     });
+    if (count > 0) this.notifications.followed(viewerId, userId);
     return this.followState(viewerId, userId);
   }
 

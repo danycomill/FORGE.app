@@ -22,6 +22,7 @@ import { LucideProvider } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { Appearance } from 'react-native';
 
+import { usePushNotifications } from '@/lib/push';
 import { queryClient, useQueryLifecycle } from '@/lib/query';
 import { useRestNotification } from '@/lib/rest-notification';
 import { useSession, useSessionRecovery } from '@/lib/session';
@@ -94,6 +95,7 @@ function RootStack() {
   useSessionRecovery();
   useQueryLifecycle();
   useRestNotification(ready && isSignedIn && onboarded);
+  usePushNotifications(ready && isSignedIn && onboarded);
 
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);
@@ -128,6 +130,7 @@ function RootStack() {
           <Stack.Screen name="ajustes/index" />
           <Stack.Screen name="ajustes/perfil" />
           <Stack.Screen name="ajustes/gym" />
+          <Stack.Screen name="ajustes/notificaciones" />
           <Stack.Screen
             name="entreno"
             options={{ animation: 'slide_from_bottom', gestureEnabled: false }}

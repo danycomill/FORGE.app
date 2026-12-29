@@ -14,7 +14,7 @@ flowchart LR
   subgraph Cloud["Railway + Supabase"]
     API["NestJS API (Railway)<br/>REST"]
     DB[("PostgreSQL (Supabase)")]
-    Jobs["Supabase Cron<br/>racha · rankings · vencimientos"]
+    Jobs["Trabajos de cada hora<br/>racha · rankings · avisos"]
     RT["Supabase Realtime"]
   end
   Files[("Supabase Storage<br/>fotos")]
@@ -24,7 +24,7 @@ flowchart LR
   Pose -- "resumen del intento (sin video)" --> API
   UI -- "subida firmada" --> Files
   API --> DB
-  Jobs -- "HTTPS + CRON_SECRET" --> API
+  Jobs -- "dentro de la API" --> API
   API --> Push --> UI
   UI <--> Local
 ```
@@ -97,7 +97,7 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Duelos | `POST /duels` · `POST /duels/:id/accept` · `/decline` · `/cancel` · `POST /duels/:id/attempts` · `GET /duels` · `GET /duels/:id` |
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
 | Archivos | `POST /uploads/presign` |
-| Push | `POST /me/push-tokens` · `PUT /me/notification-settings` |
+| Avisos | `GET /me/notifications` · `GET /me/notifications/unread` · `POST /me/notifications/read` · `GET /me/notification-settings` · `PUT /me/notification-settings` · `POST /me/push-tokens` · `DELETE /me/push-tokens` |
 | Tiempo real | Canal de Supabase Realtime por duelo: `join`, `ready`, `countdown`, `rep`, `state`, `finish`, `result` |
 
 Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }`. Paginación por cursor (`?cursor=&limit=`).
@@ -109,7 +109,7 @@ Errores siempre con el formato `{ "error": { "code": "...", "message": "..." } }
 - **La API no guarda estado en memoria:** Railway la reinicia en cada deploy, y puede haber más de una instancia. Nada de timers, `@nestjs/schedule` ni salas en memoria.
 - **Conexión a la base:** `DATABASE_URL` usa el pooler en modo sesión (5432), siempre cifrada, y sirve también para las migraciones. La API deja abiertas hasta 5 conexiones durante 10 minutos sin uso, porque abrir una nueva suma casi un segundo al pedido. Si algún día hay muchas instancias, pasa al modo transacción (6543) y las migraciones usan `DIRECT_URL` (5432).
 - **Migraciones:** se aplican en Railway antes de publicar cada versión. Tienen que ser compatibles con la versión anterior de la API, que sigue atendiendo hasta que termina el deploy.
-- **Jobs:** Supabase Cron llama a endpoints internos de la API protegidos con `CRON_SECRET`. Todos idempotentes. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria. `POST /internal/jobs/leaderboards` (T-23) también se llama una vez por hora: guarda los rankings de la última semana cerrada, y si ya los guardó no hace nada.
+- **Jobs:** en producción la API los corre sola una vez por hora (`JobsService`), porque Railway la tiene siempre prendida: rachas, rankings y después los recordatorios de racha. Todos son idempotentes. También se pueden correr a mano por endpoints internos protegidos con `CRON_SECRET`: `POST /internal/jobs/streak-reminders` (T-25) avisa, entre las 19 y las 22 de cada persona, a quien se le corta la racha o gasta un escudo si hoy no entrena. `POST /internal/jobs/streaks` (T-14) se llama una vez por hora con `Authorization: Bearer <CRON_SECRET>`: evalúa a quienes ya terminaron su día en su zona horaria. `POST /internal/jobs/leaderboards` (T-23) también se llama una vez por hora: guarda los rankings de la última semana cerrada, y si ya los guardó no hace nada.
 - **Rate limit:** el general cuenta por instancia y es solo una primera barrera. El de auth (T-06) tiene que guardar los intentos en Postgres.
 - **Data API de Supabase apagada:** la app nunca consulta la base directo. Si quedara prendida, las tablas de `public` sin RLS podrían leerse con la clave pública.
 - **Fotos (T-18):** van a un bucket público de Storage, `fotos`, con tope de 5 MB y solo JPG, PNG y WebP: esos límites los hace cumplir el bucket. La API firma la subida de un archivo en `<tipo>/<id del usuario>/<uuid>`, y al guardar la foto comprueba que el link sea de esa carpeta. Quien tenga el link puede ver la foto. `SUPABASE_SECRET_KEY` vive solo en la API.

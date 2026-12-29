@@ -93,6 +93,16 @@ enum PushPlatform {
   android
 }
 
+enum NotificationType {
+  new_follower
+  likes
+  comments
+  duel_challenge
+  duel_result
+  duel_expiring
+  streak_at_risk
+}
+
 enum LeaderboardMetric {
   streak
   weekly_volume
@@ -144,26 +154,28 @@ model User {
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
-  gym              Gym?                  @relation("GymMembers", fields: [gymId], references: [id], onDelete: SetNull)
-  refreshTokens    RefreshToken[]
-  gymsCreated      Gym[]                 @relation("GymCreator")
-  workoutSessions  WorkoutSession[]
-  personalRecords  PersonalRecord[]
-  routines         Routine[]
-  following        Follow[]              @relation("Follower")
-  followers        Follow[]              @relation("Following")
-  posts            Post[]
-  likes            Like[]
-  comments         Comment[]
-  dailyActivities  DailyActivity[]
-  stats            UserStats?
-  duelsCreated     Duel[]                @relation("DuelChallenger")
-  duelsReceived    Duel[]                @relation("DuelOpponent")
-  duelsWon         Duel[]                @relation("DuelWinner")
-  duelAttempts     DuelAttempt[]
-  ratings          Rating[]
-  pushTokens       PushToken[]
-  leaderboardRanks LeaderboardSnapshot[]
+  gym               Gym?                  @relation("GymMembers", fields: [gymId], references: [id], onDelete: SetNull)
+  refreshTokens     RefreshToken[]
+  gymsCreated       Gym[]                 @relation("GymCreator")
+  workoutSessions   WorkoutSession[]
+  personalRecords   PersonalRecord[]
+  routines          Routine[]
+  following         Follow[]              @relation("Follower")
+  followers         Follow[]              @relation("Following")
+  posts             Post[]
+  likes             Like[]
+  comments          Comment[]
+  dailyActivities   DailyActivity[]
+  stats             UserStats?
+  duelsCreated      Duel[]                @relation("DuelChallenger")
+  duelsReceived     Duel[]                @relation("DuelOpponent")
+  duelsWon          Duel[]                @relation("DuelWinner")
+  duelAttempts      DuelAttempt[]
+  ratings           Rating[]
+  pushTokens        PushToken[]
+  leaderboardRanks  LeaderboardSnapshot[]
+  notifications     Notification[]        @relation("NotificationOwner")
+  notificationsMade Notification[]        @relation("NotificationActor")
 
   @@index([gymId])
   @@index([city])
@@ -207,6 +219,34 @@ model PushToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Un aviso de la campana (T-25). Los "me gusta" y los comentarios de un post son una sola fila.
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  /// Lo que agrupa: `likes:<post>`, `comments:<post>`, `follow:<usuario>` o `streak:<día>`.
+  groupKey  String
+  /// Quien lo causó; en un grupo, el último.
+  actorId   String?          @db.Uuid
+  postId    String?          @db.Uuid
+  count     Int              @default(1)
+  readAt    DateTime?
+  /// Último push del grupo: como mucho uno por hora.
+  pushedAt  DateTime?
+  createdAt DateTime         @default(now())
+  /// Cuándo pasó lo último: ordena la lista.
+  at        DateTime         @default(now())
+
+  user  User  @relation("NotificationOwner", fields: [userId], references: [id], onDelete: Cascade)
+  actor User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  post  Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, groupKey])
+  @@index([userId, at(sort: Desc), id(sort: Desc)])
+  @@index([actorId])
+  @@index([postId])
 }
 
 // ─── Gyms y ejercicios ────────────────────────────────────────────────────────
@@ -400,6 +440,7 @@ model Post {
   record         PersonalRecord? @relation(fields: [recordId], references: [id], onDelete: Cascade)
   likes          Like[]
   comments       Comment[]
+  notifications  Notification[]
 
   /// Feed por cursor: (createdAt, id) desc.
   @@index([authorId, createdAt(sort: Desc), id(sort: Desc)])

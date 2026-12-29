@@ -16,6 +16,7 @@ import {
 } from '@/lib/forge';
 import { useGymHere } from '@/lib/gyms';
 import { formatClock, metalLabels } from '@/lib/labels';
+import { useHasUnread } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { startWorkout } from '@/lib/start-workout';
@@ -45,6 +46,7 @@ export default function ForjaScreen() {
   const active = useWorkout((s) => (s.outbox.finish || s.outbox.discard ? null : s.active));
   const user = useSession((s) => s.user);
   const forge = useForge();
+  const hasUnread = useHasUnread();
   const now = useNow(60_000);
 
   useEffect(() => {
@@ -65,7 +67,8 @@ export default function ForjaScreen() {
           <>
             <IconButton
               icon={Bell}
-              accessibilityLabel="Notificaciones"
+              accessibilityLabel={hasUnread ? 'Notificaciones, hay nuevas' : 'Notificaciones'}
+              badge={hasUnread}
               onPress={() => router.push('/notificaciones')}
             />
             <Avatar

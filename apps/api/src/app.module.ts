@@ -11,7 +11,9 @@ import { ExercisesModule } from './modules/exercises/exercises.module';
 import { FeedModule } from './modules/feed/feed.module';
 import { GymsModule } from './modules/gyms/gyms.module';
 import { HealthModule } from './modules/health/health.module';
+import { JobsModule } from './modules/jobs/jobs.module';
 import { LeaderboardsModule } from './modules/leaderboards/leaderboards.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
@@ -63,6 +65,8 @@ import { PrismaModule } from './prisma/prisma.module';
     GymsModule,
     LeaderboardsModule,
     UploadsModule,
+    NotificationsModule,
+    JobsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

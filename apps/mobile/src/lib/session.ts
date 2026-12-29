@@ -13,6 +13,7 @@ import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
 
 import { api, ApiRequestError, setSessionExpiredHandler } from './api';
+import { forgetPushToken } from './push-token';
 import { clearTokens, loadTokens, saveTokens } from './tokens';
 
 /** Qué cuentas ya pasaron el onboarding en este teléfono. Los tokens van aparte, en SecureStore. */
@@ -133,6 +134,7 @@ export const useSession = create<SessionState>()((set, get) => {
     },
 
     logout: async () => {
+      await forgetPushToken();
       const tokens = await loadTokens();
       if (tokens) {
         // Si falla (sin red), igual se cierra en el teléfono: el refresh token vence solo.

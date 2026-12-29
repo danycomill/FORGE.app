@@ -85,9 +85,9 @@
 
 **Criterios de aceptación:**
 - [ ] Cada evento llega a un dispositivo real y abre la pantalla correcta.
-- [ ] Desde Ajustes se puede apagar cada tipo.
+- [x] Desde Ajustes se puede apagar cada tipo.
 
-**Notas para Claude:** un like o un comentario abre `/publicacion/<id>` (T-19) y un seguidor nuevo, `/perfil/<id>` (T-16). La campana de Forja (T-15) ya abre `app/notificaciones.tsx`, hoy vacía. Falta decidir si el MVP guarda una lista de notificaciones para mostrar ahí o si la campana se saca.
+**Notas para Claude:** un like o un comentario abre `/publicacion/<id>` (T-19) y un seguidor nuevo, `/perfil/<id>` (T-16). La campana de Forja guarda la lista (tabla `Notification`) y funciona sin push: lo apagado en Ajustes no suena, pero queda ahí. Las chispas y los comentarios de una publicación son un solo aviso que suena como mucho una vez por hora, y seguir a alguien avisa una sola vez. Se manda directo a Expo Push, sin su SDK: es un solo pedido. Para que el push llegue en Android falta cargar en EAS las credenciales de Firebase (FCM); los eventos de duelos ya están en el contrato y se conectan con T-21.
 
 ### T-26 · Compartir sesión como story (Pantalla 09)
 **Dueño:** A · **Semana:** 4 · **Prioridad:** P1 · **Estimación:** 1 d · **Área:** Social · **Depende de:** T-11 · **Figma:** 09
