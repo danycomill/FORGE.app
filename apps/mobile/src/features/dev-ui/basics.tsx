@@ -66,12 +66,10 @@ export function ColorsSection() {
 /** Un ejemplo del Figma por variante. Si se suma una sin su ejemplo, TypeScript avisa. */
 const samples: Record<TextVariant, string> = {
   hero: '47',
-  wordmark: 'FORGE',
   timer: '42:18',
   place: '312',
   title: 'Ligas',
   score: formatNumber(8240),
-  logo: 'FORGE',
   record: '140',
   name: 'Daniel C.',
   titleSm: 'Comparte tu sesión',

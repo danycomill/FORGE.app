@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { Logo } from './logo';
 import { Text, type TextVariant } from './text';
 import { space } from './theme';
 import { makeStyles } from './theme-provider';
 
 type ScreenHeaderProps = {
   title: string;
+  /** Dibuja el logo en lugar del título. */
+  logo?: boolean;
   /** Fecha o contexto arriba del título ("VIERNES 27 NOV"). */
   eyebrow?: string;
   subtitle?: string;
-  /** El logo de Forja usa `logo`; el resto de las pantallas, `title`. */
   titleVariant?: TextVariant;
   /** Botones-ícono o avatar a la derecha. */
   right?: ReactNode;
@@ -19,6 +21,7 @@ type ScreenHeaderProps = {
 /** Cabecera de pantalla: eyebrow + título Unbounded + acciones a la derecha. */
 export function ScreenHeader({
   title,
+  logo = false,
   eyebrow,
   subtitle,
   titleVariant = 'title',
@@ -34,9 +37,13 @@ export function ScreenHeader({
             {eyebrow}
           </Text>
         ) : null}
-        <Text variant={titleVariant} accessibilityRole="header">
-          {title}
-        </Text>
+        {logo ? (
+          <Logo size={24} />
+        ) : (
+          <Text variant={titleVariant} accessibilityRole="header">
+            {title}
+          </Text>
+        )}
         {subtitle ? (
           <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.subtitle}>
             {subtitle}

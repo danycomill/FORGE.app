@@ -138,12 +138,10 @@ Los degradés claros (`primary`, `ring`, `heat`, podio, avatar) están en `apps/
 | Rol | Fuente | Peso | Tamaño / interlineado (pt) | Ejemplos |
 |---|---|---|---|---|
 | `hero` | Unbounded | 900 | 84 / 88, tracking −2 | "47" (racha) |
-| `wordmark` | Unbounded | 900 | 64 / 72, tracking −2 | "FORGE" en la bienvenida |
 | `timer` | Unbounded | 800 | 64 / 68 | "48:12" |
 | `place` | Unbounded | 900 | 32 / 36 | El "1" del podio; el "2" y el "3" van en `record` |
 | `title` | Unbounded | 800 | 30 / 34 | "Ligas", "Encuentra tu coach" |
 | `score` | Unbounded | 800 | 26 / 30 | "32.400" en el duelo |
-| `logo` | Unbounded | 900 | 24 / 28, tracking +1 | "FORGE" en la cabecera de Forja |
 | `record` | Unbounded | 900 | 24 / 28 | "140 kg" en el muro de récords |
 | `name` | Unbounded | 700 | 22 / 26 | "Daniel C.", "Martina Ríos" |
 | `titleSm` | Unbounded | 700 | 20 / 24 | "Perfil" en la pantalla 08 |
@@ -228,6 +226,7 @@ Los que usa la app: Bell, Flame, Trophy, Flag, UserCheck, Plus, MapPin, Zap, Sno
 | `CommentRow`, `CommentInput` | nuevas | Avatar de 36, nombre, hace cuánto y texto, con "Borrar" si el comentario o la publicación son tuyos. El campo crece hasta 5 líneas y a la izquierda tiene el botón para sumar una foto |
 | `Photo` | nueva | Foto de una publicación (4:5) o de un comentario (180 de ancho), con radio `tile`. Un toque la abre entera sobre `bg` |
 | `MuscleBalance` | 08 | Alerta ámbar + barras por grupo muscular con % |
+| `Logo` | todas | El logotipo: F, el anillo de brasa como O, y RGE. Son trazos, no texto. `tint` para un solo color sobre fotos o fondos naranjas. Sale del lienzo "FORGE — Logo", igual que el ícono, el splash y el ícono de avisos |
 | `ShareCard` | 09 | Tarjeta 9:16 con logo, número de sesión, kilos, recibo de ejercicios con tags PR, racha y @usuario. **Calor** es la del Figma. **Recibo** no está dibujada ahí: un ticket de papel `#F2EEE6` sobre las brasas, con las series, la mejor y el total de cada ejercicio |
 | `MapPins`, `ClubCard` | 05 | Fase 2 |
 | `CoachCard`, `CoachHero`, `PlanCard`, `ReviewCard`, `BookingBar` | 06, 07 | Fase 3 |
@@ -262,7 +261,7 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 
 | Pantalla | Contenido | Reutiliza |
 |---|---|---|
-| Bienvenida / Login / Registro | Logo FORGE sobre el brillo del anillo, CTA degradé "Crear cuenta", link "Ya tengo cuenta" | `PrimaryButton`, inputs oscuros |
+| Bienvenida / Login / Registro | `Logo` sobre el brillo del anillo, CTA degradé "Crear cuenta", link "Ya tengo cuenta" | `PrimaryButton`, inputs oscuros |
 | Onboarding (4 pasos) | Usuario y foto → gym (buscar o crear) → meta semanal (3–6 días) → peso corporal opcional | `SegmentedControl`, `RankingRow` como resultado de búsqueda |
 | Social (feed) | Quiénes entrenan ahora y las publicaciones: entreno, rutina, récord, duelo y foto. Arriba, el botón para publicar una foto. Sale de "04 · Comunidad", en la página "FORGE v2 · Light (iOS)" del Figma, con los colores de cada tema | `LiveAvatars`, `PostCard`, `RoutineCard`, `DuelCard` |
 | Publicación | La misma card con todos los récords, sus comentarios y el campo para escribir, siempre a la vista | `PostCard`, `CommentRow`, `CommentInput` |
@@ -271,6 +270,7 @@ Se diseñan con estos mismos componentes. Si hay diseñador, que las haga en Fig
 | Perfil ajeno | Pantalla 08 con botón "Seguir" en el header, en lugar de Ajustes | `ProfileHeader`, `FollowButton` |
 | Seguidores / Siguiendo | Lista paginada; cada fila abre el perfil y tiene su botón de seguir | `PersonRow`, `FollowButton` |
 | Rutinas | Lista, detalle (ejercicios × series × reps), editor, "Empezar rutina", "Guardar en mis rutinas" | `ExerciseCard` en modo lectura |
+| Territorio (tab) | Título con km² y km de la semana, segmentos Mapa · Liga · Gyms, mapa con áreas lisas (las tuyas en `fire`, las demás con un color de `territoryColors` por persona y su cara en el medio), CTA "Salir a correr" | `TerritoryMap`, `SegmentedControl`, `RankingRow` |
 | Arena (hub) | Banner con tu ELO y récord de cámara, segmentos Retos · En curso · Historial, lista de `DuelCard`, CTA "Retar a alguien" | `SeasonBanner`, `SegmentedControl`, `DuelCard` |
 | Crear reto | Oponente → ejercicio (flexiones, sentadillas, dominadas) → modalidad (máximo en 60 s) → apuesta opcional | Chips, `PrimaryButton` |
 | Preparar cámara | Silueta guía + checklist que se pone verde: cuerpo completo, buena luz, una sola persona; cuenta 3-2-1 automática | `LivePill` en verde |

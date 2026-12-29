@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
+import { Logo } from './logo';
 import { fonts, radius, shareColors } from './theme';
 
 /**
@@ -131,7 +132,7 @@ function HeatTemplate({ content, styles }: TemplateProps) {
   return (
     <LinearGradient {...shareColors.heat} style={styles.heat}>
       <View style={styles.header}>
-        <CardText style={styles.logo}>FORGE</CardText>
+        <Logo size={styles.logo.height} tint={shareColors.ink} dot={shareColors.cream} />
         <CardText style={styles.session}>{content.session}</CardText>
       </View>
       <View>
@@ -187,7 +188,9 @@ function ReceiptTemplate({ content, styles }: TemplateProps) {
       <TornEdge styles={styles} />
       <View style={styles.paper}>
         <View>
-          <CardText style={styles.paperLogo}>FORGE</CardText>
+          <View style={styles.paperLogo}>
+            <Logo size={styles.paperLogoSize.height} ink={shareColors.ink} dot={shareColors.ink} />
+          </View>
           <CardText style={styles.paperSession}>
             {content.session} · {content.day}
           </CardText>
@@ -330,7 +333,7 @@ function createStyles(k: number) {
       streak: { flexDirection: 'row', alignItems: 'center', gap: 7 * k },
 
       heat: { flex: 1, justifyContent: 'space-between', padding: MARGIN * k },
-      logo: { ...font('displayBlack', 14, 22, 0.7), color: ink },
+      logo: { height: 13 * k },
       session: { ...font('textBold', 10, 22, 1), color: ink, textTransform: 'uppercase' },
       hero: { ...font('displayBlack', 56, 56, -1.12), color: ink },
       heroLabel: { ...font('textBold', 11, 16, 1.4), color: ink, textTransform: 'uppercase' },
@@ -365,7 +368,8 @@ function createStyles(k: number) {
       // Se montan un poco sobre el papel: si no, se ve una línea en la unión.
       edgeUp: { marginBottom: -k / 2 },
       edgeDown: { marginTop: -k / 2, transform: [{ scaleY: -1 }] },
-      paperLogo: { ...font('displayBlack', 18, 24, 0.9), color: ink, textAlign: 'center' },
+      paperLogo: { alignItems: 'center', paddingVertical: 3 * k },
+      paperLogoSize: { height: 17 * k },
       paperSession: { ...font('textMedium', 10.5, 14), color: inkSoft, textAlign: 'center' },
       paperTitle: { ...font('displayBold', 14, 18), color: ink },
       paperDetail: { ...font('text', 11, 15), color: inkSoft },

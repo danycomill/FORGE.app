@@ -62,7 +62,7 @@ export default function ForjaScreen() {
       <ScreenHeader
         eyebrow={formatDay(new Date(now))}
         title="FORGE"
-        titleVariant="logo"
+        logo
         right={
           <>
             <IconButton

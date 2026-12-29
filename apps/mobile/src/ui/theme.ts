@@ -61,6 +61,8 @@ const dark = {
   duelRivalBar: '#394A54',
   duelBet: '#110D0A',
   overlay: 'rgba(0,0,0,0.6)',
+  /** La chispa del anillo del logo. */
+  logoDot: '#FFF1D6',
 } as const;
 
 export type ThemeColors = { readonly [K in keyof typeof dark]: string };
@@ -114,6 +116,7 @@ const light: ThemeColors = {
   duelRivalBar: '#0A84FF',
   duelBet: '#FFF0E9',
   overlay: 'rgba(0,0,0,0.35)',
+  logoDot: '#0E0D0C',
 };
 
 export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
@@ -176,6 +179,26 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   },
 };
 
+/** El anillo del logo: los mismos colores en los dos temas. */
+export const logoColors = {
+  ember: '#8A250C',
+  fire: '#FF4D1A',
+  amber: '#FFB23E',
+  dot: '#FFF1D6',
+} as const;
+
+/** Un color por persona en el mapa de Territorio. El tuyo es siempre `fire`: acá no hay naranjas. */
+export const territoryColors = [
+  '#2F80ED',
+  '#8E44EC',
+  '#12A594',
+  '#E5397F',
+  '#5B8C00',
+  '#0091C2',
+  '#B8860B',
+  '#6B6FD6',
+] as const;
+
 /**
  * La tarjeta para historias (T-26), medida del Figma 09. Sale de la app como imagen, así que sus
  * colores son los mismos en los dos temas.
@@ -213,14 +236,12 @@ export const fonts = {
 export const type = {
   hero: { fontFamily: fonts.displayBlack, fontSize: 84, lineHeight: 88, letterSpacing: -2 },
   /** "FORGE" en la bienvenida. */
-  wordmark: { fontFamily: fonts.displayBlack, fontSize: 64, lineHeight: 72, letterSpacing: -2 },
   timer: { fontFamily: fonts.display, fontSize: 64, lineHeight: 68 },
   stat: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 24 },
   score: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
   place: { fontFamily: fonts.displayBlack, fontSize: 32, lineHeight: 36 },
   title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34 },
   titleSm: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 24 },
-  logo: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28, letterSpacing: 1 },
   name: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26 },
   record: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28 },
   counter: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 22 },

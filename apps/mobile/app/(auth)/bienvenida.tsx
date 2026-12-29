@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Logo } from '@/ui/logo';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
@@ -16,7 +17,10 @@ export default function BienvenidaScreen() {
     <Screen withTabBar={false}>
       <View style={styles.hero}>
         <LinearGradient colors={gradients.ring} style={styles.glow} />
-        <Text variant="wordmark">FORGE</Text>
+        {/* En el navegador, un SVG suelto queda debajo del brillo. */}
+        <View>
+          <Logo size={52} />
+        </View>
         <Text tone="secondary" style={styles.center}>
           Entrena, supera tus marcas y reta a tus amigos.
         </Text>
