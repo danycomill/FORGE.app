@@ -36,6 +36,7 @@ import {
   workoutInclude,
   type WorkoutWithSets,
 } from './workout.mapper';
+import { shieldZones } from '../territory/territory.sql';
 
 type Db = Prisma.TransactionClient;
 
@@ -50,7 +51,10 @@ type Recalculation = {
 };
 
 /** La sesión en curso ya bloqueada, con la zona horaria de su dueño y el nombre del gym. */
-type LockedSession = Pick<WorkoutSession, 'userId' | 'status' | 'startedAt' | 'verified'> &
+type LockedSession = Pick<
+  WorkoutSession,
+  'userId' | 'status' | 'startedAt' | 'verified' | 'gymId'
+> &
   Pick<User, 'timezone'> & { gymName: string | null };
 
 const workoutNotFound = () => notFound('No encontramos ese entreno.');
@@ -312,6 +316,10 @@ export class WorkoutsService {
         },
       });
 
+      if (session.verified && session.gymId) {
+        await shieldZones(tx, userId, session.gymId, endedAt);
+      }
+
       const post = input.publish
         ? await tx.post.create({
             data: {
@@ -388,7 +396,7 @@ export class WorkoutsService {
   /** Bloquea la sesión hasta el fin de la transacción y valida que sea del usuario y siga en curso. */
   private async lockActive(tx: Db, userId: string, workoutId: string): Promise<LockedSession> {
     const [session] = await tx.$queryRaw<LockedSession[]>`
-      SELECT s."userId", s.status, s."startedAt", s.verified, u.timezone, g.name AS "gymName"
+      SELECT s."userId", s.status, s."startedAt", s.verified, s."gymId", u.timezone, g.name AS "gymName"
       FROM "WorkoutSession" s
       JOIN "User" u ON u.id = s."userId"
       LEFT JOIN "Gym" g ON g.id = s."gymId"

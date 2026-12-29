@@ -7,7 +7,7 @@
 - Duelo en vivo (si no entró) y **torneos** de 8 o 16 por gym con llaves.
 - Temporadas de 8 semanas con premios, balance muscular y plantillas extra de la story.
 - Clubes deportivos con mapa (P05).
-- **Territorio, la sección para corredores:** conquistar zonas de la ciudad corriendo, inspirado en INTVL pero conectado con tu gym. Propuesta completa y tareas T-29 a T-31 en [17-corredores.md](17-corredores.md).
+- **Territorio, la sección para corredores:** se adelantó y ya está (T-29 a T-31). Lo que quedó pendiente está en [17-corredores.md](17-corredores.md) §7.
 - Login con Google y Apple, cuentas privadas, reportar y bloquear (requisito para el lanzamiento público).
 
 **Fase 3: negocio**

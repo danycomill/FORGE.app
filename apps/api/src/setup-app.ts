@@ -22,6 +22,8 @@ export function setupApp(app: NestExpressApplication): void {
   // Vercel pone un proxy adelante: sin esto, el rate limit vería una sola IP para todos.
   app.set('trust proxy', 1);
   app.use(helmet());
+  // Una carrera larga manda miles de celdas (T-30) y el tope de Express es de 100 kB.
+  app.useBodyParser('json', { limit: '1mb' });
   // La app nativa no necesita CORS. En desarrollo se suma la vista web (expo start --web).
   const isDev = config.get('NODE_ENV', { infer: true }) === 'development';
   app.enableCors({

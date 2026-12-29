@@ -75,6 +75,8 @@ GYMAPP/                      ← raíz del repo
 | `DuelAttempt` | id, duelId?, userId, exerciseId, reps, rejectedReps, durationSec, formScore, repTimestamps (json), angleSummary (json), avgConfidence, device, appVersion, flagged, createdAt |
 | `Rating` | userId + exerciseId (clave), elo, wins, losses |
 | `PushToken` | id, userId, token (único), platform, createdAt |
+| `Run` | id (lo genera el teléfono), userId, startedAt, date, durationSec, distanceM, counts, capturedM2, stolenM2, reinforcedM2 |
+| `ZoneHeat` | zone + userId (clave), heat, heatAt, lastOn, lat, lng (el centro de la celda) |
 | `LeaderboardSnapshot` | id, metric, scope, scopeKey, period, userId, rank, value, takenAt |
 
 El esquema completo, con tipos, índices y borrados en cascada, está en `apps/api/prisma/schema.prisma`; el diagrama, en [notas/erd.md](notas/erd.md). Los pesos son `Decimal` para que 82,5 kg no se guarde como 82,4999.
@@ -93,9 +95,10 @@ El esquema completo, con tipos, índices y borrados en cascada, está en `apps/a
 | Rutinas | CRUD `/routines` · `POST /routines/:id/publish` · `POST /routines/:id/copy` · `GET /users/:id/routines` |
 | Estadísticas | `GET /me/forge` · `GET /users/:id/stats` · `GET /me/records` · `GET /me/friends-training` |
 | Feed | `GET /feed` · `POST /posts` (una foto) · `GET/DELETE /posts/:id` · `POST/DELETE /posts/:id/like` · `GET/POST /posts/:id/comments` · `DELETE /comments/:id` |
-| Links | `GET /p/:id`: página pública con el botón "Abrir en FORGE" |
+| Links | `GET /p/:id`: página pública con el botón "Abrir en FORGE" · `GET /privacidad`: política de privacidad |
 | Duelos | `POST /duels` · `POST /duels/:id/accept` · `/decline` · `/cancel` · `POST /duels/:id/attempts` · `GET /duels` · `GET /duels/:id` |
 | Rankings | `GET /leaderboards?metric=&scope=&period=` |
+| Territorio | `POST /runs` · `GET /runs` · `GET /territory/map` · `GET /territory/me` · `GET /territory/league` · `GET /territory/gyms` · `DELETE /territory/me` |
 | Archivos | `POST /uploads/presign` |
 | Avisos | `GET /me/notifications` · `GET /me/notifications/unread` · `POST /me/notifications/read` · `GET /me/notification-settings` · `PUT /me/notification-settings` · `POST /me/push-tokens` · `DELETE /me/push-tokens` |
 | Tiempo real | Canal de Supabase Realtime por duelo: `join`, `ready`, `countdown`, `rep`, `state`, `finish`, `result` |

@@ -11,7 +11,7 @@
 - **Escudos:** se empieza con 1, se gana 1 cada 10 días entrenados, máximo 3.
 - Hoy suma a la racha cuando entrenás; un día sin entrenar suma recién cuando termina. La semana en que la racha empieza no se exige si ya no quedaban días para cumplir la meta.
 - Cambiar la meta vale desde esa misma semana. Si hay un entreno en curso que empezó ayer, ese día queda abierto hasta que termine (24 h como máximo).
-- Cuenta como día entrenado: un entreno terminado de al menos 10 minutos o un intento de cámara válido. El entreno cuenta para el día en que empezó, en la zona horaria del usuario.
+- Cuenta como día entrenado: un entreno terminado de al menos 10 minutos, una carrera de al menos 10 minutos o un intento de cámara válido. El entreno cuenta para el día en que empezó, en la zona horaria del usuario.
 
 ## 2. Temperatura y niveles de metal
 - **Temperatura (°)** = 10 × racha + volumen de los últimos 7 días ÷ 100 + 20 × sesiones verificadas de los últimos 7 días. *(Fórmula inicial; se ajusta con datos de la beta.)*
@@ -40,6 +40,7 @@
 - Se guarda solo la distancia y el resultado, nunca coordenadas del usuario. A más de 1 km de cualquier gym no se guarda ni la distancia.
 - Sin permiso, sin GPS o con una precisión peor que 100 m se entrena igual, sin verificar. La ubicación se toma al empezar: si no hay señal espera en memoria, y si la app se cierra antes de subir el inicio, el entreno queda sin verificar.
 - Solo las sesiones verificadas suman a los rankings públicos.
+- **Excepción, las carreras** ([17-corredores.md](17-corredores.md) §6): se guarda el área que encerró cada vuelta, nunca el recorrido, su orden ni dónde empezó. Cada persona puede borrar todo su historial.
 
 ## 5. Rankings (Ligas)
 - **Alcances:** Amigos (a quienes seguís + vos) · **Gym** · Ciudad · País · Mundo.

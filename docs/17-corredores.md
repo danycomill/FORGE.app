@@ -1,56 +1,62 @@
 # 17 · Territorio: la sección para corredores
 
-> Salir a correr como un juego de conquistar tu ciudad. **Propuesta de la Fase 2:** nada de esto está construido y las decisiones de §7 están abiertas.
+> Salir a correr como un juego de conquistar tu ciudad. **Construido el 29/12/2026**, antes de lo previsto, salvo lo que §7 deja pendiente. Falta probarlo corriendo con un teléfono de verdad.
 
 ## 1. La idea en una frase
-Corres, **calientas** las zonas del mapa por donde pasas y las haces tuyas. **Juega cualquiera que corra, vaya o no a un gym.** Si tienes gym, además suman para él. Si nadie vuelve, se **enfrían** y cualquiera las puede forjar de nuevo.
+Corres, cierras una vuelta y **lo que queda adentro es tuyo**. **Juega cualquiera que corra, vaya o no a un gym.** Si tienes gym, además suma para él. Si no vuelves, tu territorio se **enfría** y cualquiera lo puede forjar de nuevo.
 
 ## 2. Qué mejora frente a INTVL
 INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan. Lo que sabemos sale de su ficha en la tienda, de una reseña y de resúmenes de terceros; no encontramos su reglamento oficial. Antes de construir hay que usarla una semana y corregir esta tabla.
 
 | INTVL, según reseñas | Territorio en FORGE |
 | --- | --- |
-| Es de corredores: la fuerza no cuenta | Entrenar en tu gym **protege** tus zonas. Es lo que otra app de correr no puede copiar fácil |
-| Se puede volver repetitivo | Las zonas se enfrían, y cada semana hay una guerra de gyms distinta |
+| Es de corredores: la fuerza no cuenta | Entrenar en tu gym **protege** tu territorio. Es lo que otra app de correr no puede copiar fácil |
+| Se puede volver repetitivo | El territorio se enfría, y cada semana hay una guerra de gyms distinta |
 | El GPS se corta sin avisar y se pierde la carrera | Avisa con vibración, guarda tramo a tramo y la carrera se recupera |
-| Se puede ocultar la puerta de tu casa | Oculto **por defecto**, sin tener que buscarlo en ajustes |
+| Se puede ocultar la puerta de tu casa | Nunca se muestra dónde empezaste ni a qué hora, y la imagen para publicar sale recortada. Las zonas privadas quedaron pendientes (§7) |
 | Más terreno para quien más corre | Ligas por kilómetros semanales: compites con gente de tu nivel |
 
 ## 3. Reglas del juego
 - **Quién juega:** cualquiera. Conquistar, robar, cerrar circuitos, las ligas y los duelos no piden gym ni entrenos de fuerza. El gym solo agrega: el blindaje y la guerra de gyms.
-- **Zonas:** el mapa se divide en hexágonos de unos 150 m de punta a punta (H3, resolución 10).
-- **Conquistar:** cruzar una zona le suma **100°** tuyos, una vez por día y con tope de 300°. La zona es de quien tenga más grados ahí.
-- **Cerrar un circuito** de hasta 5 km también suma 50° a las zonas de adentro. Uno más largo suma solo por donde pasaste.
-- **Enfriamiento:** tus grados en una zona bajan a la mitad cada 7 días. Por debajo de 10° la zona queda libre. Nadie es dueño para siempre, y quien llega tarde siempre puede entrar.
-- **Robar:** pasas y, si quedas con más grados que el dueño, es tuya. Al dueño le quedan los suyos: puede volver por ella.
-- **Blindaje (extra, con gym):** un entreno verificado en tu gym frena el enfriamiento de todas tus zonas por 48 h.
+- **Conquistar:** cerrar una vuelta de 1 a 10 km hace tuyo todo lo que queda adentro. Está cerrada al volver a menos de 50 m de un punto anterior de la carrera. Ir y volver por la misma calle no gana nada.
+- **Áreas lisas, como en INTVL:** el mapa muestra una sola área por persona, con el borde pegado a las calles por donde corrió (a unos 5 m). Por dentro hay una grilla de celdas de unos 33 m que **nunca se dibuja**: permite robar un pedazo, enfriarlo y medirlo. Es propia (`packages/shared/src/domain/territory.ts`): H3 pesa 7 MB y no asegura andar en el motor de JavaScript del teléfono.
+- **Grados:** cada vuelta suma **100°** a lo de adentro, una vez por día y con tope de 300°. Cada pedazo es de quien tenga más grados ahí.
+- **Enfriamiento:** tus grados bajan a la mitad cada 7 días. Por debajo de 10° el lugar queda libre. Nadie es dueño para siempre, y quien llega tarde siempre puede entrar.
+- **Robar:** rodeas un lugar ajeno y, si quedas con más grados que el dueño, es tuyo. Puede ser solo un pedazo. Al dueño le quedan los suyos: puede volver por él.
+- **Blindaje (extra, con gym):** un entreno verificado en tu gym frena el enfriamiento de todo tu territorio por 48 h.
 - **Racha:** correr 10 minutos o más cuenta como día entrenado, igual que un entreno.
 
 *(Números iniciales: se ajustan con datos de la beta.)*
 
 ## 4. Con quién se juega
-- **Tu mapa:** tus zonas con tu nivel de metal, y el barrio que te falta.
-- **Guerra de gyms (solo con gym):** cada zona suma también para tu gym. De lunes a domingo gana el gym con más zonas de la ciudad; se cuenta el promedio por corredor activo, para que un gym chico le gane a uno grande.
+- **Tu mapa:** tu territorio en naranja, y el barrio que te falta.
+- **Guerra de gyms (solo con gym):** tu territorio suma también para tu gym. De lunes a domingo gana el gym con más km² de la ciudad; se cuenta el promedio por corredor activo, para que un gym chico le gane a uno grande.
 - **Ligas por nivel:** menos de 10 km, de 10 a 25 y más de 25 km por semana.
-- **Duelo de barrio:** retas a un amigo por un grupo de zonas durante 3 días.
+- **Duelo de barrio:** retas a un amigo por un barrio durante 3 días.
 
 ## 5. Juego limpio y seguridad
-- **Bici, moto o auto:** un tramo a más de 25 km/h, o rápido y sin pasos del podómetro, no conquista. La carrera se guarda igual.
+- **Bici, moto o auto:** un tramo a más de 25 km/h no conquista. La API además descarta las carreras imposibles: demasiado rápidas de promedio, con más terreno del que puede encerrar esa distancia o de hace más de 7 días. La carrera se guarda igual.
 - **Ubicación simulada:** no conquista.
 - **Calle:** parar en un semáforo no cuesta nada, no hay premio por ritmo ni avisos de "te están robando ahora" que empujen a salir corriendo. De noche no hay bonos.
 
 ## 6. Privacidad
-- El recorrido exacto se queda **en el teléfono**. A la API llegan las zonas, la distancia, el tiempo y las señales de juego limpio.
-- Las zonas a menos de 300 m de donde empieza y termina la carrera no se conquistan ni se mandan. Se puede agregar una zona privada, como el trabajo.
+- El recorrido exacto se queda **en el teléfono**. A la API llegan las celdas que encerró (sin orden, sin hora y sin decir dónde empezó), la distancia, el tiempo y las señales de juego limpio.
+- **Lo que esto no oculta:** el borde del área se parece a la vuelta, y si alguien sale de su casa, su cuadra puede quedar adentro o en el borde. No se deja un hueco alrededor de la salida porque señalaría justo la casa. Por eso las vueltas de menos de 1 km no cuentan.
 - Publicar la imagen del recorrido es decisión de cada uno, carrera por carrera. La imagen que arma la app sale sin los primeros ni los últimos 300 m, y viaja como cualquier foto (T-18).
 - Lo que conquistaste se ve al terminar, nunca en vivo, y sin la hora.
-- Guardar zonas **es** guardar por dónde anda alguien, aunque sea aproximado. Hoy la regla es no guardar nunca la ubicación ([05-reglas.md](05-reglas.md) §4): hay que cambiarla a propósito, pedir permiso aparte y dejar borrar el historial.
+- Guardar el área **es** guardar por dónde anda alguien, aunque sea aproximado. Por eso [05-reglas.md](05-reglas.md) §4 tiene la excepción escrita, la pantalla de empezar lo explica antes de cada carrera y todo el historial se borra desde Mis carreras.
 
-## 7. Decisiones abiertas
-1. **¿Se acepta guardar zonas aproximadas?** Sin eso no hay juego. Recomendado: sí, con lo de §6.
-2. **¿Cuándo?** Recomendado: después de la beta (T-27), para no atrasar el MVP.
-3. **¿Correr suma a la racha desde el primer día?** Recomendado: sí.
-4. **Mapa:** falta comparar costo y estilo oscuro de `react-native-maps` y MapLibre.
+## 7. Decisiones y pendientes
+**Decidido el 29/12/2026**, con lo que recomendaba este documento:
+1. Se guarda el área encerrada, con lo de §6.
+2. Se adelantó a antes de la beta, por pedido de Daniel.
+3. Correr 10 minutos suma a la racha desde el primer día. No suma en "entrenos" ni en kilos.
+4. **Mapa:** MapLibre con las calles de OpenFreeMap: gratis, sin clave y con estilo claro y oscuro.
+5. Un gym compite en la guerra desde los 3 corredores en la semana: con uno solo, el promedio no dice nada.
+6. **Estilo INTVL, por pedido de Daniel:** la primera versión mostraba los hexágonos y ganaba por donde se pasaba. Se cambió por áreas lisas que se ganan solo cerrando una vuelta.
+7. La tab Arena pasa a llamarse Territorio. Los duelos (T-22) van a vivir en la misma tab.
+
+**Pendiente:** podómetro como segunda señal contra bicis, zonas privadas, duelo de barrio, e historial de qué gym ganó cada semana.
 
 ## 8. Tareas
 
@@ -70,24 +76,24 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 - [ ] Si la app se cierra a mitad, la carrera se recupera.
 - [ ] Si se pierde el GPS, avisa en menos de 30 segundos.
 
-**Notas para Claude:** el recorrido exacto no sale del teléfono.
+**Notas para Claude:** el recorrido exacto no sale del teléfono. El GPS está en `src/lib/run-tracking.ts` y se registra en `index.ts`, antes que las pantallas; la carrera, en `src/lib/run.ts`. Los tres criterios piden correr con un teléfono: están en [notas/bug-bash.md](notas/bug-bash.md).
 
-### T-30 · Territorio: conquistar y robar zonas
+### T-30 · Territorio: conquistar y robar terreno
 **Dueño:** por definir · **Semana:** Fase 2 · **Prioridad:** P1 · **Estimación:** 5 d · **Área:** Correr · **Depende de:** T-29 · **Figma:** nuevas
 
 **Objetivo:** Que cada carrera gane terreno en un mapa compartido.
 
 **Incluye:**
-- Reglas de §3 como funciones puras en `packages/shared`, con tests: conquista, circuito, enfriamiento, robo y blindaje.
-- API de carreras y zonas, mapa con los dueños, privacidad de §6 y juego limpio de §5.
+- Reglas de §3 como funciones puras en `packages/shared`, con tests: vueltas, contornos, enfriamiento, robo y blindaje.
+- API de carreras y territorios, mapa con los dueños, privacidad de §6 y juego limpio de §5.
 
 **Criterios de aceptación:**
-- [ ] Dos cuentas se roban una zona y el mapa muestra al dueño correcto (tests).
-- [ ] Una cuenta sin gym conquista, roba y entra a las ligas igual que las demás (tests).
-- [ ] La API nunca recibe el recorrido ni las zonas cerca del inicio y del final (tests).
-- [ ] Un tramo en auto no conquista.
+- [x] Dos cuentas se roban terreno y el mapa muestra al dueño correcto (tests).
+- [x] Una cuenta sin gym conquista, roba y entra a las ligas igual que las demás (tests).
+- [x] La API nunca recibe el recorrido (tests).
+- [x] Un tramo en auto no conquista.
 
-**Notas para Claude:** guardar los grados y su fecha, y calcular el enfriamiento al leer: sin tareas programadas por zona.
+**Notas para Claude:** guardar los grados y su fecha, y calcular el enfriamiento al leer: sin tareas programadas. Los contornos los arma la API en `GET /territory/map`; el resumen de la carrera usa la misma función.
 
 ### T-31 · Guerra de gyms y ligas de corredores
 **Dueño:** por definir · **Semana:** Fase 2 · **Prioridad:** P2 · **Estimación:** 3 d · **Área:** Correr · **Depende de:** T-30, T-23 · **Figma:** nuevas
@@ -95,9 +101,9 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 **Objetivo:** Que correr sea un juego de equipo.
 
 **Incluye:**
-- Guerra semanal por ciudad, ligas por kilómetros y duelo de barrio (§4).
+- Guerra semanal por ciudad y ligas por kilómetros (§4). El duelo de barrio quedó pendiente (§7).
 
 **Criterios de aceptación:**
-- [ ] Un gym de 5 corredores activos le puede ganar a uno de 50 (tests).
+- [x] Un gym de 5 corredores activos le puede ganar a uno de 50 (tests).
 
-**Notas para Claude:** —
+**Notas para Claude:** la liga sale de los kilómetros de la semana pasada, así nadie cambia de liga a mitad de semana.

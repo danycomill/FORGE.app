@@ -176,6 +176,8 @@ model User {
   leaderboardRanks  LeaderboardSnapshot[]
   notifications     Notification[]        @relation("NotificationOwner")
   notificationsMade Notification[]        @relation("NotificationActor")
+  runs              Run[]
+  zones             ZoneHeat[]
 
   @@index([gymId])
   @@index([city])
@@ -247,6 +249,54 @@ model Notification {
   @@index([userId, at(sort: Desc), id(sort: Desc)])
   @@index([actorId])
   @@index([postId])
+}
+
+// ─── Territorio ───────────────────────────────────────────────────────────────
+
+/// Una carrera (docs/17-corredores.md). Sin el recorrido: ese se queda en el teléfono.
+model Run {
+  /// Lo genera el teléfono.
+  id           String   @id @db.Uuid
+  userId       String   @db.Uuid
+  startedAt    DateTime
+  /// El día en que empezó, en la zona horaria del usuario.
+  date         DateTime @db.Date
+  durationSec  Int
+  distanceM    Int
+  /// Si suma a las zonas, la racha y la liga: ni en auto ni con ubicación simulada.
+  counts       Boolean
+  /// Metros cuadrados ganados, robados y reforzados.
+  capturedM2   Int      @default(0)
+  stolenM2     Int      @default(0)
+  reinforcedM2 Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt(sort: Desc), id(sort: Desc)])
+  @@index([date])
+}
+
+/// Los grados de una persona en una celda de la grilla, de unos 33 m. La celda es de quien tenga más: el enfriamiento se calcula
+/// al leer, sin tareas programadas.
+model ZoneHeat {
+  /// "q_r", su columna y su fila.
+  zone   String
+  userId String   @db.Uuid
+  heat   Float
+  /// Desde cuándo se enfría. En el futuro si tiene blindaje.
+  heatAt DateTime
+  /// El último día que sumó: una celda suma una vez por día.
+  lastOn DateTime @db.Date
+  /// El centro de la celda, para buscar por la parte del mapa que se ve.
+  lat    Float
+  lng    Float
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([zone, userId])
+  @@index([userId])
+  @@index([lat, lng])
 }
 
 // ─── Gyms y ejercicios ────────────────────────────────────────────────────────

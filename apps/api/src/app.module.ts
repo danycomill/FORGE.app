@@ -17,6 +17,7 @@ import { LegalModule } from './modules/legal/privacy.controller';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
+import { TerritoryModule } from './modules/territory/territory.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
@@ -67,6 +68,7 @@ import { PrismaModule } from './prisma/prisma.module';
     LeaderboardsModule,
     UploadsModule,
     NotificationsModule,
+    TerritoryModule,
     LegalModule,
     JobsModule,
   ],

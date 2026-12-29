@@ -9,6 +9,8 @@ erDiagram
   User }o--o| Gym : "entrena en"
   User ||--o| UserStats : "racha y nivel"
   User ||--o{ DailyActivity : "un día"
+  User ||--o{ Run : "corre"
+  User ||--o{ ZoneHeat : "grados en una celda"
 
   Gym ||--o{ WorkoutSession : "check-in"
   User ||--o{ WorkoutSession : "entrena"
@@ -155,6 +157,14 @@ erDiagram
     uuid userId PK
     uuid exerciseId PK
     int elo
+  }
+  Run {
+    uuid id PK
+    uuid userId FK
+  }
+  ZoneHeat {
+    string zone PK
+    uuid userId PK
   }
   LeaderboardSnapshot {
     uuid id PK
