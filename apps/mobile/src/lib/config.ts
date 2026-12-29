@@ -17,3 +17,5 @@ function readConfig(extra: unknown): AppConfig {
 
 /** Configuración por entorno que app.config.ts deja en `extra`. */
 export const config = readConfig(Constants.expoConfig?.extra);
+
+export const privacyUrl = `${config.apiUrl}/privacidad`;

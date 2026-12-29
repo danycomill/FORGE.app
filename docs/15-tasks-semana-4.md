@@ -120,7 +120,7 @@
 - [ ] Cero crashes conocidos en los flujos P0.
 - [ ] 10 o más testers instalaron la app y completaron al menos un entreno.
 
-**Notas para Claude:** —
+**Notas para Claude:** hecho: builds de Android, textos de permisos, ícono y splash, ejercicios en producción, política de privacidad (`GET /privacidad`, enlazada en el registro y en Ajustes) y la checklist en [notas/bug-bash.md](notas/bug-bash.md). Falta lo que necesita cuentas o personas: Sentry (una cuenta), los gyms reales de la zona, TestFlight (cuenta de Apple) y los testers.
 
 ### T-28 · (Stretch) Duelo en vivo en tiempo real
 **Dueño:** B · **Semana:** 4+ · **Prioridad:** P2 · **Estimación:** 2,5 d · **Área:** Arena · **Depende de:** T-21, T-22 · **Figma:** nuevas

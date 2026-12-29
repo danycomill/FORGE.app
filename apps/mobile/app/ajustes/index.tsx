@@ -1,9 +1,10 @@
+import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
-import { Bell, ChevronRight, MapPin } from 'lucide-react-native';
+import { Bell, ChevronRight, MapPin, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { config } from '@/lib/config';
+import { config, privacyUrl } from '@/lib/config';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { useUpdateMe, useUserProfile } from '@/lib/users';
@@ -114,6 +115,21 @@ export default function AjustesScreen() {
         <Section title="Tema">
           <ThemeSwitch />
         </Section>
+
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => void openURL(privacyUrl)}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        >
+          <ShieldCheck color={colors.fire} size={iconSize.row} />
+          <View style={styles.flex}>
+            <Text variant="cardTitle">Privacidad</Text>
+            <Text variant="bodySm" tone="secondary">
+              Qué guardamos y quién lo ve
+            </Text>
+          </View>
+          <ChevronRight color={colors.textSecondary} size={iconSize.row} />
+        </Pressable>
 
         <Pressable
           accessibilityRole="button"

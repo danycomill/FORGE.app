@@ -13,6 +13,7 @@ import { GymsModule } from './modules/gyms/gyms.module';
 import { HealthModule } from './modules/health/health.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { LeaderboardsModule } from './modules/leaderboards/leaderboards.module';
+import { LegalModule } from './modules/legal/privacy.controller';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RoutinesModule } from './modules/routines/routines.module';
 import { StatsModule } from './modules/stats/stats.module';
@@ -66,6 +67,7 @@ import { PrismaModule } from './prisma/prisma.module';
     LeaderboardsModule,
     UploadsModule,
     NotificationsModule,
+    LegalModule,
     JobsModule,
   ],
   providers: [

@@ -75,6 +75,14 @@ describe('API base', () => {
     expect(apiErrorSchema.parse(res.body).error.code).toBe('SERVICE_UNAVAILABLE');
   });
 
+  it('la política de privacidad se lee sin cuenta', async () => {
+    const res = await http()
+      .get('/privacidad')
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    expect(res.text).toContain('Tu recorrido exacto se queda en tu teléfono');
+  });
+
   it('una ruta inexistente devuelve el error estándar', async () => {
     const res = await http().get('/no-existe').expect(404);
     expect(apiErrorSchema.parse(res.body).error.code).toBe('NOT_FOUND');

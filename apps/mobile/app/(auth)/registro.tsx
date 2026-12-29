@@ -1,9 +1,11 @@
 import { registerRequestSchema } from '@forge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Pressable, StyleSheet } from 'react-native';
 
+import { privacyUrl } from '@/lib/config';
 import { fieldForApiError } from '@/lib/form-errors';
 import { useSession } from '@/lib/session';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -117,6 +119,17 @@ export default function RegistroScreen() {
           onPress={() => void onSubmit()}
           disabled={isSubmitting}
         />
+        <Text variant="bodySm" tone="secondary" style={styles.center}>
+          Al crear tu cuenta aceptas cómo cuidamos tus datos.{' '}
+          <Text
+            variant="bodySm"
+            tone="fire"
+            accessibilityRole="link"
+            onPress={() => void openURL(privacyUrl)}
+          >
+            Ver privacidad
+          </Text>
+        </Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.replace('/login')}
@@ -133,5 +146,6 @@ export default function RegistroScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  center: { textAlign: 'center' },
   link: { alignItems: 'center', paddingVertical: space.md },
 });
