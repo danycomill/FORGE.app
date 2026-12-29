@@ -19,6 +19,7 @@ export * from './domain/dates';
 export * from './domain/geo';
 export * from './domain/heatmap';
 export * from './domain/muscles';
+export * from './domain/plates';
 export * from './domain/notifications';
 export * from './domain/place';
 export * from './domain/season';

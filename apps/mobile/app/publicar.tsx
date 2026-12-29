@@ -54,7 +54,7 @@ export default function PublicarScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
         <BackLink />
-        <ScreenHeader title="Publicar" />
+        <ScreenHeader object="camera" title="Publicar" />
         {photo ? (
           <Photo uri={photo.uri} label="La foto que elegiste" zoom />
         ) : (

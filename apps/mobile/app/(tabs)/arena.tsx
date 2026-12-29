@@ -7,7 +7,7 @@ import {
   type TerritoryMap as TerritoryMapData,
 } from '@forge/shared';
 import { router, useIsFocused } from 'expo-router';
-import { Dumbbell, Footprints, History, LocateFixed, Shield, Trophy } from 'lucide-react-native';
+import { Footprints, History, LocateFixed, Shield } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, View } from 'react-native';
@@ -335,7 +335,7 @@ function League() {
       </View>
       {data.rows.length === 0 ? (
         <EmptyState
-          icon={Trophy}
+          object="cup"
           title="Nadie corrió todavía esta semana"
           message="La primera carrera se queda con el puesto 1."
         />
@@ -367,7 +367,7 @@ function Gyms() {
   if (!data.city) {
     return (
       <EmptyState
-        icon={Dumbbell}
+        object="cup"
         title="Elige tu gym para sumar a su equipo"
         message="Cada territorio que conquistas suma para tu gym en la guerra de tu ciudad. Sin gym también juegas."
         action={{ label: 'Elegir mi gym', onPress: () => router.push('/ajustes/gym') }}
@@ -389,7 +389,7 @@ function Gyms() {
         </Text>
       </View>
       {data.gyms.length === 0 ? (
-        <EmptyState icon={Dumbbell} title="Ningún gym tiene territorio todavía" />
+        <EmptyState object="cup" title="Ningún gym tiene territorio todavía" />
       ) : (
         data.gyms.map((gym) => <GymRow key={gym.gymId} gym={gym} />)
       )}

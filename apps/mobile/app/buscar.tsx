@@ -1,4 +1,3 @@
-import { Search, UserSearch } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -29,7 +28,7 @@ export default function BuscarScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} style={styles.screen}>
         <BackLink />
-        <ScreenHeader title="Buscar personas" />
+        <ScreenHeader object="lens" title="Buscar personas" />
         <TextField
           label="Buscar"
           placeholder="Nombre, usuario o gym"
@@ -47,7 +46,6 @@ export default function BuscarScreen() {
             list={results}
             empty={
               <EmptyState
-                icon={UserSearch}
                 title="No encontramos a nadie"
                 message={`Nadie coincide con “${query}”.`}
               />
@@ -60,7 +58,6 @@ export default function BuscarScreen() {
             header={<SectionHeader title="De tu gym" />}
             empty={
               <EmptyState
-                icon={Search}
                 title="Encuentra a tus amigos"
                 message="Escribe su nombre, su usuario o el gym donde entrenan."
               />

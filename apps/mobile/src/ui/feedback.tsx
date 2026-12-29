@@ -22,6 +22,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LightButton, TextLink } from './buttons';
+import { Forged, type ForgedName } from './forged';
 import { springs, timings } from './motion';
 import { Text } from './text';
 import { iconSize, radius, space } from './theme';
@@ -163,20 +164,23 @@ export function Toast({ message, tone = 'success', visible, onHide, duration = 2
   );
 }
 
+/** El objeto manda: es lo único que hay para ver. */
+const EMPTY_OBJECT = 176;
+
 type EmptyStateProps = {
-  icon: LucideIcon;
+  /** Sin esto cuando el objeto ya está en el título. */
+  object?: ForgedName;
   title: string;
   message?: string;
   action?: { label: string; onPress: () => void };
 };
 
 /** No hay nada para mostrar, o no se pudo traer: qué pasa y qué se puede hacer. */
-export function EmptyState({ icon: Icon, title, message, action }: EmptyStateProps) {
-  const { colors } = useTheme();
+export function EmptyState({ object, title, message, action }: EmptyStateProps) {
   const styles = useStyles();
   return (
     <View style={styles.empty}>
-      <Icon color={colors.textSecondary} size={iconSize.empty} />
+      {object ? <Forged alive name={object} size={EMPTY_OBJECT} /> : null}
       <View style={styles.emptyText}>
         <Text variant="name">{title}</Text>
         {message ? <Text tone="secondary">{message}</Text> : null}
@@ -306,7 +310,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   retry: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
-  empty: { gap: space.lg, paddingVertical: space.xxxl },
+  empty: { gap: space.xl, paddingVertical: space.xxl },
   emptyText: { gap: space.sm },
   skeleton: { backgroundColor: colors.control },
   rows: { gap: space.lg, paddingVertical: space.sm },

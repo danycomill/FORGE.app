@@ -1,6 +1,6 @@
-import type { UserProfile, UserStats } from '@forge/shared';
+import { formatNumber, weeklyVolumes, type UserProfile, type UserStats } from '@forge/shared';
 import { router } from 'expo-router';
-import { Settings, WifiOff } from 'lucide-react-native';
+import { Settings } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -16,6 +16,7 @@ import {
   useUserRoutines,
   useUserStats,
   useUserWorkouts,
+  useWeekMuscles,
   workoutLabels,
   yearLabel,
 } from '@/lib/users';
@@ -23,6 +24,8 @@ import { BackLink } from '@/ui/back-link';
 import { IconButton, TextLink } from '@/ui/buttons';
 import { EmptyState, Retry, Skeleton, Toast } from '@/ui/feedback';
 import { YearHeatmap } from '@/ui/heatmaps';
+import { MusclePlate } from '@/ui/muscle-plate';
+import { Plate } from '@/ui/plate';
 import {
   ProfileCounters,
   ProfileHeader,
@@ -33,9 +36,11 @@ import {
 import { RoutineRow } from '@/ui/routine';
 import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
+import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
 import { size, space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
+import { VolumeChart } from '@/ui/volume-chart';
 
 import { Follow } from './follow';
 
@@ -58,7 +63,12 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll style={styles.screen}>
+      <Screen
+        withTabBar={false}
+        scroll
+        glow={stats.data ? HEAT[stats.data.heat] * 0.8 : 0}
+        style={styles.screen}
+      >
         <BackLink
           right={
             isMe ? (
@@ -98,7 +108,7 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
           </>
         ) : error || offline ? (
           <EmptyState
-            icon={WifiOff}
+            object="broken"
             title="No pudimos cargar el perfil"
             message={error ? errorMessage(error) : 'Revisa tu conexión y prueba de nuevo.'}
             action={{
@@ -119,6 +129,9 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
   );
 }
 
+/** Cuánto se enciende su pieza en cada estado. */
+const HEAT = { cold: 0.16, hot: 0.55, molten: 0.95 } as const;
+
 /** Avatar, nombre, nivel, bio y contadores. */
 function Identity({
   profile,
@@ -137,7 +150,8 @@ function Identity({
         name={displayName}
         uri={avatarUrl}
         detail={personDetail(username, gym?.name)}
-        onFire={(stats?.streakDays ?? 0) > 0}
+        streakDays={stats?.streakDays}
+        heat={stats ? HEAT[stats.heat] : 0}
         level={stats ? levelLabel(stats.level, stats.heat) : statsFailed ? null : undefined}
       />
       {bio ? <Text>{bio}</Text> : null}
@@ -160,11 +174,30 @@ function Identity({
   );
 }
 
-/** Calendario del año y muro de récords. */
+const WEEKS = 8;
+
+/** Calendario del año, muro de récords, kilos por semana y músculos. */
 function Progress({ stats, isMe }: { stats: UserStats; isMe: boolean }) {
+  const muscles = useWeekMuscles(stats.userId);
+  const weeks = weeklyVolumes(stats.calendar, stats.today, WEEKS);
   return (
     <>
-      <YearHeatmap title={yearLabel(stats)} calendar={stats.calendar} today={stats.today} />
+      <Plate>
+        <YearHeatmap title={yearLabel(stats)} calendar={stats.calendar} today={stats.today} />
+        <StatTiles
+          tiles={[
+            {
+              value: formatNumber(Math.round(stats.totals.volumeKg)),
+              label: 'kg movidos',
+              highlight: true,
+            },
+            {
+              value: formatNumber(stats.totals.trainingDays),
+              label: stats.totals.trainingDays === 1 ? 'día entrenado' : 'días entrenados',
+            },
+          ]}
+        />
+      </Plate>
       <RecordsWall
         records={stats.recordsWall}
         hint={
@@ -173,6 +206,8 @@ function Progress({ stats, isMe }: { stats: UserStats; isMe: boolean }) {
             : undefined
         }
       />
+      {weeks.some(({ volumeKg }) => volumeKg > 0) ? <VolumeChart weeks={weeks} /> : null}
+      {muscles ? <MusclePlate title="Últimos 7 días" week={muscles} /> : null}
     </>
   );
 }
@@ -237,16 +272,19 @@ function LatestWorkouts({ userId, isMe }: { userId: string; isMe: boolean }) {
   const { data, error, isFetching, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useUserWorkouts(userId);
   const workouts = data?.pages.flatMap((page) => page.items) ?? [];
+  const heaviest = Math.max(1, ...workouts.map(({ volumeKg }) => volumeKg));
 
   return (
     <View style={styles.section}>
       <SectionHeader title="Últimos entrenos" />
       <Rows>
-        {workouts.map((workout) => (
+        {workouts.map((workout, index) => (
           <WorkoutRow
             key={workout.id}
             title={workout.title}
             verified={workout.verified}
+            share={workout.volumeKg / heaviest}
+            order={index}
             {...workoutLabels(workout, now)}
           />
         ))}
@@ -310,10 +348,10 @@ function ProgressSkeleton() {
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  screen: { gap: space.xxl },
+  screen: { gap: space.lg },
   // El ícono llega al margen; su zona de toque lo pasa.
   gear: { marginRight: -space.md },
-  section: { gap: space.sm },
+  section: { gap: space.sm, paddingTop: space.lg },
   more: { alignItems: 'flex-start' },
   identity: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: space.lg },
   identityText: { flex: 1, gap: space.sm },

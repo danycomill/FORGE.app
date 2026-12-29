@@ -309,7 +309,8 @@ export function PerfilSection() {
         name="Daniel C."
         detail="@dani · Iron Club Palermo"
         level="Acero fundido"
-        onFire
+        streakDays={42}
+        heat={0.95}
       />
       <ProfileCounters
         counters={[
@@ -333,6 +334,8 @@ export function PerfilSection() {
         detail="Ayer · 48 min · 14 series"
         value={formatKg(8420)}
         records="2 récords"
+        share={1}
+        order={0}
         verified
       />
       <RoutineRow

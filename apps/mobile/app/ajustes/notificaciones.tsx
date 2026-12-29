@@ -1,5 +1,4 @@
 import type { NotificationType } from '@forge/shared';
-import { WifiOff } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -38,7 +37,7 @@ export default function AjustesNotificacionesScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} scroll>
         <BackLink />
-        <ScreenHeader title="Notificaciones" />
+        <ScreenHeader object="bell" title="Notificaciones" />
         <PushPrompt />
         {settings.data ? (
           <SettingsGroup footer="Lo que apagues deja de sonar en tu teléfono, pero lo sigues viendo en la campana.">
@@ -64,7 +63,7 @@ export default function AjustesNotificacionesScreen() {
           </SettingsGroup>
         ) : settings.error ? (
           <EmptyState
-            icon={WifiOff}
+            object="broken"
             title="No pudimos cargar tus avisos"
             message={errorMessage(settings.error)}
             action={{ label: 'Reintentar', onPress: () => void settings.refetch() }}

@@ -111,7 +111,7 @@ export default function CompartirScreen() {
     return (
       <Screen withTabBar={false} style={styles.missing}>
         <EmptyState
-          icon={Share}
+          object="broken"
           title="Este entreno no se puede compartir"
           message="Ya no está, o no es tuyo."
           action={{ label: 'Volver a Forja', onPress: () => router.dismissTo('/') }}

@@ -1,6 +1,5 @@
 import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
-import { Bell, MapPin, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -39,7 +38,7 @@ export default function AjustesScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} scroll style={styles.screen}>
         <BackLink />
-        <ScreenHeader title="Ajustes" />
+        <ScreenHeader object="gear" title="Ajustes" />
 
         {user ? (
           <SettingsGroup>
@@ -52,7 +51,7 @@ export default function AjustesScreen() {
             />
             {profile ? (
               <SettingsRow
-                icon={MapPin}
+                object="pin"
                 title={profile.gym?.name ?? 'Sin gym todavía'}
                 detail={
                   profile.gym
@@ -87,14 +86,14 @@ export default function AjustesScreen() {
 
         <SettingsGroup>
           <SettingsRow
-            icon={Bell}
+            object="bell"
             title="Notificaciones"
             detail="Elige qué te avisamos"
             onPress={() => router.push('/ajustes/notificaciones')}
           />
           <SettingsRow
             role="link"
-            icon={ShieldCheck}
+            object="shield"
             title="Privacidad"
             detail="Qué guardamos y quién lo ve"
             onPress={() => void openURL(privacyUrl)}

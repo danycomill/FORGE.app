@@ -1,6 +1,6 @@
 import { formatDay, formatNumber, levelProgress, weeklyVolumes, type Forge } from '@forge/shared';
 import { router } from 'expo-router';
-import { Bell, ChevronRight, CloudUpload, MapPin, WifiOff, Zap } from 'lucide-react-native';
+import { Bell, ChevronRight, CloudUpload, MapPin, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -89,7 +89,7 @@ export default function ForjaScreen() {
       ) : forge.error ? (
         <View style={styles.block}>
           <EmptyState
-            icon={WifiOff}
+            object="broken"
             title="No pudimos cargar tu racha"
             message={errorMessage(forge.error)}
           />

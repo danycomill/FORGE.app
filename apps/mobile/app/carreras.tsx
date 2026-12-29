@@ -1,6 +1,5 @@
 import { formatDay, formatPace, type Run } from '@forge/shared';
 import { router } from 'expo-router';
-import { Footprints } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -60,7 +59,7 @@ export default function CarrerasScreen() {
             />
           ) : data ? (
             <EmptyState
-              icon={Footprints}
+              object="pin"
               title="Todavía no corriste"
               message="Tu primera carrera ya puede ganar territorio."
               action={{ label: 'Salir a correr', onPress: () => router.push('/correr') }}

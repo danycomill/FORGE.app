@@ -13,7 +13,7 @@ import {
 } from '@forge/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useScrollToTop } from 'expo-router';
-import { Check, ChevronDown, MapPin, Search, Trophy, WifiOff } from 'lucide-react-native';
+import { Check, ChevronDown, Search } from 'lucide-react-native';
 import { useCallback, useDeferredValue, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, useWindowDimensions, View, type FlatList } from 'react-native';
 
@@ -142,7 +142,7 @@ export default function LigasScreen() {
                 <NobodyYet data={data} />
               ) : error ? (
                 <EmptyState
-                  icon={WifiOff}
+                  object="broken"
                   title="No pudimos cargar el ranking"
                   message={errorMessage(error)}
                   action={{
@@ -326,7 +326,7 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   if (scopeName === null && (scope === 'gym' || (isPlace && !hasGym))) {
     return (
       <EmptyState
-        icon={MapPin}
+        object="pin"
         title="Elige tu gym"
         message={
           isPlace
@@ -340,7 +340,7 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   if (scopeName === null && isPlace) {
     return (
       <EmptyState
-        icon={MapPin}
+        object="pin"
         title={scope === 'city' ? 'Falta tu ciudad' : 'Falta tu país'}
         message={`${scope === 'city' ? 'Complétala' : 'Complétalo'} en tu perfil para compararte con la gente de cerca.`}
         action={{ label: 'Completar mi perfil', onPress: () => router.push('/ajustes/perfil') }}
@@ -349,7 +349,7 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   }
   return (
     <EmptyState
-      icon={Trophy}
+      object="cup"
       title={period === 'week' ? 'Nadie tiene marca esta semana' : 'Nadie tiene marca todavía'}
       message={howToEnter(metric, period)}
     />

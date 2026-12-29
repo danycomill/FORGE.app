@@ -1,5 +1,5 @@
 import { router, useScrollToTop } from 'expo-router';
-import { ImagePlus, Search, Users, WifiOff } from 'lucide-react-native';
+import { ImagePlus, Search } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import { RefreshControl, View, type FlatList } from 'react-native';
 
@@ -108,7 +108,7 @@ export default function SocialScreen() {
               </View>
             ) : feed.error ? (
               <EmptyState
-                icon={WifiOff}
+                object="broken"
                 title="No pudimos cargar el feed"
                 message={errorMessage(feed.error)}
                 action={{
@@ -118,7 +118,7 @@ export default function SocialScreen() {
               />
             ) : (
               <EmptyState
-                icon={Users}
+                object="chain"
                 title="Tu feed está vacío"
                 message="Sigue a tus amigos y a la gente de tu gym: sus entrenos, récords y rutinas aparecen aquí."
                 action={{ label: 'Buscar personas', onPress: openSearch }}

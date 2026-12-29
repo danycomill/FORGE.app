@@ -17,6 +17,8 @@ const dark = {
   paper: '#E3E7EC',
   /** Detrás de un objeto de acero: oscuro en los dos temas, para que brille. */
   anvil: '#12161B',
+  /** El acero de una barra. */
+  steel: '#7D8794',
   /** La opción elegida de un selector. */
   thumb: '#444A54',
   border: 'rgba(214,228,255,0.11)',
@@ -60,6 +62,7 @@ const light: ThemeColors = {
   track: '#D5D9DF',
   paper: '#EAEDF1',
   anvil: '#1B2027',
+  steel: '#8C95A0',
   thumb: '#FFFFFF',
   border: 'rgba(12,14,17,0.12)',
   edge: 'rgba(255,255,255,0.95)',
@@ -101,6 +104,8 @@ export type ThemeGradients = {
   plate: Stops;
   /** La misma placa, recién salida del fuego. */
   hotPlate: Stops;
+  /** El canto de un disco frío. */
+  disc: Stops;
   /** Un botón que enciende algo. */
   ember: Stops;
   /** El reflejo que recorre el metal encendido. */
@@ -125,6 +130,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     light: ['#2A333F', '#161B22', 'rgba(11,13,17,0)'],
     plate: ['#20262E', '#161A20'],
     hotPlate: ['#4A1D0D', '#1D1412'],
+    disc: ['#8A94A1', '#4A525D', '#272C34'],
     ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
     shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
     avatars,
@@ -135,6 +141,7 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     light: ['#C9D3DE', '#E0E6EC', 'rgba(237,240,243,0)'],
     plate: ['#FFFFFF', '#F7F9FA'],
     hotPlate: ['#FFD9C6', '#FFF1EA'],
+    disc: ['#9AA4B0', '#69727E', '#3B424C'],
     ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
     shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
     avatars,
@@ -198,11 +205,11 @@ export const type = {
   /** La racha: el número más grande de la app. */
   hero: { fontFamily: fonts.display, fontSize: 184, lineHeight: 184, letterSpacing: -3 },
   /** El número que manda dentro de una placa. */
-  big: { fontFamily: fonts.display, fontSize: 60, lineHeight: 62, letterSpacing: -0.5 },
+  big: { fontFamily: fonts.display, fontSize: 60, lineHeight: 70, letterSpacing: -0.5 },
   /** El cronómetro de una carrera y los números de la serie en curso. */
   timer: { fontFamily: fonts.displayBold, fontSize: 84, lineHeight: 88, letterSpacing: -0.5 },
-  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: 0 },
-  name: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 32, letterSpacing: 0.1 },
+  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: 52, letterSpacing: 0 },
+  name: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, letterSpacing: 0.1 },
   stat: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 36, letterSpacing: 0 },
   cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
   /** Cifras en una fila. */

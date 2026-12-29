@@ -1,14 +1,5 @@
 import { formatKg, formatNumber } from '@forge/shared';
-import {
-  Bell,
-  Dumbbell,
-  Flame,
-  Inbox,
-  Play,
-  Settings,
-  Snowflake,
-  Trophy,
-} from 'lucide-react-native';
+import { Bell, Dumbbell, Flame, Play, Settings, Snowflake, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 
@@ -174,7 +165,7 @@ export function StatesSection() {
     <Section title="Vacío, error y carga">
       <Card>
         <EmptyState
-          icon={Inbox}
+          object="plan"
           title="Todavía no hay entrenos"
           message="Cuando termines tu primer entreno aparece aquí."
         />

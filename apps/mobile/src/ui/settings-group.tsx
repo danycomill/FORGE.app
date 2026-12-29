@@ -1,7 +1,8 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { Children, type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { Forged, type ForgedName } from './forged';
 import { Text } from './text';
 import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -43,7 +44,8 @@ export function SettingsGroup({ title, footer, children }: SettingsGroupProps) {
 type SettingsRowProps = {
   title: string;
   detail?: string;
-  icon?: LucideIcon;
+  /** Un objeto del taller, de acero. */
+  object?: ForgedName;
   /** En lugar del ícono: un avatar. */
   left?: ReactNode;
   /** En lugar de la flecha: un interruptor. */
@@ -55,10 +57,12 @@ type SettingsRowProps = {
   accessibilityLabel?: string;
 };
 
+const TILE = 48;
+
 export function SettingsRow({
   title,
   detail,
-  icon: Icon,
+  object,
   left,
   right,
   onPress,
@@ -71,7 +75,12 @@ export function SettingsRow({
   const styles = useStyles();
   const content = (
     <>
-      {left ?? (Icon ? <Icon color={colors.text} size={iconSize.button} /> : null)}
+      {left ??
+        (object ? (
+          <View style={styles.tile}>
+            <Forged name={object} size={TILE * 0.8} />
+          </View>
+        ) : null)}
       <View style={styles.text}>
         <Text variant="cardTitle" tone={danger ? 'danger' : 'primary'}>
           {title}
@@ -117,6 +126,14 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.md,
+  },
+  tile: {
+    width: TILE,
+    height: TILE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.control,
+    backgroundColor: colors.anvil,
   },
   text: { flex: 1, gap: 2 },
 }));

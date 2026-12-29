@@ -31,7 +31,7 @@ export default function CambiarGymScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
         <BackLink />
-        <ScreenHeader title="Tu gym" />
+        <ScreenHeader object="pin" title="Tu gym" />
         {profile ? (
           <>
             <GymPicker

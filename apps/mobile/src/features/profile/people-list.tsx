@@ -1,7 +1,6 @@
 import type { UserList } from '@forge/shared';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { WifiOff } from 'lucide-react-native';
 import type { ReactElement } from 'react';
 
 import { useKeyboardHeight } from '@/lib/keyboard';
@@ -40,7 +39,7 @@ export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
     if (!list.error) return empty;
     return (
       <EmptyState
-        icon={WifiOff}
+        object="broken"
         title="No pudimos cargar la lista"
         message={errorMessage(list.error)}
         action={{

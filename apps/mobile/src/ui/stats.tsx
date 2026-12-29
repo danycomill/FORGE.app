@@ -1,8 +1,12 @@
 import { View } from 'react-native';
 
+import { Roll } from './roll';
 import { Text, useFitLabel } from './text';
 import { radius, space } from './theme';
 import { makeStyles } from './theme-provider';
+
+/** Cifras de este tamaño que entran en un tercio de la pantalla. */
+const FITS = 7;
 
 export type StatTile = {
   value: string;
@@ -19,15 +23,11 @@ export function StatTiles({ tiles }: { tiles: readonly StatTile[] }) {
     <View style={styles.row}>
       {tiles.map((tile) => (
         <View key={tile.label} accessible style={styles.stat}>
-          <Text
-            variant="stat"
+          <Roll
+            value={tile.value}
             tone={tile.highlight ? 'fire' : 'primary'}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.6}
-          >
-            {tile.value}
-          </Text>
+            scale={Math.min(1, FITS / tile.value.length)}
+          />
           <Text variant="caption" tone="secondary" {...fit}>
             {tile.label}
           </Text>

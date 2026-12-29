@@ -1,6 +1,5 @@
 import { commentMaxLength, formatAgo } from '@forge/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { MessageCircleOff, WifiOff } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -104,7 +103,7 @@ export default function PublicacionScreen() {
     return (
       <Screen withTabBar={false}>
         <BackLink />
-        <EmptyState icon={MessageCircleOff} title="Esta publicación ya no existe" />
+        <EmptyState object="broken" title="Esta publicación ya no existe" />
       </Screen>
     );
   }
@@ -113,7 +112,7 @@ export default function PublicacionScreen() {
       <Screen withTabBar={false}>
         <BackLink />
         <EmptyState
-          icon={WifiOff}
+          object="broken"
           title="No pudimos cargar la publicación"
           message={errorMessage(error)}
           action={{

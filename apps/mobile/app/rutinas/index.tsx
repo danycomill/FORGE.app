@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ListChecks, Plus, WifiOff } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 
 import { errorMessage } from '@/lib/query';
 import { routineSubtitle, useMyRoutines, useRoutineDraft } from '@/lib/routines';
@@ -36,7 +36,7 @@ export default function RutinasScreen() {
 
       {error && routines.length === 0 ? (
         <EmptyState
-          icon={WifiOff}
+          object="broken"
           title="No pudimos cargar tus rutinas"
           message={errorMessage(error)}
           action={{ label: 'Reintentar', onPress: () => void refetch() }}
@@ -45,7 +45,7 @@ export default function RutinasScreen() {
 
       {data && routines.length === 0 ? (
         <EmptyState
-          icon={ListChecks}
+          object="plan"
           title="Todavía no tienes rutinas"
           message="Arma la tuya con tus ejercicios, series y repeticiones, y empieza a entrenar con un toque."
           action={{ label: 'Crear mi primera rutina', onPress: openNew }}

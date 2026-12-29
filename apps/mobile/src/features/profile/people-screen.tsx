@@ -1,4 +1,3 @@
-import { Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -40,10 +39,10 @@ export function PeopleScreen({ userId, list }: { userId: string; list: FollowLis
     <View style={styles.root}>
       <Screen withTabBar={false} style={styles.screen}>
         <BackLink />
-        <ScreenHeader title={title} subtitle={owner?.displayName} />
+        <ScreenHeader object="chain" title={title} subtitle={owner?.displayName} />
         <PeopleList
           list={people}
-          empty={<EmptyState icon={Users} title={emptyTitle} message={emptyMessage} />}
+          empty={<EmptyState title={emptyTitle} message={emptyMessage} />}
           onError={setNotice}
         />
       </Screen>

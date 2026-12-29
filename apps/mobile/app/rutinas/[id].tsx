@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CircleAlert, MoreHorizontal, Play } from 'lucide-react-native';
+import { MoreHorizontal, Play } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
@@ -53,7 +53,7 @@ export default function RutinaScreen() {
         {isPending ? [40, 60, 110, 110].map((h, i) => <Skeleton key={i} height={h} />) : null}
         {error ? (
           <EmptyState
-            icon={CircleAlert}
+            object="broken"
             title="No pudimos abrir la rutina"
             message={errorMessage(error)}
             action={{ label: 'Reintentar', onPress: () => void refetch() }}
