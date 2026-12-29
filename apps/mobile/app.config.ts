@@ -94,14 +94,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           backgroundColor: BG,
         },
       ],
-      // Check-in (T-10): solo con la app abierta, nunca en segundo plano.
+      // Mapa de Territorio (T-30).
+      '@maplibre/maplibre-react-native',
+      // Check-in (T-10) y grabar una carrera (T-29). La carrera sigue con la pantalla apagada: en Android
+      // con una notificación fija, sin pedir la ubicación "todo el tiempo".
       [
         'expo-location',
         {
           locationWhenInUsePermission:
-            'FORGE usa tu ubicación para verificar que entrenas en tu gym y mostrarte gyms cerca. No la guardamos.',
+            'FORGE usa tu ubicación para verificar que entrenas en tu gym, mostrarte gyms cerca y medir tus carreras. Tu recorrido exacto se queda en el teléfono.',
           locationAlwaysAndWhenInUsePermission: false,
           locationAlwaysPermission: false,
+          isIosBackgroundLocationEnabled: true,
+          isAndroidBackgroundLocationEnabled: false,
+          isAndroidForegroundServiceEnabled: true,
           locationFullAccuracyPermission: false,
           motionUsagePermission: false,
         },

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { Dumbbell, ListChecks, Swords, type LucideIcon } from 'lucide-react-native';
+import { Dumbbell, Footprints, ListChecks, Swords, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { startWorkout } from '@/lib/start-workout';
+import { useRun } from '@/lib/run';
 import { useWorkout } from '@/lib/workout';
 import { IconTile } from '@/ui/icon-tile';
 import { Text } from '@/ui/text';
@@ -24,6 +25,8 @@ export default function NuevoScreen() {
   const insets = useSafeAreaInsets();
   const hasActive = useWorkout((s) => s.active !== null && !s.outbox.finish && !s.outbox.discard);
 
+  const isRunning = useRun((s) => s.active !== null);
+
   const actions: Action[] = [
     {
       icon: Dumbbell,
@@ -36,6 +39,12 @@ export default function NuevoScreen() {
       title: 'Empezar rutina',
       detail: 'Elige una de las tuyas o crea una nueva',
       onPress: () => router.replace('/rutinas'),
+    },
+    {
+      icon: Footprints,
+      title: isRunning ? 'Volver a la carrera' : 'Salir a correr',
+      detail: isRunning ? 'Tienes una en curso' : 'Cierra una vuelta y gana lo de adentro',
+      onPress: () => router.replace('/correr'),
     },
     // Llega en T-22.
     { icon: Swords, title: 'Retar a alguien', detail: 'Muy pronto' },

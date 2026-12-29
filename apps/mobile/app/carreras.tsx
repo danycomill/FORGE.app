@@ -1,0 +1,134 @@
+import { formatDay, formatPace, type Run } from '@forge/shared';
+import { router } from 'expo-router';
+import { Footprints } from 'lucide-react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { formatClock, plural } from '@/lib/labels';
+import { errorMessage } from '@/lib/query';
+import { useRun } from '@/lib/run';
+import { formatArea, formatKm, useEraseTerritory, useRuns } from '@/lib/territory';
+import { BackLink } from '@/ui/back-link';
+import { LightButton, TextLink } from '@/ui/buttons';
+import { Card } from '@/ui/card';
+import { BottomSheet, EmptyState, Retry, Skeleton } from '@/ui/feedback';
+import { PagedList } from '@/ui/paged-list';
+import { PrimaryButton } from '@/ui/primary-button';
+import { Screen, useBottomSpace } from '@/ui/screen';
+import { ScreenHeader } from '@/ui/screen-header';
+import { Text } from '@/ui/text';
+import { space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
+
+const renderRun = ({ item }: { item: Run }) => <RunRow run={item} />;
+
+/** Mis carreras (T-29) y borrar todo mi historial de Territorio (docs/17 §6). */
+export default function CarrerasScreen() {
+  const styles = useStyles();
+  const bottom = useBottomSpace();
+  const runs = useRuns();
+  const pending = useRun((s) => s.pending.length);
+  const erase = useEraseTerritory();
+  const [asking, setAsking] = useState(false);
+  const { data, error, isFetching, refetch } = runs;
+
+  return (
+    <Screen withTabBar={false} style={styles.screen}>
+      <PagedList
+        pages={runs}
+        data={data ?? []}
+        keyExtractor={({ id }) => id}
+        renderItem={renderRun}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.list, { paddingBottom: bottom }]}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <BackLink />
+            <ScreenHeader title="Mis carreras" />
+            {pending > 0 ? (
+              <Text variant="bodySm" tone="secondary">
+                {plural(pending, 'carrera espera', 'carreras esperan')} señal para subirse.
+              </Text>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          error ? (
+            <Retry
+              message={errorMessage(error)}
+              loading={isFetching}
+              onPress={() => void refetch()}
+            />
+          ) : data ? (
+            <EmptyState
+              icon={Footprints}
+              title="Todavía no corriste"
+              message="Tu primera carrera ya puede ganar territorio."
+              action={{ label: 'Salir a correr', onPress: () => router.push('/correr') }}
+            />
+          ) : (
+            <Skeleton height={72} />
+          )
+        }
+        end={
+          data?.length ? (
+            <View style={styles.erase}>
+              <TextLink
+                label="Borrar mis carreras y mi territorio"
+                onPress={() => setAsking(true)}
+              />
+            </View>
+          ) : undefined
+        }
+      />
+      <BottomSheet
+        visible={asking}
+        onClose={() => setAsking(false)}
+        title="¿Borrar tus carreras y tu territorio?"
+      >
+        <Text tone="secondary">
+          Se borran para siempre y tu territorio queda libre. Los días de tu racha no cambian.
+        </Text>
+        {erase.error ? <Text tone="danger">{errorMessage(erase.error)}</Text> : null}
+        <PrimaryButton
+          label={erase.isPending ? 'Borrando…' : 'Borrar todo'}
+          disabled={erase.isPending}
+          onPress={() => erase.mutate(undefined, { onSuccess: () => setAsking(false) })}
+        />
+        <LightButton label="Cancelar" onPress={() => setAsking(false)} />
+      </BottomSheet>
+    </Screen>
+  );
+}
+
+function RunRow({ run }: { run: Run }) {
+  const styles = useStyles();
+  const won = run.capturedM2 + run.stolenM2;
+  const pace = formatPace(run.distanceM, run.durationSec);
+  return (
+    <Card style={styles.row}>
+      <View style={styles.flex}>
+        <Text variant="rowTitle">{formatDay(new Date(run.startedAt))}</Text>
+        <Text variant="caption" tone="secondary">
+          {[formatClock(run.durationSec), pace && `${pace} min/km`].filter(Boolean).join(' · ')}
+        </Text>
+      </View>
+      <View style={styles.right}>
+        <Text variant="value">{formatKm(run.distanceM)}</Text>
+        <Text variant="caption" tone={won > 0 ? 'fire' : 'secondary'}>
+          {!run.counts ? 'No suma' : won > 0 ? `+${formatArea(won)}` : 'Sin cerrar vuelta'}
+        </Text>
+      </View>
+    </Card>
+  );
+}
+
+const useStyles = makeStyles(() => ({
+  flex: { flex: 1 },
+  screen: { paddingBottom: 0 },
+  list: { gap: space.md },
+  header: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  right: { alignItems: 'flex-end' },
+  erase: { alignItems: 'center', paddingVertical: space.lg },
+}));

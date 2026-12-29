@@ -25,6 +25,8 @@ import { Appearance } from 'react-native';
 import { usePushNotifications } from '@/lib/push';
 import { queryClient, useQueryLifecycle } from '@/lib/query';
 import { useRestNotification } from '@/lib/rest-notification';
+import { useRunSync } from '@/lib/run';
+import { recoverRun } from '@/lib/run-tracking';
 import { useSession, useSessionRecovery } from '@/lib/session';
 import { useWorkoutSync } from '@/lib/workout-sync';
 import { iconSize, iconStroke, radius } from '@/ui/theme';
@@ -92,6 +94,7 @@ function RootStack() {
   }, [restore]);
 
   useWorkoutSync();
+  useRunSync(recoverRun);
   useSessionRecovery();
   useQueryLifecycle();
   useRestNotification(ready && isSignedIn && onboarded);
@@ -145,6 +148,9 @@ function RootStack() {
               contentStyle: { backgroundColor: colors.surface },
             }}
           />
+          <Stack.Screen name="correr" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="carrera" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="carreras" />
           <Stack.Screen name="resumen" options={{ gestureEnabled: false }} />
           <Stack.Screen name="compartir/[id]" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="rutinas/index" />
