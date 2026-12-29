@@ -1,7 +1,6 @@
 import { ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useRef } from 'react';
 import {
-  Pressable,
   ScrollView,
   useWindowDimensions,
   View,
@@ -12,27 +11,19 @@ import {
 import { Text, type TextTone } from './text';
 import { fonts, iconSize, radius, space, type ThemeColors } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-type PillTone = 'neutral' | 'info' | 'muted' | 'hot' | 'level' | 'amber' | 'ice' | 'live' | 'gold';
+type PillTone = 'neutral' | 'hot' | 'ice' | 'live';
 
 const toneColors: Record<
   PillTone,
-  { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone; border?: keyof ThemeColors }
+  { bg: keyof ThemeColors; fg: keyof ThemeColors; text: TextTone }
 > = {
-  neutral: { bg: 'surface', fg: 'textSecondary', text: 'secondary' },
-  /** Un dato importante sobre el fondo de la pantalla: con borde e ícono encendido. */
-  info: { bg: 'surface', fg: 'fire', text: 'primary', border: 'border' },
-  /** Adentro de una card. */
-  muted: { bg: 'cellEmpty', fg: 'textSecondary', text: 'primary' },
+  neutral: { bg: 'control', fg: 'text', text: 'primary' },
+  /** Un logro, o tu nivel de metal. */
   hot: { bg: 'hotSurface', fg: 'fire', text: 'fire' },
-  /** Tu nivel de metal ("Acero fundido"). */
-  level: { bg: 'hotSurface', fg: 'fire', text: 'primary', border: 'hotBorder' },
-  /** Un total sobre ámbar tostado ("Total 420 kg · Top 8 %"). */
-  amber: { bg: 'amberSurface', fg: 'onAmber', text: 'onAmber' },
-  ice: { bg: 'iceSurface', fg: 'ice', text: 'onIce' },
-  live: { bg: 'liveSurface', fg: 'live', text: 'live' },
-  /** Lo mejor de un lugar, lleno ("Top 1 % en Palermo"). */
-  gold: { bg: 'gold', fg: 'onGold', text: 'onGold' },
+  ice: { bg: 'iceSurface', fg: 'ice', text: 'ice' },
+  live: { bg: 'control', fg: 'live', text: 'primary' },
 };
 
 type PillProps = {
@@ -47,17 +38,10 @@ type PillProps = {
 export function Pill({ label, icon: Icon, tone = 'neutral', small = false }: PillProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { bg, fg, text, border } = toneColors[tone];
+  const { bg, fg, text } = toneColors[tone];
 
   return (
-    <View
-      style={[
-        styles.pill,
-        { backgroundColor: colors[bg] },
-        border && { borderWidth: 1, borderColor: colors[border] },
-        small && styles.small,
-      ]}
-    >
+    <View style={[styles.pill, { backgroundColor: colors[bg] }, small && styles.small]}>
       {Icon ? <Icon color={colors[fg]} size={iconSize.pill} /> : null}
       <Text
         variant={small ? 'caption' : 'bodySm'}
@@ -78,7 +62,7 @@ export function LivePill({ gym, verified = true }: { gym?: string; verified?: bo
   return (
     <View style={[styles.pill, styles.live]}>
       <View style={styles.dot} />
-      <Text variant="bodySm" tone="onLive" numberOfLines={1} style={[styles.label, styles.strong]}>
+      <Text variant="label" numberOfLines={1} style={styles.label}>
         {gym ? `En vivo · ${gym}` : 'En vivo'}
       </Text>
       {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
@@ -107,21 +91,19 @@ export function Chip({
   const styles = useStyles();
 
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
-      hitSlop={{ top: 5, bottom: 5 }}
+      hitSlop={{ top: 4, bottom: 4 }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
     >
-      {Icon ? (
-        <Icon color={selected ? colors.onChipSelected : colors.onChip} size={iconSize.pill} />
-      ) : null}
-      <Text variant="bodySm" tone={selected ? 'onChipSelected' : 'onChip'} style={styles.strong}>
+      {Icon ? <Icon color={selected ? colors.onCream : colors.text} size={iconSize.pill} /> : null}
+      <Text variant="label" tone={selected ? 'onCream' : 'primary'}>
         {label}
       </Text>
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -189,9 +171,8 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
     alignSelf: 'center',
     gap: space.sm,
-    paddingVertical: 7,
-    paddingHorizontal: space.md + 2,
-    backgroundColor: colors.liveSurface,
+    minHeight: 32,
+    backgroundColor: 'transparent',
   },
   label: { flexShrink: 1, fontFamily: fonts.textMedium },
   strong: { fontFamily: fonts.textSemibold },
@@ -208,15 +189,10 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs + 2,
-    paddingVertical: 7,
-    paddingHorizontal: space.md + 1,
+    minHeight: 40,
+    paddingHorizontal: space.lg,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.control,
   },
-  chipSelected: {
-    borderColor: colors.chipSelected,
-    backgroundColor: colors.chipSelected,
-  },
+  chipSelected: { backgroundColor: colors.cream },
 }));

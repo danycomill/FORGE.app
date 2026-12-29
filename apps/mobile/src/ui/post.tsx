@@ -1,12 +1,10 @@
 import { formatNumber } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowUp,
   ImagePlus,
   MessageCircle,
   Share,
   ShieldCheck,
-  Trophy,
   X,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -14,19 +12,15 @@ import { Fragment, useEffect, useRef, useState, type ReactNode, type Ref } from 
 import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { Avatar } from './avatar';
-import { Card } from './card';
 import { Skeleton } from './feedback';
-import { IconTile } from './icon-tile';
 import { Photo } from './photo';
 import { SparkAction, SparkBurst } from './spark';
 import { Text } from './text';
 import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-/**
- * Publicaciones y comentarios (docs/16-design-system.md §6): la card sale de "04 · Comunidad", de la
- * página clara del Figma, con los colores de cada tema.
- */
+/** Publicaciones y comentarios (docs/16-design-system.md §6): de borde a borde, separadas por una línea. */
 
 type Person = { name: string; uri?: string | null };
 
@@ -97,20 +91,21 @@ export function PostCard({
     <Pressable
       accessible={false}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && onOpen && styles.cardPressed]}
+      style={({ pressed }) => [styles.post, pressed && onOpen && styles.postPressed]}
     >
-      <Pressable
+      <Touch
+        sink="row"
         accessibilityRole="button"
         accessibilityLabel={[author.name, detail, verified ? 'verificado' : null]
           .filter(Boolean)
           .join(', ')}
         accessibilityHint="Abre su perfil"
         onPress={onAuthor}
-        style={({ pressed }) => [styles.author, pressed && styles.pressed]}
+        style={styles.author}
       >
-        <Avatar name={author.name} uri={author.uri} size={40} />
+        <Avatar name={author.name} uri={author.uri} />
         <View style={styles.flex}>
-          <Text variant="sectionTitle" numberOfLines={1}>
+          <Text variant="cardTitle" numberOfLines={1}>
             {author.name}
           </Text>
           <View style={styles.detail}>
@@ -120,7 +115,7 @@ export function PostCard({
             {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
           </View>
         </View>
-      </Pressable>
+      </Touch>
 
       {children}
 
@@ -156,20 +151,19 @@ function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={count === undefined ? label : `${label}, ${formatNumber(count)}`}
-      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      style={styles.action}
     >
       <Icon color={colors.textSecondary} size={iconSize.button} />
       {count ? (
-        <Text variant="rowTitle" tone="secondary">
+        <Text variant="label" tone="secondary">
           {formatNumber(count)}
         </Text>
       ) : null}
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -177,18 +171,18 @@ function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
 export function PostSkeleton() {
   const styles = useStyles();
   return (
-    <Card>
+    <View style={styles.post}>
       <View style={styles.author}>
-        <Skeleton width={40} height={40} round />
+        <Skeleton width={size.avatar} height={size.avatar} round />
         <View style={[styles.flex, styles.skeletonLines]}>
           <Skeleton width="45%" />
           <Skeleton width="65%" height={12} />
         </View>
       </View>
       <Skeleton width="55%" height={20} />
-      <Skeleton height={38} />
+      <Skeleton height={50} />
       <Skeleton width="30%" height={20} />
-    </Card>
+    </View>
   );
 }
 
@@ -204,7 +198,7 @@ export function PostStats({ stats }: { stats: readonly { value: string; label: s
           {index > 0 ? <View style={styles.statGap} /> : null}
           {/* El número se puede achicar; si lo más ancho es la palabra, se cortaría. */}
           <View accessible style={value.length > label.length && styles.shrink}>
-            <Text variant="counter" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            <Text variant="stat" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {value}
             </Text>
             <Text variant="caption" tone="secondary" numberOfLines={1}>
@@ -223,24 +217,22 @@ type PostRecordsProps = {
   more?: number;
 };
 
-/** Los récords de un entreno, sobre ámbar tostado: ejercicio y marca. */
+/** Los récords de un entreno: ejercicio y marca. */
 export function PostRecords({ records, more = 0 }: PostRecordsProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.records}>
-      <View style={styles.recordsTitle}>
-        <Trophy color={colors.onAmber} size={iconSize.pill} />
-        <Text variant="label" tone="onAmber">
-          {records.length + more === 1 ? 'Récord' : 'Récords'}
-        </Text>
-      </View>
+      <Text variant="label" tone="secondary">
+        {records.length + more === 1 ? 'Récord' : 'Récords'}
+      </Text>
       {records.map(({ name, value }) => (
         <View key={name} accessible style={styles.record}>
           <Text variant="body" numberOfLines={2} style={styles.flex}>
             {name}
           </Text>
-          <Text variant="value">{value}</Text>
+          <Text variant="value" tone="fire">
+            {value}
+          </Text>
         </View>
       ))}
       {more > 0 ? (
@@ -262,21 +254,22 @@ type PostRecordProps = {
 
 /** Un récord que se publica solo: la marca, encendida. */
 export function PostRecord({ exercise, label, value }: PostRecordProps) {
-  const { gradients } = useTheme();
-  const styles = useStyles();
   return (
-    <LinearGradient colors={gradients.hotTile} style={styles.bigRecord}>
-      <IconTile icon={Trophy} hot />
-      <View accessible style={styles.flex}>
-        <Text variant="record" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {value}
-        </Text>
-        <Text variant="rowTitle">{exercise}</Text>
-        <Text variant="caption" tone="secondary">
-          {label}
-        </Text>
-      </View>
-    </LinearGradient>
+    <View accessible>
+      <Text
+        variant="timer"
+        tone="fire"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
+      >
+        {value}
+      </Text>
+      <Text variant="cardTitle">{exercise}</Text>
+      <Text variant="bodySm" tone="secondary">
+        {label}
+      </Text>
+    </View>
   );
 }
 
@@ -318,7 +311,7 @@ export function CommentRow({
       />
       <View style={styles.flex}>
         <View style={styles.commentTitle}>
-          <Text variant="rowTitle" numberOfLines={1} style={styles.shrink}>
+          <Text variant="cardTitle" numberOfLines={1} style={styles.shrink}>
             {author.name}
           </Text>
           <Text variant="caption" tone="secondary">
@@ -401,7 +394,7 @@ export function CommentInput({
           onPress={onPickPhoto}
           style={({ pressed }) => [styles.pick, pressed && styles.pressed]}
         >
-          <ImagePlus color={colors.textSecondary} size={iconSize.tile} />
+          <ImagePlus color={colors.textSecondary} size={iconSize.button} />
         </Pressable>
         <TextInput
           ref={ref}
@@ -428,7 +421,7 @@ export function CommentInput({
             pressed && styles.pressed,
           ]}
         >
-          <ArrowUp color={empty ? colors.textSecondary : colors.onAccent} size={iconSize.button} />
+          <ArrowUp color={empty ? colors.textSecondary : colors.onCream} size={iconSize.button} />
         </Pressable>
       </View>
     </View>
@@ -439,48 +432,38 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
-  card: {
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+  post: {
+    gap: space.lg,
+    paddingTop: space.xl,
+    paddingBottom: space.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  cardPressed: { opacity: 0.9 },
+  postPressed: { opacity: 0.85 },
   skeletonLines: { gap: space.xs + 2 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 },
+  author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  footer: { flexDirection: 'row', gap: space.xl },
-  action: { flexDirection: 'row', alignItems: 'center', minHeight: 21, gap: space.xs + 2 },
-  share: { marginLeft: 'auto' },
+  footer: { flexDirection: 'row', gap: space.xl, marginTop: -space.sm },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: size.touch,
+    minWidth: size.touch,
+    gap: space.xs + 2,
+  },
+  share: { marginLeft: 'auto', marginRight: -space.md },
   stats: { flexDirection: 'row' },
   // Si no entran, cede primero la separación y después las cifras.
   statGap: { width: space.xxl + space.xs, minWidth: space.md, flexShrink: 100 },
-  records: {
-    gap: space.xs + 2,
-    padding: space.md,
-    borderRadius: radius.tile,
-    backgroundColor: colors.amberSurface,
-  },
-  recordsTitle: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  records: { gap: space.xs },
   record: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  bigRecord: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.record,
-    borderWidth: 1,
-    borderColor: colors.hotBorder,
-  },
-  comment: { flexDirection: 'row', gap: space.sm + 2 },
+  comment: { flexDirection: 'row', gap: space.md },
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sending: { opacity: 0.6 },
   delete: { marginLeft: 'auto' },
   composerBox: { gap: space.sm },
   attached: { alignSelf: 'flex-start' },
-  attachedImage: { width: 72, height: 90, borderRadius: radius.input },
+  attachedImage: { width: 72, height: 90, borderRadius: radius.control },
   detach: {
     position: 'absolute',
     top: -space.sm,
@@ -489,32 +472,37 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.control,
   },
-  pick: { height: size.iconButton, justifyContent: 'center' },
+  pick: {
+    width: size.touch - space.sm,
+    height: size.touch,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   input: {
     ...type.body,
     flex: 1,
-    minHeight: size.iconButton,
+    minHeight: size.touch,
     // 5 líneas, con el margen y el borde de arriba y abajo.
     maxHeight: type.body.lineHeight * 5 + 20,
     paddingVertical: 9,
     paddingHorizontal: space.lg,
-    borderRadius: size.iconButton / 2,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: size.touch / 2,
+    // El cursor ya marca el foco: sin esto, en web se suma el borde del navegador.
+    outlineWidth: 0,
+    backgroundColor: colors.control,
     color: colors.text,
     textAlignVertical: 'center',
   },
   send: {
-    width: size.iconButton,
-    height: size.iconButton,
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.fire,
+    backgroundColor: colors.cream,
   },
-  sendEmpty: { backgroundColor: colors.surfaceRaised },
+  sendEmpty: { backgroundColor: colors.control },
 }));

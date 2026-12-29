@@ -18,7 +18,6 @@ import { errorMessage } from '@/lib/query';
 import { uploadRuns, useRun } from '@/lib/run';
 import { formatArea, formatKm, zoneResultLabels } from '@/lib/territory';
 import { LightButton } from '@/ui/buttons';
-import { Card } from '@/ui/card';
 import { PrimaryButton } from '@/ui/primary-button';
 import { RouteCard } from '@/ui/route-card';
 import { Screen } from '@/ui/screen';
@@ -79,7 +78,7 @@ export default function CarreraScreen() {
   };
 
   return (
-    <Screen withTabBar={false} scroll>
+    <Screen withTabBar={false} scroll style={styles.screen}>
       <ScreenHeader
         title="¡Buena carrera!"
         subtitle={result ? headline(result.run.capturedM2 + result.run.stolenM2) : undefined}
@@ -95,19 +94,21 @@ export default function CarreraScreen() {
         ]}
       />
       {result && !result.run.counts ? (
-        <Card>
-          <Text variant="cardTitle">Esta carrera no suma</Text>
+        <View style={styles.section}>
+          <Text variant="name">Esta carrera no suma</Text>
           <Text tone="secondary">
             Fue demasiado rápida para ir corriendo o el teléfono usó una ubicación simulada. Queda
             en tu historial, pero no gana territorio ni cuenta para la racha.
           </Text>
-        </Card>
+        </View>
       ) : null}
       {result?.run.counts ? (
-        <Card hot>
-          <Text variant="cardTitle">Tu territorio</Text>
+        <View style={styles.section}>
+          <Text variant="name" accessibilityRole="header">
+            Tu territorio
+          </Text>
           {result.zones.length === 0 ? (
-            <Text variant="bodySm" tone="onHot">
+            <Text tone="secondary">
               Esta vez no cerraste una vuelta. Termina cerca de un punto por el que ya pasaste, con
               1 a 10 km de recorrido, y lo que quede adentro es tuyo.
             </Text>
@@ -119,26 +120,24 @@ export default function CarreraScreen() {
                 );
                 return area > 0 ? (
                   <View key={kind} accessible style={styles.result}>
-                    <Text variant="stat" tone="fire">
+                    <Text variant="timer" tone="fire" numberOfLines={1} adjustsFontSizeToFit>
                       {formatArea(Math.round(area))}
                     </Text>
-                    <Text variant="caption" tone="onHot">
-                      {zoneResultLabels[kind]}
-                    </Text>
+                    <Text tone="secondary">{zoneResultLabels[kind]}</Text>
                   </View>
                 ) : null;
               })}
             </View>
           )}
           {result.zones.some((item) => item.result === 'contested') ? (
-            <Text variant="caption" tone="onHot">
+            <Text variant="caption" tone="secondary">
               En disputa: ahí otra persona todavía tiene más grados. Vuelve a rodearlo otro día.
             </Text>
           ) : null}
-        </Card>
+        </View>
       ) : null}
       {!result && waiting ? (
-        <Card style={styles.pending}>
+        <View style={styles.pending}>
           {retrying ? (
             <ActivityIndicator color={colors.fire} />
           ) : (
@@ -148,7 +147,7 @@ export default function CarreraScreen() {
             Tu carrera está guardada en el teléfono. Se sube sola cuando haya señal.
           </Text>
           <LightButton label="Reintentar" disabled={retrying} onPress={() => void retry()} />
-        </Card>
+        </View>
       ) : null}
       {!result && !waiting ? (
         <Text tone="danger">No pudimos guardar esta carrera. El recorrido sigue acá arriba.</Text>
@@ -219,13 +218,11 @@ function Publish() {
 
 const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
-  map: { height: 280 },
-  results: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.md,
-    justifyContent: 'space-around',
-  },
-  result: { alignItems: 'center', gap: space.xs },
-  pending: { flexDirection: 'row', alignItems: 'center' },
+  screen: { gap: space.xl },
+  // De borde a borde de la pantalla.
+  map: { height: 320, marginHorizontal: -space.xl },
+  section: { gap: space.sm },
+  results: { gap: space.lg },
+  result: { gap: 2 },
+  pending: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 }));

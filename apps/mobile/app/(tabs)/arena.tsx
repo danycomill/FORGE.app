@@ -8,8 +8,10 @@ import {
 } from '@forge/shared';
 import { router, useIsFocused } from 'expo-router';
 import { Dumbbell, Footprints, History, LocateFixed, Shield, Trophy } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNow } from '@/lib/clock';
 import { plural } from '@/lib/labels';
@@ -32,8 +34,7 @@ import { useUserProfile } from '@/lib/users';
 import { Avatar } from '@/ui/avatar';
 import { IconButton } from '@/ui/buttons';
 import { Card } from '@/ui/card';
-import { EmptyState, Retry, Skeleton, Toast } from '@/ui/feedback';
-import { Pill } from '@/ui/pill';
+import { EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
 import { PrimaryButton } from '@/ui/primary-button';
 import { RankingRow } from '@/ui/ranking';
 import { Screen } from '@/ui/screen';
@@ -41,8 +42,9 @@ import { ScreenHeader } from '@/ui/screen-header';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { TerritoryMap, type MapArea } from '@/ui/territory-map';
 import { Text } from '@/ui/text';
-import { space, territoryColors } from '@/ui/theme';
+import { iconSize, radius, size, space, territoryColors } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 type Tab = 'map' | 'league' | 'gyms';
 
@@ -75,13 +77,24 @@ function colorOf(ownerId: string): string {
 
 /** Arena: Territorio, el juego de conquistar la ciudad corriendo (T-30, T-31). */
 export default function ArenaScreen() {
+  const { gradients } = useTheme();
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('map');
   const { data: mine } = useMyTerritory();
   const isRunning = useRun((s) => s.active !== null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const run = (
+    <PrimaryButton
+      heat
+      icon={Footprints}
+      label={isRunning ? 'Volver a la carrera' : 'Salir a correr'}
+      onPress={() => router.push('/correr')}
+    />
+  );
 
-  return (
-    <Screen>
+  const header = (
+    <>
       <ScreenHeader
         title="Territorio"
         subtitle={
@@ -98,23 +111,53 @@ export default function ArenaScreen() {
         }
       />
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
-      <View style={styles.body}>
-        {tab === 'map' ? <CityMap /> : null}
-        {tab === 'league' ? <League /> : null}
-        {tab === 'gyms' ? <Gyms /> : null}
+    </>
+  );
+
+  if (tab !== 'map') {
+    return (
+      <Screen>
+        {header}
+        <View style={styles.flex}>{tab === 'league' ? <League /> : <Gyms />}</View>
+        {run}
+      </Screen>
+    );
+  }
+  // El mapa es la pantalla: llega a los bordes y todo lo demás flota encima.
+  return (
+    <View style={styles.root}>
+      <View style={[styles.map, { bottom: insets.bottom + size.tabBar }]}>
+        <CityMap top={headerHeight}>{run}</CityMap>
       </View>
-      <PrimaryButton
-        icon={Footprints}
-        label={isRunning ? 'Volver a la carrera' : 'Salir a correr'}
-        onPress={() => router.push('/correr')}
-      />
-    </Screen>
+      <View
+        pointerEvents="box-none"
+        onLayout={({ nativeEvent }) => setHeaderHeight(nativeEvent.layout.height)}
+        style={[styles.header, { paddingTop: insets.top + space.lg }]}
+      >
+        <LinearGradient
+          pointerEvents="none"
+          colors={gradients.fade}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 0, y: 0 }}
+          locations={[0, 0.42]}
+          style={styles.headerFade}
+        />
+        {header}
+      </View>
+    </View>
   );
 }
 
 // ─── Mapa ───────────────────────────────────────────────────────────────────────
 
-function CityMap() {
+type CityMapProps = {
+  /** Hasta dónde tapa la cabecera. */
+  top: number;
+  /** El botón de correr, que va abajo de todo. */
+  children: ReactNode;
+};
+
+function CityMap({ top, children }: CityMapProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const isFocused = useIsFocused();
@@ -178,7 +221,7 @@ function CityMap() {
       {/* Espera al perfil para abrir en su gym y no saltar de una ciudad a otra. */}
       {profile && isFocused ? (
         <TerritoryMap
-          style={styles.flex}
+          style={styles.city}
           center={center}
           areas={areas}
           selected={selected}
@@ -193,13 +236,17 @@ function CityMap() {
       ) : (
         <View style={styles.flex} />
       )}
-      <View style={styles.top} pointerEvents="box-none">
+      <View style={[styles.top, { top: top + space.md }]} pointerEvents="box-none">
         {shieldHours > 0 ? (
-          <Pill icon={Shield} tone="info" label={`Blindado ${shieldHours} h más`} />
+          <View style={styles.legend}>
+            <Shield color={colors.ice} size={iconSize.inline} />
+            <Text variant="label">Blindado {shieldHours} h más</Text>
+          </View>
         ) : (
           <View />
         )}
         <IconButton
+          floating
           icon={LocateFixed}
           accessibilityLabel="Ver dónde estoy"
           onPress={() => void locate()}
@@ -215,18 +262,19 @@ function CityMap() {
             />
           </Card>
         ) : area && owner ? (
-          <Pressable
+          <Touch
+            sink="row"
             accessibilityRole="button"
             accessibilityHint="Abre su perfil"
             onPress={() => router.push(`/perfil/${owner.id}`)}
           >
             <Card style={styles.owner}>
-              <Avatar name={owner.displayName} uri={owner.avatarUrl} size={36} />
+              <Avatar name={owner.displayName} uri={owner.avatarUrl} />
               <View style={styles.flex}>
-                <Text variant="rowTitle" numberOfLines={1}>
+                <Text variant="cardTitle" numberOfLines={1}>
                   {owner.id === myId ? 'Tu territorio' : owner.displayName}
                 </Text>
-                <Text variant="caption" tone="secondary" numberOfLines={1}>
+                <Text variant="bodySm" tone="secondary" numberOfLines={2}>
                   {formatNumber(area.heat)}° ·{' '}
                   {owner.id === myId
                     ? 'Vuelve a rodearlo para que no se enfríe'
@@ -237,7 +285,7 @@ function CityMap() {
                 {formatArea(area.areaM2)}
               </Text>
             </Card>
-          </Pressable>
+          </Touch>
         ) : (
           <View style={styles.legend}>
             {box && isTooFar(box) ? (
@@ -250,6 +298,7 @@ function CityMap() {
             )}
           </View>
         )}
+        {children}
       </View>
     </View>
   );
@@ -275,13 +324,15 @@ function League() {
 
   const { name, detail } = leagueLabels[data.league];
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-      <Card hot>
+    <ScrollView
+      style={styles.scroll}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.list}
+    >
+      <View style={styles.intro}>
         <Text variant="name">Liga {name}</Text>
-        <Text variant="bodySm" tone="onHot">
-          {detail}. Compites con gente de tu nivel, de lunes a domingo.
-        </Text>
-      </Card>
+        <Text tone="secondary">{detail}. Compites con gente de tu nivel, de lunes a domingo.</Text>
+      </View>
       {data.rows.length === 0 ? (
         <EmptyState
           icon={Trophy}
@@ -325,14 +376,18 @@ function Gyms() {
   }
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
-      <Card hot>
+    <ScrollView
+      style={styles.scroll}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.list}
+    >
+      <View style={styles.intro}>
         <Text variant="name">Guerra de {data.city}</Text>
-        <Text variant="bodySm" tone="onHot">
+        <Text tone="secondary">
           Gana el gym con más terreno por corredor, así uno chico le puede ganar a uno grande. Hacen
           falta 3 corredores en la semana para competir.
         </Text>
-      </Card>
+      </View>
       {data.gyms.length === 0 ? (
         <EmptyState icon={Dumbbell} title="Ningún gym tiene territorio todavía" />
       ) : (
@@ -345,25 +400,25 @@ function Gyms() {
 function GymRow({ gym }: { gym: GymWar['gyms'][number] }) {
   const styles = useStyles();
   return (
-    <Card hot={gym.isMine} style={styles.owner}>
-      <Text variant="number" tone={gym.isMine ? 'amber' : 'secondary'} style={styles.rank}>
+    <View style={[styles.gym, gym.isMine && styles.mine]}>
+      <Text variant="value" tone={gym.isMine ? 'primary' : 'tertiary'} style={styles.rank}>
         {gym.rank ?? '–'}
       </Text>
       <View style={styles.flex}>
-        <Text variant="rowTitle" numberOfLines={1}>
+        <Text variant="cardTitle" numberOfLines={1}>
           {gym.name}
         </Text>
-        <Text variant="caption" tone={gym.isMine ? 'onHot' : 'secondary'}>
+        <Text variant="bodySm" tone="secondary">
           {formatArea(gym.areaM2)} · {plural(gym.runners, 'corredor', 'corredores')}
         </Text>
       </View>
       <View style={styles.average}>
         <Text variant="value">{formatArea(gym.areaPerRunnerM2)}</Text>
-        <Text variant="caption" tone={gym.isMine ? 'onHot' : 'secondary'}>
+        <Text variant="bodySm" tone="secondary">
           por corredor
         </Text>
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -373,36 +428,59 @@ function Waiting({ error, loading, retry }: WaitingProps) {
   if (error) {
     return <Retry message={errorMessage(error)} loading={loading} onPress={() => void retry()} />;
   }
-  return <Skeleton height={96} />;
+  return <RowsSkeleton />;
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  body: { flex: 1 },
-  list: { gap: space.md, paddingBottom: space.md },
+  map: { position: 'absolute', top: 0, left: 0, right: 0 },
+  city: { flex: 1, borderRadius: 0 },
+  header: { gap: space.lg, paddingHorizontal: space.xl, paddingBottom: space.xxl },
+  headerFade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  // La fila propia sobresale del margen: la lista le deja lugar.
+  scroll: { marginHorizontal: -space.sm },
+  list: { paddingHorizontal: space.sm, paddingBottom: space.md },
+  intro: { gap: space.sm, paddingBottom: space.lg },
   top: {
     position: 'absolute',
-    top: space.md,
-    left: space.md,
-    right: space.md,
+    left: space.xl,
+    right: space.xl,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   // Deja libre el crédito del mapa, que va abajo a la derecha.
-  bottom: { position: 'absolute', bottom: space.xxxl, left: space.md, right: space.md },
-  legend: {
-    flexDirection: 'row',
-    alignSelf: 'flex-start',
+  bottom: {
+    position: 'absolute',
+    bottom: space.xxxl,
+    left: space.xl,
+    right: space.xl,
     gap: space.md,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
-    borderRadius: 999,
+  },
+  legend: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space.sm,
+    paddingHorizontal: space.md + 2,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
-  key: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  key: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  dot: { width: 10, height: 10, borderRadius: radius.pill },
   owner: { flexDirection: 'row', alignItems: 'center' },
-  rank: { minWidth: 24, textAlign: 'center' },
+  gym: {
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    marginHorizontal: -space.sm,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.control,
+  },
+  mine: { backgroundColor: colors.control },
+  rank: { minWidth: 24 },
   average: { alignItems: 'flex-end' },
 }));

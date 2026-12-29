@@ -1,12 +1,13 @@
 import { bodyweightSchema, formatNumber, type Gym } from '@forge/shared';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 import { ApiRequestError } from '@/lib/api';
 import { saveMyGym } from '@/lib/gyms';
 import { parseBodyweight } from '@/lib/labels';
 import { useSession } from '@/lib/session';
 import { AvatarPicker } from '@/ui/avatar-picker';
+import { TextLink } from '@/ui/buttons';
 import { GoalPicker } from '@/ui/goal-picker';
 import { GymPicker } from '@/ui/gym-picker';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -77,7 +78,7 @@ export default function OnboardingScreen() {
             <View key={i} style={[styles.bar, i <= step && styles.barActive]} />
           ))}
         </View>
-        <Text variant="label" tone="tertiary">
+        <Text variant="label" tone="secondary">
           Paso {step + 1} de {STEPS}
         </Text>
 
@@ -117,6 +118,10 @@ export default function OnboardingScreen() {
             <Text tone="secondary">
               Cuántos días por semana quieres entrenar. Tu racha sigue viva mientras la cumplas.
             </Text>
+            <View accessible style={styles.goal}>
+              <Text variant="hero">{goal}</Text>
+              <Text tone="secondary">días por semana</Text>
+            </View>
             <GoalPicker value={goal} onChange={setGoal} />
           </>
         ) : null}
@@ -146,18 +151,13 @@ export default function OnboardingScreen() {
             <PrimaryButton
               label={nextLabel}
               onPress={next}
-              disabled={saving || (step === 0 && !nameValid) || (step === 3 && !bodyweight.success)}
+              busy={saving}
+              disabled={(step === 0 && !nameValid) || (step === 3 && !bodyweight.success)}
             />
             {step > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setStep(step - 1)}
-                style={styles.link}
-              >
-                <Text variant="cardTitle" tone="secondary">
-                  Atrás
-                </Text>
-              </Pressable>
+              <View style={styles.link}>
+                <TextLink label="Atrás" onPress={() => setStep(step - 1)} />
+              </View>
             ) : null}
           </>
         )}
@@ -170,8 +170,9 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   content: { flexGrow: 1 },
   spacer: { flexGrow: 1 },
-  link: { alignItems: 'center', paddingVertical: space.md },
+  link: { alignItems: 'center' },
+  goal: { paddingVertical: space.lg },
   progress: { flexDirection: 'row', gap: space.xs },
   bar: { flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.track },
-  barActive: { backgroundColor: colors.fire },
+  barActive: { backgroundColor: colors.text },
 }));

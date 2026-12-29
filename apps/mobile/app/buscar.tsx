@@ -29,7 +29,7 @@ export default function BuscarScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} style={styles.screen}>
         <BackLink />
-        <ScreenHeader title="Buscar personas" titleVariant="name" />
+        <ScreenHeader title="Buscar personas" />
         <TextField
           label="Buscar"
           placeholder="Nombre, usuario o gym"

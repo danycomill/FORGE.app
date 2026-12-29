@@ -1,18 +1,21 @@
 import { muscleGroups, type Exercise, type MuscleGroup } from '@forge/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { equipmentLabels, muscleGroupLabels } from '@/lib/labels';
 import { useRoutineDraft } from '@/lib/routines';
 import { loadCatalog, useWorkout } from '@/lib/workout';
+import { goBack } from '@/ui/back-link';
+import { IconButton } from '@/ui/buttons';
 import { ChipRow } from '@/ui/pill';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { iconSize, radius, space } from '@/ui/theme';
+import { iconSize, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 const groupOptions = [
   { value: null, label: 'Todos' },
@@ -75,7 +78,12 @@ export default function EjerciciosScreen() {
 
   return (
     <View style={styles.sheet}>
-      <Text variant="name">Agregar ejercicio</Text>
+      <View style={styles.top}>
+        <Text variant="name" accessibilityRole="header" style={styles.flex}>
+          Agregar ejercicio
+        </Text>
+        <IconButton icon={X} accessibilityLabel="Cerrar" onPress={goBack} />
+      </View>
       <TextField
         label="Buscar"
         placeholder="Nombre del ejercicio"
@@ -108,25 +116,22 @@ export default function EjerciciosScreen() {
         renderItem={({ item }) => {
           const isAdded = added.has(item.id);
           return (
-            <Pressable
+            <Touch
+              sink="row"
               accessibilityRole="button"
               accessibilityState={{ disabled: isAdded }}
               disabled={isAdded}
               onPress={() => pick(item)}
-              style={({ pressed }) => [
-                styles.row,
-                pressed && styles.pressed,
-                isAdded && styles.added,
-              ]}
+              style={styles.row}
             >
               <View style={styles.flex}>
-                <Text variant="cardTitle">{item.name}</Text>
+                <Text>{item.name}</Text>
                 <Text variant="bodySm" tone="secondary">
                   {muscleGroupLabels[item.muscleGroup]} · {equipmentLabels[item.equipment]}
                 </Text>
               </View>
-              {isAdded ? <Check color={colors.fire} size={iconSize.button} /> : null}
-            </Pressable>
+              {isAdded ? <Check color={colors.text} size={iconSize.button} /> : null}
+            </Touch>
           );
         }}
       />
@@ -137,24 +142,21 @@ export default function EjerciciosScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   sheet: {
     flex: 1,
-    gap: space.md,
-    paddingTop: space.xxl,
+    gap: space.lg,
+    paddingTop: space.lg,
     paddingHorizontal: space.xl,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
   },
-  list: { gap: space.sm },
+  top: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
+  list: { paddingBottom: space.xxl },
   row: {
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  pressed: { opacity: 0.7 },
-  added: { opacity: 0.5 },
   flex: { flex: 1 },
-  empty: { textAlign: 'center', paddingVertical: space.xxl },
+  empty: { paddingVertical: space.xxl },
 }));

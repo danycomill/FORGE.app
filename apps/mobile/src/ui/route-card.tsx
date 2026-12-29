@@ -1,5 +1,4 @@
 import { formatPace, trackLines, type TrackPoint } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { RefObject } from 'react';
 import { StyleSheet, View, type ViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -31,11 +30,6 @@ export function RouteCard({ ref, track, distanceM, durationSec }: RouteCardProps
   const pace = formatPace(distanceM, durationSec);
   return (
     <View ref={ref} collapsable={false} style={styles.card}>
-      <LinearGradient
-        colors={shareColors.embers.colors}
-        locations={shareColors.embers.locations}
-        style={StyleSheet.absoluteFill}
-      />
       <View>
         <Svg width={SIDE} height={ROUTE_HEIGHT}>
           {routePaths(track).map((d) => (
@@ -43,8 +37,8 @@ export function RouteCard({ ref, track, distanceM, durationSec }: RouteCardProps
               key={d.slice(0, 24)}
               d={d}
               fill="none"
-              stroke={shareColors.amber}
-              strokeWidth={5}
+              stroke={shareColors.fire}
+              strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -58,7 +52,7 @@ export function RouteCard({ ref, track, distanceM, durationSec }: RouteCardProps
             {formatClock(durationSec)}
             {pace ? ` · ${pace} min/km` : ''}
           </Text>
-          <Logo size={16} tint={shareColors.cream} />
+          <Logo size={16} tint={shareColors.white} />
         </View>
       </View>
     </View>
@@ -97,16 +91,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'space-between',
     overflow: 'hidden',
-    borderRadius: radius.card,
-    backgroundColor: shareColors.ink,
+    borderRadius: radius.surface,
+    backgroundColor: shareColors.steel,
   },
   data: { gap: space.xs, padding: space.xl },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   distance: {
-    fontFamily: fonts.displayBlack,
-    fontSize: 32,
-    lineHeight: 38,
-    color: shareColors.cream,
+    fontFamily: fonts.textBold,
+    fontSize: 40,
+    lineHeight: 44,
+    letterSpacing: -1.4,
+    color: shareColors.white,
   },
-  detail: { fontFamily: fonts.textSemibold, color: shareColors.creamSoft },
+  detail: { fontFamily: fonts.textSemibold, color: shareColors.whiteSoft },
 });

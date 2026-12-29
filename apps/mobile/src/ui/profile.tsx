@@ -1,18 +1,18 @@
 import { formatKg, formatNumber, type UserStats } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Dumbbell, Flame, ShieldCheck } from 'lucide-react-native';
+import { Flame, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar } from './avatar';
 import { Skeleton } from './feedback';
-import { IconTile } from './icon-tile';
 import { Pill } from './pill';
-import { Text, useFitLabel } from './text';
-import { fonts, iconSize, radius, size, space } from './theme';
+import { Rows } from './rows';
+import { Text } from './text';
+import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-/** Componentes de la pantalla 08 · Perfil (docs/16-design-system.md §6). */
+/** Componentes del perfil (docs/16-design-system.md §6). */
 
 // ─── ProfileHeader ──────────────────────────────────────────────────────────────
 
@@ -27,25 +27,23 @@ type ProfileHeaderProps = {
   level: string | null | undefined;
 };
 
-/** Avatar grande, nombre, @usuario · gym y nivel de metal. */
+/** El nombre, en grande; al costado, la foto con su aro. */
 export function ProfileHeader({ name, uri, detail, onFire, level }: ProfileHeaderProps) {
   const styles = useStyles();
   return (
     <View style={styles.header}>
-      <Avatar name={name} uri={uri} size={size.avatarProfile} ring={onFire} />
       <View style={styles.headerText}>
-        <Text variant="name" accessibilityRole="header" numberOfLines={2}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={3}>
           {name}
         </Text>
-        <Text variant="bodySm" tone="secondary" numberOfLines={2} style={styles.medium}>
-          {detail}
-        </Text>
+        <Text tone="secondary">{detail}</Text>
         {level ? (
-          <Pill icon={Flame} tone="level" small label={level} />
+          <Pill icon={Flame} tone="hot" small label={level} />
         ) : level === undefined ? (
           <Skeleton width={122} height={26} round />
         ) : null}
       </View>
+      <Avatar name={name} uri={uri} size={size.avatarProfile} ring={onFire} />
     </View>
   );
 }
@@ -64,37 +62,46 @@ export function ProfileCounters({ counters }: { counters: readonly Counter[] }) 
   const styles = useStyles();
   return (
     <View style={styles.counters}>
-      {counters.map(({ value, label, onPress }) => (
-        <Pressable
-          key={label}
-          accessible
-          accessibilityRole={onPress ? 'button' : 'text'}
-          accessibilityLabel={`${formatNumber(value)} ${label}`}
-          disabled={!onPress}
-          hitSlop={8}
-          onPress={onPress}
-          style={({ pressed }) => [styles.counter, pressed && styles.pressed]}
-        >
-          <Text variant="counter" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-            {formatNumber(value)}
-          </Text>
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {label}
-          </Text>
-        </Pressable>
-      ))}
+      {counters.map(({ value, label, onPress }) => {
+        const content = (
+          <>
+            <Text variant="stat" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {formatNumber(value)}
+            </Text>
+            <Text variant="caption" tone="secondary" numberOfLines={1}>
+              {label}
+            </Text>
+          </>
+        );
+        const name = `${formatNumber(value)} ${label}`;
+        return onPress ? (
+          <Touch
+            key={label}
+            accessibilityRole="button"
+            accessibilityLabel={name}
+            onPress={onPress}
+            style={styles.counter}
+          >
+            {content}
+          </Touch>
+        ) : (
+          <View key={label} accessible accessibilityLabel={name} style={styles.counter}>
+            {content}
+          </View>
+        );
+      })}
     </View>
   );
 }
 
 // ─── SectionHeader ──────────────────────────────────────────────────────────────
 
-/** Título de una sección del perfil, con una pastilla o un enlace a la derecha. */
+/** Título de una sección, con un enlace a la derecha. */
 export function SectionHeader({ title, right }: { title: string; right?: ReactNode }) {
   const styles = useStyles();
   return (
     <View style={styles.sectionHeader}>
-      <Text variant="sectionTitle" accessibilityRole="header" style={styles.shrink}>
+      <Text variant="name" accessibilityRole="header" style={styles.shrink}>
         {title}
       </Text>
       {right}
@@ -116,73 +123,53 @@ type RecordsWallProps = {
   hint?: string;
 };
 
-/** Peso máximo en los tres básicos, el total y el puesto en la ciudad. La marca más alta, encendida. */
+/** El total, en grande, y debajo los tres básicos que lo suman. La marca más alta, encendida. */
 export function RecordsWall({ records, hint }: RecordsWallProps) {
-  const { gradients } = useTheme();
   const styles = useStyles();
-  const fit = useFitLabel();
   const best = Math.max(...LIFTS.map(({ key }) => records[key] ?? 0));
-  const hottest = best > 0 ? LIFTS.find(({ key }) => records[key] === best)?.key : undefined;
-  const total =
-    records.totalKg === null
-      ? null
-      : [
-          `Total ${formatKg(records.totalKg)}`,
-          records.cityTopPercent === null ? null : `Top ${records.cityTopPercent}\u00A0%`,
-        ]
-          .filter(Boolean)
-          .join(' · ');
 
   return (
     <View style={styles.section}>
-      <SectionHeader
-        title="Muro de récords"
-        right={total ? <Pill tone="amber" small label={total} /> : undefined}
-      />
-      <View style={styles.lifts}>
+      <SectionHeader title="Muro de récords" />
+      {records.totalKg === null ? null : (
+        <View accessible style={styles.total}>
+          <Text variant="timer" numberOfLines={1} adjustsFontSizeToFit>
+            {formatNumber(records.totalKg, 2)}
+            <Text variant="name" tone="secondary">
+              {' kg'}
+            </Text>
+          </Text>
+          <Text tone="secondary">
+            {[
+              'Total',
+              records.cityTopPercent === null ? null : `Top ${records.cityTopPercent}\u00A0%`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        </View>
+      )}
+      <Rows>
         {LIFTS.map(({ key, label }) => {
           const kg = records[key];
-          const value = kg === null ? '—' : formatNumber(kg, 2);
-          const content = (
-            <>
-              <Text variant="caption" tone="secondary" {...fit}>
-                {label}
-              </Text>
-              {/* "142,5" no entra al lado de "kg" ni en los teléfonos anchos. */}
-              <Text
-                variant="record"
-                tone={kg === null ? 'tertiary' : 'primary'}
-                numberOfLines={1}
-                adjustsFontSizeToFit={fit.adjustsFontSizeToFit || value.length > 3}
-                minimumFontScale={0.5}
-              >
-                {value}
-                {kg === null ? null : (
-                  <Text variant="bodySm" tone="secondary" style={styles.medium}>
-                    {' kg'}
-                  </Text>
-                )}
-              </Text>
-            </>
-          );
           return (
             <View
               key={key}
               accessible
               accessibilityLabel={`${label}: ${kg === null ? 'sin marca' : formatKg(kg)}`}
-              style={styles.liftSlot}
+              style={styles.lift}
             >
-              {key === hottest ? (
-                <LinearGradient colors={gradients.hotTile} style={[styles.lift, styles.liftHot]}>
-                  {content}
-                </LinearGradient>
-              ) : (
-                <View style={styles.lift}>{content}</View>
-              )}
+              <Text>{label}</Text>
+              <Text
+                variant="stat"
+                tone={kg === null ? 'tertiary' : kg === best ? 'fire' : 'primary'}
+              >
+                {kg === null ? '—' : formatKg(kg)}
+              </Text>
             </View>
           );
         })}
-      </View>
+      </Rows>
       {hint ? (
         <Text variant="bodySm" tone="secondary">
           {hint}
@@ -218,10 +205,9 @@ export function WorkoutRow({ title, detail, value, records, verified }: WorkoutR
         .join(', ')}
       style={styles.workout}
     >
-      <IconTile icon={Dumbbell} />
       <View style={styles.rowText}>
         <View style={styles.titleRow}>
-          <Text variant="sectionTitle" numberOfLines={2} style={styles.shrink}>
+          <Text variant="cardTitle" numberOfLines={2} style={styles.shrink}>
             {title}
           </Text>
           {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
@@ -233,7 +219,7 @@ export function WorkoutRow({ title, detail, value, records, verified }: WorkoutR
       <View style={styles.workoutValue}>
         <Text variant="value">{value}</Text>
         {records ? (
-          <Text variant="caption" tone="onAmber">
+          <Text variant="caption" tone="fire">
             {records}
           </Text>
         ) : null}
@@ -250,25 +236,21 @@ type FollowButtonProps = {
   onPress: () => void;
 };
 
-/** "Seguir" encendido o "Siguiendo" apagado. Ocupa lo mismo en los dos estados. */
+/** "Seguir" lleno o "Siguiendo" callado. Ocupa lo mismo en los dos estados. */
 export function FollowButton({ name, following, onPress }: FollowButtonProps) {
   const styles = useStyles();
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={following ? `Dejar de seguir a ${name}` : `Seguir a ${name}`}
       hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.follow,
-        following && styles.following,
-        pressed && styles.pressed,
-      ]}
+      style={[styles.follow, following && styles.following]}
     >
-      <Text variant="rowTitle" tone={following ? 'primary' : 'onAccent'} numberOfLines={1}>
+      <Text variant="label" tone={following ? 'primary' : 'onCream'} numberOfLines={1}>
         {following ? 'Siguiendo' : 'Seguir'}
       </Text>
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -287,82 +269,77 @@ export function PersonRow({ name, uri, detail, onPress, action }: PersonRowProps
   const styles = useStyles();
   return (
     <View style={styles.person}>
-      <Pressable
+      <Touch
+        sink="row"
         accessibilityRole="button"
         accessibilityLabel={`Ver el perfil de ${name}`}
         onPress={onPress}
-        style={({ pressed }) => [styles.personMain, pressed && styles.pressed]}
+        style={styles.personMain}
       >
         <Avatar name={name} uri={uri} />
         <View style={styles.rowText}>
-          <Text variant="sectionTitle" numberOfLines={1}>
+          <Text variant="cardTitle" numberOfLines={1}>
             {name}
           </Text>
           <Text variant="bodySm" tone="secondary" numberOfLines={1}>
             {detail}
           </Text>
         </View>
-      </Pressable>
+      </Touch>
       {action}
     </View>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  pressed: { opacity: 0.7 },
   shrink: { flexShrink: 1 },
-  medium: { fontFamily: fonts.textMedium },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  headerText: { flex: 1, gap: space.xs },
-  // Las columnas de los costados quedan apenas más afuera que las tarjetas, como en el Figma.
-  counters: { flexDirection: 'row', marginHorizontal: -space.xs },
-  counter: { flex: 1, alignItems: 'center' },
-  section: { gap: space.sm + 2 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },
+  headerText: { flex: 1, gap: space.sm },
+  counters: { flexDirection: 'row', gap: space.lg },
+  counter: { flex: 1, minHeight: size.touch, justifyContent: 'center' },
+  section: { gap: space.md },
   sectionHeader: {
     flexDirection: 'row',
-    // Con letra grande la pastilla no entra al lado del título: baja.
+    // Con letra grande el enlace no entra al lado del título: baja.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  lifts: { flexDirection: 'row', gap: space.sm },
-  liftSlot: { flex: 1 },
+  total: { paddingBottom: space.sm },
   lift: {
-    gap: space.xs,
-    paddingVertical: space.md + 2,
-    paddingHorizontal: space.md + 1,
-    borderRadius: radius.record,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    minHeight: size.cta,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.md,
   },
-  liftHot: { borderColor: colors.hotBorder },
   workout: {
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    paddingVertical: space.md,
   },
   rowText: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   workoutValue: { alignItems: 'flex-end' },
   follow: {
     minWidth: 104,
-    minHeight: 36,
+    minHeight: 38,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.fire,
-    backgroundColor: colors.fire,
+    backgroundColor: colors.cream,
   },
-  following: { borderColor: colors.border, backgroundColor: colors.surfaceRaised },
+  following: { backgroundColor: colors.control },
   person: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  personMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  personMain: {
+    flex: 1,
+    minHeight: size.cta,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
 }));

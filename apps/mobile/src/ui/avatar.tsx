@@ -1,10 +1,12 @@
 import { initials } from '@forge/shared';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { Image, View } from 'react-native';
 
 import { Text } from './text';
 import { fonts, radius, size } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
 /** Qué fondo le toca a un nombre: siempre el mismo, en todas las pantallas. */
 function tintIndex(name: string, count: number): number {
@@ -22,8 +24,8 @@ type AvatarProps = {
   /** Foto de perfil; sin foto se muestran las iniciales sobre uno de los fondos de `avatars`. */
   uri?: string | null;
   size?: number;
-  /** Aro naranja: racha activa. `gold`: el primero del podio. */
-  ring?: boolean | 'gold';
+  /** Aro encendido: entrena ahora o su racha está viva. */
+  ring?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
 };
@@ -32,7 +34,7 @@ type AvatarProps = {
 export function Avatar({
   name,
   uri,
-  size: diameter = size.avatarHeader,
+  size: diameter = size.avatar,
   ring = false,
   onPress,
   accessibilityLabel,
@@ -44,18 +46,27 @@ export function Avatar({
   const inner = diameter - ringWidth * 2;
   const circle = { width: inner, height: inner, borderRadius: radius.pill };
 
-  const content = uri ? (
-    <Image source={{ uri }} style={circle} accessibilityIgnoresInvertColors />
-  ) : (
-    <LinearGradient
-      colors={gradients.avatars[tintIndex(name, gradients.avatars.length)] ?? gradients.primary}
-      style={[circle, styles.center]}
-    >
-      <Text style={[styles.initials, { fontSize: diameter * 0.36 }]} allowFontScaling={false}>
-        {initials(name)}
-      </Text>
-    </LinearGradient>
-  );
+  // La foto que no se pudo cargar: van las iniciales, no un círculo vacío.
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+
+  const content =
+    uri && uri !== failedUri ? (
+      <Image
+        source={{ uri }}
+        style={circle}
+        accessibilityIgnoresInvertColors
+        onError={() => setFailedUri(uri)}
+      />
+    ) : (
+      <LinearGradient
+        colors={gradients.avatars[tintIndex(name, gradients.avatars.length)] ?? gradients.fade}
+        style={[circle, styles.center]}
+      >
+        <Text style={[styles.initials, { fontSize: diameter * 0.36 }]} allowFontScaling={false}>
+          {initials(name)}
+        </Text>
+      </LinearGradient>
+    );
 
   const body = (
     <View
@@ -66,7 +77,7 @@ export function Avatar({
           height: diameter,
           borderRadius: radius.pill,
           borderWidth: ringWidth,
-          borderColor: ring === 'gold' ? colors.gold : colors.fire,
+          borderColor: colors.heat,
         },
       ]}
     >
@@ -76,13 +87,13 @@ export function Avatar({
 
   if (!onPress) return body;
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? name}
       onPress={onPress}
     >
       {body}
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -138,11 +149,11 @@ const useStyles = makeStyles(({ colors }) => ({
   stackItem: {
     borderRadius: radius.pill,
     borderWidth: STACK_BORDER,
-    borderColor: colors.surface,
+    borderColor: colors.bg,
   },
   more: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.control,
   },
 }));

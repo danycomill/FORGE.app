@@ -1,122 +1,80 @@
 /**
- * Tokens del design system (docs/16-design-system.md). Dos paletas con los mismos nombres:
- * - `dark`: página "FORGE · App" del Figma (§2).
- * - `light`: página "FORGE v2 · Light (iOS)" (§2.1).
- * Ningún componente usa un hex suelto: todo sale de acá, a través de `useTheme()`.
+ * Tokens del design system (docs/16-design-system.md). La interfaz es acero: grises fríos y casi sin
+ * cajas. El naranja es calor y solo aparece donde hay esfuerzo: la pieza, los días entrenados, los
+ * récords y los botones que encienden algo. Ningún componente usa un valor suelto: todo sale de acá.
  */
 
 export type ColorScheme = 'dark' | 'light';
 
 const dark = {
-  bg: '#0E0D0B',
-  surface: '#171614',
-  surfaceRaised: '#1E1D1A',
-  /** Botones redondos y barra de descanso, sobre el fondo de la pantalla. */
-  control: '#231F1C',
-  track: '#2C2924',
-  /** Celdas vacías y campos adentro de una tarjeta. */
-  cellEmpty: '#231F1C',
-  border: 'rgba(255,255,255,0.11)',
-  text: '#F4F1EC',
-  textSecondary: '#9C958D',
-  textTertiary: '#6B655E',
-  ember: '#A8370E',
-  fire: '#FF4D1A',
-  flame: '#FD822B',
-  amber: '#FFB23E',
-  /** El ámbar como texto o ícono: en claro es brasa, porque el ámbar no se lee sobre blanco. */
-  amberText: '#FFB23E',
-  glow: '#FCCA79',
-  hotSurface: '#221712',
-  hotSurfaceStrong: '#331A14',
-  hotBorder: 'rgba(255,122,26,0.2)',
-  onHot: '#D6BDAB',
-  amberSurface: '#2A1A0D',
-  onAmber: '#FFB23E',
-  ghostText: '#FBE0BB',
+  bg: '#0A0B0D',
+  /** Lo que flota sobre la pantalla: hojas, tu puesto, avisos. */
+  surface: '#15171B',
+  /** Botones callados y campos de texto. */
+  control: '#1E2126',
+  track: '#2B2F36',
+  /** La opción elegida de un selector. */
+  thumb: '#444A54',
+  border: 'rgba(255,255,255,0.10)',
+  text: '#F4F6F8',
+  textSecondary: '#A3AAB4',
+  textTertiary: '#8A919B',
+  /** Calor como relleno, siempre con `onHeat` encima. */
+  heat: '#FF5A1F',
+  onHeat: '#190700',
+  /** Calor como texto o ícono. */
+  fire: '#FF6B35',
+  amber: '#FFB347',
+  hotSurface: '#24130C',
   ice: '#8FC3DC',
-  iceSurface: '#15232D',
-  onIce: '#D3EAF5',
+  iceSurface: '#17262F',
   live: '#3DDC84',
-  /** El verde como texto: en claro es más oscuro, para que se lea. */
-  liveText: '#3DDC84',
-  liveSurface: '#13301E',
-  onLive: '#CAF8DA',
-  danger: '#FF5A4F',
-  gold: '#FFB23E',
-  onGold: '#0E0D0B',
-  cream: '#F4F1EC',
-  onCream: '#0E0D0B',
-  /** Iniciales sobre el degradé de un avatar. */
+  danger: '#FF6A60',
+  dangerSurface: '#2C1412',
+  /** El botón principal: lo contrario del fondo. */
+  cream: '#F4F6F8',
+  onCream: '#0A0B0D',
+  /** Iniciales sobre el fondo de un avatar. */
   onAvatar: 'rgba(0,0,0,0.8)',
-  segmentTrack: '#171614',
-  onChip: '#9C958D',
-  chipSelected: '#F4F1EC',
-  onChipSelected: '#0E0D0B',
-  onAccent: '#0E0D0B',
-  knob: '#FFF1D6',
-  ringGlow: '#4E1F0F',
-  duelMine: '#F4F1EC',
-  duelRival: '#CAD6DF',
-  duelRivalBar: '#394A54',
-  duelBet: '#110D0A',
-  overlay: 'rgba(0,0,0,0.6)',
+  /** La barra de abajo deja adivinar lo que pasa por detrás. */
+  bar: 'rgba(10,11,13,0.94)',
+  overlay: 'rgba(0,0,0,0.62)',
+  shadow: '#000000',
   /** La chispa del anillo del logo. */
   logoDot: '#FFF1D6',
+  onSwitch: '#FFFFFF',
 } as const;
 
 export type ThemeColors = { readonly [K in keyof typeof dark]: string };
 
 const light: ThemeColors = {
-  bg: '#F2F2F7',
+  bg: '#F3F4F6',
   surface: '#FFFFFF',
-  surfaceRaised: '#FFFFFF',
-  control: '#FFFFFF',
-  track: '#E5E5EA',
-  cellEmpty: '#EFEFF4',
-  border: 'rgba(60,60,67,0.12)',
-  text: '#000000',
-  textSecondary: '#6E6E73',
-  textTertiary: '#8E8E93',
-  ember: '#DB3D12',
-  fire: '#FF4F1F',
-  flame: '#FF7112',
-  amber: '#FF9F0A',
-  amberText: '#FF4F1F',
-  glow: '#FF9F0A',
-  hotSurface: '#FFF0E9',
-  hotSurfaceStrong: '#FFE2D6',
-  hotBorder: 'rgba(255,79,31,0.35)',
-  onHot: '#A8330F',
-  amberSurface: '#FFF2CC',
-  onAmber: '#8A6100',
-  ghostText: '#8A6100',
-  ice: '#0A84FF',
-  iceSurface: '#E6F2FF',
-  onIce: '#0A66C2',
-  live: '#34C759',
-  liveText: '#1E7B34',
-  liveSurface: '#E6F8EB',
-  onLive: '#1E7B34',
-  danger: '#FF3B30',
-  gold: '#E0A100',
-  onGold: '#000000',
-  cream: '#FFFFFF',
-  onCream: '#000000',
+  control: '#E4E7EB',
+  track: '#D5D9DF',
+  thumb: '#FFFFFF',
+  border: 'rgba(12,14,17,0.12)',
+  text: '#0C0E11',
+  textSecondary: '#4F565F',
+  textTertiary: '#5C636D',
+  heat: '#FF5A1F',
+  onHeat: '#190700',
+  fire: '#B83604',
+  amber: '#8A4700',
+  hotSurface: '#FFE3D6',
+  ice: '#1C6586',
+  iceSurface: '#D8EAF3',
+  live: '#16703A',
+  danger: '#B9281E',
+  dangerSurface: '#FBE3E1',
+  cream: '#0C0E11',
+  onCream: '#FFFFFF',
   onAvatar: 'rgba(0,0,0,0.8)',
-  segmentTrack: '#E5E5EA',
-  onChip: '#000000',
-  chipSelected: '#FF4F1F',
-  onChipSelected: '#FFFFFF',
-  onAccent: '#FFFFFF',
-  knob: '#FF4F1F',
-  ringGlow: '#FFD9CA',
-  duelMine: '#FF4F1F',
-  duelRival: '#0A84FF',
-  duelRivalBar: '#0A84FF',
-  duelBet: '#FFF0E9',
-  overlay: 'rgba(0,0,0,0.35)',
-  logoDot: '#0E0D0C',
+  bar: 'rgba(243,244,246,0.95)',
+  overlay: 'rgba(12,14,17,0.4)',
+  shadow: '#0C0E11',
+  logoDot: '#0C0E11',
+  onSwitch: '#FFFFFF',
 };
 
 export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
@@ -124,19 +82,8 @@ export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
 type Stops = readonly [string, string, ...string[]];
 
 export type ThemeGradients = {
-  primary: Stops;
-  /** A lo largo del arco, del comienzo del nivel al siguiente. */
-  ring: readonly [string, string, string, string, string];
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
   heat: readonly [string, string, string, string, string];
-  /** Tile destacado del muro de récords, de arriba hacia abajo, y el banner de la temporada. */
-  hotTile: Stops;
-  /** Fondo de la tarjeta de duelo, de arriba hacia abajo. */
-  duel: Stops;
-  /** Bloques del podio, de arriba hacia abajo. */
-  podiumGold: Stops;
-  podiumSilver: Stops;
-  podiumBronze: Stops;
   /** De nada al fondo de la pantalla: la lista se apaga detrás de lo que queda fijo abajo. */
   fade: Stops;
   /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
@@ -144,37 +91,23 @@ export type ThemeGradients = {
 };
 
 const avatars: readonly Stops[] = [
-  ['#E7D1B6', '#B98E6C'],
-  ['#C8D5DC', '#7D97AA'],
-  ['#D0DFC4', '#85A271'],
-  ['#F1C4AF', '#D27451'],
-  ['#E2DCCF', '#A39C88'],
-  ['#F5E1B2', '#CAA652'],
+  ['#DCE1E6', '#A9B2BC'],
+  ['#C8D5DC', '#8CA3B3'],
+  ['#D3DBD0', '#9DAD98'],
+  ['#E6D6CC', '#BCA08F'],
+  ['#DEDAD2', '#ADA698'],
+  ['#D3DADF', '#98A5AD'],
 ];
 
 export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   dark: {
-    primary: ['#FFB23E', '#FF4D1A'],
-    ring: ['#A8370E', '#FF4D1A', '#FD822B', '#FFB23E', '#FCCA79'],
-    heat: ['#231F1C', '#582512', '#A8370E', '#FF4D1A', '#FFB23E'],
-    hotTile: ['#38160A', '#1B1411'],
-    duel: ['#25140B', '#13110F'],
-    podiumGold: ['#FFB23E', '#FF4D1A'],
-    podiumSilver: ['#37342F', '#25221D'],
-    podiumBronze: ['#572A13', '#2F1B10'],
-    fade: ['rgba(14,13,11,0)', '#0E0D0B'],
+    heat: ['#1E2126', '#5E1F0E', '#B23A12', '#FF5A1F', '#FFB347'],
+    fade: ['rgba(10,11,13,0)', '#0A0B0D'],
     avatars,
   },
   light: {
-    primary: ['#FF783C', '#FF3D14'],
-    ring: ['#DB3D12', '#FF4F1F', '#FF7112', '#FF8F0C', '#FF9F0A'],
-    heat: ['#E5E5EA', '#FFC9B5', '#FF9A73', '#FF6A3D', '#FF4F1F'],
-    hotTile: ['#FFE2D6', '#FFFFFF'],
-    duel: ['#FFE9DF', '#FFFFFF'],
-    podiumGold: ['#FF9F0A', '#FF4F1F'],
-    podiumSilver: ['#DCDCE1', '#C9C9CE'],
-    podiumBronze: ['#F2C6AE', '#E7A986'],
-    fade: ['rgba(242,242,247,0)', '#F2F2F7'],
+    heat: ['#DFE2E7', '#FFC9B2', '#FF9A6E', '#FF5A1F', '#B93406'],
+    fade: ['rgba(243,244,246,0)', '#F3F4F6'],
     avatars,
   },
 };
@@ -200,146 +133,102 @@ export const territoryColors = [
 ] as const;
 
 /**
- * La tarjeta para historias (T-26), medida del Figma 09. Sale de la app como imagen, así que sus
- * colores son los mismos en los dos temas.
+ * Lo que sale de la app como imagen (historias y recorridos): sus colores son los mismos en los dos
+ * temas.
  */
 export const shareColors = {
-  /** De arriba hacia abajo. El naranja más vivo cae un poco antes de la mitad. */
-  heat: { colors: ['#FF682F', '#E8360E', '#531705'], locations: [0, 0.45, 1] },
-  /** El fondo de la plantilla Recibo: los mismos naranjas, prendidos desde abajo. */
-  embers: { colors: ['#0E0D0B', '#531705', '#E8360E'], locations: [0.3, 0.75, 1] },
-  /** El brillo alrededor de la vista previa. */
-  glow: 'rgba(255,77,26,0.35)',
-  fire: '#FF4D1A',
-  ink: '#0E0D0B',
-  inkSoft: '#6B655E',
-  receipt: 'rgba(14,13,11,0.85)',
-  onReceipt: '#F4F1EC',
-  onReceiptSoft: '#9C958D',
-  line: 'rgba(255,255,255,0.2)',
-  amber: '#FFB23E',
-  cream: '#FFF1D6',
-  creamSoft: 'rgba(255,241,214,0.77)',
-  paper: '#F4F1EC',
+  steel: '#0A0B0D',
+  fire: '#FF5A1F',
+  amber: '#FFB347',
+  ink: '#0C0E11',
+  inkSoft: '#525963',
+  white: '#F4F6F8',
+  whiteSoft: '#A3AAB4',
+  line: 'rgba(255,255,255,0.18)',
+  /** Apaga la pieza de "Calor" hacia abajo. */
+  fade: {
+    colors: ['rgba(10,11,13,0)', 'rgba(10,11,13,0)', '#0A0B0D'],
+    locations: [0, 0.22, 0.5],
+  },
 } as const;
 
+/** Una sola familia: la jerarquía sale del tamaño y del peso. */
 export const fonts = {
-  displayBlack: 'Unbounded_900Black',
-  display: 'Unbounded_800ExtraBold',
-  displayBold: 'Unbounded_700Bold',
   text: 'Geist_400Regular',
   textMedium: 'Geist_500Medium',
   textSemibold: 'Geist_600SemiBold',
   textBold: 'Geist_700Bold',
 } as const;
 
+/** Las cifras no se mueven al cambiar: todas ocupan lo mismo. */
+const tabular: { fontVariant: ['tabular-nums'] } = { fontVariant: ['tabular-nums'] };
+
 export const type = {
-  hero: { fontFamily: fonts.displayBlack, fontSize: 84, lineHeight: 88, letterSpacing: -2 },
-  /** "FORGE" en la bienvenida. */
-  timer: { fontFamily: fonts.display, fontSize: 64, lineHeight: 68 },
-  stat: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 24 },
-  score: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
-  place: { fontFamily: fonts.displayBlack, fontSize: 32, lineHeight: 36 },
-  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34 },
-  titleSm: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 24 },
-  name: { fontFamily: fonts.displayBold, fontSize: 22, lineHeight: 26 },
-  record: { fontFamily: fonts.displayBlack, fontSize: 24, lineHeight: 28 },
-  counter: { fontFamily: fonts.displayBold, fontSize: 18, lineHeight: 22 },
-  cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
-  sectionTitle: { fontFamily: fonts.textSemibold, fontSize: 15, lineHeight: 20 },
-  rowTitle: { fontFamily: fonts.textSemibold, fontSize: 14, lineHeight: 20 },
-  body: { fontFamily: fonts.text, fontSize: 15, lineHeight: 21 },
-  bodySm: { fontFamily: fonts.text, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: fonts.textMedium, fontSize: 12, lineHeight: 16 },
-  label: {
+  /** La racha: el número más grande de la app. */
+  hero: { fontFamily: fonts.textBold, fontSize: 116, lineHeight: 118, letterSpacing: -7 },
+  /** El cronómetro de una carrera y los números de la serie en curso. */
+  timer: {
     fontFamily: fonts.textSemibold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase' as const,
+    fontSize: 60,
+    lineHeight: 66,
+    letterSpacing: -2.8,
+    ...tabular,
   },
-  /** "RACHA" dentro del anillo: el rótulo de siempre, con las letras más separadas. */
-  eyebrow: {
+  title: { fontFamily: fonts.textBold, fontSize: 34, lineHeight: 40, letterSpacing: -1.3 },
+  name: { fontFamily: fonts.textBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.7 },
+  stat: {
     fontFamily: fonts.textSemibold,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 2.4,
-    textTransform: 'uppercase' as const,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.8,
+    ...tabular,
   },
-  button: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 22 },
-  tab: { fontFamily: fonts.textMedium, fontSize: 10.5, lineHeight: 14 },
-  number: { fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 20 },
-  value: { fontFamily: fonts.display, fontSize: 13, lineHeight: 18 },
+  cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
+  /** Cifras en una fila. */
+  value: {
+    fontFamily: fonts.textSemibold,
+    fontSize: 17,
+    lineHeight: 23,
+    letterSpacing: -0.3,
+    ...tabular,
+  },
+  body: { fontFamily: fonts.text, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
+  bodySm: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20 },
+  /** Nombre de un campo, encabezado de una columna. */
+  label: { fontFamily: fonts.textMedium, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: fonts.textMedium, fontSize: 13, lineHeight: 17 },
+  button: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
+  tab: { fontFamily: fonts.textMedium, fontSize: 11, lineHeight: 14 },
 } as const;
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const;
 
-/** Radios medidos en el Figma (docs/16 §4). */
+/** Lo de adentro siempre es menor que lo de afuera. */
 export const radius = {
-  /** Celdas del calendario del perfil. */
-  yearCell: 2.5,
-  /** Las esquinas de abajo de los bloques del podio. */
-  podiumFoot: 5,
-  /** Etiquetas chicas y esqueletos. */
-  cell: 8,
-  /** Celdas de kg y reps, el ✓ y los campos de texto. */
-  input: 10,
-  /** Días de la semana. */
-  day: 12,
-  /** El cuadrado de un ícono y los avisos adentro de una tarjeta. */
-  tile: 14,
-  /** Filas del ranking. */
-  row: 16,
-  /** Tiles de números y bloques del podio. */
-  stat: 18,
-  /** Muro de récords y tu fila en el ranking. */
-  record: 20,
-  /** Tarjetas de una fila: amigos, un entreno, una rutina. */
-  item: 22,
-  card: 24,
-  /** Hoja inferior y tarjeta de duelo. */
-  sheet: 28,
+  cell: 3,
+  small: 8,
+  control: 14,
+  surface: 22,
+  sheet: 30,
   pill: 999,
 } as const;
 
-/** Medidas de docs/16-design-system.md §4 y §5. */
 export const size = {
-  cta: 60,
-  iconButton: 42,
-  /** El cuadrado de un ícono al comienzo de una tarjeta. */
-  iconTile: 46,
-  /** Botón redondo con su nombre abajo (pantalla 09). */
-  round: 58,
-  avatarHeader: 46,
-  avatarProfile: 84,
-  tabBar: 68,
-  tabBarPlus: 56,
-  restBar: 52,
-  dayCell: 38,
+  cta: 56,
+  /** Mínimo cómodo para el dedo en Android. */
+  touch: 48,
+  avatar: 44,
+  avatarProfile: 88,
+  tabBar: 58,
+  restBar: 64,
   yearCell: 10.4,
-  ring: 232,
-  ringStroke: 12,
 } as const;
 
-/** Tamaño de cada ícono según dónde va, medido en el Figma. */
-export const iconSize = {
-  /** Pastillas, celdas de la semana y junto a un texto chico. */
-  pill: 14,
-  /** Avisos dentro de una tarjeta, ✓ de la serie y −/+. */
-  inline: 16,
-  /** Filas: la flecha del final, el cronómetro. */
-  row: 18,
-  button: 20,
-  /** El cuadrado del comienzo de una tarjeta y las tabs. */
-  tile: 22,
-  /** Botones redondos con su nombre abajo. */
-  round: 24,
-  plus: 26,
-  empty: 28,
-} as const;
+/** Tamaño de cada ícono según dónde va. */
+export const iconSize = { pill: 14, inline: 16, row: 18, button: 22, tab: 24, empty: 32 } as const;
 
 /** Grosor del trazo de los íconos en pt. No cambia con el tamaño: lo fija `app/_layout.tsx`. */
-export const iconStroke = { regular: 2, bold: 2.75 } as const;
+export const iconStroke = { regular: 1.9, bold: 2.6 } as const;
 
 export type Theme = {
   scheme: ColorScheme;

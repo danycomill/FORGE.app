@@ -13,9 +13,9 @@ import {
 } from '@forge/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useScrollToTop } from 'expo-router';
-import { Globe, MapPin, Search, Trophy, Users, WifiOff } from 'lucide-react-native';
+import { Check, ChevronDown, MapPin, Search, Trophy, WifiOff } from 'lucide-react-native';
 import { useCallback, useDeferredValue, useRef, useState } from 'react';
-import { Pressable, RefreshControl, View, type FlatList } from 'react-native';
+import { RefreshControl, ScrollView, useWindowDimensions, View, type FlatList } from 'react-native';
 
 import { useDebounced, useNow } from '@/lib/clock';
 import {
@@ -30,17 +30,15 @@ import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { IconButton, TextLink } from '@/ui/buttons';
 import { Card } from '@/ui/card';
-import { EmptyState, Toast } from '@/ui/feedback';
+import { BottomSheet, EmptyState, Toast } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
-import { ChipRow } from '@/ui/pill';
 import { MyRankingRow, Podium, RankingRow, RankingSkeleton } from '@/ui/ranking';
 import { Screen, useBottomSpace } from '@/ui/screen';
-import { ScreenHeader } from '@/ui/screen-header';
-import { SeasonBanner } from '@/ui/season-banner';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { Text } from '@/ui/text';
-import { fonts, iconSize, radius, space } from '@/ui/theme';
+import { iconSize, iconStroke, radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 const openSearch = () => router.push('/buscar');
 
@@ -128,32 +126,14 @@ export default function LigasScreen() {
               onRefresh={() => void refresh()}
               tintColor={colors.fire}
               colors={[colors.fire]}
-              progressBackgroundColor={colors.surfaceRaised}
+              progressBackgroundColor={colors.control}
             />
           }
           ListHeaderComponent={
             <View style={styles.header}>
-              <ScreenHeader
-                title="Ligas"
-                subtitle={title}
-                right={
-                  <IconButton
-                    icon={Search}
-                    accessibilityLabel="Buscar personas"
-                    onPress={openSearch}
-                  />
-                }
-              />
-              <Season />
-              <ChipRow options={metricOptions} value={metric} onChange={setMetric} />
+              <MetricPicker value={metric} onChange={setMetric} />
               <SegmentedControl options={scopeOptions} value={scope} onChange={setScope} />
-              <Context
-                title={title}
-                scope={shown.scope}
-                metric={metric}
-                period={period}
-                onChangePeriod={setWanted}
-              />
+              <Context title={title} metric={metric} period={period} onChangePeriod={setWanted} />
               {hasPeople ? (
                 <View style={waiting}>
                   <Podium top={data.podium.map((row) => person(row, shown.metric))} />
@@ -209,7 +189,7 @@ export default function LigasScreen() {
                 />
               ) : (
                 <Card style={styles.absent}>
-                  <Text variant="rowTitle">Todavía no estás en este ranking</Text>
+                  <Text variant="cardTitle">Todavía no estás en este ranking</Text>
                   <Text variant="bodySm" tone="secondary">
                     {howToEnter(data.metric, data.period)}
                   </Text>
@@ -234,74 +214,105 @@ function useToday(): string {
   return localDate(new Date(now), Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
-/** El banner de la temporada. Cuando termina, no está. */
-function Season() {
-  const daysLeft = seasonDaysLeft(useToday());
-  if (daysLeft === null) return null;
+/** Qué se compara: es el título de la pantalla, y tocarlo abre todas las tablas. */
+function MetricPicker({
+  value,
+  onChange,
+}: {
+  value: LeaderboardMetric;
+  onChange: (metric: LeaderboardMetric) => void;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { height } = useWindowDimensions();
+  const [open, setOpen] = useState(false);
+  const current = metricOptions.find((option) => option.value === value);
+
   return (
-    <SeasonBanner
-      title={`Temporada ${season.number} · ${season.name}`}
-      message="Súbete al podio de tu gym antes del cierre"
-      daysLeft={daysLeft}
-    />
+    <View style={styles.top}>
+      <Touch
+        sink="row"
+        accessibilityRole="button"
+        accessibilityLabel={`Liga de ${current?.accessibilityLabel ?? current?.label}. Cambiar`}
+        onPress={() => setOpen(true)}
+        style={styles.metric}
+      >
+        <Text variant="title" numberOfLines={1} style={styles.shrink}>
+          {current?.label}
+        </Text>
+        <View style={styles.chevron}>
+          <ChevronDown color={colors.text} size={iconSize.row} strokeWidth={iconStroke.bold} />
+        </View>
+      </Touch>
+      <IconButton icon={Search} accessibilityLabel="Buscar personas" onPress={openSearch} />
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Ligas">
+        <ScrollView style={{ maxHeight: height * 0.6 }} showsVerticalScrollIndicator={false}>
+          {metricOptions.map(({ value: option, label, icon: Icon, accessibilityLabel }) => (
+            <Touch
+              key={option}
+              sink="row"
+              accessibilityRole="radio"
+              accessibilityLabel={accessibilityLabel ?? label}
+              accessibilityState={{ checked: option === value }}
+              onPress={() => {
+                onChange(option);
+                setOpen(false);
+              }}
+              style={styles.option}
+            >
+              <Text variant="cardTitle" tone={option === value ? 'primary' : 'secondary'}>
+                {label}
+              </Text>
+              {Icon ? <Icon color={colors.textSecondary} size={iconSize.row} /> : null}
+              <View style={styles.flex} />
+              {option === value ? <Check color={colors.text} size={iconSize.button} /> : null}
+            </Touch>
+          ))}
+        </ScrollView>
+      </BottomSheet>
+    </View>
   );
 }
 
-const scopeIcons = { friends: Users, gym: MapPin, city: MapPin, country: MapPin, world: Globe };
-
 const periodOptions = [
-  { value: 'all_time', label: 'Siempre', accessibilityLabel: 'De siempre' },
-  { value: 'week', label: 'Semana', accessibilityLabel: 'Esta semana' },
+  { value: 'all_time', label: 'De siempre' },
+  { value: 'week', label: 'Esta semana' },
 ] as const;
 
 type ContextProps = {
   /** "Buenos Aires · 41.902 atletas". */
   title: string;
-  scope: LeaderboardScope;
   metric: LeaderboardMetric;
   period: LeaderboardPeriod;
   onChangePeriod: (period: LeaderboardPeriod) => void;
 };
 
-/** De quiénes y de cuándo es la tabla. En las métricas con dos períodos, se elige acá. */
-function Context({ title, scope, metric, period, onChangePeriod }: ContextProps) {
-  const { colors } = useTheme();
+/** De quiénes y de cuándo es la tabla, y qué está en juego. Con dos períodos, se cambia acá. */
+function Context({ title, metric, period, onChangePeriod }: ContextProps) {
   const styles = useStyles();
   const today = useToday();
-  const Icon = scopeIcons[scope];
+  const daysLeft = seasonDaysLeft(today);
+  const other = periodOptions.find(({ value }) => value !== period);
+  const current = periodOptions.find(({ value }) => value === period);
+  const canChange = leaderboardMetricPeriods[metric].length > 1;
 
   return (
     <View style={styles.context}>
-      <View style={styles.place}>
-        <Icon color={colors.textSecondary} size={iconSize.pill} />
-        <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
-          {title}
+      <View style={styles.flex}>
+        <Text variant="bodySm" tone="secondary">
+          {title} · {canChange ? current?.label.toLowerCase() : `semana ${weekNumber(today)}`}
         </Text>
+        {/* Cuando la temporada termina, esta línea no está. */}
+        {daysLeft === null ? null : (
+          <Text variant="bodySm" tone="secondary">
+            Temporada {season.number} · {season.name}:{' '}
+            {daysLeft === 1 ? 'resta 1 día' : `restan ${daysLeft} días`} para subirte al podio
+          </Text>
+        )}
       </View>
-      {leaderboardMetricPeriods[metric].length > 1 ? (
-        periodOptions.map(({ value, label, accessibilityLabel }) => (
-          <Pressable
-            key={value}
-            accessibilityRole="button"
-            accessibilityLabel={accessibilityLabel}
-            accessibilityState={{ selected: value === period }}
-            hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
-            onPress={() => onChangePeriod(value)}
-          >
-            <Text
-              variant="bodySm"
-              tone={value === period ? 'primary' : 'tertiary'}
-              style={value === period && styles.selected}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        ))
-      ) : (
-        <Text variant="bodySm" tone="tertiary">
-          Semana {weekNumber(today)}
-        </Text>
-      )}
+      {canChange && other ? (
+        <TextLink label={other.label} onPress={() => onChangePeriod(other.value)} />
+      ) : null}
     </View>
   );
 }
@@ -347,24 +358,33 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
+  flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   // La lista ocupa toda la pantalla: el margen va adentro y se puede deslizar desde el borde.
   screen: { paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0 },
-  list: { gap: space.xs, paddingTop: space.lg, paddingHorizontal: space.xl },
-  header: { gap: space.md, paddingBottom: space.sm },
+  list: { paddingTop: space.lg, paddingHorizontal: space.xl },
+  header: { gap: space.lg, paddingBottom: space.sm },
   waiting: { opacity: 0.4 },
-  context: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  place: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  selected: { fontFamily: fonts.textSemibold },
-  end: { alignItems: 'center', gap: space.xs, paddingVertical: space.md },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  // Con fondo: al apagarse tu fila no se ven las de atrás.
-  pinned: {
-    position: 'absolute',
-    left: space.xl,
-    right: space.xl,
-    borderRadius: radius.record,
-    backgroundColor: colors.bg,
+  top: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
+  metric: {
+    flex: 1,
+    minHeight: size.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
   },
-  absent: { gap: space.xs, paddingVertical: space.md },
+  chevron: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
+  },
+  option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  context: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
+  end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.lg },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  pinned: { position: 'absolute', left: space.lg, right: space.lg },
+  absent: { gap: space.xs },
 }));

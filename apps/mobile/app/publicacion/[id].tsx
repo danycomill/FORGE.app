@@ -4,7 +4,6 @@ import { MessageCircleOff, WifiOff } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   View,
   type FlatList,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ask } from '@/lib/dialog';
 import { PostView } from '@/features/social/post-view';
 import { ApiRequestError } from '@/lib/api';
 import { useNow } from '@/lib/clock';
@@ -77,7 +77,7 @@ export default function PublicacionScreen() {
   };
 
   const onDeletePost = () =>
-    Alert.alert('¿Borrar la publicación?', 'Se borran la foto y sus comentarios.', [
+    ask('¿Borrar la publicación?', 'Se borran la foto y sus comentarios.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',
@@ -91,7 +91,7 @@ export default function PublicacionScreen() {
     ]);
 
   const onDelete = (comment: ShownComment) =>
-    Alert.alert('¿Borrar el comentario?', 'No se puede deshacer.', [
+    ask('¿Borrar el comentario?', 'No se puede deshacer.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Borrar',
@@ -163,10 +163,14 @@ export default function PublicacionScreen() {
                 <PostSkeleton />
               )}
               {post?.type === 'photo' && post.author.id === myId ? (
-                <TextLink
-                  label={deletePost.isPending ? 'Borrando…' : 'Borrar la publicación'}
-                  onPress={onDeletePost}
-                />
+                <View style={styles.delete}>
+                  <TextLink
+                    danger
+                    disabled={deletePost.isPending}
+                    label={deletePost.isPending ? 'Borrando…' : 'Borrar la publicación'}
+                    onPress={onDeletePost}
+                  />
+                </View>
               ) : null}
               {comments.length > 0 ? <SectionHeader title="Comentarios" /> : null}
             </View>
@@ -224,8 +228,9 @@ const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // La lista llega hasta la barra para escribir.
   screen: { paddingBottom: 0 },
-  list: { gap: space.lg, paddingBottom: space.xs },
-  empty: { textAlign: 'center', paddingVertical: space.md },
+  list: { gap: space.xl, paddingBottom: space.sm },
+  delete: { alignItems: 'flex-start' },
+  empty: { paddingVertical: space.md },
   bar: {
     paddingTop: space.md,
     paddingHorizontal: space.xl,

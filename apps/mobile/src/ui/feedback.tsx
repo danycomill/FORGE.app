@@ -1,18 +1,28 @@
 import { CircleAlert, CircleCheck, type LucideIcon } from 'lucide-react-native';
-import { useEffect, type ReactNode } from 'react';
-import { Modal, Pressable, View, type DimensionValue } from 'react-native';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  Modal,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type DimensionValue,
+} from 'react-native';
 import Animated, {
   FadeInUp,
   FadeOutUp,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TextLink } from './buttons';
-import { PrimaryButton } from './primary-button';
+import { LightButton, TextLink } from './buttons';
+import { springs, timings } from './motion';
 import { Text } from './text';
 import { iconSize, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -21,22 +31,91 @@ type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  message?: string;
   children: ReactNode;
 };
 
-/** Hoja inferior con fondo `surface`, radio 28 y agarradera. Toca afuera para cerrar. */
-export function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
+/** Cuánto hay que bajarla, o con qué velocidad soltarla, para que se cierre. */
+const DISMISS_DISTANCE = 90;
+const DISMISS_SPEED = 0.6;
+
+/** Hoja desde abajo. Se cierra tocando afuera, con Atrás o bajándola con el dedo. */
+export function BottomSheet({ visible, onClose, title, message, children }: BottomSheetProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [mounted, setMounted] = useState(visible);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  /** 0 cerrada, 1 abierta. */
+  const open = useSharedValue(0);
+  const drag = useSharedValue(0);
+
+  if (visible && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (visible) {
+      drag.value = 0;
+      // Recién cuando se sabe cuánto mide: si no, arrancaría desde cualquier lado.
+      if (sheetHeight > 0) open.value = withSpring(1, springs.move);
+      return;
+    }
+    open.value = withTiming(0, timings.exit, (finished) => {
+      if (finished) runOnJS(setMounted)(false);
+    });
+  }, [visible, sheetHeight, open, drag]);
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, { dy, dx }) => dy > 4 && dy > Math.abs(dx),
+        onPanResponderMove: (_, { dy }) => {
+          // Hacia arriba no hay a dónde ir: acompaña apenas.
+          drag.set(dy > 0 ? dy : dy / 8);
+        },
+        onPanResponderRelease: (_, { dy, vy }) => {
+          if (dy > DISMISS_DISTANCE || vy > DISMISS_SPEED) onClose();
+          else drag.set(withSpring(0, springs.move));
+        },
+        onPanResponderTerminate: () => {
+          drag.set(withSpring(0, springs.move));
+        },
+      }),
+    [drag, onClose],
+  );
+
+  const distance = sheetHeight || height;
+  const backdrop = useAnimatedStyle(() => ({ opacity: open.value }));
+  const position = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - open.value) * distance + drag.value }],
+  }));
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Cerrar" style={styles.backdrop} onPress={onClose} />
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + space.xxl }]}>
-        <View style={styles.grabber} />
-        {title ? <Text variant="name">{title}</Text> : null}
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
+      <Animated.View style={[styles.backdrop, backdrop]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+        />
+      </Animated.View>
+      <Animated.View
+        onLayout={({ nativeEvent }) => setSheetHeight(nativeEvent.layout.height)}
+        style={[styles.sheet, { paddingBottom: insets.bottom + space.xl }, position]}
+      >
+        <View {...pan.panHandlers} style={styles.handle}>
+          <View style={styles.grabber} />
+          {title ? (
+            <Text variant="name" accessibilityRole="header">
+              {title}
+            </Text>
+          ) : null}
+          {message ? <Text tone="secondary">{message}</Text> : null}
+        </View>
         {children}
-      </View>
+        {/* Si el resorte pasa de largo o se la empuja hacia arriba, abajo no se ve un hueco. */}
+        <View style={styles.underside} />
+      </Animated.View>
     </Modal>
   );
 }
@@ -71,13 +150,13 @@ export function Toast({ message, tone = 'success', visible, onHide, duration = 2
   if (!visible) return null;
   return (
     <Animated.View
-      entering={FadeInUp}
-      exiting={FadeOutUp}
+      entering={FadeInUp.duration(timings.enter.duration)}
+      exiting={FadeOutUp.duration(timings.exit.duration)}
       accessibilityLiveRegion="polite"
       style={[styles.toast, { top: insets.top + space.sm }]}
     >
-      <Icon color={tone === 'success' ? colors.live : colors.danger} size={iconSize.row} />
-      <Text variant="body" style={styles.toastText}>
+      <Icon color={tone === 'success' ? colors.live : colors.danger} size={iconSize.button} />
+      <Text variant="label" style={styles.flex}>
         {message}
       </Text>
     </Animated.View>
@@ -91,25 +170,18 @@ type EmptyStateProps = {
   action?: { label: string; onPress: () => void };
 };
 
-/** Estado vacío: ícono en círculo caliente, título, texto y acción opcional. */
+/** No hay nada para mostrar, o no se pudo traer: qué pasa y qué se puede hacer. */
 export function EmptyState({ icon: Icon, title, message, action }: EmptyStateProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Icon color={colors.fire} size={iconSize.empty} />
+      <Icon color={colors.textSecondary} size={iconSize.empty} />
+      <View style={styles.emptyText}>
+        <Text variant="name">{title}</Text>
+        {message ? <Text tone="secondary">{message}</Text> : null}
       </View>
-      <Text variant="cardTitle" style={styles.centered}>
-        {title}
-      </Text>
-      {message ? (
-        <Text tone="secondary" style={styles.centered}>
-          {message}
-        </Text>
-      ) : null}
-      {action ? <PrimaryButton label={action.label} onPress={action.onPress} /> : null}
+      {action ? <LightButton label={action.label} onPress={action.onPress} /> : null}
     </View>
   );
 }
@@ -142,10 +214,10 @@ type SkeletonProps = {
 /** Bloque gris que late mientras carga. */
 export function Skeleton({ width = '100%', height = 16, round = false }: SkeletonProps) {
   const styles = useStyles();
-  const opacity = useSharedValue(0.5);
+  const opacity = useSharedValue(0.45);
 
   useEffect(() => {
-    opacity.value = withRepeat(withTiming(1, { duration: 700 }), -1, true);
+    opacity.value = withRepeat(withTiming(1, { duration: 900 }), -1, true);
   }, [opacity]);
 
   const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
@@ -154,57 +226,90 @@ export function Skeleton({ width = '100%', height = 16, round = false }: Skeleto
     <Animated.View
       style={[
         styles.skeleton,
-        { width, height, borderRadius: round ? radius.pill : radius.cell },
+        { width, height, borderRadius: round ? radius.pill : radius.small },
         pulse,
       ]}
     />
   );
 }
 
+/** Filas de una lista mientras carga: el círculo, el nombre y su detalle. */
+export function RowsSkeleton({ rows = 6 }: { rows?: number }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.rows}>
+      {Array.from({ length: rows }, (_, row) => (
+        <View key={row} style={styles.row}>
+          <Skeleton width={44} height={44} round />
+          <View style={styles.rowText}>
+            <Skeleton width="52%" height={15} />
+            <Skeleton width="34%" height={12} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Más ancha que un teléfono, una hoja deja de ser una hoja. */
+const SHEET_MAX_WIDTH = 520;
+
 const useStyles = makeStyles(({ colors }) => ({
-  backdrop: { flex: 1, backgroundColor: colors.overlay },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
   sheet: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    maxWidth: SHEET_MAX_WIDTH,
+    alignSelf: 'center',
     gap: space.md,
-    paddingTop: space.md,
     paddingHorizontal: space.xl,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     backgroundColor: colors.surface,
   },
+  handle: { gap: space.sm, paddingTop: space.sm + 2 },
   grabber: {
     alignSelf: 'center',
-    width: 40,
+    width: 36,
     height: 5,
-    marginBottom: space.sm,
+    marginBottom: space.md,
     borderRadius: radius.pill,
     backgroundColor: colors.track,
   },
+  underside: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    height: 200,
+    backgroundColor: colors.surface,
+  },
   toast: {
     position: 'absolute',
-    left: space.xl,
-    right: space.xl,
+    zIndex: 10,
+    left: space.lg,
+    right: space.lg,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: space.md,
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    borderRadius: radius.surface,
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.22,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
   },
-  toastText: { flex: 1 },
   retry: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
-  empty: { alignItems: 'center', gap: space.md, paddingVertical: space.xxl },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.hotSurface,
-  },
-  centered: { textAlign: 'center' },
-  skeleton: { backgroundColor: colors.track },
+  empty: { gap: space.lg, paddingVertical: space.xxxl },
+  emptyText: { gap: space.sm },
+  skeleton: { backgroundColor: colors.control },
+  rows: { gap: space.lg, paddingVertical: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowText: { flex: 1, gap: space.sm },
 }));

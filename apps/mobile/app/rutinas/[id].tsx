@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CircleAlert, MoreHorizontal, Play } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { ask } from '@/lib/dialog';
 import { muscleGroupLabels } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import {
@@ -28,7 +29,8 @@ import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
-import { ExerciseCard } from '@/ui/workout';
+import { Touch } from '@/ui/touch';
+import { ExerciseSection } from '@/ui/workout';
 
 type Notice = { message: string; tone: 'success' | 'error' };
 
@@ -67,7 +69,7 @@ export default function RutinaScreen() {
   const fail = (reason: unknown) => setNotice({ message: errorMessage(reason), tone: 'error' });
 
   const onPublish = () =>
-    Alert.alert(
+    ask(
       '¿Publicar la rutina?',
       'Cualquiera la va a poder ver y guardar, y sale en el feed de quienes te siguen.',
       [
@@ -90,7 +92,7 @@ export default function RutinaScreen() {
     });
 
   const onDelete = () =>
-    Alert.alert(
+    ask(
       '¿Borrar la rutina?',
       routine.isPublic
         ? 'También se borra su publicación. Quienes la guardaron conservan su copia.'
@@ -107,7 +109,7 @@ export default function RutinaScreen() {
     );
 
   const onMenu = () =>
-    Alert.alert(routine.title, undefined, [
+    ask(routine.title, undefined, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Borrar', style: 'destructive', onPress: onDelete },
       {
@@ -141,14 +143,15 @@ export default function RutinaScreen() {
             ) : null
           }
         />
-        <Pressable
+        <Touch
+          sink="row"
           accessibilityRole="button"
           accessibilityLabel={`Ver el perfil de ${routine.author.displayName}`}
-          disabled={isMine}
+          pointerEvents={isMine ? 'none' : 'auto'}
           onPress={() => router.push(`/perfil/${routine.author.id}`)}
-          style={({ pressed }) => [styles.author, pressed && styles.pressed]}
+          style={styles.author}
         >
-          <Avatar name={routine.author.displayName} uri={routine.author.avatarUrl} size={36} />
+          <Avatar name={routine.author.displayName} uri={routine.author.avatarUrl} />
           <View style={styles.flex}>
             <Text variant="cardTitle">{isMine ? 'Tuya' : routine.author.displayName}</Text>
             <Text variant="bodySm" tone="secondary">
@@ -157,14 +160,17 @@ export default function RutinaScreen() {
                 : `@${routine.author.username}`}
             </Text>
           </View>
-          <Pill
-            label={routine.isPublic ? copiesLabel(routine.copiesCount) : 'Privada'}
-            tone={routine.isPublic ? 'hot' : 'neutral'}
-          />
-        </Pressable>
+          <Pill label={routine.isPublic ? copiesLabel(routine.copiesCount) : 'Privada'} />
+        </Touch>
         {routine.description ? <Text tone="secondary">{routine.description}</Text> : null}
 
-        <PrimaryButton label="Empezar rutina" icon={Play} onPress={() => startWorkout(routine)} />
+        <PrimaryButton
+          heat
+          iconFill
+          label="Empezar rutina"
+          icon={Play}
+          onPress={() => startWorkout(routine)}
+        />
         {isMine && !routine.isPublic ? (
           <LightButton
             label={publish.isPending ? 'Publicando…' : 'Publicar'}
@@ -180,27 +186,25 @@ export default function RutinaScreen() {
           />
         ) : null}
 
-        <Text variant="label" tone="tertiary">
+        <Text variant="name" accessibilityRole="header" style={styles.count}>
           {exercisesLabel(items.length)}
         </Text>
         {items.map((item, index) => {
           const exercise = exercises.get(item.exerciseId);
           const muscle = exercise ? `${muscleGroupLabels[exercise.muscleGroup]} · ` : '';
           return (
-            <ExerciseCard
+            <ExerciseSection
               key={item.order}
               name={exercise?.name ?? 'Ejercicio'}
               subtitle={`${muscle}${index + 1} de ${items.length}`}
             >
-              <Text variant="sectionTitle" tone="fire">
-                {targetLabel(exercise, item)}
-              </Text>
+              <Text variant="value">{targetLabel(exercise, item)}</Text>
               {item.notes ? (
                 <Text variant="bodySm" tone="secondary">
                   {item.notes}
                 </Text>
               ) : null}
-            </ExerciseCard>
+            </ExerciseSection>
           );
         })}
       </Screen>
@@ -217,6 +221,6 @@ export default function RutinaScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pressed: { opacity: 0.7 },
+  count: { paddingTop: space.lg },
   flex: { flex: 1 },
 }));

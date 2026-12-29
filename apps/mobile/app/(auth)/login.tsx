@@ -2,15 +2,17 @@ import { loginRequestSchema } from '@forge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Pressable, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
 import { fieldForApiError } from '@/lib/form-errors';
 import { useSession } from '@/lib/session';
+import { BackLink } from '@/ui/back-link';
+import { TextLink } from '@/ui/buttons';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
+import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { space } from '@/ui/theme';
 
 export default function LoginScreen() {
   const login = useSession((state) => state.login);
@@ -36,7 +38,8 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
-        <Text variant="title">Entra a FORGE</Text>
+        <BackLink />
+        <ScreenHeader title="Entra a FORGE" />
 
         <Controller
           control={control}
@@ -79,17 +82,11 @@ export default function LoginScreen() {
         <PrimaryButton
           label={isSubmitting ? 'Entrando…' : 'Entrar'}
           onPress={() => void onSubmit()}
-          disabled={isSubmitting}
+          busy={isSubmitting}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.replace('/registro')}
-          style={styles.link}
-        >
-          <Text variant="cardTitle" tone="secondary">
-            Crear cuenta
-          </Text>
-        </Pressable>
+        <View style={styles.link}>
+          <TextLink label="Crear cuenta" onPress={() => router.replace('/registro')} />
+        </View>
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -97,5 +94,5 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  link: { alignItems: 'center', paddingVertical: space.md },
+  link: { alignItems: 'center' },
 });

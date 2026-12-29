@@ -6,8 +6,9 @@ import { routineSubtitle, useMyRoutines, useRoutineDraft } from '@/lib/routines'
 import { useStartRoutine } from '@/lib/start-workout';
 import { BackLink } from '@/ui/back-link';
 import { IconButton, LightButton } from '@/ui/buttons';
-import { EmptyState, Skeleton } from '@/ui/feedback';
-import { RoutineCard } from '@/ui/routine';
+import { EmptyState, RowsSkeleton } from '@/ui/feedback';
+import { RoutineRow } from '@/ui/routine';
+import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 
@@ -31,7 +32,7 @@ export default function RutinasScreen() {
         right={<IconButton icon={Plus} accessibilityLabel="Nueva rutina" onPress={openNew} />}
       />
 
-      {isPending ? [1, 2, 3].map((i) => <Skeleton key={i} height={78} />) : null}
+      {isPending ? <RowsSkeleton /> : null}
 
       {error && routines.length === 0 ? (
         <EmptyState
@@ -51,16 +52,18 @@ export default function RutinasScreen() {
         />
       ) : null}
 
-      {routines.map((routine) => (
-        <RoutineCard
-          key={routine.id}
-          title={routine.title}
-          subtitle={routineSubtitle(routine)}
-          starting={starting === routine.id}
-          onPress={() => router.push(`/rutinas/${routine.id}`)}
-          onStart={() => start(routine.id)}
-        />
-      ))}
+      <Rows>
+        {routines.map((routine) => (
+          <RoutineRow
+            key={routine.id}
+            title={routine.title}
+            subtitle={routineSubtitle(routine)}
+            starting={starting === routine.id}
+            onPress={() => router.push(`/rutinas/${routine.id}`)}
+            onStart={() => start(routine.id)}
+          />
+        ))}
+      </Rows>
 
       {hasNextPage ? (
         <LightButton

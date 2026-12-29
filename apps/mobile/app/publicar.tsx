@@ -2,7 +2,7 @@ import { postTextMaxLength } from '@forge/shared';
 import { router } from 'expo-router';
 import { ImagePlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 import { usePublishPhoto } from '@/lib/feed';
 import { pickPhoto, type Photo as PickedPhoto } from '@/lib/photos';
@@ -15,9 +15,14 @@ import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
+import { iconSize, radius, space } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 /** Publicar una foto en Social (T-18): del entreno, del recorrido o de lo que sea. */
 export default function PublicarScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const publish = usePublishPhoto();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [text, setText] = useState('');
@@ -53,16 +58,31 @@ export default function PublicarScreen() {
         {photo ? (
           <Photo uri={photo.uri} label="La foto que elegiste" zoom />
         ) : (
-          <Text tone="secondary">
-            Comparte tu entreno, el recorrido que corriste o a tu gente. La ven quienes te siguen.
-          </Text>
+          <Touch
+            sink="row"
+            accessibilityRole="button"
+            accessibilityLabel="Elegir una foto"
+            onPress={() => void pick()}
+            style={styles.pick}
+          >
+            <ImagePlus color={colors.text} size={iconSize.empty} />
+            <View style={styles.pickText}>
+              <Text variant="name">Elegir una foto</Text>
+              <Text tone="secondary">
+                Comparte tu entreno, el recorrido que corriste o a tu gente. La ven quienes te
+                siguen.
+              </Text>
+            </View>
+          </Touch>
         )}
-        <LightButton
-          icon={ImagePlus}
-          label={photo ? 'Elegir otra foto' : 'Elegir una foto'}
-          disabled={publish.isPending}
-          onPress={() => void pick()}
-        />
+        {photo ? (
+          <LightButton
+            icon={ImagePlus}
+            label="Elegir otra foto"
+            disabled={publish.isPending}
+            onPress={() => void pick()}
+          />
+        ) : null}
         {photo ? (
           <TextField
             label="Texto (opcional)"
@@ -82,7 +102,7 @@ export default function PublicarScreen() {
         {photo ? (
           <PrimaryButton
             label={publish.isPending ? 'Publicando…' : 'Publicar'}
-            disabled={publish.isPending}
+            busy={publish.isPending}
             onPress={onPublish}
           />
         ) : null}
@@ -91,4 +111,14 @@ export default function PublicarScreen() {
   );
 }
 
-const styles = StyleSheet.create({ flex: { flex: 1 } });
+const useStyles = makeStyles(({ colors }) => ({
+  flex: { flex: 1, backgroundColor: colors.bg },
+  pick: {
+    aspectRatio: 4 / 5,
+    justifyContent: 'space-between',
+    padding: space.xl,
+    borderRadius: radius.surface,
+    backgroundColor: colors.surface,
+  },
+  pickText: { gap: space.sm },
+}));

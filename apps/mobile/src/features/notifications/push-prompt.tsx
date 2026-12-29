@@ -45,10 +45,8 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.hotBorder,
-    backgroundColor: colors.hotSurface,
+    borderRadius: radius.surface,
+    backgroundColor: colors.surface,
   },
   text: { flex: 1 },
 }));

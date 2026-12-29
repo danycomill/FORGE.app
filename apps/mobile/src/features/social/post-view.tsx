@@ -12,7 +12,7 @@ import { useStartRoutine } from '@/lib/start-workout';
 import { Photo } from '@/ui/photo';
 import { DuelCard } from '@/ui/duel-card';
 import { PostCard, PostRecord, PostRecords, PostStats } from '@/ui/post';
-import { RoutineCard } from '@/ui/routine';
+import { RoutineRow } from '@/ui/routine';
 import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
@@ -76,7 +76,7 @@ export function PostView({ post, now, full = false, onOpen, onComments, onError 
     >
       {post.text ? <Text>{post.text}</Text> : null}
       {post.imageUrl ? (
-        <Photo uri={post.imageUrl} label={`Foto de ${author.displayName}`} zoom={full} />
+        <Photo bleed uri={post.imageUrl} label={`Foto de ${author.displayName}`} zoom={full} />
       ) : null}
       {workout ? <Workout workout={workout} full={full} /> : null}
       {routine ? <Routine routine={routine} full={full} /> : null}
@@ -98,7 +98,7 @@ function Workout({ workout, full }: { workout: NonNullable<Post['workout']>; ful
   const shown = full ? records : records.slice(0, FEED_RECORDS);
   return (
     <View style={styles.content}>
-      <Text variant="cardTitle">{workout.title}</Text>
+      <Text variant="name">{workout.title}</Text>
       <PostStats stats={workoutStats(workout)} />
       {records.length > 0 ? (
         <PostRecords
@@ -121,8 +121,7 @@ function Routine({ routine, full }: { routine: NonNullable<Post['routine']>; ful
     copiesCount > 0 ? copiesLabel(copiesCount) : null,
   ];
   return (
-    <RoutineCard
-      plain
+    <RoutineRow
       title={title}
       subtitle={subtitle.filter(Boolean).join(' · ')}
       starting={starting === routineId}
@@ -150,10 +149,10 @@ function Duel({ duel }: { duel: NonNullable<Post['duel']> }) {
   if (!left || !right) return null;
   return (
     <View style={styles.content}>
-      <Text variant="cardTitle">{duelTitle(duel)}</Text>
+      <Text variant="name">{duelTitle(duel)}</Text>
       <DuelCard title={duel.exerciseName} me={left} rival={right} />
     </View>
   );
 }
 
-const useStyles = makeStyles(() => ({ content: { gap: space.md } }));
+const useStyles = makeStyles(() => ({ content: { gap: space.lg } }));

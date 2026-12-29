@@ -10,8 +10,7 @@ import { useRun } from '@/lib/run';
 import { formatArea, formatKm, useEraseTerritory, useRuns } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
-import { Card } from '@/ui/card';
-import { BottomSheet, EmptyState, Retry, Skeleton } from '@/ui/feedback';
+import { BottomSheet, EmptyState, Retry, RowsSkeleton } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen, useBottomSpace } from '@/ui/screen';
@@ -40,7 +39,7 @@ export default function CarrerasScreen() {
         keyExtractor={({ id }) => id}
         renderItem={renderRun}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.list, { paddingBottom: bottom }]}
+        contentContainerStyle={{ paddingBottom: bottom }}
         ListHeaderComponent={
           <View style={styles.header}>
             <BackLink />
@@ -67,13 +66,14 @@ export default function CarrerasScreen() {
               action={{ label: 'Salir a correr', onPress: () => router.push('/correr') }}
             />
           ) : (
-            <Skeleton height={72} />
+            <RowsSkeleton />
           )
         }
         end={
           data?.length ? (
             <View style={styles.erase}>
               <TextLink
+                danger
                 label="Borrar mis carreras y mi territorio"
                 onPress={() => setAsking(true)}
               />
@@ -91,8 +91,8 @@ export default function CarrerasScreen() {
         </Text>
         {erase.error ? <Text tone="danger">{errorMessage(erase.error)}</Text> : null}
         <PrimaryButton
+          busy={erase.isPending}
           label={erase.isPending ? 'Borrando…' : 'Borrar todo'}
-          disabled={erase.isPending}
           onPress={() => erase.mutate(undefined, { onSuccess: () => setAsking(false) })}
         />
         <LightButton label="Cancelar" onPress={() => setAsking(false)} />
@@ -106,29 +106,35 @@ function RunRow({ run }: { run: Run }) {
   const won = run.capturedM2 + run.stolenM2;
   const pace = formatPace(run.distanceM, run.durationSec);
   return (
-    <Card style={styles.row}>
+    <View style={styles.row}>
       <View style={styles.flex}>
-        <Text variant="rowTitle">{formatDay(new Date(run.startedAt))}</Text>
+        <Text variant="cardTitle">{formatDay(new Date(run.startedAt))}</Text>
         <Text variant="caption" tone="secondary">
           {[formatClock(run.durationSec), pace && `${pace} min/km`].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <View style={styles.right}>
-        <Text variant="value">{formatKm(run.distanceM)}</Text>
+        <Text variant="stat">{formatKm(run.distanceM)}</Text>
         <Text variant="caption" tone={won > 0 ? 'fire' : 'secondary'}>
           {!run.counts ? 'No suma' : won > 0 ? `+${formatArea(won)}` : 'Sin cerrar vuelta'}
         </Text>
       </View>
-    </Card>
+    </View>
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   screen: { paddingBottom: 0 },
-  list: { gap: space.md },
-  header: { gap: space.md },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  header: { gap: space.lg, paddingBottom: space.sm },
+  row: {
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   right: { alignItems: 'flex-end' },
-  erase: { alignItems: 'center', paddingVertical: space.lg },
+  erase: { alignItems: 'flex-start', paddingVertical: space.xl },
 }));

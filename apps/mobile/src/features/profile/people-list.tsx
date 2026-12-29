@@ -8,7 +8,7 @@ import { useKeyboardHeight } from '@/lib/keyboard';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { personDetail } from '@/lib/users';
-import { EmptyState, Skeleton } from '@/ui/feedback';
+import { EmptyState, RowsSkeleton } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
 import { PersonRow } from '@/ui/profile';
 import { useBottomSpace } from '@/ui/screen';
@@ -35,7 +35,7 @@ export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
   const myId = useSession((s) => s.user?.id);
   const people = list.data?.pages.flatMap((page) => page.items) ?? [];
 
-  if (list.isPending) return [1, 2, 3, 4].map((i) => <Skeleton key={i} height={46} />);
+  if (list.isPending) return <RowsSkeleton />;
   if (people.length === 0) {
     if (!list.error) return empty;
     return (
@@ -83,6 +83,6 @@ export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
 }
 
 const useStyles = makeStyles(() => ({
-  list: { gap: space.lg, paddingTop: space.xs },
+  list: { gap: space.sm },
   old: { opacity: 0.5 },
 }));

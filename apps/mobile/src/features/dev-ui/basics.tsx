@@ -63,29 +63,20 @@ export function ColorsSection() {
   );
 }
 
-/** Un ejemplo del Figma por variante. Si se suma una sin su ejemplo, TypeScript avisa. */
+/** Un ejemplo por variante. Si se suma una sin su ejemplo, TypeScript avisa. */
 const samples: Record<TextVariant, string> = {
   hero: '47',
   timer: '42:18',
-  place: '312',
-  title: 'Ligas',
-  score: formatNumber(8240),
-  record: '140',
-  name: 'Daniel C.',
-  titleSm: 'Comparte tu sesión',
+  title: 'Social',
+  name: 'Muro de récords',
   stat: formatNumber(8420),
-  counter: '1:24',
-  number: '82,5',
   value: formatKg(5200),
   cardTitle: 'Press banca con barra',
   button: 'Empezar entreno',
-  sectionTitle: 'Muro de récords',
   body: 'Texto general del cuerpo',
-  rowTitle: '4 amigos entrenando ahora',
   bodySm: `SmartFit Belgrano · ${formatKg(82.5)}`,
+  label: 'Ver más',
   caption: 'kg volumen',
-  label: 'Temporada 4 · 12 días',
-  eyebrow: 'Racha',
   tab: 'Forja',
 };
 
@@ -111,7 +102,9 @@ export function ButtonsSection({ onToast, onError, onSheet }: ButtonsSectionProp
   const styles = useStyles();
   return (
     <Section title="Botones y avisos">
-      <PrimaryButton label="Mostrar un aviso" icon={Play} onPress={onToast} />
+      <PrimaryButton heat label="Empezar entreno" icon={Play} iconFill onPress={noop} />
+      <PrimaryButton label="Mostrar un aviso" onPress={onToast} />
+      <PrimaryButton busy label="En curso" onPress={noop} />
       <LightButton label="Abrir la hoja inferior" onPress={onSheet} />
       <PrimaryButton label="Deshabilitado" icon={Play} onPress={noop} disabled />
       <LightButton label="Deshabilitado" onPress={noop} disabled />
@@ -132,13 +125,10 @@ export function PiecesSection() {
   return (
     <Section title="Pastillas, avatares y tarjetas">
       <View style={styles.wrap}>
-        <Pill label="4/5 meta" tone="muted" small />
         <Pill label="×2 escudos" icon={Snowflake} tone="ice" small />
-        <Pill label="Acero fundido" icon={Flame} tone="level" small />
-        <Pill label="Total 420 kg · Top 8 %" tone="amber" small />
-        <Pill label="Top 1 % en Palermo" icon={Trophy} tone="gold" small />
+        <Pill label="Acero fundido" icon={Flame} tone="hot" small />
         <Pill label="Faltan 2" tone="live" small />
-        <Pill label="Publicada" tone="hot" />
+        <Pill label="Publicada" tone="live" />
         <Pill label="Privada" />
       </View>
       <View style={styles.row}>
@@ -152,12 +142,8 @@ export function PiecesSection() {
       <ProgressBar progress={0.56} tone="ice" />
       <ProgressBar progress={0.56} tone="amber" thin />
       <Card>
-        <Text variant="cardTitle">Card normal</Text>
-        <Text tone="secondary">Fondo `surface`, radio 24.</Text>
-      </Card>
-      <Card hot>
-        <Text variant="cardTitle">Card caliente</Text>
-        <Text tone="onHot">Borde naranja y fondo tostado.</Text>
+        <Text variant="cardTitle">Card</Text>
+        <Text tone="secondary">Solo para lo que flota sobre un mapa o una foto.</Text>
       </Card>
     </Section>
   );
@@ -219,7 +205,7 @@ const useStyles = makeStyles(({ colors }) => ({
   swatch: { width: 84, gap: space.xs },
   swatchColor: {
     height: 32,
-    borderRadius: radius.cell,
+    borderRadius: radius.small,
     borderWidth: 1,
     borderColor: colors.border,
   },

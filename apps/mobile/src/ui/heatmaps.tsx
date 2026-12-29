@@ -1,12 +1,10 @@
 import { formatMonth, yearHeatmap, type CalendarDay } from '@forge/shared';
-import { Plus, Snowflake } from 'lucide-react-native';
+import { Snowflake } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Card } from './card';
-import { Pill } from './pill';
 import { Text } from './text';
-import { fonts, iconSize, iconStroke, radius, size, space } from './theme';
+import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** Estado de un día: intensidad 1-3, congelado (escudo), hoy pendiente o vacío. */
@@ -27,45 +25,41 @@ const cellLabels: Record<DayCell['kind'], string> = {
 };
 
 type WeekStripProps = {
-  title?: string;
   days: readonly DayCell[];
-  /** Índice de hoy (0 = lunes): su letra va en `fire`. */
+  /** Índice de hoy (0 = lunes). */
   todayIndex: number;
   goal?: { done: number; target: number };
   shields?: number;
 };
 
-/** Card de la semana: pills de meta y escudos + 7 celdas de día (pantalla 01). */
-export function WeekStrip({
-  title = 'Esta semana',
-  days,
-  todayIndex,
-  goal,
-  shields,
-}: WeekStripProps) {
+/** Qué parte de la barra se llena según cuánto entrenaste ese día. */
+const FILL = { 1: '40%', 2: '70%', 3: '100%' } as const;
+
+/** La semana: siete barras de acero que se calientan de abajo hacia arriba, la meta y los escudos. */
+export function WeekStrip({ days, todayIndex, goal, shields }: WeekStripProps) {
   const { colors, gradients } = useTheme();
   const styles = useStyles();
 
   return (
-    <Card>
+    <View style={styles.weekBlock}>
       <View style={styles.header}>
-        <Text variant="cardTitle">{title}</Text>
-        <View style={styles.pills}>
-          {goal ? <Pill label={`${goal.done}/${goal.target} meta`} tone="muted" small /> : null}
-          {shields !== undefined ? (
-            <Pill
-              label={`×${shields} ${shields === 1 ? 'escudo' : 'escudos'}`}
-              icon={Snowflake}
-              tone="ice"
-              small
-            />
-          ) : null}
-        </View>
+        <Text variant="cardTitle">
+          {goal
+            ? `${goal.done} de ${goal.target} ${goal.target === 1 ? 'día' : 'días'} esta semana`
+            : 'Esta semana'}
+        </Text>
+        {shields !== undefined ? (
+          <View style={styles.shields}>
+            <Snowflake color={colors.ice} size={iconSize.inline} />
+            <Text variant="label" tone="ice">
+              {shields} {shields === 1 ? 'escudo' : 'escudos'}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.week}>
         {DAYS.map((name, index) => {
           const day = days[index] ?? { kind: 'empty' };
-          const isToday = index === todayIndex;
           return (
             <View
               key={name}
@@ -75,32 +69,33 @@ export function WeekStrip({
             >
               <View
                 style={[
-                  styles.cell,
-                  // La semana usa los tres tonos altos del mapa: brasa, naranja y ámbar.
-                  day.kind === 'trained' && { backgroundColor: gradients.heat[day.intensity + 1] },
+                  styles.bar,
                   day.kind === 'frozen' && styles.frozen,
                   day.kind === 'today' && styles.today,
                 ]}
               >
-                {day.kind === 'frozen' ? (
-                  <Snowflake color={colors.ice} size={iconSize.pill} />
+                {day.kind === 'trained' ? (
+                  <View
+                    style={{
+                      height: FILL[day.intensity],
+                      backgroundColor: gradients.heat[day.intensity === 3 ? 4 : 3],
+                    }}
+                  />
                 ) : null}
-                {day.kind === 'today' ? (
-                  <Plus color={colors.fire} size={iconSize.pill} strokeWidth={iconStroke.bold} />
+                {day.kind === 'frozen' ? (
+                  <View style={styles.mark}>
+                    <Snowflake color={colors.ice} size={iconSize.inline} />
+                  </View>
                 ) : null}
               </View>
-              <Text
-                variant="bodySm"
-                tone={isToday ? 'fire' : 'secondary'}
-                style={isToday ? styles.todayLetter : styles.letter}
-              >
+              <Text variant="caption" tone={index === todayIndex ? 'primary' : 'tertiary'}>
                 {name[0]}
               </Text>
             </View>
           );
         })}
       </View>
-    </Card>
+    </View>
   );
 }
 
@@ -134,9 +129,9 @@ export function YearHeatmap({ title, calendar, today }: YearHeatmapProps) {
   const trainedDays = year?.weeks.flat().filter((level) => level > 0).length ?? 0;
 
   return (
-    <Card>
+    <View style={styles.yearBlock}>
       <View style={styles.header}>
-        <Text variant="sectionTitle" style={styles.shrink}>
+        <Text variant="cardTitle" style={styles.shrink}>
           {title}
         </Text>
         <Text variant="caption" tone="secondary" accessible={false}>
@@ -168,47 +163,43 @@ export function YearHeatmap({ title, calendar, today }: YearHeatmapProps) {
           Más
         </Text>
       </View>
-    </Card>
+    </View>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
-    // Con letra grande las pastillas no entran al lado del título: bajan.
+    // Con letra grande los escudos no entran al lado de la meta: bajan.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  pills: { flexDirection: 'row', gap: space.xs },
-  week: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { alignItems: 'center', gap: space.xs + 2 },
-  letter: { fontFamily: fonts.textMedium },
-  todayLetter: { fontFamily: fonts.textBold },
-  cell: {
-    width: size.dayCell,
-    height: size.dayCell,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.day,
-    backgroundColor: colors.cellEmpty,
+  shields: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  weekBlock: { gap: space.lg },
+  week: { flexDirection: 'row', gap: space.sm },
+  day: { flex: 1, alignItems: 'center', gap: space.sm },
+  bar: {
+    alignSelf: 'stretch',
+    height: 44,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    borderRadius: radius.small,
+    backgroundColor: colors.control,
   },
   frozen: { backgroundColor: colors.iceSurface },
-  today: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.fire,
-    backgroundColor: colors.bg,
-  },
+  today: { borderWidth: 1.5, borderColor: colors.fire, backgroundColor: 'transparent' },
+  mark: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  yearBlock: { gap: space.md },
   shrink: { flexShrink: 1 },
   year: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    // El alto final, para que la tarjeta no salte cuando se mide el ancho.
+    // El alto final, para que la pantalla no salte cuando se mide el ancho.
     minHeight: size.yearCell * 7 + YEAR_ROW_GAP * 6,
   },
   yearWeek: { gap: YEAR_ROW_GAP },
-  yearCell: { width: size.yearCell, height: size.yearCell, borderRadius: radius.yearCell },
+  yearCell: { width: size.yearCell, height: size.yearCell, borderRadius: radius.cell },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 }));

@@ -2,8 +2,9 @@ import { formatPace } from '@forge/shared';
 import { router } from 'expo-router';
 import { Flag, Footprints, MapPinOff, Pause, Play, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
+import { ask } from '@/lib/dialog';
 import { useNow } from '@/lib/clock';
 import { formatClock } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
@@ -13,9 +14,9 @@ import { useSession } from '@/lib/session';
 import { formatKm } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
-import { Card } from '@/ui/card';
 import { Pill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { StatTiles } from '@/ui/stats';
@@ -36,7 +37,6 @@ export default function CorrerScreen() {
 }
 
 function Ready() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const userId = useSession((s) => s.user?.id);
   const [starting, setStarting] = useState(false);
@@ -59,10 +59,10 @@ function Ready() {
   };
 
   return (
-    <Screen withTabBar={false} scroll>
+    <Screen withTabBar={false} scroll style={styles.ready}>
       <BackLink />
       <ScreenHeader title="Salir a correr" />
-      <Card>
+      <Rows>
         <Rule icon={Footprints}>
           Cierra una vuelta de 1 a 10 km y todo lo que queda adentro es tuyo. Ir y volver por la
           misma calle no gana terreno.
@@ -71,28 +71,25 @@ function Ready() {
           Cada vuelta suma 100°. Si el lugar ya es de alguien, se lo robas al tener más grados. Sin
           volver, se enfría.
         </Rule>
-      </Card>
-      <Card>
         <Rule icon={ShieldCheck}>
           Tu recorrido exacto se queda en este teléfono. Al terminar guardamos la distancia, el
           tiempo y el área que encerraste. Los demás ven en el mapa que es tuya, con una forma
-          parecida a tu vuelta, pero no dónde empezaste ni a qué hora.
+          parecida a tu vuelta, pero no dónde empezaste ni a qué hora. Puedes borrar todo cuando
+          quieras desde Mis carreras.
         </Rule>
-        <Text variant="bodySm" tone="secondary">
-          Puedes borrar todo cuando quieras desde Mis carreras.
-        </Text>
-      </Card>
+      </Rows>
+      <View style={styles.flex} />
       {error ? (
         <Text tone="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
-      {starting ? <ActivityIndicator color={colors.fire} style={styles.spinner} /> : null}
       <PrimaryButton
+        heat
         icon={Play}
         iconFill
         label="Empezar"
-        disabled={starting}
+        busy={starting}
         onPress={() => void start()}
       />
     </Screen>
@@ -104,8 +101,10 @@ function Rule({ icon: Icon, children }: { icon: typeof Flag; children: string })
   const styles = useStyles();
   return (
     <View style={styles.rule}>
-      <Icon color={colors.fire} size={iconSize.row} />
-      <Text style={styles.flex}>{children}</Text>
+      <Icon color={colors.text} size={iconSize.button} />
+      <Text tone="secondary" style={styles.flex}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -162,37 +161,43 @@ function Running() {
   };
 
   return (
-    <Screen withTabBar={false}>
-      <View style={styles.top}>
-        {lost ? (
-          <Pill icon={MapPinOff} tone="hot" label="Sin señal de GPS. Busca un lugar abierto" />
-        ) : !last ? (
-          <Pill tone="info" label="Buscando tu ubicación…" />
-        ) : (
-          <Pill tone={paused ? 'info' : 'live'} label={paused ? 'En pausa' : 'Grabando'} />
-        )}
+    <Screen withTabBar={false} style={styles.running}>
+      <View style={styles.map}>
+        {last ? (
+          <TerritoryMap style={styles.flex} center={last} track={track} showUser follow />
+        ) : null}
+        <View style={styles.status}>
+          {lost ? (
+            <Pill icon={MapPinOff} tone="hot" label="Sin señal de GPS. Busca un lugar abierto" />
+          ) : !last ? (
+            <Pill label="Buscando tu ubicación…" />
+          ) : (
+            <Pill tone={paused ? 'neutral' : 'live'} label={paused ? 'En pausa' : 'Grabando'} />
+          )}
+        </View>
       </View>
-      {last ? (
-        <TerritoryMap style={styles.flex} center={last} track={track} showUser follow />
-      ) : (
-        <View style={styles.flex} />
-      )}
-      <Text variant="timer" style={styles.center} numberOfLines={1} adjustsFontSizeToFit>
-        {formatClock(seconds)}
-      </Text>
+      <View accessible>
+        <Text variant="hero" numberOfLines={1} adjustsFontSizeToFit>
+          {formatKm(distanceM)}
+        </Text>
+        <Text variant="caption" tone="secondary">
+          distancia
+        </Text>
+      </View>
       <StatTiles
         tiles={[
-          { value: formatKm(distanceM), label: 'distancia', highlight: true },
+          { value: formatClock(seconds), label: 'tiempo' },
           { value: formatPace(distanceM, seconds) ?? '–', label: 'min por km' },
         ]}
       />
       {error ? <Text tone="danger">{error}</Text> : null}
       {paused ? (
         <>
-          <PrimaryButton icon={Play} iconFill label="Seguir" onPress={() => void goOn()} />
+          <PrimaryButton heat icon={Play} iconFill label="Seguir" onPress={() => void goOn()} />
           <LightButton icon={Flag} label="Terminar" onPress={onFinish} />
           <View style={styles.discard}>
             <TextLink
+              danger
               label="Descartar"
               onPress={() =>
                 confirm('¿Descartar la carrera?', 'Se borra y no conquista nada.', onDiscard)
@@ -207,13 +212,8 @@ function Running() {
   );
 }
 
-/** En el navegador no hay `Alert`. */
 function confirm(title: string, message: string, onConfirm: () => void) {
-  if (Platform.OS === 'web') {
-    onConfirm();
-    return;
-  }
-  Alert.alert(title, message, [
+  ask(title, message, [
     { text: 'Seguir corriendo', style: 'cancel' },
     { text: 'Descartar', style: 'destructive', onPress: onConfirm },
   ]);
@@ -221,9 +221,11 @@ function confirm(title: string, message: string, onConfirm: () => void) {
 
 const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
-  top: { flexDirection: 'row', justifyContent: 'center' },
-  center: { textAlign: 'center' },
-  spinner: { alignSelf: 'center' },
-  rule: { flexDirection: 'row', gap: space.md },
-  discard: { alignItems: 'center', paddingVertical: space.sm },
+  ready: { flexGrow: 1 },
+  rule: { flexDirection: 'row', gap: space.lg, paddingVertical: space.lg },
+  // El mapa llega hasta los bordes y hasta arriba: los datos quedan debajo.
+  running: { paddingTop: 0 },
+  map: { flex: 1, marginHorizontal: -space.xl },
+  status: { position: 'absolute', top: space.lg, left: space.xl },
+  discard: { alignItems: 'center' },
 }));

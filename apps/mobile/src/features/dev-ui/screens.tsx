@@ -24,11 +24,11 @@ import { View } from 'react-native';
 
 import { metricOptions, scopeOptions } from '@/lib/leaderboards';
 import { IconButton, LightButton, RoundButton } from '@/ui/buttons';
-import { Card } from '@/ui/card';
 import { DuelCard } from '@/ui/duel-card';
-import { FriendRow, FriendsCard, LiveAvatars } from '@/ui/friends';
+import { FriendRow, FriendsLine, LiveAvatars } from '@/ui/friends';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
-import { Chip, ChipRow, LivePill, Pill } from '@/ui/pill';
+import { Chip, ChipRow, LivePill } from '@/ui/pill';
+import { Piece } from '@/ui/piece';
 import {
   CommentInput,
   CommentRow,
@@ -48,21 +48,19 @@ import {
   WorkoutRow,
 } from '@/ui/profile';
 import { MyRankingRow, Podium, RankingRow, RankingSkeleton } from '@/ui/ranking';
-import { RingGauge } from '@/ui/ring-gauge';
-import { RoutineCard } from '@/ui/routine';
-import { SeasonBanner } from '@/ui/season-banner';
+import { RoutineRow } from '@/ui/routine';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { ShareCard, shareTemplates, type ShareContent } from '@/ui/share-card';
-import { ProgressBar, SegmentedProgress, StatTiles } from '@/ui/stats';
-import { TabBarPill, TabGlyph } from '@/ui/tab-bar';
+import { StatTiles } from '@/ui/stats';
+import { TabBarRow, TabGlyph } from '@/ui/tab-bar';
 import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
-import { ExerciseCard, GhostBanner, RestBar, SetsTable, type SetRow } from '@/ui/workout';
+import { ExerciseSection, GhostLine, RestBar, SetsTable, type SetRow } from '@/ui/workout';
 
 import { Section } from './section';
 
-/** Los componentes de cada pantalla del Figma, con sus mismos datos, para compararlos lado a lado. */
+/** Los componentes de cada pantalla, con datos de ejemplo. */
 
 const noop = () => undefined;
 
@@ -81,31 +79,23 @@ const TABS = [
 
 export function ForjaSection() {
   const styles = useStyles();
-  const [ring, setRing] = useState(0.74);
+  const [heat, setHeat] = useState(0.74);
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('forja');
 
   return (
     <Section title="01 · Forja">
-      <RingGauge
-        progress={ring}
-        eyebrow="Racha"
-        value="47"
-        caption="días seguidos"
-        fromLabel="Acero"
-        toLabel="Titanio"
-      />
+      <View style={styles.centered}>
+        <Piece heat={heat} size={260} />
+      </View>
       <View style={styles.centered}>
         {[0, 0.17, 0.5, 0.74, 1].map((value) => (
           <Chip
             key={value}
             label={`${Math.round(value * 100)} %`}
-            selected={ring === value}
-            onPress={() => setRing(value)}
+            selected={heat === value}
+            onPress={() => setHeat(value)}
           />
         ))}
-      </View>
-      <View style={styles.centered}>
-        <Pill label="1.240° · Acero fundido · Titanio en 3 días" icon={Flame} tone="info" />
       </View>
       <WeekStrip
         todayIndex={4}
@@ -121,14 +111,14 @@ export function ForjaSection() {
           { kind: 'empty' },
         ]}
       />
-      <PrimaryButton label="Empezar entreno" icon={Zap} iconFill onPress={noop} />
-      <FriendsCard
+      <PrimaryButton heat label="Empezar entreno" icon={Zap} iconFill onPress={noop} />
+      <FriendsLine
         people={TRAINING_NOW}
         title="4 amigos entrenando ahora"
         detail="Sofi va por su 3ª serie de sentadilla"
         onPress={noop}
       />
-      <TabBarPill
+      <TabBarRow
         tabs={TABS.map(({ key, label, icon }) => ({
           key,
           label,
@@ -178,9 +168,7 @@ export function EntrenoSection() {
         <LivePill gym="Iron Club Palermo" />
         <IconButton icon={MoreHorizontal} accessibilityLabel="Opciones" onPress={noop} />
       </View>
-      <Text variant="timer" style={styles.center}>
-        48:12
-      </Text>
+      <Text variant="timer">48:12</Text>
       <StatTiles
         tiles={[
           { value: formatNumber(8420), label: 'kg volumen' },
@@ -188,8 +176,12 @@ export function EntrenoSection() {
           { value: '2', label: 'récords', highlight: true },
         ]}
       />
-      <ExerciseCard name="Press banca con barra" subtitle="Pecho · Ejercicio 2 de 5" onMenu={noop}>
-        <GhostBanner text="Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." />
+      <ExerciseSection
+        name="Press banca con barra"
+        subtitle="Pecho · Ejercicio 2 de 5"
+        onMenu={noop}
+      >
+        <GhostLine text="Fantasma: tu mejor marca es 82,5 kg × 6. Hoy puedes superarla." />
         <SetsTable
           trackingType="weight_reps"
           sets={sets}
@@ -199,8 +191,8 @@ export function EntrenoSection() {
           onToggle={(id) => patch(id, (row) => ({ completed: !row.completed }))}
           onLongPress={noop}
         />
-      </ExerciseCard>
-      <GhostBanner beaten text="¡Superaste tu marca! Es un récord nuevo." />
+      </ExerciseSection>
+      <GhostLine beaten text="¡Superaste tu marca! Es un récord nuevo." />
       <SampleRest />
       <LightButton label="Terminar y publicar" onPress={noop} />
     </Section>
@@ -234,11 +226,6 @@ export function LigasSection() {
 
   return (
     <Section title="03 · Ligas">
-      <SeasonBanner
-        title="Temporada 4 · Verano"
-        message="Top 100 de tu ciudad gana la insignia Obsidiana"
-        daysLeft={12}
-      />
       <ChipRow options={metricOptions} value={metric} onChange={setMetric} />
       <SegmentedControl options={scopeOptions} value={scope} onChange={setScope} />
       <Podium
@@ -284,7 +271,6 @@ export function LigasSection() {
 // ─── 04 · Duelos ────────────────────────────────────────────────────────────────
 
 export function DuelosSection() {
-  const styles = useStyles();
   return (
     <Section title="04 · Duelos y retos">
       <DuelCard
@@ -299,20 +285,6 @@ export function DuelosSection() {
         me={{ name: 'Daniel C.', score: 42, winner: true }}
         rival={{ name: 'Juanjo', score: 37 }}
       />
-      <Card>
-        <View style={styles.between}>
-          <View>
-            <Text variant="sectionTitle">Reto grupal de la semana</Text>
-            <Text variant="bodySm" tone="secondary">
-              20 entrenos entre todos
-            </Text>
-          </View>
-          <Text variant="counter" tone="amber">
-            14/20
-          </Text>
-        </View>
-        <SegmentedProgress total={20} done={14} />
-      </Card>
     </Section>
   );
 }
@@ -328,13 +300,7 @@ const YEAR = Array.from({ length: 180 }, (_, i): CalendarDay => ({
   sessions: 1,
 }));
 
-const MUSCLES = [
-  { name: 'Piernas', share: 0.91 },
-  { name: 'Pecho', share: 0.82 },
-];
-
 export function PerfilSection() {
-  const styles = useStyles();
   const [following, setFollowing] = useState(false);
 
   return (
@@ -362,20 +328,6 @@ export function PerfilSection() {
           cityTopPercent: 8,
         }}
       />
-      <Card>
-        <Text variant="sectionTitle">Balance muscular · 30 días</Text>
-        {MUSCLES.map(({ name, share }) => (
-          <View key={name} style={styles.row}>
-            <Text variant="bodySm" tone="secondary" style={styles.muscle}>
-              {name}
-            </Text>
-            <View style={styles.flex}>
-              <ProgressBar progress={share} />
-            </View>
-            <Text variant="bodySm">{Math.round(share * 100)} %</Text>
-          </View>
-        ))}
-      </Card>
       <WorkoutRow
         title="Push"
         detail="Ayer · 48 min · 14 series"
@@ -383,7 +335,7 @@ export function PerfilSection() {
         records="2 récords"
         verified
       />
-      <RoutineCard
+      <RoutineRow
         title="Push · Pecho, hombro y tríceps"
         subtitle="5 ejercicios · Publicada · 3 copias"
         onPress={noop}
@@ -547,8 +499,5 @@ const useStyles = makeStyles(() => ({
   },
   centered: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  center: { textAlign: 'center' },
-  flex: { flex: 1 },
   ranking: { gap: space.xs },
-  muscle: { width: 68 },
 }));

@@ -1,9 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 
+import { ask } from './dialog';
 import { nextSetLabel, useWorkout } from './workout';
 
 /**
@@ -121,7 +122,7 @@ async function offerExactAlarms(): Promise<void> {
   const { granted, canAskAgain } = await Notifications.getExactAlarmPermissionsAsync();
   if (granted || !canAskAgain) return;
   storage.set(ASKED_EXACT_ALARMS, true);
-  Alert.alert(
+  ask(
     '¿Te avisamos justo a tiempo?',
     'Para que el aviso del descanso no llegue tarde con el teléfono bloqueado, activa "Alarmas y recordatorios" para FORGE.',
     [

@@ -1,49 +1,57 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { buttonStyles, type ButtonProps } from './primary-button';
+import { CapsuleButton, type ButtonProps } from './primary-button';
 import { Text } from './text';
 import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-/** Botón secundario: pastilla `cream` con texto `onCream` ("Terminar y publicar"). */
-export function LightButton({ label, onPress, icon: Icon, disabled = false }: ButtonProps) {
+/** El botón que acompaña al principal, o el único cuando no hay apuro. */
+export function LightButton(props: ButtonProps) {
   const { colors } = useTheme();
-  const styles = useStyles();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        buttonStyles.button,
-        disabled ? styles.lightDisabled : styles.light,
-        pressed && buttonStyles.pressed,
-      ]}
-    >
-      <View style={buttonStyles.row}>
-        {Icon ? (
-          <Icon color={disabled ? colors.textSecondary : colors.onCream} size={iconSize.button} />
-        ) : null}
-        <Text variant="button" tone={disabled ? 'secondary' : 'onCream'}>
-          {label}
-        </Text>
-      </View>
-    </Pressable>
-  );
+  return <CapsuleButton {...props} background={colors.control} tint={colors.text} tone="primary" />;
 }
 
-/** Acción de texto en `fire`, para el costado de un título o de un mensaje. */
-export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+type TextLinkProps = {
+  label: string;
+  onPress: () => void;
+  /** Borra o cierra algo: en rojo. */
+  danger?: boolean;
+  /** `heat`: enciende algo, como empezar una rutina desde una lista. */
+  heat?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+};
+
+/** Acción chica, para el costado de un título, de una fila o de un mensaje. */
+export function TextLink({
+  label,
+  onPress,
+  danger = false,
+  heat = false,
+  disabled,
+  accessibilityLabel,
+}: TextLinkProps) {
+  const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" hitSlop={12} onPress={onPress}>
-      <Text variant="rowTitle" tone="fire">
+    <Touch
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={onPress}
+      style={[styles.small, danger && styles.danger, heat && styles.heat]}
+    >
+      <Text
+        variant="label"
+        tone={heat ? 'onHeat' : danger ? 'danger' : 'primary'}
+        numberOfLines={1}
+        style={styles.smallLabel}
+      >
         {label}
       </Text>
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -54,36 +62,33 @@ type IconButtonProps = {
   /** Punto naranja arriba a la derecha (notificaciones nuevas). */
   badge?: boolean;
   disabled?: boolean;
+  /** Con fondo: para lo que flota sobre un mapa o una foto. */
+  floating?: boolean;
 };
 
-/** Círculo `control` de 42 pt con un ícono Lucide (campana, ajustes, buscar…). */
+/** Un ícono que se toca. Sin fondo salvo que flote: la zona del dedo es de 48. */
 export function IconButton({
   icon: Icon,
   accessibilityLabel,
   onPress,
   badge,
   disabled = false,
+  floating = false,
 }: IconButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={4}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        disabled && buttonStyles.disabled,
-        pressed && buttonStyles.pressed,
-      ]}
+      style={[styles.iconButton, floating && styles.floating]}
     >
-      <Icon color={colors.text} size={iconSize.button} />
+      <Icon color={colors.text} size={iconSize.tab} />
       {badge ? <View style={styles.badge} /> : null}
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -91,14 +96,14 @@ type RoundButtonProps = {
   icon: LucideIcon;
   label: string;
   onPress: () => void;
-  /** Con el degradé del CTA. */
+  /** El destino principal. */
   primary?: boolean;
   /** Trabajando: gira en lugar del ícono. */
   busy?: boolean;
   disabled?: boolean;
 };
 
-/** Círculo de 58 pt con su nombre abajo: a dónde va lo que se comparte (pantalla 09). */
+/** Círculo con su nombre abajo: a dónde va lo que se comparte. */
 export function RoundButton({
   icon: Icon,
   label,
@@ -107,73 +112,73 @@ export function RoundButton({
   busy = false,
   disabled = false,
 }: RoundButtonProps) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
-  const tint = primary ? colors.onAccent : colors.text;
-  const inside = busy ? (
-    <ActivityIndicator color={tint} />
-  ) : (
-    <Icon color={tint} size={iconSize.round} />
-  );
-
+  const tint = primary ? colors.onCream : colors.text;
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.round,
-        disabled && !busy && buttonStyles.disabled,
-        pressed && buttonStyles.pressed,
-      ]}
+      style={styles.round}
     >
-      {primary ? (
-        <LinearGradient colors={gradients.primary} style={styles.circle}>
-          {inside}
-        </LinearGradient>
-      ) : (
-        <View style={[styles.circle, styles.plainCircle]}>{inside}</View>
-      )}
+      <View style={[styles.circle, primary && styles.primary]}>
+        {busy ? <ActivityIndicator color={tint} /> : <Icon color={tint} size={iconSize.tab} />}
+      </View>
       <Text variant="caption" tone="secondary">
         {label}
       </Text>
-    </Pressable>
+    </Touch>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  lightDisabled: { backgroundColor: colors.track },
-  light: {
-    backgroundColor: colors.cream,
-    borderWidth: 1,
-    borderColor: colors.border,
+  small: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: space.md + 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
   },
+  danger: { backgroundColor: colors.dangerSurface },
+  heat: { backgroundColor: colors.heat },
+  smallLabel: { textAlign: 'center' },
   iconButton: {
-    width: size.iconButton,
-    height: size.iconButton,
+    width: size.touch,
+    height: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+  },
+  floating: {
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  badge: {
+    position: 'absolute',
+    top: 11,
+    right: 12,
+    width: 9,
+    height: 9,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.bg,
+    backgroundColor: colors.heat,
+  },
+  round: { alignItems: 'center', gap: space.sm, minWidth: size.cta + space.lg },
+  circle: {
+    width: size.cta,
+    height: size.cta,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
-  round: { alignItems: 'center', gap: space.sm, minWidth: size.round + space.lg },
-  circle: {
-    width: size.round,
-    height: size.round,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-  },
-  plainCircle: { backgroundColor: colors.control },
-  badge: {
-    position: 'absolute',
-    top: 9,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.fire,
-  },
+  primary: { backgroundColor: colors.cream },
 }));

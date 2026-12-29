@@ -2,7 +2,7 @@ import { formatAgo, notificationPath, notificationText, type AppNotification } f
 import { router } from 'expo-router';
 import { Bell, Flame, WifiOff } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 
 import { PushPrompt } from '@/features/notifications/push-prompt';
 import { useNow } from '@/lib/clock';
@@ -10,14 +10,15 @@ import { markAllRead, useNotifications } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { Avatar } from '@/ui/avatar';
 import { BackLink } from '@/ui/back-link';
-import { EmptyState, Skeleton } from '@/ui/feedback';
+import { EmptyState, RowsSkeleton } from '@/ui/feedback';
 import { IconTile } from '@/ui/icon-tile';
 import { PagedList } from '@/ui/paged-list';
 import { Screen, useBottomSpace } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
-import { radius, size, space } from '@/ui/theme';
+import { radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 /** Lo que abre la campana de Forja (T-25): seguidores, chispas, comentarios y racha. */
 export default function NotificacionesScreen() {
@@ -39,7 +40,7 @@ export default function NotificacionesScreen() {
       <ScreenHeader title="Notificaciones" />
       <PushPrompt />
       {list.isPending ? (
-        [1, 2, 3, 4].map((i) => <Skeleton key={i} height={64} />)
+        <RowsSkeleton />
       ) : items.length === 0 ? (
         list.error ? (
           <EmptyState
@@ -86,25 +87,26 @@ function Row({ item, now }: { item: AppNotification; now: number }) {
   const { body } = notificationText({ type, actorName: actor?.displayName ?? null, count });
   const when = formatAgo(new Date(at), new Date(now));
   return (
-    <Pressable
+    <Touch
+      sink="row"
       accessibilityRole="button"
       accessibilityLabel={[read ? null : 'Nueva', body, when].filter(Boolean).join('. ')}
       onPress={() => router.push(notificationPath({ type, postId, actorId: actor?.id ?? null }))}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={styles.row}
     >
       {actor ? (
-        <Avatar name={actor.displayName} uri={actor.avatarUrl} size={size.iconTile} />
+        <Avatar name={actor.displayName} uri={actor.avatarUrl} />
       ) : (
         <IconTile icon={Flame} hot />
       )}
       <View style={styles.flex}>
-        <Text variant={read ? 'body' : 'sectionTitle'}>{body}</Text>
+        <Text variant={read ? 'body' : 'cardTitle'}>{body}</Text>
         <Text variant="caption" tone="secondary">
           {when}
         </Text>
       </View>
       {read ? null : <View style={styles.dot} />}
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -113,6 +115,5 @@ const useStyles = makeStyles(({ colors }) => ({
   screen: { paddingBottom: 0 },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  pressed: { opacity: 0.7 },
-  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.fire },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.heat },
 }));

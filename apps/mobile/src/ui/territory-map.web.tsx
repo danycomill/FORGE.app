@@ -149,7 +149,7 @@ export function TerritoryMap({
           ))}
           {showUser ? (
             <G>
-              <Circle cx={user.x - left} cy={user.y - top} r={9} fill={colors.knob} />
+              <Circle cx={user.x - left} cy={user.y - top} r={9} fill={colors.text} />
               <Circle cx={user.x - left} cy={user.y - top} r={6} fill={colors.ice} />
             </G>
           ) : null}
@@ -179,10 +179,8 @@ export function TerritoryMap({
 const useStyles = makeStyles(({ colors }) => ({
   frame: {
     overflow: 'hidden',
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.surface,
+    backgroundColor: colors.control,
   },
   face: {
     position: 'absolute',

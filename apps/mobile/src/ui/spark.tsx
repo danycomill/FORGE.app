@@ -1,7 +1,7 @@
 import { formatNumber } from '@forge/shared';
 import { Hammer } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
-import { Pressable, Vibration, View } from 'react-native';
+import { Vibration, View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -13,8 +13,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Text } from './text';
-import { iconSize, radius, space } from './theme';
+import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
 /**
  * Las chispas (T-19): lo que en otras apps es un "me gusta". El martillo golpea y saltan chispas,
@@ -160,28 +161,26 @@ export function SparkAction({ lit, count, onPress }: SparkActionProps) {
   const label =
     count === 0 ? 'Dar chispa' : `${formatNumber(count)} ${count === 1 ? 'chispa' : 'chispas'}`;
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={
         lit ? `${label}. Diste la tuya` : count === 0 ? label : `Dar chispa, ${label}`
       }
       accessibilityState={{ selected: lit }}
-      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      style={styles.action}
     >
       <SparkMark size={iconSize.button} lit={lit} progress={progress} />
-      <Text variant="rowTitle" tone={lit ? 'fire' : 'secondary'}>
+      <Text variant="label" tone={lit ? 'fire' : 'secondary'}>
         {label}
       </Text>
-    </Pressable>
+    </Touch>
   );
 }
 
 const useStyles = makeStyles(() => ({
   // El hueco a la derecha del martillo es para las chispas.
-  action: { flexDirection: 'row', alignItems: 'center', minHeight: 21, gap: space.md },
-  pressed: { opacity: 0.7 },
+  action: { flexDirection: 'row', alignItems: 'center', minHeight: size.touch, gap: space.md },
   burst: {
     position: 'absolute',
     top: 0,

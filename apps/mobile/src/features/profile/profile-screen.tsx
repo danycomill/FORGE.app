@@ -2,7 +2,7 @@ import type { UserProfile, UserStats } from '@forge/shared';
 import { router } from 'expo-router';
 import { Settings, WifiOff } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useNow } from '@/lib/clock';
 import { levelLabel } from '@/lib/labels';
@@ -30,9 +30,9 @@ import {
   SectionHeader,
   WorkoutRow,
 } from '@/ui/profile';
-import { RoutineCard } from '@/ui/routine';
+import { RoutineRow } from '@/ui/routine';
+import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
-import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { size, space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
@@ -59,17 +59,16 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
   return (
     <View style={styles.root}>
       <Screen withTabBar={false} scroll style={styles.screen}>
-        <BackLink />
-        <ScreenHeader
-          title="Perfil"
-          titleVariant="titleSm"
+        <BackLink
           right={
             isMe ? (
-              <IconButton
-                icon={Settings}
-                accessibilityLabel="Ajustes"
-                onPress={() => router.push('/ajustes')}
-              />
+              <View style={styles.gear}>
+                <IconButton
+                  icon={Settings}
+                  accessibilityLabel="Ajustes"
+                  onPress={() => router.push('/ajustes')}
+                />
+              </View>
             ) : profile ? (
               <Follow
                 userId={profile.id}
@@ -197,16 +196,18 @@ function PublishedRoutines({ userId, isMe }: { userId: string; isMe: boolean }) 
           ) : undefined
         }
       />
-      {routines.map((routine) => (
-        <RoutineCard
-          key={routine.id}
-          title={routine.title}
-          subtitle={routineSubtitle(routine, true)}
-          starting={starting === routine.id}
-          onPress={() => router.push(`/rutinas/${routine.id}`)}
-          onStart={() => start(routine.id)}
-        />
-      ))}
+      <Rows>
+        {routines.map((routine) => (
+          <RoutineRow
+            key={routine.id}
+            title={routine.title}
+            subtitle={routineSubtitle(routine, true)}
+            starting={starting === routine.id}
+            onPress={() => router.push(`/rutinas/${routine.id}`)}
+            onStart={() => start(routine.id)}
+          />
+        ))}
+      </Rows>
       {data ? (
         routines.length === 0 ? (
           <Text variant="bodySm" tone="secondary">
@@ -240,14 +241,16 @@ function LatestWorkouts({ userId, isMe }: { userId: string; isMe: boolean }) {
   return (
     <View style={styles.section}>
       <SectionHeader title="Últimos entrenos" />
-      {workouts.map((workout) => (
-        <WorkoutRow
-          key={workout.id}
-          title={workout.title}
-          verified={workout.verified}
-          {...workoutLabels(workout, now)}
-        />
-      ))}
+      <Rows>
+        {workouts.map((workout) => (
+          <WorkoutRow
+            key={workout.id}
+            title={workout.title}
+            verified={workout.verified}
+            {...workoutLabels(workout, now)}
+          />
+        ))}
+      </Rows>
       {data ? (
         workouts.length === 0 ? (
           <Text variant="bodySm" tone="secondary">
@@ -273,16 +276,9 @@ function LatestWorkouts({ userId, isMe }: { userId: string; isMe: boolean }) {
 function More({ loading, onPress }: { loading: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={loading}
-      onPress={onPress}
-      style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-    >
-      <Text variant="rowTitle" tone="secondary">
-        {loading ? 'Cargando…' : 'Ver más'}
-      </Text>
-    </Pressable>
+    <View style={styles.more}>
+      <TextLink label={loading ? 'Cargando…' : 'Ver más'} disabled={loading} onPress={onPress} />
+    </View>
   );
 }
 
@@ -293,7 +289,7 @@ function IdentitySkeleton() {
       <View style={styles.identity}>
         <Skeleton width={size.avatarProfile} height={size.avatarProfile} round />
         <View style={styles.identityText}>
-          <Skeleton width="60%" height={22} />
+          <Skeleton width="70%" height={34} />
           <Skeleton width="80%" height={14} />
           <Skeleton width={122} height={26} round />
         </View>
@@ -314,10 +310,11 @@ function ProgressSkeleton() {
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  screen: { gap: space.lg },
-  section: { gap: space.md },
-  pressed: { opacity: 0.7 },
-  more: { minHeight: size.iconButton, alignItems: 'center', justifyContent: 'center' },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  screen: { gap: space.xxl },
+  // El ícono llega al margen; su zona de toque lo pasa.
+  gear: { marginRight: -space.md },
+  section: { gap: space.sm },
+  more: { alignItems: 'flex-start' },
+  identity: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: space.lg },
   identityText: { flex: 1, gap: space.sm },
 }));

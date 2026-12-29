@@ -1,17 +1,23 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/js-tabs';
 import { Plus, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Text } from './text';
-import { fonts, iconSize, iconStroke, radius, size, space } from './theme';
+import { iconSize, iconStroke, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-/** Ícono de una tab: `fire` si está activa, `textSecondary` si no. */
+/** Ícono de una tab: más oscuro y con el trazo más firme si está activa. */
 export function TabGlyph({ icon: Icon, focused }: { icon: LucideIcon; focused: boolean }) {
   const { colors } = useTheme();
-  return <Icon color={focused ? colors.fire : colors.textSecondary} size={iconSize.tile} />;
+  return (
+    <Icon
+      color={focused ? colors.text : colors.textTertiary}
+      size={iconSize.tab}
+      strokeWidth={focused ? iconStroke.bold : iconStroke.regular}
+    />
+  );
 }
 
 /** Ícono Lucide para `tabBarIcon`. */
@@ -31,20 +37,20 @@ type TabItem = {
   testID?: string;
 };
 
-type TabBarPillProps = {
+type TabBarRowProps = {
   tabs: readonly TabItem[];
-  /** El "+" central no es una tab: abre Empezar entreno · Empezar rutina · Retar a alguien. */
+  /** El "+" no es una tab: abre lo que se puede empezar. */
   onPressCreate: () => void;
 };
 
-/** La pastilla `surfaceRaised`: tabs a los costados y el "+" con degradé en el centro. */
-export function TabBarPill({ tabs, onPressCreate }: TabBarPillProps) {
-  const { colors, gradients } = useTheme();
+/** Las tabs a los costados y el "+" al medio, en cinco lugares iguales. */
+export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const middle = Math.ceil(tabs.length / 2);
 
   const items = tabs.map(({ key, label, icon, focused, onPress, onLongPress, testID }) => (
-    <Pressable
+    <Touch
       key={key}
       accessibilityRole="tab"
       accessibilityLabel={label}
@@ -57,42 +63,36 @@ export function TabBarPill({ tabs, onPressCreate }: TabBarPillProps) {
       {icon}
       <Text
         variant="tab"
-        tone={focused ? 'primary' : 'secondary'}
+        tone={focused ? 'primary' : 'tertiary'}
         numberOfLines={1}
         maxFontSizeMultiplier={1.2}
-        style={focused && styles.focused}
       >
         {label}
       </Text>
-    </Pressable>
+    </Touch>
   ));
 
   return (
-    <View accessibilityRole="tablist" style={styles.bar}>
+    <View accessibilityRole="tablist" style={styles.row}>
       {items.slice(0, middle)}
-      <Pressable
+      <Touch
         accessibilityRole="button"
         accessibilityLabel="Crear"
         onPress={onPressCreate}
         style={styles.tab}
       >
-        <LinearGradient
-          colors={gradients.primary}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={styles.plus}
-        >
-          <Plus color={colors.onAccent} size={iconSize.plus} strokeWidth={iconStroke.bold} />
-        </LinearGradient>
-      </Pressable>
+        <View style={styles.plus}>
+          <Plus color={colors.onCream} size={iconSize.tab} strokeWidth={iconStroke.bold} />
+        </View>
+      </Touch>
       {items.slice(middle)}
     </View>
   );
 }
 
-type TabBarProps = BottomTabBarProps & Pick<TabBarPillProps, 'onPressCreate'>;
+type TabBarProps = BottomTabBarProps & Pick<TabBarRowProps, 'onPressCreate'>;
 
-/** Tab bar flotante de FORGE. Las rutas con `href: null` (Perfil) no se muestran. */
+/** Barra de abajo, de borde a borde. Las rutas con `href: null` no se muestran. */
 export function TabBar({
   state,
   descriptors,
@@ -115,8 +115,8 @@ export function TabBar({
         label: options?.title ?? name,
         icon: options?.tabBarIcon?.({
           focused,
-          color: focused ? colors.fire : colors.textSecondary,
-          size: iconSize.tile,
+          color: focused ? colors.text : colors.textTertiary,
+          size: iconSize.tab,
         }),
         focused,
         testID: options?.tabBarButtonTestID,
@@ -131,28 +131,23 @@ export function TabBar({
     });
 
   return (
-    <View pointerEvents="box-none" style={[styles.container, { bottom: insets.bottom + space.md }]}>
-      <TabBarPill tabs={tabs} onPressCreate={onPressCreate} />
+    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
+      <TabBarRow tabs={tabs} onPressCreate={onPressCreate} />
     </View>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  container: {
-    position: 'absolute',
-    left: space.lg,
-    right: space.lg,
-  },
   bar: {
-    height: size.tabBar,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: space.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.bar,
   },
+  row: { height: size.tabBar, flexDirection: 'row', alignItems: 'center' },
   tab: {
     flex: 1,
     alignSelf: 'stretch',
@@ -160,12 +155,12 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     gap: 3,
   },
-  focused: { fontFamily: fonts.textSemibold },
   plus: {
-    width: size.tabBarPlus,
-    height: size.tabBarPlus,
+    width: size.avatar,
+    height: size.avatar - space.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
+    backgroundColor: colors.cream,
   },
 }));

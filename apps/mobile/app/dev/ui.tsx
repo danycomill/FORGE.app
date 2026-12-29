@@ -70,8 +70,8 @@ export default function DevUiScreen() {
     <View style={styles.root}>
       <Screen scroll withTabBar={false}>
         <ScreenHeader
-          eyebrow="Solo desarrollo"
           title="Design system"
+          subtitle="Solo desarrollo"
           right={<IconButton icon={X} accessibilityLabel="Cerrar" onPress={goBack} />}
         />
         <ThemeSwitch />

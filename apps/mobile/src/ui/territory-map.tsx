@@ -157,10 +157,8 @@ export function TerritoryMap({
 const useStyles = makeStyles(({ colors }) => ({
   frame: {
     overflow: 'hidden',
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.surface,
+    backgroundColor: colors.control,
   },
   map: { flex: 1 },
   face: { padding: 2, borderRadius: radius.pill, backgroundColor: colors.surface },

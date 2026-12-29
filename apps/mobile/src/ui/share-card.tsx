@@ -13,18 +13,20 @@ import {
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { Logo } from './logo';
+import { StillPiece } from './piece';
 import { fonts, radius, shareColors } from './theme';
+import { useTheme } from './theme-provider';
 
 /**
- * La tarjeta 9:16 para historias (T-26, pantalla 09 del Figma). Se dibuja del tamaño exacto en que
+ * La tarjeta 9:16 para historias (T-26). Se dibuja del tamaño exacto en que
  * se exporta y se achica solo para mostrarla: la imagen sale nítida, sin estirar nada.
  */
 
 /** Lo que mide una historia, en píxeles. */
 export const storySize = { width: 1080, height: 1920 } as const;
 
-/** Las medidas de abajo son las del Figma, donde la tarjeta mide 276 × 490,67. */
-const FIGMA_WIDTH = 276;
+/** Las medidas de abajo son para una tarjeta de 276 × 490,67. */
+const BASE_WIDTH = 276;
 
 /** Renglones que entran aunque los nombres sean largos y ocupen dos líneas. */
 const ROWS = 6;
@@ -77,14 +79,15 @@ type ShareCardProps = {
 };
 
 export function ShareCard({ template, content, width, ref }: ShareCardProps) {
+  const { colors } = useTheme();
   const { scale } = useWindowDimensions();
-  const styles = useMemo(() => createStyles(storySize.width / scale / FIGMA_WIDTH), [scale]);
+  const styles = useMemo(() => createStyles(storySize.width / scale / BASE_WIDTH), [scale]);
   const full = { width: storySize.width / scale, height: storySize.height / scale };
   const zoom = width / full.width;
   const frame = {
     width,
     height: full.height * zoom,
-    borderRadius: (radius.sheet * width) / FIGMA_WIDTH,
+    borderRadius: (radius.sheet * width) / BASE_WIDTH,
   };
   const Template = template === 'heat' ? HeatTemplate : ReceiptTemplate;
 
@@ -99,7 +102,7 @@ export function ShareCard({ template, content, width, ref }: ShareCardProps) {
       ]
         .filter(Boolean)
         .join(', ')}
-      style={[screenStyles.glow, frame]}
+      style={[frame, { borderWidth: 1, borderColor: colors.border }]}
     >
       <View style={[screenStyles.clip, frame]}>
         <View style={[screenStyles.zoom, full, { transform: [{ scale: zoom }] }]}>
@@ -125,14 +128,19 @@ const PRTag = ({ styles }: { styles: CardStyles }) => (
 
 const moreLabel = (more: number) => `y ${more} ${more === 1 ? 'ejercicio' : 'ejercicios'} más`;
 
-/** Calor: el degradé del Figma con el número grande y el recibo de ejercicios. */
+/** Calor: la pieza al rojo, el número grande y lo que se hizo, sobre acero. */
 function HeatTemplate({ content, styles }: TemplateProps) {
   const { hero, streak } = content;
   const { shown, more } = fitExercises(content.exercises, ROWS);
   return (
-    <LinearGradient {...shareColors.heat} style={styles.heat}>
+    <View style={styles.heat}>
+      <View style={styles.piece}>
+        <StillPiece heat={0.5} size={styles.pieceSize.width} />
+      </View>
+      {/* La pieza se apaga hacia abajo: los textos van sobre acero. */}
+      <LinearGradient {...shareColors.fade} style={StyleSheet.absoluteFill} />
       <View style={styles.header}>
-        <Logo size={styles.logo.height} tint={shareColors.ink} dot={shareColors.cream} />
+        <Logo size={styles.logo.height} ink={shareColors.white} />
         <CardText style={styles.session}>{content.session}</CardText>
       </View>
       <View>
@@ -140,51 +148,50 @@ function HeatTemplate({ content, styles }: TemplateProps) {
           {hero.value}
         </CardText>
         <CardText style={styles.heroLabel}>{hero.label}</CardText>
-      </View>
-      <View style={styles.box}>
-        {shown.map(({ id, name, isPR, best }) => (
-          <View key={id} style={styles.boxRow}>
-            <CardText numberOfLines={2} style={styles.boxName}>
-              {name}
-            </CardText>
-            {isPR ? <PRTag styles={styles} /> : null}
-            <CardText style={styles.boxValue}>{best}</CardText>
-          </View>
-        ))}
-        {more > 0 ? <CardText style={styles.boxDetail}>{moreLabel(more)}</CardText> : null}
-        <View style={styles.boxLine} />
+        <CardText numberOfLines={2} style={styles.title}>
+          {content.title}
+        </CardText>
+        <CardText style={styles.detail}>{content.detail}</CardText>
+        <View style={styles.line} />
+        <View style={styles.items}>
+          {shown.map(({ id, name, isPR, best }) => (
+            <View key={id} style={styles.itemRow}>
+              <CardText numberOfLines={2} style={styles.heatName}>
+                {name}
+              </CardText>
+              {isPR ? <PRTag styles={styles} /> : null}
+              <CardText style={styles.heatValue}>{best}</CardText>
+            </View>
+          ))}
+          {more > 0 ? <CardText style={styles.detail}>{moreLabel(more)}</CardText> : null}
+        </View>
+        <View style={styles.line} />
         <View style={styles.pair}>
-          <CardText style={styles.boxDetail}>{content.detail}</CardText>
-          <CardText numberOfLines={2} style={styles.boxTitle}>
-            {content.title}
-          </CardText>
+          {streak ? (
+            <View style={styles.streak}>
+              <Flame
+                color={shareColors.fire}
+                fill={shareColors.fire}
+                size={styles.flame.width}
+                strokeWidth={1}
+                absoluteStrokeWidth={false}
+              />
+              <CardText style={styles.streakText}>{streak}</CardText>
+            </View>
+          ) : null}
+          <CardText style={styles.username}>{content.username}</CardText>
         </View>
       </View>
-      <View style={styles.pair}>
-        {streak ? (
-          <View style={styles.streak}>
-            <Flame
-              color={shareColors.cream}
-              fill={shareColors.cream}
-              size={styles.flame.width}
-              strokeWidth={1}
-              absoluteStrokeWidth={false}
-            />
-            <CardText style={styles.streakText}>{streak}</CardText>
-          </View>
-        ) : null}
-        <CardText style={styles.username}>{content.username}</CardText>
-      </View>
-    </LinearGradient>
+    </View>
   );
 }
 
-/** Recibo: un ticket de papel sobre las brasas, con lo que se hizo en cada ejercicio y el total. */
+/** Recibo: un ticket de papel sobre acero, con lo que se hizo en cada ejercicio y el total. */
 function ReceiptTemplate({ content, styles }: TemplateProps) {
   const { streak } = content;
   const { shown, more } = fitExercises(content.exercises, ROWS);
   return (
-    <LinearGradient {...shareColors.embers} style={styles.table}>
+    <View style={styles.table}>
       <TornEdge styles={styles} />
       <View style={styles.paper}>
         <View>
@@ -226,7 +233,7 @@ function ReceiptTemplate({ content, styles }: TemplateProps) {
         </View>
         <Dashes styles={styles} />
         <View style={styles.header}>
-          <CardText style={styles.totalLabel}>TOTAL</CardText>
+          <CardText style={styles.totalLabel}>Total</CardText>
           <CardText style={styles.total}>{content.total}</CardText>
         </View>
         <Dashes styles={styles} />
@@ -247,7 +254,7 @@ function ReceiptTemplate({ content, styles }: TemplateProps) {
         </View>
       </View>
       <TornEdge styles={styles} down />
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -263,7 +270,7 @@ function TornEdge({ styles, down = false }: { styles: CardStyles; down?: boolean
       preserveAspectRatio="none"
       style={down ? styles.edgeDown : styles.edgeUp}
     >
-      <Path d={`M0 1${teeth}Z`} fill={shareColors.paper} />
+      <Path d={`M0 1${teeth}Z`} fill={shareColors.white} />
     </Svg>
   );
 }
@@ -289,18 +296,17 @@ function Dashes({ styles }: { styles: CardStyles }) {
 }
 
 const screenStyles = StyleSheet.create({
-  glow: { boxShadow: `0 12px 48px ${shareColors.glow}` },
   clip: { overflow: 'hidden' },
   zoom: { transformOrigin: 'top left' },
 });
 
 const MARGIN = 20;
-const PAPER_WIDTH = FIGMA_WIDTH - 2 * MARGIN;
+const PAPER_WIDTH = BASE_WIDTH - 2 * MARGIN;
 const PAPER_PADDING = 16;
 
 type CardStyles = ReturnType<typeof createStyles>;
 
-/** `k`: cuánto mide en este teléfono un punto del Figma. */
+/** `k`: cuánto mide en este teléfono un punto de esa tarjeta. */
 function createStyles(k: number) {
   const font = (family: keyof typeof fonts, size: number, lineHeight: number, spacing = 0) => ({
     fontFamily: fonts[family],
@@ -308,7 +314,7 @@ function createStyles(k: number) {
     lineHeight: lineHeight * k,
     letterSpacing: spacing * k,
   });
-  const { ink, inkSoft, onReceipt, onReceiptSoft, cream, creamSoft, amber } = shareColors;
+  const { ink, inkSoft, white, whiteSoft, amber } = shareColors;
 
   return {
     ...StyleSheet.create({
@@ -332,38 +338,47 @@ function createStyles(k: number) {
       tagText: { ...font('textBold', 9, 12), color: ink },
       streak: { flexDirection: 'row', alignItems: 'center', gap: 7 * k },
 
-      heat: { flex: 1, justifyContent: 'space-between', padding: MARGIN * k },
-      logo: { height: 13 * k },
-      session: { ...font('textBold', 10, 22, 1), color: ink, textTransform: 'uppercase' },
-      hero: { ...font('displayBlack', 56, 56, -1.12), color: ink },
-      heroLabel: { ...font('textBold', 11, 16, 1.4), color: ink, textTransform: 'uppercase' },
-      box: {
-        gap: 6 * k,
-        padding: 14 * k,
-        borderRadius: radius.row * k,
-        backgroundColor: shareColors.receipt,
+      heat: {
+        flex: 1,
+        justifyContent: 'space-between',
+        overflow: 'hidden',
+        padding: MARGIN * k,
+        backgroundColor: shareColors.steel,
       },
-      boxRow: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },
-      boxName: { ...font('text', 12, 16, -0.1), flexShrink: 1, color: onReceipt },
-      boxValue: {
+      // Se sale por la derecha y por arriba: es más grande que la tarjeta.
+      piece: { position: 'absolute', top: 6 * k, right: -58 * k },
+      pieceSize: { width: 272 * k },
+      logo: { height: 13 * k },
+      session: { ...font('textSemibold', 11, 16, -0.1), color: white },
+      hero: { ...font('textBold', 64, 62, -2.8), color: white },
+      heroLabel: { ...font('textMedium', 13, 18, -0.1), color: whiteSoft },
+      title: { ...font('textBold', 15, 20, -0.3), marginTop: 10 * k, color: white },
+      detail: { ...font('text', 11, 15, -0.1), color: whiteSoft },
+      line: { height: k, marginVertical: 9 * k, backgroundColor: shareColors.line },
+      items: { gap: 5 * k },
+      itemRow: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },
+      heatName: { ...font('text', 12, 16, -0.1), flexShrink: 1, color: white },
+      heatValue: {
         ...font('textSemibold', 12, 16, -0.18),
         marginLeft: 'auto',
-        color: onReceipt,
+        color: white,
         fontVariant: ['tabular-nums'],
       },
-      boxLine: { height: k, backgroundColor: shareColors.line },
-      boxDetail: { ...font('text', 11, 15, -0.1), color: onReceiptSoft },
-      boxTitle: { ...font('textBold', 11, 15, -0.16), color: amber },
-      streakText: { ...font('displayBold', 12.5, 21.5), color: cream },
-      username: { ...font('textMedium', 11.5, 21.5), marginLeft: 'auto', color: creamSoft },
+      streakText: { ...font('textBold', 12, 18, -0.2), color: white },
+      username: { ...font('textMedium', 11.5, 18), marginLeft: 'auto', color: whiteSoft },
 
-      table: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+      table: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: shareColors.steel,
+      },
       paper: {
         gap: 8 * k,
         width: PAPER_WIDTH * k,
         paddingVertical: 14 * k,
         paddingHorizontal: PAPER_PADDING * k,
-        backgroundColor: shareColors.paper,
+        backgroundColor: shareColors.white,
       },
       // Se montan un poco sobre el papel: si no, se ve una línea en la unión.
       edgeUp: { marginBottom: -k / 2 },
@@ -371,9 +386,8 @@ function createStyles(k: number) {
       paperLogo: { alignItems: 'center', paddingVertical: 3 * k },
       paperLogoSize: { height: 17 * k },
       paperSession: { ...font('textMedium', 10.5, 14), color: inkSoft, textAlign: 'center' },
-      paperTitle: { ...font('displayBold', 14, 18), color: ink },
+      paperTitle: { ...font('textBold', 15, 19, -0.3), color: ink },
       paperDetail: { ...font('text', 11, 15), color: inkSoft },
-      items: { gap: 6 * k },
       itemTop: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },
       itemBottom: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },
       itemName: { ...font('textSemibold', 12, 16), flexShrink: 1, color: ink },
@@ -384,13 +398,13 @@ function createStyles(k: number) {
         color: ink,
         fontVariant: ['tabular-nums'],
       },
-      totalLabel: { ...font('textBold', 12, 26, 1.65), color: ink },
-      total: { ...font('displayBlack', 20, 26, -0.4), color: ink },
-      paperStreak: { ...font('displayBold', 11, 16), color: ink },
+      totalLabel: { ...font('textBold', 13, 26, -0.1), color: ink },
+      total: { ...font('textBold', 22, 26, -0.8), color: ink },
+      paperStreak: { ...font('textBold', 11, 16), color: ink },
       paperUsername: { ...font('textMedium', 11, 16), marginLeft: 'auto', color: inkSoft },
     }),
-    /** El número grande ocupa todo el ancho sin pasarse: `8.420` va a 56 y `108.420`, más chico. */
-    heroSize: (value: string) => ({ fontSize: Math.min(56, 290 / value.length) * k }),
+    /** El número grande ocupa todo el ancho sin pasarse: `8.420` va a 64 y `108.420`, más chico. */
+    heroSize: (value: string) => ({ fontSize: Math.min(64, 370 / value.length) * k }),
     flame: { width: 17 * k },
     edge: { width: PAPER_WIDTH * k, height: 6 * k },
     // Más alto que la línea: si no, el redondeo a píxeles le come un pedazo.

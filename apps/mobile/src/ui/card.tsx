@@ -6,29 +6,25 @@ import { makeStyles } from './theme-provider';
 
 type CardProps = {
   children: ReactNode;
-  /** Card "caliente": lo tuyo o lo destacado (tu fila en el ranking, el plan recomendado). */
-  hot?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Card base: `surface`, radio 24, padding 16 y borde sutil (docs/16 §4). */
-export function Card({ children, hot = false, style }: CardProps) {
+/** Lo que flota sobre un mapa o una lista. Dentro de una pantalla no hace falta: alcanza el aire. */
+export function Card({ children, style }: CardProps) {
   const styles = useStyles();
-  return <View style={[styles.card, hot && styles.hot, style]}>{children}</View>;
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.surface,
     backgroundColor: colors.surface,
-  },
-  hot: {
-    borderWidth: 1.5,
-    borderColor: colors.fire,
-    backgroundColor: colors.hotSurface,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
 }));

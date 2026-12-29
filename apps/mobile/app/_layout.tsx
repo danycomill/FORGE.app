@@ -3,9 +3,6 @@ import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
 import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
 import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { Geist_700Bold } from '@expo-google-fonts/geist/700Bold';
-import { Unbounded_700Bold } from '@expo-google-fonts/unbounded/700Bold';
-import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
-import { Unbounded_900Black } from '@expo-google-fonts/unbounded/900Black';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import {
@@ -31,6 +28,7 @@ import { useSession, useSessionRecovery } from '@/lib/session';
 import { useWorkoutSync } from '@/lib/workout-sync';
 import { iconSize, iconStroke, radius } from '@/ui/theme';
 import { ThemeProvider, useTheme } from '@/ui/theme-provider';
+import { DialogHost } from '@/ui/dialog';
 
 // El splash queda visible hasta que cargan las fuentes, así no se ve texto con la fuente del sistema.
 void SplashScreen.preventAutoHideAsync();
@@ -41,7 +39,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         {/* En el Figma el trazo de los íconos no cambia con el tamaño (docs/16 §5). */}
-        <LucideProvider size={iconSize.tile} strokeWidth={iconStroke.regular} absoluteStrokeWidth>
+        <LucideProvider size={iconSize.button} strokeWidth={iconStroke.regular} absoluteStrokeWidth>
           <RootStack />
         </LucideProvider>
       </ThemeProvider>
@@ -74,9 +72,6 @@ function RootStack() {
   }, [colors.bg, scheme]);
 
   const [fontsLoaded, fontError] = useFonts({
-    Unbounded_700Bold,
-    Unbounded_800ExtraBold,
-    Unbounded_900Black,
     Geist_400Regular,
     Geist_500Medium,
     Geist_600SemiBold,
@@ -115,7 +110,14 @@ function RootStack() {
     <NavigationThemeProvider value={navigationTheme}>
       {/* La barra de estado acompaña al tema: clara sobre el oscuro, oscura sobre el claro. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          // En Android, la misma transición que en iPhone: la pantalla anterior acompaña detrás.
+          animation: 'ios_from_right',
+        }}
+      >
         {/* Guard de rutas (T-07): sin sesión → (auth); con sesión y sin onboarding → onboarding. */}
         <Stack.Protected guard={isSignedIn && !onboarded} redirectTo={home}>
           <Stack.Screen name="onboarding" />
@@ -159,11 +161,10 @@ function RootStack() {
           <Stack.Screen
             name="nuevo"
             options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: 'fitToContents',
-              sheetGrabberVisible: true,
-              sheetCornerRadius: radius.sheet,
-              contentStyle: { backgroundColor: colors.surface },
+              presentation: 'transparentModal',
+              // El menú se anima solo, desde el botón.
+              animation: 'none',
+              contentStyle: { backgroundColor: 'transparent' },
             }}
           />
         </Stack.Protected>
@@ -175,6 +176,7 @@ function RootStack() {
           <Stack.Screen name="dev/ui" />
         </Stack.Protected>
       </Stack>
+      <DialogHost />
     </NavigationThemeProvider>
   );
 }

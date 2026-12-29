@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { springs } from './motion';
 import { Text, useFitLabel } from './text';
-import { fonts, radius, space } from './theme';
+import { radius, size, space } from './theme';
 import { makeStyles } from './theme-provider';
 
 type SegmentedControlProps<T extends string> = {
@@ -10,7 +13,9 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-/** Pista `segmentTrack` con segmentos; el activo va en `cream` (Amigos · Ciudad · País · Mundo). */
+const INSET = 3;
+
+/** Una de pocas opciones. La marca se desliza de una a otra y se puede interrumpir. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -18,9 +23,28 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const styles = useStyles();
   const fit = useFitLabel();
+  const [width, setWidth] = useState(0);
+  const index = options.findIndex((option) => option.value === value);
+  const segment = Math.max(0, (width - INSET * 2) / options.length);
+  const position = useSharedValue(index);
+
+  useEffect(() => {
+    position.value = withSpring(index, springs.move);
+  }, [index, position]);
+
+  const thumb = useAnimatedStyle(() => ({
+    transform: [{ translateX: position.value * segment }],
+  }));
 
   return (
-    <View accessibilityRole="tablist" style={styles.track}>
+    <View
+      accessibilityRole="tablist"
+      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      style={styles.track}
+    >
+      {segment > 0 && index >= 0 ? (
+        <Animated.View style={[styles.thumb, { width: segment }, thumb]} />
+      ) : null}
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -28,13 +52,14 @@ export function SegmentedControl<T extends string>({
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && styles.selected]}
+            style={styles.segment}
           >
             <Text
-              variant="rowTitle"
-              tone={selected ? 'onCream' : 'secondary'}
-              style={[styles.label, !selected && styles.idle]}
+              variant="label"
+              tone={selected ? 'primary' : 'secondary'}
+              style={styles.label}
               {...fit}
             >
               {option.label}
@@ -46,23 +71,31 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(({ colors, scheme }) => ({
   track: {
+    height: size.touch - space.xs,
     flexDirection: 'row',
-    padding: space.xs,
+    padding: INSET,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.segmentTrack,
+    backgroundColor: colors.control,
+  },
+  thumb: {
+    position: 'absolute',
+    top: INSET,
+    bottom: INSET,
+    left: INSET,
+    borderRadius: radius.pill,
+    backgroundColor: colors.thumb,
+    shadowColor: colors.shadow,
+    shadowOpacity: scheme === 'dark' ? 0 : 0.12,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: space.sm + 1,
+    justifyContent: 'center',
     paddingHorizontal: space.xs,
-    borderRadius: radius.pill,
   },
-  selected: { backgroundColor: colors.cream },
   label: { textAlign: 'center' },
-  idle: { fontFamily: fonts.textMedium },
 }));

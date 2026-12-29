@@ -73,7 +73,7 @@ export default function SocialScreen() {
               onRefresh={() => void refresh()}
               tintColor={colors.fire}
               colors={[colors.fire]}
-              progressBackgroundColor={colors.surfaceRaised}
+              progressBackgroundColor={colors.control}
             />
           }
           ListHeaderComponent={
@@ -146,8 +146,8 @@ const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // La lista ocupa toda la pantalla: el margen va adentro y se puede deslizar desde el borde.
   screen: { paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0 },
-  list: { gap: space.lg, paddingTop: space.lg, paddingHorizontal: space.xl },
+  list: { paddingTop: space.lg, paddingHorizontal: space.xl },
   header: { gap: space.lg },
-  actions: { flexDirection: 'row', gap: space.sm },
-  end: { alignItems: 'center', gap: space.xs, paddingVertical: space.sm },
+  actions: { flexDirection: 'row' },
+  end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.xl },
 }));

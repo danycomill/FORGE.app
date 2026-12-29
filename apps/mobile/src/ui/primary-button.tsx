@@ -1,10 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { Text } from './text';
 import { iconSize, iconStroke, radius, size, space } from './theme';
 import { useTheme } from './theme-provider';
+import { Touch } from './touch';
 
 export type ButtonProps = {
   label: string;
@@ -13,62 +13,80 @@ export type ButtonProps = {
   /** Ícono relleno, como el rayo de "Empezar entreno". Solo para formas cerradas. */
   iconFill?: boolean;
   disabled?: boolean;
+  /** Trabajando: gira en el lugar del ícono y no se puede tocar. */
+  busy?: boolean;
 };
 
-/** CTA principal: pastilla con `gradientPrimary`, ícono opcional y texto sobre el acento. */
-export function PrimaryButton({
+type PrimaryButtonProps = ButtonProps & {
+  /** Naranja: solo para lo que calienta la pieza (empezar o terminar un entreno, salir a correr). */
+  heat?: boolean;
+};
+
+/** El botón principal, uno por pantalla. */
+export function PrimaryButton({ heat = false, ...props }: PrimaryButtonProps) {
+  const { colors } = useTheme();
+  return (
+    <CapsuleButton
+      {...props}
+      background={heat ? colors.heat : colors.cream}
+      tone={heat ? 'onHeat' : 'onCream'}
+      tint={heat ? colors.onHeat : colors.onCream}
+    />
+  );
+}
+
+type CapsuleProps = ButtonProps & {
+  background: string;
+  tint: string;
+  tone: 'onHeat' | 'onCream' | 'primary' | 'danger';
+};
+
+export function CapsuleButton({
   label,
   onPress,
   icon: Icon,
   iconFill = false,
   disabled = false,
-}: ButtonProps) {
-  const { colors, gradients } = useTheme();
-  const tint = disabled ? colors.textSecondary : colors.onAccent;
-
+  busy = false,
+  background,
+  tint,
+  tone,
+}: CapsuleProps) {
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled, busy }}
+      disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}
+      style={[styles.button, { backgroundColor: background }]}
     >
-      <LinearGradient
-        colors={disabled ? [colors.track, colors.track] : gradients.primary}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={styles.button}
-      >
-        <View style={styles.row}>
-          {Icon ? (
-            <Icon
-              color={tint}
-              fill={iconFill ? tint : 'none'}
-              size={iconSize.button}
-              strokeWidth={iconFill ? 0 : iconStroke.regular}
-            />
-          ) : null}
-          <Text variant="button" tone={disabled ? 'secondary' : 'onAccent'}>
-            {label}
-          </Text>
-        </View>
-      </LinearGradient>
-    </Pressable>
+      {busy ? (
+        <ActivityIndicator color={tint} size="small" />
+      ) : Icon ? (
+        <Icon
+          color={tint}
+          fill={iconFill ? tint : 'none'}
+          size={iconSize.button}
+          strokeWidth={iconFill ? 0 : iconStroke.regular}
+        />
+      ) : null}
+      <Text variant="button" tone={tone} style={styles.label}>
+        {label}
+      </Text>
+    </Touch>
   );
 }
 
-export const buttonStyles = StyleSheet.create({
+const styles = StyleSheet.create({
   button: {
-    height: size.cta,
+    minHeight: size.cta,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space.xxl,
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.md,
     borderRadius: radius.pill,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  disabled: { opacity: 0.4 },
+  label: { flexShrink: 1, textAlign: 'center' },
 });
-
-const styles = buttonStyles;

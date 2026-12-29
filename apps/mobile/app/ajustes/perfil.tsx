@@ -3,9 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Alert, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { z } from 'zod';
 
+import { ask } from '@/lib/dialog';
 import { parseBodyweight } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
@@ -69,7 +70,7 @@ function ProfileForm({ user }: { user: Me }) {
   });
 
   usePreventRemove(isDirty && !save.isSuccess, ({ data }) =>
-    Alert.alert('¿Salir sin guardar?', 'Se pierden los cambios de tu perfil.', [
+    ask('¿Salir sin guardar?', 'Se pierden los cambios de tu perfil.', [
       { text: 'Seguir editando', style: 'cancel' },
       { text: 'Salir', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
     ]),

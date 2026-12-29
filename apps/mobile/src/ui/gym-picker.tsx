@@ -1,20 +1,22 @@
 import { createGymRequestSchema, formatDistance, type Coordinates, type Gym } from '@forge/shared';
-import { Check, LocateFixed, MapPin, Plus, Search } from 'lucide-react-native';
+import { Check, LocateFixed, Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { z } from 'zod';
 
 import { useCreateGym, useGyms } from '@/lib/gyms';
 import { currentLocation, locateAddress } from '@/lib/location';
 import { errorMessage } from '@/lib/query';
 import { LightButton } from '@/ui/buttons';
-import { Skeleton } from '@/ui/feedback';
+import { RowsSkeleton } from '@/ui/feedback';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Rows } from '@/ui/rows';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { iconSize, radius, space } from '@/ui/theme';
+import { iconSize, iconStroke, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { Touch } from '@/ui/touch';
 
 type GymPickerProps = {
   value: Gym | null;
@@ -90,59 +92,64 @@ export function GymPicker({
         autoCorrect={false}
         maxLength={80}
       />
-      <Pressable
-        accessibilityRole="button"
-        disabled={locating}
+      <LightButton
+        icon={LocateFixed}
+        label={
+          locating ? 'Buscando cerca…' : near ? 'Actualizar mi ubicación' : 'Ver los más cercanos'
+        }
+        busy={locating}
         onPress={() => void findNear()}
-        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-      >
-        <LocateFixed color={colors.fire} size={iconSize.row} />
-        <Text variant="cardTitle" tone="fire">
-          {locating ? 'Buscando cerca…' : near ? 'Actualizar mi ubicación' : 'Ver los más cercanos'}
-        </Text>
-      </Pressable>
+      />
       {notice ? (
         <Text variant="bodySm" tone="secondary" accessibilityLiveRegion="polite">
           {notice}
         </Text>
       ) : null}
 
-      {items.map((gym) => {
-        const selected = gym.id === value?.id;
-        return (
-          <Pressable
-            key={gym.id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected, disabled }}
-            disabled={disabled}
-            onPress={() => {
-              // Elegir cierra el teclado del buscador: si no, tapa el botón de abajo.
-              Keyboard.dismiss();
-              onChange(selected ? null : gym);
-            }}
-            style={[styles.row, selected && styles.rowSelected]}
-          >
-            <View style={styles.flex}>
-              <Text variant="cardTitle">{gym.name}</Text>
-              <Text variant="bodySm" tone="secondary">
-                {gym.address} · {gym.city}
-              </Text>
-            </View>
-            {selected ? (
-              <Check color={colors.fire} size={iconSize.button} />
-            ) : gym.distanceM !== undefined ? (
-              <Text variant="bodySm" tone="tertiary">
-                {formatDistance(gym.distanceM)}
-              </Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+      <Rows>
+        {items.map((gym) => {
+          const selected = gym.id === value?.id;
+          return (
+            <Touch
+              sink="row"
+              key={gym.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected, disabled }}
+              disabled={disabled}
+              onPress={() => {
+                // Elegir cierra el teclado del buscador: si no, tapa el botón de abajo.
+                Keyboard.dismiss();
+                onChange(selected ? null : gym);
+              }}
+              style={styles.row}
+            >
+              <View style={styles.flex}>
+                <Text variant="cardTitle">{gym.name}</Text>
+                <Text variant="bodySm" tone="secondary">
+                  {gym.address} · {gym.city}
+                </Text>
+              </View>
+              {selected ? (
+                <View style={styles.check}>
+                  <Check
+                    color={colors.onCream}
+                    size={iconSize.inline}
+                    strokeWidth={iconStroke.bold}
+                  />
+                </View>
+              ) : gym.distanceM !== undefined ? (
+                <Text variant="bodySm" tone="secondary">
+                  {formatDistance(gym.distanceM)}
+                </Text>
+              ) : null}
+            </Touch>
+          );
+        })}
+      </Rows>
 
       {gyms.isPending ? (
         <>
-          <Skeleton height={68} />
-          <Skeleton height={68} />
+          <RowsSkeleton />
         </>
       ) : gyms.error ? (
         <>
@@ -154,27 +161,17 @@ export function GymPicker({
           />
         </>
       ) : found.length === 0 ? (
-        <View style={styles.empty}>
-          <Search color={colors.textTertiary} size={iconSize.button} />
-          <Text tone="secondary" style={styles.centered}>
-            {query
-              ? 'No encontramos ese gym. Agrégalo y queda para todos.'
-              : 'Todavía no hay gyms.'}
-          </Text>
-        </View>
+        <Text tone="secondary" style={styles.empty}>
+          {query ? 'No encontramos ese gym. Agrégalo y queda para todos.' : 'Todavía no hay gyms.'}
+        </Text>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
+      <LightButton
+        icon={Plus}
+        label="Mi gym no está: agregarlo"
         disabled={disabled}
         onPress={() => onCreatingChange(true)}
-        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-      >
-        <Plus color={colors.fire} size={iconSize.row} />
-        <Text variant="cardTitle" tone="fire">
-          Mi gym no está: agregarlo
-        </Text>
-      </Pressable>
+      />
     </>
   );
 }
@@ -203,8 +200,6 @@ function CreateGym({
   onCancel: () => void;
   onCreated: (gym: Gym) => void;
 }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
   const create = useCreateGym();
   const [fields, setFields] = useState<Fields>({
     name: initialName,
@@ -257,10 +252,9 @@ function CreateGym({
 
   return (
     <>
-      <View style={styles.formTitle}>
-        <MapPin color={colors.fire} size={iconSize.row} />
-        <Text variant="cardTitle">Agregar un gym</Text>
-      </View>
+      <Text variant="name" accessibilityRole="header">
+        Agregar un gym
+      </Text>
       {inputs.map(({ key, label, placeholder }) => (
         <TextField
           key={key}
@@ -282,7 +276,7 @@ function CreateGym({
           setError(null);
         }}
       />
-      <Text variant="bodySm" tone="tertiary">
+      <Text variant="bodySm" tone="secondary">
         {place === 'here'
           ? 'Es lo más exacto: usamos el lugar donde estás ahora.'
           : 'Buscamos el lugar en el mapa con la dirección que escribiste.'}{' '}
@@ -291,40 +285,30 @@ function CreateGym({
       {error ? <Text tone="danger">{error}</Text> : null}
       <PrimaryButton
         label={busy ? 'Agregando…' : 'Agregar gym'}
-        disabled={busy}
+        busy={busy}
         onPress={() => void submit()}
       />
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy}
-        onPress={onCancel}
-        style={({ pressed }) => [styles.action, styles.cancel, pressed && styles.pressed]}
-      >
-        <Text variant="cardTitle" tone="secondary">
-          Volver a la búsqueda
-        </Text>
-      </Pressable>
+      <LightButton label="Volver a la búsqueda" disabled={busy} onPress={onCancel} />
     </>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  flex: { flex: 1 },
-  pressed: { opacity: 0.7 },
-  centered: { textAlign: 'center' },
-  action: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md },
-  cancel: { justifyContent: 'center' },
-  formTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg },
+  flex: { flex: 1, gap: 2 },
+  empty: { paddingVertical: space.md },
   row: {
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    paddingVertical: space.md,
   },
-  rowSelected: { borderColor: colors.fire, backgroundColor: colors.hotSurface },
+  check: {
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.cream,
+  },
 }));

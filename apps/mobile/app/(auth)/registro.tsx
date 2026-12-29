@@ -3,16 +3,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Pressable, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
 import { privacyUrl } from '@/lib/config';
 import { fieldForApiError } from '@/lib/form-errors';
 import { useSession } from '@/lib/session';
+import { BackLink } from '@/ui/back-link';
+import { TextLink } from '@/ui/buttons';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
+import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { space } from '@/ui/theme';
 
 /** Registro: nombre, usuario, email y contraseña, validados con el schema de packages/shared. */
 export default function RegistroScreen() {
@@ -39,8 +41,11 @@ export default function RegistroScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
-        <Text variant="title">Crea tu cuenta</Text>
-        <Text tone="secondary">En menos de un minuto estás listo para entrenar.</Text>
+        <BackLink />
+        <ScreenHeader
+          title="Crea tu cuenta"
+          subtitle="En menos de un minuto estás listo para entrenar."
+        />
 
         <Controller
           control={control}
@@ -117,28 +122,22 @@ export default function RegistroScreen() {
         <PrimaryButton
           label={isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
           onPress={() => void onSubmit()}
-          disabled={isSubmitting}
+          busy={isSubmitting}
         />
-        <Text variant="bodySm" tone="secondary" style={styles.center}>
+        <Text variant="bodySm" tone="secondary">
           Al crear tu cuenta aceptas cómo cuidamos tus datos.{' '}
           <Text
             variant="bodySm"
-            tone="fire"
+            tone="primary"
             accessibilityRole="link"
             onPress={() => void openURL(privacyUrl)}
           >
             Ver privacidad
           </Text>
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.replace('/login')}
-          style={styles.link}
-        >
-          <Text variant="cardTitle" tone="secondary">
-            Ya tengo cuenta
-          </Text>
-        </Pressable>
+        <View style={styles.link}>
+          <TextLink label="Ya tengo cuenta" onPress={() => router.replace('/login')} />
+        </View>
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -146,6 +145,5 @@ export default function RegistroScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
-  link: { alignItems: 'center', paddingVertical: space.md },
+  link: { alignItems: 'center' },
 });

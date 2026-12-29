@@ -1,26 +1,31 @@
 import { formatKg, formatNumber } from '@forge/shared';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ChevronDown, MoreHorizontal, Plus } from 'lucide-react-native';
-import { useCallback, useEffect } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, Vibration, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { KeyboardAvoidingView, StyleSheet, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ask } from '@/lib/dialog';
 import { useSecondsSince } from '@/lib/clock';
 import { formatClock, muscleGroupLabels } from '@/lib/labels';
 import { setWorkoutScreenOpen } from '@/lib/rest-notification';
 import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
-import { IconButton, LightButton } from '@/ui/buttons';
+import { IconButton, LightButton, TextLink } from '@/ui/buttons';
 import { LivePill } from '@/ui/pill';
+import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
-import { Text, useFitLabel } from '@/ui/text';
-import { fonts, iconSize, radius, size, space, type } from '@/ui/theme';
+import { Text } from '@/ui/text';
+import { size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { ExerciseCard, GhostBanner, RestBar, SetsTable } from '@/ui/workout';
+import { ExerciseSection, GhostLine, RestBar, SetsTable } from '@/ui/workout';
 
 /** Pantalla 02 · Entreno en vivo (T-11). Pensada para usarse con una mano entre series. */
 export default function EntrenoScreen() {
+  const { gradients } = useTheme();
   const styles = useStyles();
+  const [picked, setPicked] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const active = useWorkout((s) => s.active);
   const outbox = useWorkout((s) => s.outbox);
@@ -52,15 +57,21 @@ export default function EntrenoScreen() {
   }
 
   const totals = workoutTotals(active, catalog, history);
+  // El ejercicio que se está haciendo: el que se tocó y, cuando lo termina, el primero con series
+  // por hacer. Si no queda ninguno, sigue en el último: lo más común es sumarle otra serie.
+  const isOpen = ({ sets }: LiveExercise) => sets.some((set) => set.completedAt === null);
+  const chosen = active.exercises.find((item) => item.exerciseId === picked);
+  const nextOpen = active.exercises.find(isOpen);
+  const currentId = (chosen && isOpen(chosen) ? chosen : (nextOpen ?? chosen))?.exerciseId;
 
   const onFinish = () => {
     if (totals.setsCount === 0) {
-      Alert.alert('Todavía no marcaste ninguna serie', 'Marca al menos una con ✓ para terminar.', [
+      ask('Todavía no marcaste ninguna serie', 'Marca al menos una con ✓ para terminar.', [
         { text: 'Seguir entrenando', style: 'cancel' },
       ]);
       return;
     }
-    Alert.alert('¿Terminar el entreno?', 'Se guarda y se publica en tu feed.', [
+    ask('¿Terminar el entreno?', 'Se guarda y se publica en tu feed.', [
       { text: 'Seguir', style: 'cancel' },
       {
         text: 'Terminar',
@@ -73,12 +84,12 @@ export default function EntrenoScreen() {
   };
 
   const onMenu = () =>
-    Alert.alert(active.title, undefined, [
+    ask(active.title, undefined, [
       {
         text: 'Descartar entreno',
         style: 'destructive',
         onPress: () =>
-          Alert.alert('¿Descartar el entreno?', 'Se borran todas sus series.', [
+          ask('¿Descartar el entreno?', 'Se borran todas sus series.', [
             { text: 'Cancelar', style: 'cancel' },
             {
               text: 'Descartar',
@@ -102,30 +113,35 @@ export default function EntrenoScreen() {
       <Screen
         withTabBar={false}
         scroll
-        style={{ paddingBottom: insets.bottom + size.restBar + 106 }}
+        header={
+          <View style={styles.topBar}>
+            <IconButton
+              icon={ChevronDown}
+              accessibilityLabel="Minimizar el entreno"
+              onPress={() => router.dismissTo('/')}
+            />
+            <View style={styles.clock}>
+              <Elapsed startedAt={active.startedAt} />
+              <LivePill
+                gym={active.verified ? (active.gymName ?? undefined) : undefined}
+                verified={active.verified ?? false}
+              />
+            </View>
+            <IconButton
+              icon={MoreHorizontal}
+              accessibilityLabel="Opciones del entreno"
+              onPress={onMenu}
+            />
+          </View>
+        }
+        style={[
+          styles.screen,
+          { paddingBottom: insets.bottom + size.restBar + size.cta + space.xxxl },
+        ]}
       >
-        <View style={styles.topBar}>
-          <IconButton
-            icon={ChevronDown}
-            accessibilityLabel="Minimizar el entreno"
-            onPress={() => router.dismissTo('/')}
-          />
-          <LivePill
-            gym={active.verified ? (active.gymName ?? undefined) : undefined}
-            verified={active.verified ?? false}
-          />
-          <IconButton
-            icon={MoreHorizontal}
-            accessibilityLabel="Opciones del entreno"
-            onPress={onMenu}
-          />
-        </View>
-
-        <Elapsed startedAt={active.startedAt} />
-        <Text variant="rowTitle" tone="secondary" style={[styles.center, styles.medium]}>
+        <Text variant="title" accessibilityRole="header">
           {active.title}
         </Text>
-
         <StatTiles
           tiles={[
             { value: formatNumber(totals.volumeKg), label: 'kg volumen' },
@@ -140,31 +156,53 @@ export default function EntrenoScreen() {
             exercise={exercise}
             index={index}
             total={active.exercises.length}
+            current={exercise.exerciseId === currentId}
+            onFocus={() => setPicked(exercise.exerciseId)}
           />
         ))}
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/ejercicios')}
-          style={styles.addExercise}
-        >
-          <Plus color={styles.addText.color} size={iconSize.button} />
-          <Text variant="cardTitle" tone="fire">
-            Agregar ejercicio
-          </Text>
-        </Pressable>
+        <View style={styles.add}>
+          {active.exercises.length === 0 ? (
+            <>
+              <Text tone="secondary">
+                Suma el primer ejercicio. Tus kilos y repeticiones de la última vez ya vienen
+                puestos.
+              </Text>
+              <PrimaryButton
+                icon={Plus}
+                label="Agregar ejercicio"
+                onPress={() => router.push('/ejercicios')}
+              />
+            </>
+          ) : (
+            <LightButton
+              icon={Plus}
+              label="Agregar ejercicio"
+              onPress={() => router.push('/ejercicios')}
+            />
+          )}
+        </View>
 
         {/* Guarda su lugar aunque haya señal, también para que la lista no salte. */}
         <View style={styles.offline}>
           {offline ? (
-            <Text variant="bodySm" tone="tertiary" style={styles.center}>
+            <Text variant="bodySm" tone="secondary">
               Sin señal: tus series quedan guardadas en el teléfono y se suben solas.
             </Text>
           ) : null}
         </View>
       </Screen>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}
+      >
+        <LinearGradient
+          pointerEvents="none"
+          colors={gradients.fade}
+          locations={[0, 0.4]}
+          style={StyleSheet.absoluteFill}
+        />
         {active.rest ? (
           <RestBar
             endsAt={active.rest.endsAt}
@@ -174,24 +212,22 @@ export default function EntrenoScreen() {
             onDone={onRestDone}
           />
         ) : null}
-        <LightButton label="Terminar y publicar" onPress={onFinish} />
+        {/* Con todo marcado, terminar es lo que sigue: se enciende. */}
+        {totals.setsCount > 0 && !nextOpen ? (
+          <PrimaryButton heat label="Terminar y publicar" onPress={onFinish} />
+        ) : (
+          <LightButton label="Terminar y publicar" onPress={onFinish} />
+        )}
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-/** Cronómetro grande: se separa para que solo él se redibuje cada segundo. */
+/** El cronómetro se separa para que solo él se redibuje cada segundo. */
 function Elapsed({ startedAt }: { startedAt: string }) {
   const seconds = useSecondsSince(startedAt);
-  const styles = useStyles();
-  const fit = useFitLabel();
   return (
-    <Text
-      variant="timer"
-      style={styles.center}
-      {...fit}
-      accessibilityLabel={`Tiempo de entreno ${formatClock(seconds)}`}
-    >
+    <Text variant="stat" accessibilityLabel={`Tiempo de entreno ${formatClock(seconds)}`}>
       {formatClock(seconds)}
     </Text>
   );
@@ -201,12 +237,16 @@ function ExerciseBlock({
   exercise,
   index,
   total,
+  current,
+  onFocus,
 }: {
   exercise: LiveExercise;
   index: number;
   total: number;
+  /** Es el que se está haciendo. */
+  current: boolean;
+  onFocus: () => void;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const info = useWorkout((s) => s.catalog[exercise.exerciseId]);
   const history = useWorkout((s) => s.history[exercise.exerciseId]);
@@ -228,7 +268,7 @@ function ExerciseBlock({
         : null;
 
   const onMenu = () =>
-    Alert.alert(name, undefined, [
+    ask(name, undefined, [
       {
         text: 'Quitar ejercicio',
         style: 'destructive',
@@ -238,13 +278,16 @@ function ExerciseBlock({
     ]);
 
   return (
-    <ExerciseCard
+    <ExerciseSection
       name={name}
-      subtitle={`${info ? muscleGroupLabels[info.muscleGroup] : ''} · Ejercicio ${index + 1} de ${total}`}
+      subtitle={`${info ? `${muscleGroupLabels[info.muscleGroup]} · ` : ''}Ejercicio ${index + 1} de ${total}`}
+      current={current}
+      onPress={current ? undefined : onFocus}
       onMenu={onMenu}
     >
-      {ghost ? <GhostBanner text={ghost} beaten={beaten} /> : null}
+      {ghost && (current || beaten) ? <GhostLine text={ghost} beaten={beaten} /> : null}
       <SetsTable
+        focused={current}
         trackingType={trackingType}
         sets={exercise.sets.map((set, i) => ({
           clientId: set.clientId,
@@ -257,68 +300,51 @@ function ExerciseBlock({
         previous={history?.lastSets ?? []}
         onChange={updateSet}
         onStep={stepSet}
-        onToggle={toggleSet}
+        onToggle={(clientId) => {
+          onFocus();
+          toggleSet(clientId);
+        }}
         onLongPress={(clientId, i) =>
-          Alert.alert(`¿Borrar la serie ${i + 1}?`, undefined, [
+          ask(`¿Borrar la serie ${i + 1}?`, undefined, [
             { text: 'Cancelar', style: 'cancel' },
             { text: 'Borrar', style: 'destructive', onPress: () => removeSet(clientId) },
           ])
         }
       />
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => addSet(exercise.exerciseId)}
-        style={styles.addSet}
-      >
-        <Plus color={colors.textSecondary} size={iconSize.inline} />
-        <Text variant="bodySm" tone="secondary">
-          Agregar serie
-        </Text>
-      </Pressable>
-    </ExerciseCard>
+      {current && exercise.sets.every((set) => set.completedAt !== null) ? (
+        <LightButton label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
+      ) : (
+        <View style={styles.addSet}>
+          <TextLink label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
+        </View>
+      )}
+    </ExerciseSection>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
+  screen: { gap: space.xl, paddingTop: space.sm },
+  // Fija: el cronómetro y la salida están siempre a la vista.
   topBar: {
+    paddingHorizontal: space.sm,
+    minHeight: size.touch + space.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  center: { textAlign: 'center' },
-  medium: { fontFamily: fonts.textMedium },
+  clock: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  add: { gap: space.lg },
+  addSet: { alignItems: 'flex-start' },
   offline: { minHeight: type.bodySm.lineHeight * 2 },
-  addExercise: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    paddingVertical: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.fire,
-  },
-  addText: { color: colors.fire },
-  addSet: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.xs,
-    paddingVertical: space.sm,
-    borderRadius: radius.input,
-    backgroundColor: colors.track,
-  },
   footer: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    gap: space.sm + 2,
-    paddingTop: space.md,
+    gap: space.sm,
+    paddingTop: space.xxl,
     paddingHorizontal: space.xl,
-    backgroundColor: colors.bg,
   },
 }));

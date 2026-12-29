@@ -1,8 +1,8 @@
 import type { Routine } from '@forge/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
+import { ask } from './dialog';
 import { errorMessage } from './query';
 import { fetchRoutine } from './routines';
 import { useSession } from './session';
@@ -16,14 +16,14 @@ import { useWorkout } from './workout';
 export function startWorkout(routine?: Routine, { replace = false } = {}): void {
   const { active, outbox, start } = useWorkout.getState();
   if (outbox.finish || outbox.discard) {
-    Alert.alert(
+    ask(
       'Tu entreno anterior se está guardando',
       'Cuando tengas señal se sube solo y puedes empezar otro.',
     );
     return;
   }
   if (active && routine) {
-    Alert.alert('Ya tienes un entreno en curso', 'Termínalo o descártalo para empezar la rutina.', [
+    ask('Ya tienes un entreno en curso', 'Termínalo o descártalo para empezar la rutina.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Volver al entreno', onPress: () => router.navigate('/entreno') },
     ]);
@@ -45,7 +45,7 @@ export function useStartRoutine() {
     try {
       startWorkout(await fetchRoutine(routineId));
     } catch (error) {
-      Alert.alert('No pudimos abrir la rutina', errorMessage(error));
+      ask('No pudimos abrir la rutina', errorMessage(error));
     } finally {
       setStarting(null);
     }

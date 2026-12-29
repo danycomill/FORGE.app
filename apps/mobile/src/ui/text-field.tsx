@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { Text } from './text';
-import { radius, space, type } from './theme';
+import { radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -13,7 +13,7 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   hint?: string;
 };
 
-/** Input oscuro del design system (docs/16 §8): label arriba, borde naranja al enfocar. */
+/** Campo de texto: nombre arriba, borde al enfocar y el error debajo. */
 export function TextField({ label, error, hint, onFocus, onBlur, ...props }: TextFieldProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -58,28 +58,20 @@ export function TextField({ label, error, hint, onFocus, onBlur, ...props }: Tex
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  field: {
-    gap: space.sm,
-  },
+  field: { gap: space.sm },
   input: {
     ...type.body,
-    minHeight: 52,
+    minHeight: size.cta,
     paddingHorizontal: space.lg,
-    borderRadius: radius.input,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.control,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    // El borde ya marca el foco: sin esto, en web se suma el del navegador.
+    outlineWidth: 0,
+    backgroundColor: colors.control,
     color: colors.text,
   },
-  multiline: {
-    minHeight: 96,
-    paddingVertical: space.md + 2,
-    textAlignVertical: 'top',
-  },
-  focused: {
-    borderColor: colors.fire,
-  },
-  invalid: {
-    borderColor: colors.danger,
-  },
+  multiline: { minHeight: 104, paddingVertical: space.lg, textAlignVertical: 'top' },
+  focused: { borderColor: colors.text },
+  invalid: { borderColor: colors.danger },
 }));

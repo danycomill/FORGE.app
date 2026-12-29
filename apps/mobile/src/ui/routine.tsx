@@ -1,12 +1,12 @@
-import { ListChecks, Play } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Play } from 'lucide-react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { IconTile } from './icon-tile';
 import { Text } from './text';
 import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-type RoutineCardProps = {
+type RoutineRowProps = {
   title: string;
   /** "5 ejercicios · Publicada · 3 copias". */
   subtitle: string;
@@ -15,75 +15,64 @@ type RoutineCardProps = {
   /** Empezarla sin pasar por el detalle. */
   onStart: () => void;
   starting?: boolean;
-  /** Adentro de una publicación: sin fondo ni borde propios. */
-  plain?: boolean;
 };
 
 /** Rutina en una lista: tocarla abre el detalle y el botón de play la empieza. */
-export function RoutineCard({
-  title,
-  subtitle,
-  onPress,
-  onStart,
-  starting,
-  plain = false,
-}: RoutineCardProps) {
+export function RoutineRow({ title, subtitle, onPress, onStart, starting }: RoutineRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const text = (
+    <>
+      <Text variant="cardTitle" numberOfLines={2}>
+        {title}
+      </Text>
+      <Text variant="bodySm" tone="secondary">
+        {subtitle}
+      </Text>
+    </>
+  );
 
   return (
-    <Pressable
-      accessible={onPress !== undefined}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${subtitle}`}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, !plain && styles.card, pressed && styles.pressed]}
-    >
-      <IconTile icon={ListChecks} />
-      <View style={styles.text}>
-        <Text variant="cardTitle" numberOfLines={2}>
-          {title}
-        </Text>
-        <Text variant="bodySm" tone="secondary">
-          {subtitle}
-        </Text>
-      </View>
-      <Pressable
+    <View style={styles.row}>
+      {onPress ? (
+        <Touch
+          sink="row"
+          accessibilityRole="button"
+          accessibilityLabel={`${title}, ${subtitle}`}
+          onPress={onPress}
+          style={styles.text}
+        >
+          {text}
+        </Touch>
+      ) : (
+        <View style={styles.text}>{text}</View>
+      )}
+      <Touch
         accessibilityRole="button"
         accessibilityLabel={`Empezar ${title}`}
         disabled={starting}
-        hitSlop={8}
         onPress={onStart}
-        style={({ pressed }) => [styles.play, pressed && styles.pressed]}
+        style={styles.play}
       >
         {starting ? (
-          <ActivityIndicator color={colors.onAccent} />
+          <ActivityIndicator color={colors.fire} />
         ) : (
-          <Play color={colors.onAccent} fill={colors.onAccent} size={iconSize.row} />
+          <Play color={colors.fire} fill={colors.fire} size={iconSize.row} />
         )}
-      </Pressable>
-    </Pressable>
+      </Touch>
+    </View>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  card: {
-    padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  pressed: { opacity: 0.8 },
-  text: { flex: 1, gap: space.xs },
+  row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  text: { flex: 1, justifyContent: 'center', gap: 2, paddingVertical: space.md },
   play: {
-    width: size.iconButton,
-    height: size.iconButton,
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.fire,
+    backgroundColor: colors.control,
   },
 }));

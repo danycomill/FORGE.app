@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Download, Link, Share, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { Linking, useWindowDimensions, View, type ViewInstance } from 'react-native';
 
+import { ask } from '@/lib/dialog';
 import { ApiRequestError } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { copyPostLink, saveCard, shareCard, shareContent, useWorkoutShare } from '@/lib/share';
@@ -16,8 +17,8 @@ import { Text } from '@/ui/text';
 import { size, space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
 
-/** Parte del ancho de la pantalla que ocupa la tarjeta en el Figma: 276 de 393. */
-const CARD_WIDTH = 276 / 393;
+/** Parte del ancho de la pantalla que ocupa la tarjeta. */
+const CARD_WIDTH = 0.74;
 
 /** Cuánto dura "Copiado" en el botón. */
 const COPIED_MS = 2000;
@@ -57,7 +58,7 @@ export default function CompartirScreen() {
     [share.data, username],
   );
   const postId = share.data?.postId;
-  // Como en el Figma, salvo que el teléfono sea bajo o la letra, grande: ahí se achica para entrar.
+  // Ese ancho, salvo que el teléfono sea bajo o la letra, grande: ahí se achica para entrar.
   const width = Math.min(window.width * CARD_WIDTH, (room * storySize.width) / storySize.height);
   const height = (width * storySize.height) / storySize.width;
 
@@ -82,7 +83,7 @@ export default function CompartirScreen() {
   const onSave = () =>
     void run('save', async () => {
       if (await saveCard(card)) return { message: 'Guardada en tus fotos', tone: 'success' };
-      Alert.alert(
+      ask(
         'FORGE no puede guardar en tus fotos',
         'Actívalo en los ajustes del teléfono para guardar la imagen.',
         [
@@ -192,7 +193,12 @@ export default function CompartirScreen() {
 const useStyles = makeStyles(() => ({
   screen: { gap: space.xl },
   missing: { justifyContent: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    marginHorizontal: -space.md,
+  },
   title: { flex: 1, textAlign: 'center' },
   room: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   templates: {
@@ -204,7 +210,7 @@ const useStyles = makeStyles(() => ({
   destinations: {
     flexDirection: 'row',
     justifyContent: 'center',
-    minHeight: size.round + space.xxl,
+    minHeight: size.cta + space.xxl,
     gap: space.lg,
   },
 }));

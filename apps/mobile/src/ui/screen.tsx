@@ -5,25 +5,30 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { size, space } from './theme';
 import { makeStyles } from './theme-provider';
 
-/** Alto que ocupa el tab bar flotante (barra + margen inferior), sin contar el safe area. */
-const TAB_BAR_SPACE = size.tabBar + space.md;
-
-/** Margen de abajo de una pantalla: el del sistema y, en una tab, el lugar de la barra flotante. */
+/** Margen de abajo de una pantalla: el del sistema y, en una tab, el lugar de la barra. */
 export function useBottomSpace(withTabBar = false): number {
-  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? TAB_BAR_SPACE : 0);
+  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? size.tabBar : 0);
 }
 
 type ScreenProps = {
   children: ReactNode;
-  /** Deja lugar abajo para el tab bar flotante. */
+  /** Deja lugar abajo para la barra de tabs. */
   withTabBar?: boolean;
   /** Contenido con scroll vertical. */
   scroll?: boolean;
+  /** Fijo arriba: no se mueve con el scroll. */
+  header?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
 /** Contenedor de pantalla: fondo `bg`, margen lateral de 20 y safe areas. */
-export function Screen({ children, withTabBar = true, scroll = false, style }: ScreenProps) {
+export function Screen({
+  children,
+  withTabBar = true,
+  scroll = false,
+  header,
+  style,
+}: ScreenProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const padding = { paddingTop: space.lg, paddingBottom: useBottomSpace(withTabBar) };
@@ -31,6 +36,7 @@ export function Screen({ children, withTabBar = true, scroll = false, style }: S
   // El margen de arriba va por fuera del scroll: el contenido no pasa por debajo de la hora.
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
+      {header}
       {scroll ? (
         // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con
         // el valor por defecto ese toque solo cerraba el teclado y había que tocar dos veces.
@@ -57,7 +63,7 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
   },
   content: {
-    gap: space.md,
+    gap: space.lg,
     paddingHorizontal: space.xl,
   },
 }));

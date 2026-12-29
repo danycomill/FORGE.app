@@ -1,8 +1,8 @@
 import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
-import { Bell, ChevronRight, MapPin, ShieldCheck } from 'lucide-react-native';
+import { Bell, MapPin, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { config, privacyUrl } from '@/lib/config';
 import { errorMessage } from '@/lib/query';
@@ -10,18 +10,19 @@ import { useSession } from '@/lib/session';
 import { useUpdateMe, useUserProfile } from '@/lib/users';
 import { Avatar } from '@/ui/avatar';
 import { BackLink } from '@/ui/back-link';
+import { TextLink } from '@/ui/buttons';
 import { Toast } from '@/ui/feedback';
 import { GoalPicker } from '@/ui/goal-picker';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
+import { SettingsGroup, SettingsRow } from '@/ui/settings-group';
 import { Text } from '@/ui/text';
-import { iconSize, radius, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
 import { ThemeSwitch } from '@/ui/theme-switch';
 
 /** Ajustes (docs/16 §8): tu perfil, tu gym, la meta semanal, el tema y cerrar sesión. */
 export default function AjustesScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const user = useSession((state) => state.user);
   const logout = useSession((state) => state.logout);
@@ -36,48 +37,33 @@ export default function AjustesScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} scroll style={styles.screen}>
         <BackLink />
         <ScreenHeader title="Ajustes" />
 
         {user ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Editar perfil"
-            onPress={() => router.push('/ajustes/perfil')}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-          >
-            <Avatar name={user.displayName} uri={user.avatarUrl} />
-            <View style={styles.flex}>
-              <Text variant="cardTitle">{user.displayName}</Text>
-              <Text variant="bodySm" tone="secondary">
-                @{user.username} · Editar perfil
-              </Text>
-            </View>
-            <ChevronRight color={colors.textSecondary} size={iconSize.row} />
-          </Pressable>
-        ) : null}
-
-        {profile ? (
-          <Section title="Tu gym">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={profile.gym ? 'Cambiar mi gym' : 'Elegir mi gym'}
-              onPress={() => router.push('/ajustes/gym')}
-              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-            >
-              <MapPin color={colors.fire} size={iconSize.row} />
-              <View style={styles.flex}>
-                <Text variant="cardTitle">{profile.gym?.name ?? 'Sin gym todavía'}</Text>
-                <Text variant="bodySm" tone="secondary">
-                  {profile.gym
-                    ? `${profile.gym.city} · Cambiar`
-                    : 'Elígelo para verificar tus entrenos'}
-                </Text>
-              </View>
-              <ChevronRight color={colors.textSecondary} size={iconSize.row} />
-            </Pressable>
-          </Section>
+          <SettingsGroup>
+            <SettingsRow
+              left={<Avatar name={user.displayName} uri={user.avatarUrl} />}
+              title={user.displayName}
+              detail={`@${user.username} · Editar perfil`}
+              accessibilityLabel="Editar perfil"
+              onPress={() => router.push('/ajustes/perfil')}
+            />
+            {profile ? (
+              <SettingsRow
+                icon={MapPin}
+                title={profile.gym?.name ?? 'Sin gym todavía'}
+                detail={
+                  profile.gym
+                    ? `Tu gym · ${profile.gym.city} · Cambiar`
+                    : 'Elígelo para verificar tus entrenos'
+                }
+                accessibilityLabel={profile.gym ? 'Cambiar mi gym' : 'Elegir mi gym'}
+                onPress={() => router.push('/ajustes/gym')}
+              />
+            ) : null}
+          </SettingsGroup>
         ) : null}
 
         {goal ? (
@@ -95,65 +81,45 @@ export default function AjustesScreen() {
           </Section>
         ) : null}
 
-        <Section title="Avisos">
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/ajustes/notificaciones')}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-          >
-            <Bell color={colors.fire} size={iconSize.row} />
-            <View style={styles.flex}>
-              <Text variant="cardTitle">Notificaciones</Text>
-              <Text variant="bodySm" tone="secondary">
-                Elige qué te avisamos
-              </Text>
-            </View>
-            <ChevronRight color={colors.textSecondary} size={iconSize.row} />
-          </Pressable>
-        </Section>
-
         <Section title="Tema">
           <ThemeSwitch />
         </Section>
 
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => void openURL(privacyUrl)}
-          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-        >
-          <ShieldCheck color={colors.fire} size={iconSize.row} />
-          <View style={styles.flex}>
-            <Text variant="cardTitle">Privacidad</Text>
-            <Text variant="bodySm" tone="secondary">
-              Qué guardamos y quién lo ve
-            </Text>
-          </View>
-          <ChevronRight color={colors.textSecondary} size={iconSize.row} />
-        </Pressable>
+        <SettingsGroup>
+          <SettingsRow
+            icon={Bell}
+            title="Notificaciones"
+            detail="Elige qué te avisamos"
+            onPress={() => router.push('/ajustes/notificaciones')}
+          />
+          <SettingsRow
+            role="link"
+            icon={ShieldCheck}
+            title="Privacidad"
+            detail="Qué guardamos y quién lo ve"
+            onPress={() => void openURL(privacyUrl)}
+          />
+        </SettingsGroup>
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={leaving}
-          onPress={async () => {
-            setLeaving(true);
-            await logout();
-          }}
-          style={({ pressed }) => [styles.card, styles.logout, pressed && styles.pressed]}
-        >
-          <Text variant="cardTitle" tone="danger">
-            {leaving ? 'Cerrando sesión…' : 'Cerrar sesión'}
-          </Text>
-        </Pressable>
+        <SettingsGroup>
+          <SettingsRow
+            danger
+            title={leaving ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            disabled={leaving}
+            onPress={() => {
+              setLeaving(true);
+              void logout();
+            }}
+          />
+        </SettingsGroup>
 
-        <Text variant="bodySm" tone="tertiary">
+        <Text variant="caption" tone="tertiary">
           Entorno: {config.appEnv} · API: {config.apiUrl}
         </Text>
         {__DEV__ ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/dev/ui')}>
-            <Text variant="cardTitle" tone="amber">
-              Ver design system
-            </Text>
-          </Pressable>
+          <View style={styles.dev}>
+            <TextLink label="Ver design system" onPress={() => router.push('/dev/ui')} />
+          </View>
         ) : null}
       </Screen>
       <Toast visible={notice !== null} message={notice ?? ''} tone="error" onHide={hideNotice} />
@@ -165,7 +131,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const styles = useStyles();
   return (
     <View style={styles.section}>
-      <Text variant="label" tone="secondary">
+      <Text variant="label" tone="secondary" accessibilityRole="header">
         {title}
       </Text>
       {children}
@@ -175,18 +141,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  flex: { flex: 1 },
-  pressed: { opacity: 0.8 },
-  section: { gap: space.sm, paddingTop: space.sm },
-  logout: { marginTop: space.md },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
+  screen: { gap: space.xl },
+  section: { gap: space.sm },
+  dev: { alignItems: 'flex-start' },
 }));

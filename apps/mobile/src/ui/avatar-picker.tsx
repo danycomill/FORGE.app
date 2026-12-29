@@ -42,7 +42,7 @@ export function AvatarPicker({ name, uri, title }: AvatarPickerProps) {
     <View style={styles.row}>
       <Avatar name={name} uri={uri} size={size.avatarProfile} />
       <View style={styles.side}>
-        {title ? <Text variant="cardTitle">{title}</Text> : null}
+        {title ? <Text variant="name">{title}</Text> : null}
         {busy ? (
           <Text variant="bodySm" tone="secondary" accessibilityLiveRegion="polite">
             Guardando tu foto…
@@ -68,5 +68,5 @@ export function AvatarPicker({ name, uri, title }: AvatarPickerProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   side: { flex: 1, gap: space.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

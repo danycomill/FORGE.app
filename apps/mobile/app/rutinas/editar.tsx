@@ -2,8 +2,9 @@ import { saveRoutineRequestSchema } from '@forge/shared';
 import { router, useNavigation, usePreventRemove } from 'expo-router';
 import { ArrowDown, ArrowUp, Plus, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, TextInput, View } from 'react-native';
 
+import { ask } from '@/lib/dialog';
 import { muscleGroupLabels } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
 import {
@@ -13,19 +14,20 @@ import {
   type DraftItem,
 } from '@/lib/routines';
 import { BackLink } from '@/ui/back-link';
+import { LightButton } from '@/ui/buttons';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
-import { iconSize, radius, space, type } from '@/ui/theme';
+import { iconSize, radius, size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { ExerciseCard, Stepper } from '@/ui/workout';
+import { Touch } from '@/ui/touch';
+import { ExerciseSection, Stepper } from '@/ui/workout';
 
 type Errors = { title?: string; description?: string; items?: string; root?: string };
 
 /** Crear o editar una rutina (T-13). El borrador vive en `useRoutineDraft`. */
 export default function EditarRutinaScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const navigation = useNavigation();
   const { id, title, description, items, dirty, setText } = useRoutineDraft();
@@ -33,7 +35,7 @@ export default function EditarRutinaScreen() {
   const [errors, setErrors] = useState<Errors>({});
 
   usePreventRemove(dirty, ({ data }) =>
-    Alert.alert('¿Salir sin guardar?', 'Se pierden los cambios de esta rutina.', [
+    ask('¿Salir sin guardar?', 'Se pierden los cambios de esta rutina.', [
       { text: 'Seguir editando', style: 'cancel' },
       { text: 'Salir', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
     ]),
@@ -95,23 +97,18 @@ export default function EditarRutinaScreen() {
           maxLength={500}
         />
 
-        <Text variant="label" tone="secondary">
+        <Text variant="name" accessibilityRole="header" style={styles.count}>
           Ejercicios
         </Text>
         {items.map((item, index) => (
           <ItemEditor key={item.exerciseId} item={item} index={index} total={items.length} />
         ))}
         {items.length < MAX_ROUTINE_EXERCISES ? (
-          <Pressable
-            accessibilityRole="button"
+          <LightButton
+            icon={Plus}
+            label="Agregar ejercicio"
             onPress={() => router.push({ pathname: '/ejercicios', params: { para: 'rutina' } })}
-            style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-          >
-            <Plus color={colors.fire} size={iconSize.button} />
-            <Text variant="cardTitle" tone="fire">
-              Agregar ejercicio
-            </Text>
-          </Pressable>
+          />
         ) : null}
 
         {errors.items && items.length === 0 ? <Text tone="danger">{errors.items}</Text> : null}
@@ -139,7 +136,7 @@ function ItemEditor({ item, index, total }: { item: DraftItem; index: number; to
   const step = timed ? 5 : 1;
 
   return (
-    <ExerciseCard
+    <ExerciseSection
       name={name}
       subtitle={`${muscle}${index + 1} de ${total}`}
       actions={
@@ -162,14 +159,12 @@ function ItemEditor({ item, index, total }: { item: DraftItem; index: number; to
     >
       <View style={styles.steppers}>
         <Stepper
-          stacked
           label="Series"
           value={String(item.targetSets)}
           onMinus={() => stepItem(id, 'targetSets', -1)}
           onPlus={() => stepItem(id, 'targetSets', 1)}
         />
         <Stepper
-          stacked
           label={timed ? 'Segundos' : 'Reps'}
           value={String(item.targetReps)}
           onMinus={() => stepItem(id, 'targetReps', -step)}
@@ -185,7 +180,7 @@ function ItemEditor({ item, index, total }: { item: DraftItem; index: number; to
         maxLength={200}
         style={styles.note}
       />
-    </ExerciseCard>
+    </ExerciseSection>
   );
 }
 
@@ -200,49 +195,34 @@ function SmallAction({ icon: Icon, label, onPress, disabled = false }: SmallActi
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable
+    <Touch
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.smallAction,
-        pressed && styles.pressed,
-        disabled && styles.off,
-      ]}
+      style={styles.smallAction}
     >
       <Icon color={colors.textSecondary} size={iconSize.row} />
-    </Pressable>
+    </Touch>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1, backgroundColor: colors.bg },
-  add: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    paddingVertical: space.lg,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.fire,
-  },
-  pressed: { opacity: 0.7 },
-  off: { opacity: 0.3 },
-  actions: { flexDirection: 'row', gap: space.xs },
-  smallAction: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  steppers: { flexDirection: 'row', justifyContent: 'space-around' },
+  count: { paddingTop: space.lg },
+  // Los íconos llegan al margen; su zona de toque lo pasa.
+  actions: { flexDirection: 'row', marginTop: -space.sm, marginRight: -space.md },
+  smallAction: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  steppers: { flexDirection: 'row', gap: space.xl },
   note: {
     ...type.bodySm,
-    minHeight: 40,
+    minHeight: size.touch,
     paddingHorizontal: space.md,
-    borderRadius: radius.input,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.control,
+    outlineWidth: 0,
+    backgroundColor: colors.control,
     color: colors.text,
   },
 }));

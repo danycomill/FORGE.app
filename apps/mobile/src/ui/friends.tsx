@@ -1,14 +1,15 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Avatar, AvatarStack } from './avatar';
 import { Text } from './text';
-import { fonts, iconSize, radius, space } from './theme';
+import { iconSize, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
 type Person = { name: string; uri?: string | null };
 
-type FriendsCardProps = {
+type FriendsLineProps = {
   people: readonly Person[];
   /** "4 amigos entrenando ahora". */
   title: string;
@@ -17,26 +18,25 @@ type FriendsCardProps = {
   onPress: () => void;
 };
 
-/** Card "N amigos entrenando ahora" de Forja: avatares apilados, punto en vivo y flecha. */
-export function FriendsCard({ people, title, detail, onPress }: FriendsCardProps) {
+/** "N amigos entrenando ahora" de Forja: avatares apilados, punto en vivo y flecha. */
+export function FriendsLine({ people, title, detail, onPress }: FriendsLineProps) {
   const { colors } = useTheme();
   const styles = useStyles();
 
   return (
-    <Pressable
+    <Touch
+      sink="row"
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${detail}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={styles.friends}
     >
-      <View style={styles.stack}>
-        <AvatarStack people={people} size={34} />
-      </View>
+      <AvatarStack people={people} size={34} />
       <View style={styles.text}>
         <View style={styles.titleRow}>
           <View style={styles.dot} />
           <Text
-            variant="rowTitle"
+            variant="cardTitle"
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
@@ -45,14 +45,12 @@ export function FriendsCard({ people, title, detail, onPress }: FriendsCardProps
             {title}
           </Text>
         </View>
-        <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.regular}>
+        <Text variant="caption" tone="secondary" numberOfLines={1}>
           {detail}
         </Text>
       </View>
-      <View style={styles.chevron}>
-        <ChevronRight color={colors.textSecondary} size={iconSize.row} />
-      </View>
-    </Pressable>
+      <ChevronRight color={colors.textSecondary} size={iconSize.row} />
+    </Touch>
   );
 }
 
@@ -73,13 +71,14 @@ export function LiveAvatars({ people, onPress }: LiveAvatarsProps) {
       contentContainerStyle={styles.liveContent}
     >
       {people.map(({ id, name, uri }) => (
-        <Pressable
+        <Touch
+          sink="row"
           key={id}
           accessibilityRole="button"
           accessibilityLabel={`${name} está entrenando`}
           accessibilityHint="Abre su perfil"
           onPress={() => onPress(id)}
-          style={({ pressed }) => [styles.livePerson, pressed && styles.pressed]}
+          style={styles.livePerson}
         >
           <View>
             <Avatar name={name} uri={uri} size={LIVE_AVATAR} ring />
@@ -88,7 +87,7 @@ export function LiveAvatars({ people, onPress }: LiveAvatarsProps) {
           <Text variant="caption" tone="secondary" numberOfLines={1}>
             {name.split(' ')[0]}
           </Text>
-        </Pressable>
+        </Touch>
       ))}
     </ScrollView>
   );
@@ -110,12 +109,13 @@ export function FriendRow({ name, uri, detail, lastSet, onPress }: FriendRowProp
   const styles = useStyles();
 
   return (
-    <Pressable
+    <Touch
+      sink="row"
       accessibilityRole="button"
       accessibilityLabel={[name, detail, lastSet].filter(Boolean).join('. ')}
       accessibilityHint="Abre su perfil"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={styles.row}
     >
       <Avatar name={name} uri={uri} />
       <View style={styles.text}>
@@ -127,24 +127,17 @@ export function FriendRow({ name, uri, detail, lastSet, onPress }: FriendRowProp
         </Text>
         {lastSet ? <Text variant="bodySm">{lastSet}</Text> : null}
       </View>
-    </Pressable>
+    </Touch>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  card: {
+  friends: {
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.md,
-    paddingLeft: space.lg,
-    paddingRight: space.md,
-    borderRadius: radius.item,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
   },
-  pressed: { opacity: 0.8 },
   text: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.live },
@@ -164,10 +157,5 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.bg,
     backgroundColor: colors.live,
   },
-  // El borde del primer avatar y la flecha traen su propio aire: así el título entra en una línea
-  // en un iPhone de 393.
-  stack: { marginLeft: -2 },
-  chevron: { marginLeft: -space.md, marginRight: -space.sm - 2 },
-  regular: { fontFamily: fonts.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
 }));
