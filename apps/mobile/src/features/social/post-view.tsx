@@ -23,7 +23,7 @@ const FEED_RECORDS = 3;
 type FeedPostProps = {
   postId: string;
   now: number;
-  /** Mensaje para mostrar si no se pudo guardar el "me gusta". */
+  /** Mensaje para mostrar si no se pudo guardar la chispa. */
   onError: (message: string) => void;
 };
 
@@ -54,7 +54,7 @@ type PostViewProps = {
   onError: (message: string) => void;
 };
 
-/** Una publicación con sus datos: el "me gusta" se guarda solo y cada tipo muestra lo suyo. */
+/** Una publicación con sus datos: la chispa se guarda solo y cada tipo muestra lo suyo. */
 export function PostView({ post, now, full = false, onOpen, onComments, onError }: PostViewProps) {
   const like = useLike(post.id);
   const isMine = useSession((s) => s.user?.id === post.author.id);

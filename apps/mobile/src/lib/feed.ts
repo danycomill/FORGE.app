@@ -36,7 +36,7 @@ export const feedKey = ['feed'] as const;
 
 /**
  * Cada post vive una sola vez en memoria. El feed guarda solo el orden; la card y el detalle leen el
- * mismo post: un "me gusta" se ve en los dos y no se pierde si justo se estaba cargando otra página.
+ * mismo post: una chispa se ve en los dos y no se pierde si justo se estaba cargando otra página.
  */
 const postKey = (postId: string) => ['posts', postId] as const;
 const commentsKey = (postId: string) => [...postKey(postId), 'comments'] as const;

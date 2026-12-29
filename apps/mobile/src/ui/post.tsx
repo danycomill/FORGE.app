@@ -2,7 +2,6 @@ import { formatNumber } from '@forge/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowUp,
-  Hand,
   ImagePlus,
   MessageCircle,
   Share,
@@ -11,22 +10,15 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Fragment, useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { Avatar } from './avatar';
 import { Card } from './card';
 import { Skeleton } from './feedback';
 import { IconTile } from './icon-tile';
 import { Photo } from './photo';
+import { SparkAction, SparkBurst } from './spark';
 import { Text } from './text';
 import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -40,7 +32,7 @@ type Person = { name: string; uri?: string | null };
 
 // ─── PostCard ───────────────────────────────────────────────────────────────────
 
-/** Dos toques en menos de este tiempo son un "me gusta"; uno solo abre la publicación. */
+/** Dos toques en menos de este tiempo son una chispa; uno solo abre la publicación. */
 const DOUBLE_TAP_MS = 250;
 
 type PostCardProps = {
@@ -62,7 +54,7 @@ type PostCardProps = {
   children: ReactNode;
 };
 
-/** Una publicación: quién, cuándo y dónde, su contenido y los "me gusta" y comentarios. */
+/** Una publicación: quién, cuándo y dónde, su contenido, las chispas y los comentarios. */
 export function PostCard({
   author,
   detail,
@@ -81,11 +73,7 @@ export function PostCard({
   const styles = useStyles();
   const lastTap = useRef(0);
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const burst = useSharedValue(0);
-  const burstStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, burst.value),
-    transform: [{ scale: 0.6 + burst.value * 0.4 }, { rotate: '-12deg' }],
-  }));
+  const [bursts, setBursts] = useState(0);
 
   useEffect(() => () => clearTimeout(opening.current), []);
 
@@ -97,10 +85,7 @@ export function PostCard({
     if (isDouble) {
       // El doble toque solo suma: para sacarlo está el botón.
       if (!liked) onLike(true);
-      burst.value = withSequence(
-        withSpring(1, { duration: 350, dampingRatio: 0.55 }),
-        withDelay(150, withTiming(0, { duration: 200 })),
-      );
+      setBursts((count) => count + 1);
     } else if (onOpen) {
       opening.current = setTimeout(onOpen, DOUBLE_TAP_MS);
     }
@@ -140,13 +125,7 @@ export function PostCard({
       {children}
 
       <View style={styles.footer}>
-        <PostAction
-          icon={Hand}
-          label="Me gusta"
-          count={likesCount}
-          on={liked}
-          onPress={() => onLike(!liked)}
-        />
+        <SparkAction lit={liked} count={likesCount} onPress={() => onLike(!liked)} />
         <PostAction
           icon={MessageCircle}
           label="Comentarios"
@@ -160,11 +139,7 @@ export function PostCard({
         ) : null}
       </View>
 
-      <View pointerEvents="none" style={styles.burst}>
-        <Animated.View style={burstStyle}>
-          <Hand color={colors.fire} fill={colors.hotSurfaceStrong} size={96} strokeWidth={7} />
-        </Animated.View>
-      </View>
+      {bursts > 0 ? <SparkBurst key={bursts} /> : null}
     </Pressable>
   );
 }
@@ -173,27 +148,24 @@ type PostActionProps = {
   icon: LucideIcon;
   label: string;
   count?: number;
-  /** Encendido: ya le di "me gusta". */
-  on?: boolean;
   onPress: () => void;
 };
 
 /** Un botón del pie de la publicación: ícono y, si se cuentan, cuántos van. */
-function PostAction({ icon: Icon, label, count, on = false, onPress }: PostActionProps) {
+function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={count === undefined ? label : `${label}, ${formatNumber(count)}`}
-      accessibilityState={{ selected: on }}
       hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}
     >
-      <Icon color={on ? colors.fire : colors.textSecondary} size={iconSize.button} />
+      <Icon color={colors.textSecondary} size={iconSize.button} />
       {count ? (
-        <Text variant={on ? 'sectionTitle' : 'body'} tone={on ? 'primary' : 'secondary'}>
+        <Text variant="rowTitle" tone="secondary">
           {formatNumber(count)}
         </Text>
       ) : null}
@@ -482,15 +454,6 @@ const useStyles = makeStyles(({ colors }) => ({
   footer: { flexDirection: 'row', gap: space.xl },
   action: { flexDirection: 'row', alignItems: 'center', minHeight: 21, gap: space.xs + 2 },
   share: { marginLeft: 'auto' },
-  burst: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   stats: { flexDirection: 'row' },
   // Si no entran, cede primero la separación y después las cifras.
   statGap: { width: space.xxl + space.xs, minWidth: space.md, flexShrink: 100 },
