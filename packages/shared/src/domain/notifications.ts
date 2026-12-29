@@ -46,8 +46,11 @@ export function notificationText(content: NotificationContent): { title: string;
   }
 }
 
+/** Las rutas de la app a las que lleva un aviso. */
+export type NotificationPath = `/publicacion/${string}` | `/perfil/${string}` | '/arena' | '/';
+
 /** La pantalla que abre un aviso. */
-export function notificationPath({ type, postId, actorId }: PushData): string {
+export function notificationPath({ type, postId, actorId }: PushData): NotificationPath {
   if ((type === 'likes' || type === 'comments') && postId) return `/publicacion/${postId}`;
   if (type === 'new_follower' && actorId) return `/perfil/${actorId}`;
   if (type === 'duel_challenge' || type === 'duel_result' || type === 'duel_expiring') {

@@ -1,6 +1,6 @@
 import { notificationPath, pushDataSchema } from '@forge/shared';
 import * as Notifications from 'expo-notifications';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 
@@ -82,6 +82,6 @@ export function usePushNotifications(ready: boolean): void {
     if (!data) return;
     Notifications.clearLastNotificationResponse();
     void queryClient.invalidateQueries({ queryKey: notificationsKey });
-    router.navigate(notificationPath(data) as Href);
+    router.navigate(notificationPath(data));
   }, [ready, response]);
 }

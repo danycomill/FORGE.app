@@ -1,5 +1,5 @@
 import { formatAgo, notificationPath, notificationText, type AppNotification } from '@forge/shared';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Bell, Flame, WifiOff } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
@@ -89,9 +89,7 @@ function Row({ item, now }: { item: AppNotification; now: number }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[read ? null : 'Nueva', body, when].filter(Boolean).join('. ')}
-      onPress={() =>
-        router.push(notificationPath({ type, postId, actorId: actor?.id ?? null }) as Href)
-      }
+      onPress={() => router.push(notificationPath({ type, postId, actorId: actor?.id ?? null }))}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {actor ? (
