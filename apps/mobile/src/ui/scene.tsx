@@ -47,7 +47,7 @@ const STARS = [
   [306, 132],
   [388, 78],
   [168, 158],
-  [22, 184],
+  [340, 24],
   [286, 34],
 ] as const;
 const STEPS = Array.from({ length: 14 }, (_, i) => i / 13);
@@ -118,7 +118,11 @@ export function Scene({
   const hours = now.getHours() + now.getMinutes() / 60;
   const time = daytimeAt(now.getHours());
   const world = worlds[time];
-  const scale = width / WIDTH;
+  // En una tablet el cerro se estira a lo ancho; lo demás conserva su forma.
+  const wide = width / WIDTH;
+  const scale = Math.min(wide, height / (HEIGHT * 0.75));
+  const hill = `scale(${wide / scale} 1)`;
+  const across = (x: number) => (x * wide) / scale;
   const top = height - HEIGHT * scale;
 
   const target = Math.min(1, Math.max(0, progress)) * LAST;
@@ -138,7 +142,7 @@ export function Scene({
     return {
       transform: [
         // Al pie del cerro no se sale por la izquierda.
-        { translateX: Math.max(EDGE, x * scale - side / 2) },
+        { translateX: Math.max(EDGE, x * wide - side / 2) },
         { translateY: top + (y + 4 - step) * scale - side * (112 / 120) },
       ],
     };
@@ -160,14 +164,14 @@ export function Scene({
       <Svg
         width={width}
         height={HEIGHT * scale}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${width / scale} ${HEIGHT}`}
         style={[styles.art, { top }]}
       >
         {time === 'night'
           ? STARS.map(([x, y], i) => (
               <Circle
                 key={x}
-                cx={x}
+                cx={across(x)}
                 cy={y}
                 r={1.2 + (i % 3) * 0.5}
                 fill={world.sun}
@@ -175,17 +179,17 @@ export function Scene({
               />
             ))
           : null}
-        <Circle cx={sun.x} cy={sun.y} r={25} fill={world.sun} />
-        <Path d={FAR} fill={world.far} />
-        <Path d={MIDDLE} fill={world.middle} />
-        <Path d={NEAR} fill={world.near} />
+        <Circle cx={across(sun.x)} cy={sun.y} r={25} fill={world.sun} />
+        <Path d={FAR} transform={hill} fill={world.far} />
+        <Path d={MIDDLE} transform={hill} fill={world.middle} />
+        <Path d={NEAR} transform={hill} fill={world.near} />
         {STEPS.map((t) => {
           const { x, y } = trail(t);
           const done = t <= target;
           return (
             <Circle
               key={t}
-              cx={x}
+              cx={across(x)}
               cy={y + 13}
               r={done ? 3.4 : 2.6}
               fill={world.trail}
@@ -194,13 +198,13 @@ export function Scene({
           );
         })}
         <Path
-          d={`M${FLAG.x} ${FLAG.y + 4}v-48`}
+          d={`M${across(FLAG.x)} ${FLAG.y + 4}v-48`}
           stroke={world.trail}
           strokeWidth={3.5}
           strokeLinecap="round"
         />
         <Path
-          d={`M${FLAG.x + 1.5} ${FLAG.y - 44}c10.500 -5 18.500 5 30.500 0v20c-12 5 -20 -5 -30.500 0Z`}
+          d={`M${across(FLAG.x) + 1.5} ${FLAG.y - 44}c10.500 -5 18.500 5 30.500 0v20c-12 5 -20 -5 -30.500 0Z`}
           fill={colors.heat}
         />
       </Svg>
