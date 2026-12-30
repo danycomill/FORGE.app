@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import {
   errorCodes,
   type Comment,
@@ -6,9 +6,11 @@ import {
   type CreateCommentRequest,
   type CreatePostRequest,
   type Feed,
+  type FeedQuery,
   type LikeResponse,
   type PaginationQuery,
   type Post,
+  type UpdatePostRequest,
 } from '@forge/shared';
 import { notFound } from '../../common/errors';
 import { parseCursor, toPage } from '../../common/page';
@@ -29,15 +31,20 @@ export class FeedService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  /** Posts propios y de quienes sigo, del más nuevo al más viejo. */
-  async feed(userId: string, query: PaginationQuery): Promise<Feed> {
+  /** Posts propios y de quienes sigo, o de la gente de mi gym, del más nuevo al más viejo. */
+  async feed(userId: string, query: FeedQuery): Promise<Feed> {
     const cursor = parseCursor(query.cursor);
+    const where =
+      query.scope === 'gym'
+        ? await this.fromMyGym(userId)
+        : {
+            OR: [{ authorId: userId }, { author: { followers: { some: { followerId: userId } } } }],
+          };
+    if (!where) return { items: [], nextCursor: null };
     const rows = await this.prisma.post.findMany({
       where: {
         AND: [
-          {
-            OR: [{ authorId: userId }, { author: { followers: { some: { followerId: userId } } } }],
-          },
+          where,
           cursor
             ? {
                 OR: [
@@ -55,6 +62,16 @@ export class FeedService {
     return toPage(rows, query.limit, toPost, (row) => ({ at: row.createdAt, id: row.id }));
   }
 
+  /** Las fotos sueltas no: al publicarlas se avisa que las ven los seguidores. Sin gym, nadie. */
+  private async fromMyGym(userId: string): Promise<Prisma.PostWhereInput | null> {
+    const me = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { gymId: true },
+    });
+    if (!me.gymId) return null;
+    return { type: { not: 'photo' }, authorId: { not: userId }, author: { gymId: me.gymId } };
+  }
+
   async post(userId: string, postId: string): Promise<Post> {
     const row = await this.prisma.post.findUnique({
       where: { id: postId },
@@ -70,6 +87,40 @@ export class FeedService {
       data: { authorId: userId, type: 'photo', imageUrl, text: text || null },
       include: postInclude(userId),
     });
+    return toPost(row);
+  }
+
+  /** La foto y el texto de un entreno, o el texto de una foto. La imagen anterior se borra. */
+  async updatePost(
+    userId: string,
+    postId: string,
+    { imageUrl, text }: UpdatePostRequest,
+  ): Promise<Post> {
+    if (imageUrl) this.storage.assertOwn(imageUrl, 'post_image', userId);
+    const { row, previous } = await this.prisma.$transaction(async (tx) => {
+      await this.lockPost(tx, postId);
+      const post = await tx.post.findUniqueOrThrow({
+        where: { id: postId },
+        select: { authorId: true, type: true, imageUrl: true },
+      });
+      if (post.authorId !== userId || (post.type !== 'workout' && post.type !== 'photo')) {
+        throw new ForbiddenException({
+          error: { code: errorCodes.forbidden, message: 'No puedes cambiar esta publicación.' },
+        });
+      }
+      if (post.type === 'photo' && imageUrl === null) {
+        throw new BadRequestException({
+          error: { code: errorCodes.validation, message: 'Esta publicación necesita su foto.' },
+        });
+      }
+      const row = await tx.post.update({
+        where: { id: postId },
+        data: { imageUrl, ...(text !== undefined && { text: text || null }) },
+        include: postInclude(userId),
+      });
+      return { row, previous: post.imageUrl };
+    });
+    if (previous && previous !== row.imageUrl) await this.storage.remove([previous]);
     return toPost(row);
   }
 

@@ -9,6 +9,7 @@ import {
   likeResponseSchema,
   postSchema,
   type Comment,
+  type FeedScope,
   type LikeResponse,
   type Post,
 } from '@forge/shared';
@@ -69,27 +70,29 @@ function keepPost(post: Post, askedAt: number): void {
   queryClient.setQueryData(postKey(post.id), post);
 }
 
-const feedQuery = infiniteQueryOptions({
-  queryKey: feedKey,
-  queryFn: async ({ pageParam }) => {
-    const askedAt = Date.now();
-    const { items, nextCursor } = await api(pagePath('/feed', 20, pageParam), {
-      schema: feedSchema,
-    });
-    items.forEach((post) => keepPost(post, askedAt));
-    return { ids: items.map(({ id }) => id), nextCursor };
-  },
-  ...paging,
-  gcTime,
-});
+const feedQuery = (scope: FeedScope) =>
+  infiniteQueryOptions({
+    queryKey: [...feedKey, scope],
+    queryFn: async ({ pageParam }) => {
+      const askedAt = Date.now();
+      const { items, nextCursor } = await api(pagePath(`/feed?scope=${scope}`, 20, pageParam), {
+        schema: feedSchema,
+      });
+      items.forEach((post) => keepPost(post, askedAt));
+      return { ids: items.map(({ id }) => id), nextCursor };
+    },
+    ...paging,
+    gcTime,
+  });
 
-/** Posts propios y de quienes sigo, del más nuevo al más viejo. */
-export const useFeed = () => useInfiniteQuery({ ...feedQuery, subscribed: useIsFocused() });
+/** Posts propios y de quienes sigo, o de la gente de mi gym, del más nuevo al más viejo. */
+export const useFeed = (scope: FeedScope) =>
+  useInfiniteQuery({ ...feedQuery(scope), subscribed: useIsFocused() });
 
 /** Trae el feed de nuevo, solo la primera página. Si falla, lo que ya estaba cargado sigue ahí. */
-export async function refreshFeed(): Promise<void> {
-  await queryClient.cancelQueries({ queryKey: feedKey });
-  await queryClient.infiniteQuery({ ...feedQuery, pages: 1, staleTime: 0 });
+export async function refreshFeed(scope: FeedScope): Promise<void> {
+  await queryClient.cancelQueries({ queryKey: [...feedKey, scope] });
+  await queryClient.infiniteQuery({ ...feedQuery(scope), pages: 1, staleTime: 0 });
 }
 
 /** El post de una card del feed. Ya vino con su página, así que no se vuelve a pedir. */
@@ -130,6 +133,19 @@ export function usePublishPhoto() {
         schema: postSchema,
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: feedKey }),
+  });
+}
+
+/** Cambiar la foto o el texto de una publicación mía. `photo` en `null` la saca; sin decir nada, queda. */
+export function useEditPost(postId: string) {
+  return useMutation({
+    mutationFn: async ({ photo, text }: { photo?: Photo | null; text: string }) =>
+      api(`/posts/${postId}`, {
+        method: 'PATCH',
+        body: { text, imageUrl: photo && (await uploadPhoto('post_image', photo)) },
+        schema: postSchema,
+      }),
+    onSuccess: (post) => queryClient.setQueryData(postKey(postId), post),
   });
 }
 
@@ -321,14 +337,14 @@ export const postDetail = (post: Post, now: number): string =>
     .filter(Boolean)
     .join(' · ');
 
-/** Los números de un entreno. Sin kilos (solo peso corporal), el volumen no va. */
+/** Los números de un entreno. Los que quedaron en cero (sin peso, o un minuto) no van. */
 export const workoutStats = ({
   volumeKg,
   durationSec,
   setsCount,
 }: NonNullable<Post['workout']>) => [
-  ...(volumeKg > 0 ? [{ value: formatKg(Math.round(volumeKg)), label: 'volumen' }] : []),
-  { value: formatDuration(durationSec ?? 0), label: 'tiempo' },
+  ...(volumeKg > 0 ? [{ value: formatKg(Math.round(volumeKg)), label: '' }] : []),
+  ...((durationSec ?? 0) >= 60 ? [{ value: formatDuration(durationSec ?? 0), label: '' }] : []),
   { value: formatNumber(setsCount), label: setsCount === 1 ? 'serie' : 'series' },
 ];
 

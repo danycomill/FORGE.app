@@ -19,18 +19,18 @@ type PhotoProps = {
   small?: boolean;
   /** Un toque la abre entera. En el feed no: ahí el toque es de la card. */
   zoom?: boolean;
-  /** De borde a borde de la pantalla, sin margen ni esquinas. */
-  bleed?: boolean;
+  /** Ocupa todo el lugar que le dan, sin esquinas. */
+  fill?: boolean;
 };
 
 /** Una foto recortada a 4:5; con `zoom`, un toque la muestra entera (docs/16 §6). */
-export function Photo({ uri, label, small = false, zoom = false, bleed = false }: PhotoProps) {
+export function Photo({ uri, label, small = false, zoom = false, fill = false }: PhotoProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  const frame = [styles.frame, small && styles.small, bleed && styles.bleed];
+  const frame = [styles.frame, small && styles.small, fill && styles.whole];
 
   const image = failed ? (
     <View accessible accessibilityLabel={`${label}, no se pudo cargar`} style={styles.failed}>
@@ -93,7 +93,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.control,
     backgroundColor: colors.control,
   },
-  bleed: { width: 'auto', marginHorizontal: -space.xl, borderRadius: 0 },
+  whole: { height: '100%', aspectRatio: undefined, borderRadius: 0 },
   small: { width: COMMENT_WIDTH, marginTop: space.xs },
   fill: { width: '100%', height: '100%' },
   failed: { flex: 1, alignItems: 'center', justifyContent: 'center' },

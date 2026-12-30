@@ -1,9 +1,29 @@
 import { z } from 'zod';
-import { dateTimeSchema, idSchema, paginated, userSummarySchema } from './common';
+import {
+  dateTimeSchema,
+  idSchema,
+  paginated,
+  paginationQuerySchema,
+  userSummarySchema,
+} from './common';
+import { equipmentSchema, muscleGroupSchema } from './exercises';
 import { recordTypeSchema } from './workouts';
 
 export const postTypes = ['workout', 'routine', 'record', 'duel', 'photo'] as const;
 export const postTypeSchema = z.enum(postTypes);
+
+/** Un ejercicio de un entreno publicado, con su mejor serie. */
+export const postExerciseSchema = z.object({
+  name: z.string(),
+  slug: z.string(),
+  muscleGroup: muscleGroupSchema,
+  equipment: equipmentSchema,
+  sets: z.number().int(),
+  /** De la serie más pesada; sin peso, de la más larga. */
+  weightKg: z.number().nullable(),
+  reps: z.number().int().nullable(),
+  durationSec: z.number().int().nullable(),
+});
 
 /** Lo que muestra cada tipo de card del feed (T-19). Solo viene el bloque del tipo del post. */
 const workoutPostSchema = z.object({
@@ -19,6 +39,8 @@ const workoutPostSchema = z.object({
   highlights: z.array(
     z.object({ exerciseName: z.string(), type: recordTypeSchema, value: z.number() }),
   ),
+  /** En el orden en que se hicieron. */
+  exercises: z.array(postExerciseSchema).default([]),
 });
 
 const routinePostSchema = z.object({
@@ -63,7 +85,13 @@ export const postSchema = z.object({
   duel: duelPostSchema.nullable(),
 });
 
-/** `GET /feed`: seguidos y propios, del más nuevo al más viejo (T-17). */
+/** `following`: seguidos y propios. `gym`: la gente de mi gym, la siga o no. */
+export const feedScopeSchema = z.enum(['following', 'gym']);
+export const feedQuerySchema = paginationQuerySchema.extend({
+  scope: feedScopeSchema.default('following'),
+});
+
+/** `GET /feed`: del más nuevo al más viejo (T-17). */
 export const feedSchema = paginated(postSchema);
 
 export const commentSchema = z.object({
@@ -102,12 +130,22 @@ export const createPostRequestSchema = z.object({
   text: z.string().trim().max(postTextMaxLength).default(''),
 });
 
+/** `PATCH /posts/:id`: la foto y el texto de una publicación propia. Lo que falta no cambia. */
+export const updatePostRequestSchema = z.object({
+  imageUrl: z.url().nullable().optional(),
+  text: z.string().trim().max(postTextMaxLength).optional(),
+});
+
 /** Respuesta de `POST/DELETE /posts/:id/like` (idempotentes). */
 export const likeResponseSchema = z.object({
   liked: z.boolean(),
   likesCount: z.number().int(),
 });
 
+export type FeedScope = z.infer<typeof feedScopeSchema>;
+export type FeedQuery = z.infer<typeof feedQuerySchema>;
+export type PostExercise = z.infer<typeof postExerciseSchema>;
+export type UpdatePostRequest = z.infer<typeof updatePostRequestSchema>;
 export type PostType = z.infer<typeof postTypeSchema>;
 export type Post = z.infer<typeof postSchema>;
 export type Feed = z.infer<typeof feedSchema>;

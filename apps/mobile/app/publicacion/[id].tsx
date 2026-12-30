@@ -14,12 +14,11 @@ import { ask } from '@/lib/dialog';
 import { PostView } from '@/features/social/post-view';
 import { ApiRequestError } from '@/lib/api';
 import { useNow } from '@/lib/clock';
-import { useComments, useDeletePost, usePost, type ShownComment } from '@/lib/feed';
+import { useComments, usePost, type ShownComment } from '@/lib/feed';
 import { pickPhoto, type Photo } from '@/lib/photos';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
 import { BackLink, goBack } from '@/ui/back-link';
-import { TextLink } from '@/ui/buttons';
 import { EmptyState, Retry, Toast } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
 import { CommentInput, CommentRow, PostSkeleton } from '@/ui/post';
@@ -43,7 +42,6 @@ export default function PublicacionScreen() {
   const input = useRef<TextInputInstance>(null);
   /** Recién comentó: cuando su comentario entra en la lista, se baja hasta él. */
   const goToEnd = useRef(false);
-  const deletePost = useDeletePost(id);
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -75,20 +73,6 @@ export default function PublicacionScreen() {
     }
   };
 
-  const onDeletePost = () =>
-    ask('¿Borrar la publicación?', 'Se borran la foto y sus comentarios.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Borrar',
-        style: 'destructive',
-        onPress: () =>
-          deletePost.mutate(undefined, {
-            onSuccess: goBack,
-            onError: (reason) => setNotice(errorMessage(reason)),
-          }),
-      },
-    ]);
-
   const onDelete = (comment: ShownComment) =>
     ask('¿Borrar el comentario?', 'No se puede deshacer.', [
       { text: 'Cancelar', style: 'cancel' },
@@ -101,7 +85,7 @@ export default function PublicacionScreen() {
 
   if (error instanceof ApiRequestError && error.status === 404) {
     return (
-      <Screen withTabBar={false} sky="air">
+      <Screen withTabBar={false}>
         <BackLink />
         <EmptyState broken title="Esta publicación ya no existe" />
       </Screen>
@@ -109,7 +93,7 @@ export default function PublicacionScreen() {
   }
   if (error && !post) {
     return (
-      <Screen withTabBar={false} sky="air">
+      <Screen withTabBar={false}>
         <BackLink />
         <EmptyState
           broken
@@ -134,14 +118,16 @@ export default function PublicacionScreen() {
       keyboardVerticalOffset={-insets.bottom}
       style={styles.root}
     >
-      <Screen withTabBar={false} sky="air" style={styles.screen}>
-        <BackLink />
+      <Screen withTabBar={false} style={styles.screen}>
+        <View style={styles.margin}>
+          <BackLink />
+        </View>
         <PagedList
           ref={list}
           pages={pages}
           data={comments}
           keyExtractor={(comment) => comment.id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, styles.margin]}
           onContentSizeChange={() => {
             if (!goToEnd.current) return;
             goToEnd.current = false;
@@ -150,27 +136,20 @@ export default function PublicacionScreen() {
           }}
           ListHeaderComponent={
             <View style={styles.list}>
-              {post ? (
-                <PostView
-                  full
-                  post={post}
-                  now={now}
-                  onComments={() => input.current?.focus()}
-                  onError={setNotice}
-                />
-              ) : (
-                <PostSkeleton />
-              )}
-              {post?.type === 'photo' && post.author.id === myId ? (
-                <View style={styles.delete}>
-                  <TextLink
-                    danger
-                    disabled={deletePost.isPending}
-                    label={deletePost.isPending ? 'Borrando…' : 'Borrar la publicación'}
-                    onPress={onDeletePost}
+              <View style={styles.bleed}>
+                {post ? (
+                  <PostView
+                    full
+                    post={post}
+                    now={now}
+                    onComments={() => input.current?.focus()}
+                    onError={setNotice}
+                    onDeleted={goBack}
                   />
-                </View>
-              ) : null}
+                ) : (
+                  <PostSkeleton />
+                )}
+              </View>
               {comments.length > 0 ? <SectionHeader title="Comentarios" /> : null}
             </View>
           }
@@ -226,9 +205,10 @@ export default function PublicacionScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // La lista llega hasta la barra para escribir.
-  screen: { paddingBottom: 0 },
+  screen: { paddingBottom: 0, paddingHorizontal: 0 },
   list: { gap: space.xl, paddingBottom: space.sm },
-  delete: { alignItems: 'flex-start' },
+  margin: { paddingHorizontal: space.xl },
+  bleed: { marginHorizontal: -space.xl },
   empty: { paddingVertical: space.md },
   bar: {
     paddingTop: space.md,

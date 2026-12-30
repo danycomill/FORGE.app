@@ -1,6 +1,7 @@
-import { formatNumber, type Exercise } from '@forge/shared';
+import { formatNumber } from '@forge/shared';
 import {
   ArrowUp,
+  Ellipsis,
   ImagePlus,
   MessageCircle,
   Share,
@@ -12,17 +13,16 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { Avatar } from './avatar';
-import { ExerciseArt } from './exercise-art';
 import { Skeleton } from './feedback';
-import { Emblem } from './emblem';
 import { Photo } from './photo';
+import { useMediaSize } from './post-media';
 import { SparkAction, SparkBurst } from './spark';
 import { Text } from './text';
-import { iconSize, radius, shadow, size, space, type } from './theme';
+import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
-/** Publicaciones y comentarios (docs/16-design-system.md §6): quién va sobre el fondo, y lo que hizo en una placa. */
+/** Publicaciones y comentarios (docs/16-design-system.md §6): quién arriba, lo que hizo de borde a borde y el pie abajo. */
 
 type Person = { name: string; uri?: string | null };
 
@@ -37,6 +37,12 @@ type PostCardProps = {
   detail: string;
   /** Con check-in en el gym. */
   verified?: boolean;
+  /** Lo que escribió. */
+  text?: string | null;
+  /** De borde a borde: la foto o la portada. */
+  media?: ReactNode;
+  /** En su propia pantalla: el texto va entero. */
+  full?: boolean;
   liked: boolean;
   likesCount: number;
   commentsCount: number;
@@ -47,7 +53,9 @@ type PostCardProps = {
   onComments: () => void;
   /** Solo si se puede compartir como historia. */
   onShare?: () => void;
-  children: ReactNode;
+  /** Solo en las mías. */
+  onMenu?: () => void;
+  children?: ReactNode;
 };
 
 /** Una publicación: quién, cuándo y dónde, su contenido, las chispas y los comentarios. */
@@ -55,6 +63,9 @@ export function PostCard({
   author,
   detail,
   verified = false,
+  text,
+  media,
+  full = false,
   liked,
   likesCount,
   commentsCount,
@@ -63,6 +74,7 @@ export function PostCard({
   onOpen,
   onComments,
   onShare,
+  onMenu,
   children,
 }: PostCardProps) {
   const { colors } = useTheme();
@@ -90,36 +102,50 @@ export function PostCard({
   // La card no es "accessible": con un lector de pantalla se llega a cada parte, y se abre desde los
   // comentarios.
   return (
-    <Pressable
-      accessible={false}
-      onPress={onPress}
-      style={({ pressed }) => [styles.post, pressed && onOpen && styles.postPressed]}
-    >
-      <Touch
-        sink="row"
-        accessibilityRole="button"
-        accessibilityLabel={[author.name, detail, verified ? 'verificado' : null]
-          .filter(Boolean)
-          .join(', ')}
-        accessibilityHint="Abre su perfil"
-        onPress={onAuthor}
-        style={styles.author}
-      >
-        <Avatar name={author.name} uri={author.uri} />
-        <View style={styles.flex}>
-          <Text variant="cardTitle" numberOfLines={1}>
-            {author.name}
-          </Text>
-          <View style={styles.detail}>
-            <Text variant="bodySm" tone="secondary" numberOfLines={1} style={styles.shrink}>
+    <Pressable accessible={false} onPress={onPress} style={styles.post}>
+      <View style={styles.top}>
+        <Touch
+          sink="row"
+          accessibilityRole="button"
+          accessibilityLabel={[author.name, detail, verified ? 'verificado' : null]
+            .filter(Boolean)
+            .join(', ')}
+          accessibilityHint="Abre su perfil"
+          onPress={onAuthor}
+          style={styles.author}
+        >
+          <Avatar name={author.name} uri={author.uri} size={42} />
+          <View style={styles.flex}>
+            <View style={styles.name}>
+              <Text variant="cardTitle" numberOfLines={1} style={styles.shrink}>
+                {author.name}
+              </Text>
+              {verified ? <ShieldCheck color={colors.live} size={iconSize.inline} /> : null}
+            </View>
+            <Text variant="bodySm" tone="secondary" numberOfLines={1}>
               {detail}
             </Text>
-            {verified ? <ShieldCheck color={colors.live} size={iconSize.pill} /> : null}
           </View>
-        </View>
-      </Touch>
+        </Touch>
+        {onMenu ? (
+          <Touch
+            accessibilityRole="button"
+            accessibilityLabel="Más opciones"
+            onPress={onMenu}
+            style={styles.menu}
+          >
+            <Ellipsis color={colors.textSecondary} size={iconSize.button} />
+          </Touch>
+        ) : null}
+      </View>
 
-      {children}
+      {media ? (
+        <View>
+          {media}
+          {bursts > 0 ? <SparkBurst key={bursts} /> : null}
+        </View>
+      ) : null}
+      {children ? <View style={styles.inside}>{children}</View> : null}
 
       <View style={styles.footer}>
         <SparkAction lit={liked} count={likesCount} onPress={() => onLike(!liked)} />
@@ -136,7 +162,12 @@ export function PostCard({
         ) : null}
       </View>
 
-      {bursts > 0 ? <SparkBurst key={bursts} /> : null}
+      {text ? (
+        <Text numberOfLines={full ? undefined : 3} style={styles.text}>
+          {text}
+        </Text>
+      ) : null}
+      {!media && bursts > 0 ? <SparkBurst key={bursts} /> : null}
     </Pressable>
   );
 }
@@ -159,12 +190,8 @@ function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
       onPress={onPress}
       style={styles.action}
     >
-      <Icon color={colors.textSecondary} size={iconSize.button} />
-      {count ? (
-        <Text variant="label" tone="secondary">
-          {formatNumber(count)}
-        </Text>
-      ) : null}
+      <Icon color={colors.text} size={iconSize.tab} />
+      {count ? <Text variant="value">{formatNumber(count)}</Text> : null}
     </Touch>
   );
 }
@@ -172,117 +199,17 @@ function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
 /** Lo mismo que `PostCard` mientras llegan los datos. */
 export function PostSkeleton() {
   const styles = useStyles();
+  const { height } = useMediaSize();
   return (
     <View style={styles.post}>
-      <View style={styles.author}>
-        <Skeleton width={size.avatar} height={size.avatar} round />
+      <View style={styles.top}>
+        <Skeleton width={42} height={42} round />
         <View style={[styles.flex, styles.skeletonLines]}>
           <Skeleton width="45%" />
           <Skeleton width="65%" height={12} />
         </View>
       </View>
-      <Skeleton width="55%" height={20} />
-      <Skeleton height={50} />
-      <Skeleton width="30%" height={20} />
-    </View>
-  );
-}
-
-// ─── Contenido de la publicación ────────────────────────────────────────────────
-
-/** Los números de un entreno : volumen, tiempo y series. */
-export function PostStats({ stats }: { stats: readonly { value: string; label: string }[] }) {
-  const styles = useStyles();
-  return (
-    <View style={styles.stats}>
-      {stats.map(({ value, label }) => (
-        <View key={label} accessible>
-          <Text variant="stat">{value}</Text>
-          <Text variant="caption" tone="secondary">
-            {label}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** El ejercicio, para dibujarlo. Sin el catálogo cargado va solo el nombre. */
-type Drawn = Pick<Exercise, 'slug' | 'equipment'>;
-
-type PostRecordsProps = {
-  records: readonly { name: string; value: string; exercise?: Drawn }[];
-  /** Los que no entraron en la card. */
-  more?: number;
-};
-
-/** Los récords de un entreno: ejercicio y marca. */
-export function PostRecords({ records, more = 0 }: PostRecordsProps) {
-  const styles = useStyles();
-  return (
-    <View style={styles.records}>
-      <Text variant="label" tone="secondary">
-        {records.length + more === 1 ? 'Récord' : 'Récords'}
-      </Text>
-      {records.map(({ name, value, exercise }) => (
-        <View key={name} accessible style={styles.record}>
-          {exercise ? <ExerciseArt exercise={exercise} size={RECORD_ART} /> : null}
-          <Text variant="cardTitle" numberOfLines={2} style={styles.flex}>
-            {name}
-          </Text>
-          <Text variant="stat" tone="fire">
-            {value}
-          </Text>
-        </View>
-      ))}
-      {more > 0 ? (
-        <Text variant="caption" tone="secondary">
-          y {more} más
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-type PostRecordProps = {
-  exercise: string;
-  /** "Peso máximo". */
-  label: string;
-  /** "102,5 kg". */
-  value: string;
-  drawing?: Drawn;
-};
-
-const RECORD_ART = 56;
-const RECORD_HERO = 196;
-
-/** Un récord que se publica solo: la marca, encendida, y cómo se hizo. */
-export function PostRecord({ exercise, label, value, drawing }: PostRecordProps) {
-  const styles = useStyles();
-  return (
-    <View style={styles.recordHero}>
-      <View accessible style={styles.flex}>
-        <Text variant="bodySm" tone="secondary">
-          {label}
-        </Text>
-        <Text
-          variant="timer"
-          tone="fire"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.4}
-        >
-          {value}
-        </Text>
-        <Text variant="cardTitle">{exercise}</Text>
-      </View>
-      {drawing ? (
-        <View style={styles.recordArt}>
-          <ExerciseArt exercise={drawing} size={RECORD_HERO} moving bare />
-        </View>
-      ) : (
-        <Emblem name="medal" size={RECORD_HERO / 2} />
-      )}
+      <Skeleton height={height} square />
     </View>
   );
 }
@@ -446,20 +373,31 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
-  post: {
-    gap: space.lg,
-    marginBottom: space.lg,
-    padding: space.xl,
-    paddingBottom: space.sm,
-    borderRadius: radius.surface,
-    backgroundColor: colors.surface,
-    boxShadow: shadow.card,
+  post: { gap: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl },
+  name: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  menu: {
+    width: size.touch,
+    height: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -space.md,
   },
-  postPressed: { backgroundColor: colors.control },
+  inside: { paddingHorizontal: space.xl },
+  text: { paddingHorizontal: space.xl, marginTop: -space.sm },
   skeletonLines: { gap: space.xs + 2 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  footer: { flexDirection: 'row', gap: space.lg, marginTop: -space.sm },
+  author: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  footer: {
+    flexDirection: 'row',
+    gap: space.lg,
+    marginTop: -space.xs,
+    paddingHorizontal: space.xl,
+  },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -468,20 +406,6 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.xs + 2,
   },
   share: { marginLeft: 'auto', marginRight: -space.md },
-  // Si no entran en un renglón, bajan: nunca se cortan.
-  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xxl, rowGap: space.sm },
-  records: { gap: space.md },
-  recordHero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: space.lg,
-    overflow: 'hidden',
-    borderRadius: radius.control,
-    backgroundColor: colors.hotSurface,
-  },
-  recordArt: { marginVertical: -space.lg, marginRight: -space.xl },
-  record: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   comment: { flexDirection: 'row', gap: space.md },
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sending: { opacity: 0.6 },

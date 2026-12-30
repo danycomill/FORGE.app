@@ -315,6 +315,16 @@ describe('Social', () => {
           completedAt: new Date().toISOString(),
         })
         .expect(200);
+      // La mejor es la más pesada, no la última.
+      await as(beto)
+        .put(`/workouts/${workout.id}/sets/${randomUUID()}`, {
+          exerciseId,
+          order: 1,
+          weightKg: 60,
+          reps: 5,
+          completedAt: new Date().toISOString(),
+        })
+        .expect(200);
       const finished = finishWorkoutResponseSchema.parse(
         (await as(beto).post(`/workouts/${workout.id}/finish`, { text: 'Pesado' }).expect(200))
           .body,
@@ -351,17 +361,50 @@ describe('Social', () => {
         workout: {
           workoutId: workout.id,
           title: 'Push',
-          volumeKg: 300,
+          volumeKg: 600,
           prCount: 1,
           gymName: 'Iron Club Núñez',
         },
       });
+      expect(items[1]!.workout!.exercises).toEqual([
+        expect.objectContaining({
+          name: exerciseData.name,
+          sets: 2,
+          weightKg: 100,
+          reps: 3,
+          durationSec: null,
+        }),
+      ]);
       expect(items[1]!.workout!.highlights).toHaveLength(2);
       expect(items[1]!.workout!.highlights).toContainEqual({
         exerciseName: exerciseData.name,
         type: 'max_weight',
         value: 100,
       });
+    });
+
+    it('en "Tu gym" ves a quien entrena donde tú, sin seguirlo y sin sus fotos sueltas', async () => {
+      const ana = await signUp('ana');
+      const beto = await signUp('beto');
+      const caro = await signUp('caro');
+      const inGym = async (...people: Session[]) =>
+        prisma.user.updateMany({
+          where: { id: { in: people.map(({ userId }) => userId) } },
+          data: { gymId },
+        });
+      const posted = await addPost(beto, 'del gym');
+      await addPost(caro, 'de otro gym');
+      await prisma.post.create({
+        data: { authorId: beto.userId, type: 'photo', imageUrl: 'https://fotos.test/1.jpg' },
+      });
+      const ids = async () => (await feed(ana, '?scope=gym')).items.map(({ id }) => id);
+
+      await inGym(beto);
+      expect(await ids()).toEqual([]);
+      await inGym(ana);
+      await addPost(ana, 'la mía');
+      expect(await ids()).toEqual([posted]);
+      await as(ana).get('/feed?scope=todos').expect(400);
     });
 
     it('muestra el resultado de un duelo con los dos competidores', async () => {

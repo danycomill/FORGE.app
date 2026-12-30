@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import {
@@ -176,6 +177,36 @@ describe('Fotos', () => {
 
     const feed = feedSchema.parse((await as(beto).get('/feed').expect(200)).body);
     expect(feed.items.map(({ type }) => type)).toEqual(['photo', 'photo']);
+  });
+
+  it('le suma una foto a su entreno, la cambia y la quita', async () => {
+    const ana = await signUp('ana');
+    const beto = await signUp('beto');
+    const { id } = await prisma.post.create({ data: { authorId: ana.userId, type: 'workout' } });
+    const edit = async (body: object) =>
+      postSchema.parse((await as(ana).patch(`/posts/${id}`, body).expect(200)).body);
+
+    const first = await upload(ana, 'post_image');
+    expect(await edit({ imageUrl: first, text: 'Con todo' })).toMatchObject({
+      imageUrl: first,
+      text: 'Con todo',
+    });
+    const second = await upload(ana, 'post_image');
+    expect(await edit({ imageUrl: second })).toMatchObject({ imageUrl: second, text: 'Con todo' });
+    expect(await statusOf(first)).toBe(404);
+    expect(await edit({ imageUrl: null, text: '' })).toMatchObject({ imageUrl: null, text: null });
+    expect(await statusOf(second)).toBe(404);
+
+    await as(beto).patch(`/posts/${id}`, { text: 'mío' }).expect(403);
+    const theirs = await upload(beto, 'post_image');
+    await as(ana).patch(`/posts/${id}`, { imageUrl: theirs }).expect(400);
+    await as(ana).patch(`/posts/${randomUUID()}`, { text: 'x' }).expect(404);
+
+    // Una foto suelta puede cambiar su texto, pero no quedarse sin foto.
+    const photo = postSchema.parse(
+      (await as(ana).post('/posts', { imageUrl: await upload(ana, 'post_image') })).body,
+    );
+    await as(ana).patch(`/posts/${photo.id}`, { imageUrl: null }).expect(400);
   });
 
   it('comenta con texto, con foto o con las dos cosas', async () => {

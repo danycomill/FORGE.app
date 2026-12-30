@@ -82,7 +82,7 @@ export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
 type Stops = readonly [string, string, ...string[]];
 
 /** El cielo de una pantalla: su sección, o cómo vas. */
-export type SkyName = 'plain' | 'ember' | 'ice' | 'gold' | 'field' | 'air';
+export type SkyName = 'plain' | 'ember' | 'ice' | 'gold' | 'field';
 
 export type ThemeGradients = {
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
@@ -126,7 +126,6 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
       ice: ['#C6DFF2', '#E2EEF7', 'rgba(245,246,248,0)'],
       gold: ['#FFE3A3', '#FFF2D3', 'rgba(245,246,248,0)'],
       field: ['#C3EACD', '#E2F4E7', 'rgba(245,246,248,0)'],
-      air: ['#D3E3FB', '#E9F0FB', 'rgba(245,246,248,0)'],
     },
     stage: ['#FFE3D2', '#FFF3EB'],
     disc: ['#9AA4B0', '#69727E', '#3B424C'],
@@ -138,13 +137,12 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     fade: ['rgba(14,15,18,0)', '#0E0F12'],
     skies: {
       plain: ['#1C1F26', 'rgba(14,15,18,0)'],
-      ember: ['#5A2512', '#26150F', 'rgba(14,15,18,0)'],
-      ice: ['#1D3A4F', '#14222D', 'rgba(14,15,18,0)'],
-      gold: ['#4A3813', '#251E10', 'rgba(14,15,18,0)'],
-      field: ['#1B4029', '#13241A', 'rgba(14,15,18,0)'],
-      air: ['#20345A', '#151D2D', 'rgba(14,15,18,0)'],
+      ember: ['#3A1B10', '#1A1210', 'rgba(14,15,18,0)'],
+      ice: ['#152A3A', '#10171E', 'rgba(14,15,18,0)'],
+      gold: ['#2F2410', '#171410', 'rgba(14,15,18,0)'],
+      field: ['#13291B', '#101613', 'rgba(14,15,18,0)'],
     },
-    stage: ['#4A2A1C', '#2A1E1A'],
+    stage: ['#2E323B', '#16181D'],
     disc: ['#8A94A1', '#4A525D', '#272C34'],
     brasa,
     avatars,
@@ -298,6 +296,23 @@ export const shareColors = {
   /** El fondo de "Calor" y su brasa. */
   heat: ['#FFB86B', '#FF8A47', '#FF6A2B'],
   sun: ['#FFE0A3', '#FFB35A', 'rgba(255,122,53,0)'],
+} as const;
+
+/**
+ * Las portadas de Social: un estudio a oscuras con una luz detrás, igual en los dos temas porque hace
+ * de foto. La luz cambia según lo que se entrenó.
+ */
+export const coverColors = {
+  stages: {
+    brick: ['#8A3A1E', '#200B05'],
+    pine: ['#2C5F59', '#081A1A'],
+    bronze: ['#6E4F22', '#1A1005'],
+    graphite: ['#454B57', '#0F1115'],
+  },
+  shade: '#000000',
+  scrim: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.78)'],
+  ink: '#FFFFFF',
+  inkSoft: 'rgba(255,255,255,0.82)',
 } as const;
 
 /** Una sola familia, Geist: el peso y el tamaño hacen la jerarquía. */

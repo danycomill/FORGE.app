@@ -8,7 +8,7 @@ import {
   type Forge,
 } from '@forge/shared';
 import { router } from 'expo-router';
-import { Share } from 'lucide-react-native';
+import { ImagePlus, Share } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Vibration, View } from 'react-native';
 import Animated, { FadeIn, useSharedValue } from 'react-native-reanimated';
@@ -173,6 +173,13 @@ export default function ResumenScreen() {
                 icon={Share}
                 onPress={() => router.push(`/compartir/${workout.id}`)}
               />
+              {result?.postId ? (
+                <LightButton
+                  label="Sumar una foto"
+                  icon={ImagePlus}
+                  onPress={() => router.push(`/publicacion/editar/${result.postId}`)}
+                />
+              ) : null}
               <LightButton label="Listo" onPress={() => router.dismissTo('/')} />
             </View>
           </Animated.View>

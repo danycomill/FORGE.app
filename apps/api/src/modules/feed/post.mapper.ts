@@ -1,4 +1,4 @@
-import type { Comment, Post } from '@forge/shared';
+import type { Comment, Post, PostExercise } from '@forge/shared';
 import type { Prisma } from '../../generated/prisma/client';
 import { userSummarySelect } from '../users/user.mapper';
 
@@ -13,6 +13,18 @@ export const postInclude = (viewerId: string) =>
         personalRecords: {
           orderBy: [{ achievedAt: 'asc' }, { id: 'asc' }],
           include: { exercise: { select: { name: true } } },
+        },
+        sets: {
+          where: { completedAt: { not: null } },
+          orderBy: { order: 'asc' },
+          select: {
+            weightKg: true,
+            reps: true,
+            durationSec: true,
+            exercise: {
+              select: { id: true, name: true, slug: true, muscleGroup: true, equipment: true },
+            },
+          },
         },
       },
     },
@@ -36,6 +48,29 @@ export const commentInclude = {
 } satisfies Prisma.CommentInclude;
 
 type CommentRow = Prisma.CommentGetPayload<{ include: typeof commentInclude }>;
+
+type SetRow = NonNullable<PostRow['workoutSession']>['sets'][number];
+
+/** Una fila por ejercicio, en el orden en que se hizo, con cuántas series y la mejor. */
+function exercisesOf(sets: readonly SetRow[]): PostExercise[] {
+  const byId = new Map<string, PostExercise>();
+  for (const { exercise, weightKg, reps, durationSec } of sets) {
+    const { id, ...shown } = exercise;
+    const done = { weightKg: weightKg?.toNumber() ?? null, reps, durationSec };
+    const best = byId.get(id);
+    if (!best) byId.set(id, { ...shown, sets: 1, ...done });
+    else Object.assign(best, { sets: best.sets + 1 }, isBetter(done, best) && done);
+  }
+  return [...byId.values()];
+}
+
+type Marks = Pick<PostExercise, 'weightKg' | 'reps' | 'durationSec'>;
+
+function isBetter(a: Marks, b: Marks): boolean {
+  const byWeight = (a.weightKg ?? 0) - (b.weightKg ?? 0);
+  if (byWeight !== 0) return byWeight > 0;
+  return (a.reps ?? a.durationSec ?? 0) > (b.reps ?? b.durationSec ?? 0);
+}
 
 export function toPost(row: PostRow): Post {
   const { workoutSession: workout, routine, record, duel } = row;
@@ -65,6 +100,7 @@ export function toPost(row: PostRow): Post {
         type,
         value: value.toNumber(),
       })),
+      exercises: exercisesOf(workout.sets),
     },
     routine: routine && {
       routineId: routine.id,

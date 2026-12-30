@@ -1,5 +1,5 @@
 import type { Equipment } from '@forge/shared';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
   Easing,
@@ -76,8 +76,15 @@ const COLUMNS = 5;
 const ROWS = 4;
 const FRAMES = COLUMNS * ROWS;
 
-function Moving({ drawn: { sheet, cycle }, size }: { drawn: ExerciseDrawing; size: number }) {
+function Moving({
+  drawn: { sheet, still, cycle },
+  size,
+}: {
+  drawn: ExerciseDrawing;
+  size: number;
+}) {
   const time = useSharedValue(0);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     time.value = withRepeat(
       withTiming(1, { duration: cycle ? drawing.cycle : drawing.rep, easing: Easing.linear }),
@@ -99,8 +106,18 @@ function Moving({ drawn: { sheet, cycle }, size }: { drawn: ExerciseDrawing; siz
   });
   return (
     <View style={{ width: size, height: size, overflow: 'hidden' }}>
+      {/* La hoja pesa más que la pose: hasta que llega, la figura ya está ahí. */}
+      {loaded ? null : (
+        <Image
+          source={still}
+          accessibilityIgnoresInvertColors
+          resizeMode="contain"
+          style={{ position: 'absolute', width: size, height: size }}
+        />
+      )}
       <Animated.Image
         source={sheet}
+        onLoad={() => setLoaded(true)}
         accessibilityIgnoresInvertColors
         resizeMode="stretch"
         style={[{ width: size * COLUMNS, height: size * ROWS }, frame]}

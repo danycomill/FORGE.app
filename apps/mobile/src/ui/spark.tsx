@@ -61,11 +61,7 @@ function SparkMark({ size, lit, progress, strokeWidth }: SparkMarkProps) {
       ))}
       {/* Gira desde la punta del mango, abajo a la izquierda. */}
       <Animated.View style={[{ transformOrigin: 'left bottom' }, hammer]}>
-        <Hammer
-          color={lit ? colors.fire : colors.textSecondary}
-          size={size}
-          strokeWidth={strokeWidth}
-        />
+        <Hammer color={lit ? colors.fire : colors.text} size={size} strokeWidth={strokeWidth} />
       </Animated.View>
     </View>
   );
@@ -170,8 +166,8 @@ export function SparkAction({ lit, count, onPress }: SparkActionProps) {
       onPress={onPress}
       style={styles.action}
     >
-      <SparkMark size={iconSize.button} lit={lit} progress={progress} />
-      <Text variant="label" tone={lit ? 'fire' : 'secondary'}>
+      <SparkMark size={iconSize.tab} lit={lit} progress={progress} />
+      <Text variant="value" tone={lit ? 'fire' : 'primary'}>
         {label}
       </Text>
     </Touch>

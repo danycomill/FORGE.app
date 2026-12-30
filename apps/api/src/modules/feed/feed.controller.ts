@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post as HttpPost,
   Query,
 } from '@nestjs/common';
@@ -15,10 +16,12 @@ import {
   commentSchema,
   createCommentRequestSchema,
   createPostRequestSchema,
+  feedQuerySchema,
   feedSchema,
   likeResponseSchema,
   paginationQuerySchema,
   postSchema,
+  updatePostRequestSchema,
   type Comment,
   type CommentList,
   type Feed,
@@ -30,7 +33,9 @@ import { IdParamsDto } from '../../common/params';
 import { CurrentUserId } from '../auth/current-user.decorator';
 import { FeedService } from './feed.service';
 
-class FeedQueryDto extends createZodDto(paginationQuerySchema) {}
+class FeedQueryDto extends createZodDto(feedQuerySchema) {}
+class CommentsQueryDto extends createZodDto(paginationQuerySchema) {}
+class UpdatePostRequestDto extends createZodDto(updatePostRequestSchema) {}
 class CreateCommentRequestDto extends createZodDto(createCommentRequestSchema) {}
 class CreatePostRequestDto extends createZodDto(createPostRequestSchema) {}
 class FeedDto extends createZodDto(feedSchema) {}
@@ -46,7 +51,7 @@ export class FeedController {
   constructor(private readonly feed: FeedService) {}
 
   @Get('feed')
-  @ApiOperation({ summary: 'Posts propios y de quienes sigo, paginados por cursor' })
+  @ApiOperation({ summary: 'Posts propios y de quienes sigo, o de la gente de mi gym' })
   @ZodResponse({ status: 200, type: FeedDto })
   list(@CurrentUserId() userId: string, @Query() query: FeedQueryDto): Promise<Feed> {
     return this.feed.feed(userId, query);
@@ -57,6 +62,17 @@ export class FeedController {
   @ZodResponse({ status: 201, type: PostDto })
   createPost(@CurrentUserId() userId: string, @Body() body: CreatePostRequestDto): Promise<Post> {
     return this.feed.createPost(userId, body);
+  }
+
+  @Patch('posts/:id')
+  @ApiOperation({ summary: 'Cambiar la foto o el texto de una publicación mía' })
+  @ZodResponse({ status: 200, type: PostDto })
+  updatePost(
+    @CurrentUserId() userId: string,
+    @Param() params: IdParamsDto,
+    @Body() body: UpdatePostRequestDto,
+  ): Promise<Post> {
+    return this.feed.updatePost(userId, params.id, body);
   }
 
   @Delete('posts/:id')
@@ -91,7 +107,7 @@ export class FeedController {
   @Get('posts/:id/comments')
   @ApiOperation({ summary: 'Comentarios, del más viejo al más nuevo' })
   @ZodResponse({ status: 200, type: CommentListDto })
-  comments(@Param() params: IdParamsDto, @Query() query: FeedQueryDto): Promise<CommentList> {
+  comments(@Param() params: IdParamsDto, @Query() query: CommentsQueryDto): Promise<CommentList> {
     return this.feed.comments(params.id, query);
   }
 

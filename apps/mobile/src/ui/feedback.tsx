@@ -227,10 +227,17 @@ type SkeletonProps = {
   width?: DimensionValue;
   height?: number;
   round?: boolean;
+  /** De borde a borde: sin esquinas. */
+  square?: boolean;
 };
 
 /** Bloque gris que late mientras carga. */
-export function Skeleton({ width = '100%', height = 16, round = false }: SkeletonProps) {
+export function Skeleton({
+  width = '100%',
+  height = 16,
+  round = false,
+  square = false,
+}: SkeletonProps) {
   const styles = useStyles();
   const opacity = useSharedValue(0.45);
 
@@ -244,7 +251,7 @@ export function Skeleton({ width = '100%', height = 16, round = false }: Skeleto
     <Animated.View
       style={[
         styles.skeleton,
-        { width, height, borderRadius: round ? radius.pill : radius.small },
+        { width, height, borderRadius: square ? 0 : round ? radius.pill : radius.small },
         pulse,
       ]}
     />
