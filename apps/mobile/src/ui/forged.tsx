@@ -54,13 +54,15 @@ type ForgedProps = {
   size: number;
   /** Cae en su lugar y queda flotando, con luz detrás. Para el protagonista de una pantalla. */
   alive?: boolean;
+  /** Sin la luz detrás: donde el borde de una lista la cortaría. */
+  unlit?: boolean;
 };
 
 /**
  * Un objeto de acero martillado, del mismo taller que la pieza. Es dibujo: lo que quiere decir va
  * siempre escrito al lado.
  */
-export function Forged({ name, size, alive = false }: ForgedProps) {
+export function Forged({ name, size, alive = false, unlit = false }: ForgedProps) {
   const box = { width: size, height: size };
   const image = (
     <Image
@@ -74,7 +76,7 @@ export function Forged({ name, size, alive = false }: ForgedProps) {
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={box}>
       {alive ? (
         <>
-          <Halo size={size} />
+          {unlit ? null : <Halo size={size} />}
           <Alive>{image}</Alive>
         </>
       ) : (

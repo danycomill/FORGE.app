@@ -19,11 +19,12 @@ import { formatClock } from '@/lib/labels';
 import { useHasUnread } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
-import { startWorkout } from '@/lib/start-workout';
+import { routineSubtitle, useMyRoutines } from '@/lib/routines';
+import { startWorkout, useStartRoutine } from '@/lib/start-workout';
 import { useUserProfile, useUserStats, useWeekMuscles } from '@/lib/users';
 import { useWorkout } from '@/lib/workout';
 import { Avatar } from '@/ui/avatar';
-import { IconButton, LightButton } from '@/ui/buttons';
+import { IconButton, LightButton, TextLink } from '@/ui/buttons';
 import { BottomSheet, EmptyState, Skeleton } from '@/ui/feedback';
 import { FriendRow, FriendsLine } from '@/ui/friends';
 import { HeatGauge } from '@/ui/heat-gauge';
@@ -34,6 +35,7 @@ import { PieceStage } from '@/ui/piece-stage';
 import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Roll } from '@/ui/roll';
+import { RoutineHero } from '@/ui/routine-hero';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { iconSize, radius, size, space } from '@/ui/theme';
@@ -121,6 +123,7 @@ export default function ForjaScreen() {
         <GymLine userId={user?.id} />
       </View>
 
+      <Routines />
       <FriendsTraining now={now} />
       {forge.data ? <Week forge={forge.data} /> : null}
       <Progress userId={user?.id} />
@@ -153,6 +156,52 @@ function Streak({ forge, scrollY }: { forge: Forge; scrollY: SharedValue<number>
   );
 }
 
+/** Tus rutinas a mano: se pasan de costado y se empiezan con un toque. Sin ninguna, no aparece. */
+function Routines() {
+  const styles = useStyles();
+  const { width } = useWindowDimensions();
+  const routines = useMyRoutines().data?.pages[0]?.items.slice(0, ROUTINES) ?? [];
+  const { starting, start } = useStartRoutine();
+  if (routines.length === 0) return null;
+  const alone = routines.length === 1;
+  const card = alone ? width - space.xl * 2 : width * 0.76;
+  return (
+    <View style={styles.block}>
+      <View style={styles.heading}>
+        <Text variant="name" accessibilityRole="header">
+          Tus rutinas
+        </Text>
+        <TextLink label="Ver todas" onPress={() => router.push('/rutinas')} />
+      </View>
+      <ScrollView
+        horizontal
+        scrollEnabled={!alone}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={card + space.md}
+        decelerationRate="fast"
+        style={styles.bleed}
+        contentContainerStyle={styles.cards}
+      >
+        {routines.map((routine) => (
+          <RoutineHero
+            key={routine.id}
+            routineId={routine.id}
+            title={routine.title}
+            subtitle={routineSubtitle(routine)}
+            onPress={() => router.push(`/rutinas/${routine.id}`)}
+            width={card}
+            starting={starting === routine.id}
+            onStart={() => start(routine.id)}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Cuántas entran en Forja: el resto está en "Ver todas". */
+const ROUTINES = 4;
+
 function Week({ forge }: { forge: Forge }) {
   return (
     <Plate>
@@ -175,7 +224,7 @@ function Progress({ userId }: { userId: string | undefined }) {
   const weeks = stats ? weeklyVolumes(stats.calendar, stats.today, WEEKS) : [];
   return (
     <>
-      {muscles ? <MusclePlate title="Últimos 7 días" week={muscles} /> : null}
+      {muscles ? <MusclePlate title="Últimos 7 días" week={muscles} mine /> : null}
       {weeks.some(({ volumeKg }) => volumeKg > 0) ? <VolumeChart weeks={weeks} /> : null}
     </>
   );
@@ -299,6 +348,9 @@ const useStyles = makeStyles(({ colors }) => ({
   top: { zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   date: { flex: 1 },
   block: { gap: space.sm },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bleed: { marginHorizontal: -space.xl },
+  cards: { gap: space.md, paddingHorizontal: space.xl },
   unit: { marginTop: -space.sm, marginBottom: space.sm },
   loading: { gap: space.lg },
   start: { gap: space.md, marginVertical: space.sm },

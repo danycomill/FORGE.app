@@ -1,9 +1,16 @@
 import type { Equipment } from '@forge/shared';
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Image, View, type ImageSourcePropType } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { exerciseMedia, hasExerciseMedia, MEDIA_CREDIT } from '@/lib/exercise-media';
+import { exerciseDrawings, type ExerciseDrawing } from '@/lib/exercise-drawings';
 
 import band from '../../assets/equipo/band.webp';
 import barbell from '../../assets/equipo/barbell.webp';
@@ -14,7 +21,7 @@ import kettlebell from '../../assets/equipo/kettlebell.webp';
 import machine from '../../assets/equipo/machine.webp';
 import other from '../../assets/equipo/other.webp';
 
-import { Text } from './text';
+import { drawing } from './motion';
 import { radius } from './theme';
 import { makeStyles } from './theme-provider';
 
@@ -34,43 +41,71 @@ type ExerciseArtProps = {
   size: number;
   /** Muestra cómo se hace, en vez de una pose quieta. */
   moving?: boolean;
+  /** Sin placa detrás: la figura va directo sobre la pantalla. */
+  bare?: boolean;
 };
 
-/** Un ejercicio de un vistazo. Es dibujo: su nombre va siempre escrito al lado. */
-export function ExerciseArt({ exercise, size, moving = false }: ExerciseArtProps) {
+/** Un ejercicio de un vistazo, con el músculo que trabaja al rojo. Su nombre va siempre al lado. */
+export function ExerciseArt({ exercise, size, moving = false, bare = false }: ExerciseArtProps) {
   const styles = useStyles();
   const reduced = useReducedMotion();
-  const media = exerciseMedia(exercise.slug);
-  // El dibujo que no se pudo cargar: va el equipo, no un cuadro vacío.
-  const [failed, setFailed] = useState<string | null>(null);
-  const uri = media && (moving && !reduced ? media.moving : media.still);
+  const drawn = exerciseDrawings[exercise.slug];
   const box = { width: size, height: size };
-  const drawn = uri && uri !== failed;
   return (
     <View
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={[styles.tile, drawn ? styles.paper : styles.steel, box]}
+      style={[styles.tile, !bare && styles.steel, box]}
     >
-      <Image
-        source={drawn ? { uri } : equipment[exercise.equipment]}
-        accessibilityIgnoresInvertColors
-        resizeMode="contain"
-        onError={() => setFailed(uri)}
-        // Los dibujos vienen sobre blanco: multiplicados, el blanco toma el color de la placa.
-        style={drawn ? [box, styles.ink] : { width: size * 0.84, height: size * 0.84 }}
-      />
+      {drawn && moving && !reduced ? (
+        <Moving key={exercise.slug} drawn={drawn} size={size} />
+      ) : (
+        <Image
+          source={drawn ? drawn.still : equipment[exercise.equipment]}
+          accessibilityIgnoresInvertColors
+          resizeMode="contain"
+          // El ejercicio que no está en el catálogo dibujado muestra su equipo.
+          style={drawn ? box : { width: size * 0.84, height: size * 0.84 }}
+        />
+      )}
     </View>
   );
 }
 
-/** De quién son los dibujos: va cerca, en toda pantalla que muestre alguno. */
-export function ArtCredit() {
-  if (!hasExerciseMedia) return null;
+const COLUMNS = 5;
+const ROWS = 4;
+const FRAMES = COLUMNS * ROWS;
+
+function Moving({ drawn: { sheet, cycle }, size }: { drawn: ExerciseDrawing; size: number }) {
+  const time = useSharedValue(0);
+  useEffect(() => {
+    time.value = withRepeat(
+      withTiming(1, { duration: cycle ? drawing.cycle : drawing.rep, easing: Easing.linear }),
+      -1,
+    );
+  }, [time, cycle]);
+
+  // La hoja se corre por detrás de la ventana, cuadro a cuadro. Al ir y volver no repite los extremos.
+  const steps = cycle ? FRAMES : FRAMES * 2 - 2;
+  const frame = useAnimatedStyle(() => {
+    const step = Math.floor(time.value * steps) % steps;
+    const index = step < FRAMES ? step : steps - step;
+    return {
+      transform: [
+        { translateX: -(index % COLUMNS) * size },
+        { translateY: -Math.floor(index / COLUMNS) * size },
+      ],
+    };
+  });
   return (
-    <Text variant="tab" tone="tertiary">
-      {MEDIA_CREDIT}
-    </Text>
+    <View style={{ width: size, height: size, overflow: 'hidden' }}>
+      <Animated.Image
+        source={sheet}
+        accessibilityIgnoresInvertColors
+        resizeMode="stretch"
+        style={[{ width: size * COLUMNS, height: size * ROWS }, frame]}
+      />
+    </View>
   );
 }
 
@@ -81,7 +116,5 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     borderRadius: radius.control,
   },
-  paper: { backgroundColor: colors.paper },
   steel: { backgroundColor: colors.anvil },
-  ink: { mixBlendMode: 'multiply' },
 }));

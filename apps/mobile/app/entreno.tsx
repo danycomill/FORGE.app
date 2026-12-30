@@ -12,6 +12,7 @@ import { formatClock, muscleGroupLabels } from '@/lib/labels';
 import { setWorkoutScreenOpen } from '@/lib/rest-notification';
 import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
 import { IconButton, LightButton, TextLink } from '@/ui/buttons';
+import { ExerciseArt } from '@/ui/exercise-art';
 import { LivePill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
@@ -20,6 +21,10 @@ import { Text } from '@/ui/text';
 import { size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ExerciseSection, GhostLine, RestBar, SetsTable } from '@/ui/workout';
+
+/** Lo que se ve antes de sumar el primer ejercicio. */
+const opener = { slug: 'peso-muerto', equipment: 'barbell' } as const;
+const OPENER = 300;
 
 /** Pantalla 02 · Entreno en vivo (T-11). Pensada para usarse con una mano entre series. */
 export default function EntrenoScreen() {
@@ -63,6 +68,8 @@ export default function EntrenoScreen() {
   const chosen = active.exercises.find((item) => item.exerciseId === picked);
   const nextOpen = active.exercises.find(isOpen);
   const currentId = (chosen && isOpen(chosen) ? chosen : (nextOpen ?? chosen))?.exerciseId;
+
+  const allDone = totals.setsCount > 0 && !nextOpen;
 
   const onFinish = () => {
     if (totals.setsCount === 0) {
@@ -127,11 +134,20 @@ export default function EntrenoScreen() {
                 verified={active.verified ?? false}
               />
             </View>
-            <IconButton
-              icon={MoreHorizontal}
-              accessibilityLabel="Opciones del entreno"
-              onPress={onMenu}
-            />
+            <View style={styles.topActions}>
+              {allDone ? null : (
+                <TextLink
+                  label="Terminar"
+                  accessibilityLabel="Terminar y publicar"
+                  onPress={onFinish}
+                />
+              )}
+              <IconButton
+                icon={MoreHorizontal}
+                accessibilityLabel="Opciones del entreno"
+                onPress={onMenu}
+              />
+            </View>
           </View>
         }
         style={[
@@ -139,7 +155,7 @@ export default function EntrenoScreen() {
           { paddingBottom: insets.bottom + size.restBar + size.cta + space.xxxl },
         ]}
       >
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="name" accessibilityRole="header">
           {active.title}
         </Text>
         <StatTiles
@@ -157,6 +173,7 @@ export default function EntrenoScreen() {
             index={index}
             total={active.exercises.length}
             current={exercise.exerciseId === currentId}
+            open={exercise.exerciseId === currentId || exercise.exerciseId === picked}
             onFocus={() => setPicked(exercise.exerciseId)}
           />
         ))}
@@ -164,6 +181,9 @@ export default function EntrenoScreen() {
         <View style={styles.add}>
           {active.exercises.length === 0 ? (
             <>
+              <View style={styles.first}>
+                <ExerciseArt exercise={opener} size={OPENER} moving bare />
+              </View>
               <Text tone="secondary">
                 Suma el primer ejercicio. Tus kilos y repeticiones de la última vez ya vienen
                 puestos.
@@ -212,12 +232,8 @@ export default function EntrenoScreen() {
             onDone={onRestDone}
           />
         ) : null}
-        {/* Con todo marcado, terminar es lo que sigue: se enciende. */}
-        {totals.setsCount > 0 && !nextOpen ? (
-          <PrimaryButton heat label="Terminar y publicar" onPress={onFinish} />
-        ) : (
-          <LightButton label="Terminar y publicar" onPress={onFinish} />
-        )}
+        {/* Con todo marcado, terminar es lo que sigue: aparece acá y encendido. */}
+        {allDone ? <PrimaryButton heat label="Terminar y publicar" onPress={onFinish} /> : null}
       </View>
     </KeyboardAvoidingView>
   );
@@ -238,6 +254,7 @@ function ExerciseBlock({
   index,
   total,
   current,
+  open,
   onFocus,
 }: {
   exercise: LiveExercise;
@@ -245,6 +262,8 @@ function ExerciseBlock({
   total: number;
   /** Es el que se está haciendo. */
   current: boolean;
+  /** Se ven sus series. Los demás quedan en un renglón, y se abren al tocarlos. */
+  open: boolean;
   onFocus: () => void;
 }) {
   const styles = useStyles();
@@ -280,51 +299,71 @@ function ExerciseBlock({
   return (
     <ExerciseSection
       name={name}
-      subtitle={`${info ? `${muscleGroupLabels[info.muscleGroup]} · ` : ''}Ejercicio ${index + 1} de ${total}`}
+      subtitle={`${info ? `${muscleGroupLabels[info.muscleGroup]} · ` : ''}${index + 1} de ${total}`}
+      exercise={info}
+      pips={
+        open
+          ? undefined
+          : exercise.sets.map((set, i) =>
+              set.completedAt === null ? 'left' : prs[i] ? 'record' : 'done',
+            )
+      }
       current={current}
-      onPress={current ? undefined : onFocus}
-      onMenu={onMenu}
+      onPress={open ? undefined : onFocus}
+      onMenu={open ? undefined : onMenu}
     >
-      {ghost && (current || beaten) ? <GhostLine text={ghost} beaten={beaten} /> : null}
-      <SetsTable
-        focused={current}
-        trackingType={trackingType}
-        sets={exercise.sets.map((set, i) => ({
-          clientId: set.clientId,
-          weightKg: set.weightKg,
-          reps: set.reps,
-          durationSec: set.durationSec,
-          completed: set.completedAt !== null,
-          isPR: prs[i] ?? false,
-        }))}
-        previous={history?.lastSets ?? []}
-        onChange={updateSet}
-        onStep={stepSet}
-        onToggle={(clientId) => {
-          onFocus();
-          toggleSet(clientId);
-        }}
-        onLongPress={(clientId, i) =>
-          ask(`¿Borrar la serie ${i + 1}?`, undefined, [
-            { text: 'Cancelar', style: 'cancel' },
-            { text: 'Borrar', style: 'destructive', onPress: () => removeSet(clientId) },
-          ])
-        }
-      />
-      {current && exercise.sets.every((set) => set.completedAt !== null) ? (
-        <LightButton label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
-      ) : (
+      {ghost && (open || beaten) ? <GhostLine text={ghost} beaten={beaten} /> : null}
+      {open ? (
+        <SetsTable
+          barbell={info?.equipment === 'barbell'}
+          focused={current}
+          trackingType={trackingType}
+          sets={exercise.sets.map((set, i) => ({
+            clientId: set.clientId,
+            weightKg: set.weightKg,
+            reps: set.reps,
+            durationSec: set.durationSec,
+            completed: set.completedAt !== null,
+            isPR: prs[i] ?? false,
+          }))}
+          previous={history?.lastSets ?? []}
+          onChange={updateSet}
+          onStep={stepSet}
+          onToggle={(clientId) => {
+            onFocus();
+            toggleSet(clientId);
+          }}
+          onLongPress={(clientId, i) =>
+            ask(`¿Borrar la serie ${i + 1}?`, undefined, [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Borrar', style: 'destructive', onPress: () => removeSet(clientId) },
+            ])
+          }
+        />
+      ) : null}
+      {open ? (
         <View style={styles.addSet}>
-          <TextLink label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
+          {current && exercise.sets.every((set) => set.completedAt !== null) ? (
+            <View style={styles.flex}>
+              <LightButton label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
+            </View>
+          ) : (
+            <TextLink label="Agregar serie" onPress={() => addSet(exercise.exerciseId)} />
+          )}
+          <IconButton
+            icon={MoreHorizontal}
+            accessibilityLabel={`Opciones de ${name}`}
+            onPress={onMenu}
+          />
         </View>
-      )}
+      ) : null}
     </ExerciseSection>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  screen: { gap: space.xl, paddingTop: space.sm },
+  screen: { gap: space.md, paddingTop: space.sm },
   // Fija: el cronómetro y la salida están siempre a la vista.
   topBar: {
     paddingHorizontal: space.sm,
@@ -335,8 +374,17 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.sm,
   },
   clock: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  topActions: { flexDirection: 'row', alignItems: 'center' },
   add: { gap: space.lg },
-  addSet: { alignItems: 'flex-start' },
+  first: { alignItems: 'center' },
+  flex: { flex: 1 },
+  addSet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    marginRight: -space.md,
+  },
   offline: { minHeight: type.bodySm.lineHeight * 2 },
   footer: {
     position: 'absolute',

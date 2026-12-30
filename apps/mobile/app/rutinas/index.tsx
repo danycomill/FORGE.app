@@ -7,8 +7,7 @@ import { useStartRoutine } from '@/lib/start-workout';
 import { BackLink } from '@/ui/back-link';
 import { IconButton, LightButton } from '@/ui/buttons';
 import { EmptyState, RowsSkeleton } from '@/ui/feedback';
-import { RoutineRow } from '@/ui/routine';
-import { Rows } from '@/ui/rows';
+import { RoutineHero } from '@/ui/routine-hero';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 
@@ -52,18 +51,17 @@ export default function RutinasScreen() {
         />
       ) : null}
 
-      <Rows>
-        {routines.map((routine) => (
-          <RoutineRow
-            key={routine.id}
-            title={routine.title}
-            subtitle={routineSubtitle(routine)}
-            starting={starting === routine.id}
-            onPress={() => router.push(`/rutinas/${routine.id}`)}
-            onStart={() => start(routine.id)}
-          />
-        ))}
-      </Rows>
+      {routines.map((routine) => (
+        <RoutineHero
+          key={routine.id}
+          routineId={routine.id}
+          title={routine.title}
+          subtitle={routineSubtitle(routine)}
+          onPress={() => router.push(`/rutinas/${routine.id}`)}
+          starting={starting === routine.id}
+          onStart={() => start(routine.id)}
+        />
+      ))}
 
       {hasNextPage ? (
         <LightButton

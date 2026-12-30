@@ -92,6 +92,8 @@ export default function LigasScreen() {
   const title = standingsTitle(scope, data);
   const hasPeople = data !== undefined && data.athletes > 0;
 
+  const best = data?.podium[0]?.value;
+
   // Fija mientras no lleguen datos: tocar un botón no vuelve a dibujar todas las filas.
   const renderRow = useCallback(
     ({ item }: { item: LeaderboardRow }) => (
@@ -101,10 +103,11 @@ export default function LigasScreen() {
           subtitle={rowDetail(item, shown.scope)}
           delta={item.rankDelta}
           mine={item.user.id === myId}
+          share={best ? item.value / best : undefined}
         />
       </View>
     ),
-    [waiting, shown.metric, shown.scope, myId],
+    [waiting, shown.metric, shown.scope, myId, best],
   );
 
   return (

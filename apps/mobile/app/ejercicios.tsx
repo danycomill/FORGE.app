@@ -10,12 +10,16 @@ import { useRoutineDraft } from '@/lib/routines';
 import { loadCatalog, useWorkout } from '@/lib/workout';
 import { goBack } from '@/ui/back-link';
 import { IconButton } from '@/ui/buttons';
+import { ExerciseArt } from '@/ui/exercise-art';
+import { Light } from '@/ui/light';
 import { ChipRow } from '@/ui/pill';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
 import { iconSize, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
+
+const THUMB = 72;
 
 const groupOptions = [
   { value: null, label: 'Todos' },
@@ -78,6 +82,7 @@ export default function EjerciciosScreen() {
 
   return (
     <View style={styles.sheet}>
+      <Light />
       <View style={styles.top}>
         <Text variant="name" accessibilityRole="header" style={styles.flex}>
           Agregar ejercicio
@@ -124,8 +129,9 @@ export default function EjerciciosScreen() {
               onPress={() => pick(item)}
               style={styles.row}
             >
+              <ExerciseArt exercise={item} size={THUMB} />
               <View style={styles.flex}>
-                <Text>{item.name}</Text>
+                <Text variant="cardTitle">{item.name}</Text>
                 <Text variant="bodySm" tone="secondary">
                   {muscleGroupLabels[item.muscleGroup]} · {equipmentLabels[item.equipment]}
                 </Text>
@@ -150,12 +156,10 @@ const useStyles = makeStyles(({ colors }) => ({
   top: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
   list: { paddingBottom: space.xxl },
   row: {
-    minHeight: 64,
+    minHeight: THUMB + space.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   flex: { flex: 1 },
   empty: { paddingVertical: space.xxl },

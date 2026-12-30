@@ -1,7 +1,9 @@
 import {
+  bodyMuscles,
   formatNumber,
   levelProgress,
   mainRecords,
+  muscleSets,
   trainedDayMinDurationSec,
   type Forge,
 } from '@forge/shared';
@@ -22,11 +24,15 @@ import { forgeKey, useForge } from '@/lib/forge';
 import { formatClock, levelLabel, recordLabels, recordValue } from '@/lib/labels';
 import { queryClient } from '@/lib/query';
 import { useWorkout } from '@/lib/workout';
+import { BodyMap } from '@/ui/body-map';
 import { LightButton } from '@/ui/buttons';
+import { Forged } from '@/ui/forged';
 import { springs, timings } from '@/ui/motion';
 import { PieceView } from '@/ui/piece';
 import { PieceStage } from '@/ui/piece-stage';
+import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Roll } from '@/ui/roll';
 import { Screen } from '@/ui/screen';
 import { Sparks } from '@/ui/sparks';
 import { StatTiles } from '@/ui/stats';
@@ -64,6 +70,7 @@ export default function ResumenScreen() {
   }
 
   const workout = result?.workout;
+  const muscles = workout ? muscleSets([workout]) : {};
   // Uno por ejercicio, como en la publicación: el número coincide con el del entreno y el perfil.
   const records = mainRecords(
     (result?.newRecords ?? []).map((record) => ({
@@ -104,10 +111,11 @@ export default function ResumenScreen() {
           {records.length === 0 ? (
             <Text tone="secondary">Hoy no hubo récords. La próxima vas por ellos.</Text>
           ) : (
-            <View>
-              <Text variant="cardTitle" accessibilityRole="header">
-                {`${records.length} ${records.length === 1 ? 'récord nuevo' : 'récords nuevos'}`}
-              </Text>
+            <Plate
+              hot
+              title={`${records.length} ${records.length === 1 ? 'récord nuevo' : 'récords nuevos'}`}
+              aside={<Forged name="medal" size={72} alive />}
+            >
               {records.map((record) => (
                 <View key={record.exerciseId} accessible style={styles.record}>
                   <View style={styles.flex}>
@@ -124,8 +132,14 @@ export default function ResumenScreen() {
                   </Text>
                 </View>
               ))}
-            </View>
+            </Plate>
           )}
+
+          {bodyMuscles.some((muscle) => muscles[muscle]) ? (
+            <Plate title="Lo que encendiste">
+              <BodyMap sets={muscles} height={300} />
+            </Plate>
+          ) : null}
 
           <View style={styles.actions}>
             <PrimaryButton
@@ -235,9 +249,11 @@ function Forging({ before, after }: ForgingProps) {
             accessibilityLiveRegion="polite"
             style={[styles.streak, popStyle]}
           >
-            <Text variant="hero" maxFontSizeMultiplier={1} numberOfLines={1}>
-              {formatNumber(shown.streakDays)}
-            </Text>
+            <Roll
+              value={formatNumber(shown.streakDays)}
+              variant="hero"
+              scale={shown.streakDays > 999 ? 0.8 : 1}
+            />
             <Text variant="name" style={styles.unit}>
               {shown.streakDays === 1 ? 'día seguido' : 'días seguidos'}
             </Text>
@@ -252,7 +268,7 @@ function Forging({ before, after }: ForgingProps) {
   );
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
   screen: { gap: space.xxl, paddingTop: space.xxxl },
   nothing: { justifyContent: 'center' },
@@ -264,9 +280,6 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   actions: { gap: space.sm },
 }));

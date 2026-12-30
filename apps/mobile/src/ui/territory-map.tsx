@@ -14,7 +14,7 @@ import { View } from 'react-native';
 
 import { Avatar } from './avatar';
 import { areaBorder, areaOpacity, faceSize, type TerritoryMapProps } from './territory-map.types';
-import { radius } from './theme';
+import { radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 export type { MapArea } from './territory-map.types';
@@ -38,6 +38,7 @@ export function TerritoryMap({
   fitTrack = false,
   onMove,
   onPress,
+  creditOnTop = false,
   style,
 }: TerritoryMapProps) {
   const { colors, scheme } = useTheme();
@@ -93,6 +94,7 @@ export function TerritoryMap({
         mapStyle={mapStyles[scheme]}
         logo={false}
         attribution
+        attributionPosition={creditOnTop ? { top: space.lg, right: space.sm } : undefined}
         compass={false}
         touchPitch={false}
         onRegionDidChange={({ nativeEvent }) => {

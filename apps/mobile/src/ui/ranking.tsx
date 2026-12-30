@@ -1,10 +1,19 @@
 import { formatNumber } from '@forge/shared';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
-import { View } from 'react-native';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { Avatar } from './avatar';
 import { Bar } from './bar';
 import { RowsSkeleton, Skeleton } from './feedback';
+import { springs, STAGGER } from './motion';
 import { Text } from './text';
 import { iconSize, iconStroke, radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -170,64 +179,107 @@ export function MyRankingRow({
   );
 }
 
-const LEADER_AVATAR = 96;
-const RUNNER_UP_AVATAR = 56;
+/** Alto de cada escalón y orden en que se paran: segundo, primero, tercero. */
+const STEPS = [
+  { place: 1, height: 132, avatar: 60 },
+  { place: 0, height: 164, avatar: 84 },
+  { place: 2, height: 108, avatar: 60 },
+] as const;
 
-/** Los tres primeros: quien va adelante ocupa la pantalla y los otros dos lo siguen más chicos. */
+/** Los tres primeros, cada uno en su escalón. Suben de atrás para adelante: el primero, al final. */
 export function Podium({ top }: { top: readonly RankedPerson[] }) {
   const styles = useStyles();
-  const [leader, ...others] = top;
-  if (!leader) return null;
   return (
     <View style={styles.podium}>
-      <Touch
-        sink="row"
-        accessibilityRole="button"
-        accessibilityLabel={`Puesto ${leader.rank}, ${leader.name}, ${leader.value}`}
-        accessibilityHint="Abre su perfil"
-        onPress={leader.onPress}
-        style={styles.leader}
-      >
-        <View style={styles.who}>
-          <Text variant="timer" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
-            {leader.value.split(' ')[0]}
-            <Text variant="name" tone="secondary">
-              {' '}
-              {leader.value.split(' ').slice(1).join(' ')}
-            </Text>
-          </Text>
-          <Text variant="name" numberOfLines={1}>
-            {leader.name}
-          </Text>
-          <Text tone="secondary">{leader.rank === 1 ? 'Va primero' : `Puesto ${leader.rank}`}</Text>
-        </View>
-        <Avatar name={leader.name} uri={leader.uri} size={LEADER_AVATAR} ring />
-      </Touch>
-      {others.length > 0 ? (
-        <View style={styles.others}>
-          {others.map(({ rank, name, uri, value, onPress }, index) => (
-            <Touch
-              key={`${name}-${index}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Puesto ${rank}, ${name}, ${value}`}
-              accessibilityHint="Abre su perfil"
-              onPress={onPress}
-              style={styles.other}
-            >
-              <Avatar name={name} uri={uri} size={RUNNER_UP_AVATAR} />
-              <View style={styles.who}>
-                <Text variant="cardTitle" numberOfLines={1}>
-                  {rank}. {name}
-                </Text>
-                <Text variant="bodySm" tone="secondary" numberOfLines={1}>
-                  {value}
-                </Text>
-              </View>
-            </Touch>
-          ))}
-        </View>
-      ) : null}
+      {STEPS.map(({ place, height, avatar }) => {
+        const person = top[place];
+        return person ? (
+          <PodiumStep
+            key={place}
+            person={person}
+            height={height}
+            avatar={avatar}
+            hot={place === 0}
+            order={2 - place}
+          />
+        ) : (
+          // El lugar está libre: el escalón frío lo dice mejor que un hueco.
+          <View key={place} style={styles.who}>
+            <View style={[styles.block, styles.free, { height }]}>
+              <Text variant="big" tone="tertiary" maxFontSizeMultiplier={1}>
+                {place + 1}
+              </Text>
+              <Text variant="bodySm" tone="secondary">
+                Libre
+              </Text>
+            </View>
+          </View>
+        );
+      })}
     </View>
+  );
+}
+
+type PodiumStepProps = {
+  person: RankedPerson;
+  height: number;
+  avatar: number;
+  hot: boolean;
+  order: number;
+};
+
+function PodiumStep({
+  person: { rank, name, uri, value, onPress },
+  height,
+  avatar,
+  hot,
+  order,
+}: PodiumStepProps) {
+  const { gradients } = useTheme();
+  const styles = useStyles();
+  const risen = useSharedValue(0);
+  useEffect(() => {
+    risen.value = withDelay(order * STAGGER * 2, withSpring(1, springs.drop));
+  }, [risen, order]);
+  const rise = useAnimatedStyle(() => ({
+    opacity: Math.min(1, risen.value * 3),
+    transform: [{ translateY: (1 - risen.value) * height }],
+  }));
+  const tone = hot ? 'onHeat' : 'primary';
+  return (
+    <Touch
+      accessibilityRole="button"
+      accessibilityLabel={`Puesto ${rank}, ${name}, ${value}`}
+      accessibilityHint="Abre su perfil"
+      onPress={onPress}
+      style={styles.who}
+    >
+      <Animated.View style={[styles.step, rise]}>
+        <Avatar name={name} uri={uri} size={avatar} ring={hot} />
+        <Text variant="cardTitle" numberOfLines={1}>
+          {name.split(' ')[0]}
+        </Text>
+        <View style={[styles.block, { height }]}>
+          <LinearGradient
+            colors={hot ? gradients.ember : gradients.plate}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.blockEdge} />
+          <Text variant={hot ? 'timer' : 'big'} tone={tone} maxFontSizeMultiplier={1}>
+            {rank}
+          </Text>
+          <Text
+            variant="cardTitle"
+            tone={tone}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.1}
+          >
+            {value}
+          </Text>
+        </View>
+      </Animated.View>
+    </Touch>
   );
 }
 
@@ -235,13 +287,14 @@ export function Podium({ top }: { top: readonly RankedPerson[] }) {
 export function RankingSkeleton() {
   const styles = useStyles();
   return (
-    <View style={styles.podium}>
-      <View style={styles.leader}>
-        <View style={[styles.who, styles.lines]}>
-          <Skeleton width="62%" height={48} />
-          <Skeleton width="48%" height={22} />
-        </View>
-        <Skeleton width={LEADER_AVATAR} height={LEADER_AVATAR} round />
+    <View style={styles.loading}>
+      <View style={styles.podium}>
+        {STEPS.map(({ place, height, avatar }) => (
+          <View key={place} style={[styles.who, styles.step]}>
+            <Skeleton width={avatar} height={avatar} round />
+            <Skeleton width="100%" height={height} />
+          </View>
+        ))}
       </View>
       <RowsSkeleton />
     </View>
@@ -265,7 +318,6 @@ const useStyles = makeStyles(({ colors }) => ({
   longRank: { minWidth: 38 },
   who: { flex: 1 },
   bar: { paddingTop: space.sm },
-  lines: { gap: space.md },
   score: { alignItems: 'flex-end' },
   trend: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   pinned: {
@@ -284,8 +336,34 @@ const useStyles = makeStyles(({ colors }) => ({
     elevation: 8,
   },
   soft: { opacity: 0.72 },
-  podium: { gap: space.xl, paddingBottom: space.sm },
-  leader: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  others: { flexDirection: 'row', gap: space.lg },
-  other: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  loading: { gap: space.xl },
+  // Los escalones suben desde el piso: lo que todavía está abajo no se ve.
+  podium: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: space.sm,
+    paddingTop: space.md,
+    overflow: 'hidden',
+  },
+  step: { alignItems: 'center', gap: space.sm },
+  block: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: space.xs,
+    paddingBottom: space.md,
+    paddingHorizontal: space.sm,
+    overflow: 'hidden',
+    borderTopLeftRadius: radius.control,
+    borderTopRightRadius: radius.control,
+  },
+  free: { backgroundColor: colors.surface },
+  blockEdge: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    height: 1,
+    backgroundColor: colors.edge,
+  },
 }));

@@ -35,6 +35,3 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .claude/settings.local.json
-
-# Fotos de ejercicios: son de Gym visual y no tenemos licencia para redistribuirlas
-apps/mobile/public/gymvisual/

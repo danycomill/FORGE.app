@@ -1,14 +1,16 @@
 import { postTextMaxLength } from '@forge/shared';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ImagePlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
 import { usePublishPhoto } from '@/lib/feed';
 import { pickPhoto, type Photo as PickedPhoto } from '@/lib/photos';
 import { errorMessage } from '@/lib/query';
 import { BackLink } from '@/ui/back-link';
 import { LightButton } from '@/ui/buttons';
+import { Forged } from '@/ui/forged';
 import { Photo } from '@/ui/photo';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
@@ -19,9 +21,11 @@ import { iconSize, radius, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 
+const CAMERA = 190;
+
 /** Publicar una foto en Social (T-18): del entreno, del recorrido o de lo que sea. */
 export default function PublicarScreen() {
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
   const styles = useStyles();
   const publish = usePublishPhoto();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
@@ -54,7 +58,7 @@ export default function PublicarScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll>
         <BackLink />
-        <ScreenHeader object="camera" title="Publicar" />
+        <ScreenHeader title="Publicar" />
         {photo ? (
           <Photo uri={photo.uri} label="La foto que elegiste" zoom />
         ) : (
@@ -65,10 +69,18 @@ export default function PublicarScreen() {
             onPress={() => void pick()}
             style={styles.pick}
           >
-            <ImagePlus color={colors.text} size={iconSize.empty} />
+            <LinearGradient colors={gradients.stage} style={StyleSheet.absoluteFill} />
+            <View style={styles.camera}>
+              <Forged name="camera" size={CAMERA} alive />
+            </View>
             <View style={styles.pickText}>
-              <Text variant="name">Elegir una foto</Text>
-              <Text tone="secondary">
+              <View style={styles.pickTitle}>
+                <ImagePlus color={colors.onStage} size={iconSize.button} />
+                <Text variant="name" tone="onStage">
+                  Elegir una foto
+                </Text>
+              </View>
+              <Text tone="onStageSoft">
                 Comparte tu entreno, el recorrido que corriste o a tu gente. La ven quienes te
                 siguen.
               </Text>
@@ -117,8 +129,11 @@ const useStyles = makeStyles(({ colors }) => ({
     aspectRatio: 4 / 5,
     justifyContent: 'space-between',
     padding: space.xl,
+    overflow: 'hidden',
     borderRadius: radius.surface,
     backgroundColor: colors.surface,
   },
+  camera: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  pickTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   pickText: { gap: space.sm },
 }));

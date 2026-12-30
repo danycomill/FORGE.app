@@ -29,6 +29,8 @@ export type TerritoryMapProps = {
   fitTrack?: boolean;
   onMove?: (box: MapBox) => void;
   onPress?: (point: Coordinates) => void;
+  /** El crédito va arriba: abajo lo taparía lo que hay encima del mapa. */
+  creditOnTop?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 

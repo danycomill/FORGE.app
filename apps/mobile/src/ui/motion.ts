@@ -19,6 +19,9 @@ export const springs = {
 /** Cuánto espera cada elemento de una serie (barras, escalones) respecto del anterior. */
 export const STAGGER = 55;
 
+/** Cuánto dura una repetición en el dibujo de un ejercicio, y una vuelta en los que pedalean. */
+export const drawing = { rep: 2600, cycle: 950 } as const;
+
 export const timings = {
   /** Aparecer y cambiar de color. */
   enter: { duration: 240, easing: Easing.bezier(0.22, 1, 0.36, 1) },

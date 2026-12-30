@@ -36,8 +36,9 @@ import { IconButton } from '@/ui/buttons';
 import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
 import { EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
+import { Forged, type ForgedName } from '@/ui/forged';
 import { PrimaryButton } from '@/ui/primary-button';
-import { RankingRow } from '@/ui/ranking';
+import { Podium, RankingRow } from '@/ui/ranking';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { SegmentedControl } from '@/ui/segmented-control';
@@ -59,6 +60,9 @@ const tabs: readonly { value: Tab; label: string }[] = [
 const defaultCenter: Coordinates = { lat: -34.6037, lng: -58.3816 };
 /** Con más caras, el mapa se tapa: solo los territorios más grandes. */
 const MAX_FACES = 15;
+/** Los que se paran en el podio: el resto va en la lista. */
+const PODIUM = 3;
+const TROPHY = 112;
 /** Más chico que esto, la cara taparía el territorio entero. */
 const MIN_FACE_AREA_M2 = 30_000;
 /** Las migas que deja un robo no se dibujan. */
@@ -315,6 +319,26 @@ function Key({ color, label }: { color: string; label: string }) {
   );
 }
 
+type IntroProps = { object: ForgedName; title: string; children: string };
+
+/** Qué se compite en esta tabla, con su trofeo. */
+function Intro({ object, title, children }: IntroProps) {
+  const styles = useStyles();
+  return (
+    <View style={styles.intro}>
+      <View style={styles.introText}>
+        <Text variant="name" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text variant="bodySm" tone="secondary">
+          {children}
+        </Text>
+      </View>
+      <Forged name={object} size={TROPHY} alive unlit />
+    </View>
+  );
+}
+
 // ─── Liga ───────────────────────────────────────────────────────────────────────
 
 function League() {
@@ -330,10 +354,9 @@ function League() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.list}
     >
-      <View style={styles.intro}>
-        <Text variant="name">Liga {name}</Text>
-        <Text tone="secondary">{detail}. Compites con gente de tu nivel, de lunes a domingo.</Text>
-      </View>
+      <Intro object="medal" title={`Liga ${name}`}>
+        {`${detail}. Compites con gente de tu nivel, de lunes a domingo.`}
+      </Intro>
       {data.rows.length === 0 ? (
         <EmptyState
           object="cup"
@@ -341,20 +364,33 @@ function League() {
           message="La primera carrera se queda con el puesto 1."
         />
       ) : (
-        data.rows.map(({ rank, user, distanceM }: RunLeagueBoard['rows'][number]) => (
-          <RankingRow
-            key={user.id}
-            rank={rank}
-            name={user.displayName}
-            uri={user.avatarUrl}
-            subtitle={`@${user.username}`}
-            value={formatKm(distanceM)}
-            delta={null}
-            mine={user.id === myId}
-            share={distanceM / Math.max(1, data.rows[0]?.distanceM ?? 1)}
-            onPress={() => router.push(`/perfil/${user.id}`)}
+        <>
+          <Podium
+            top={data.rows.slice(0, PODIUM).map(({ rank, user, distanceM }) => ({
+              rank,
+              name: user.displayName,
+              uri: user.avatarUrl,
+              value: formatKm(distanceM),
+              onPress: () => router.push(`/perfil/${user.id}`),
+            }))}
           />
-        ))
+          {data.rows
+            .slice(PODIUM)
+            .map(({ rank, user, distanceM }: RunLeagueBoard['rows'][number]) => (
+              <RankingRow
+                key={user.id}
+                rank={rank}
+                name={user.displayName}
+                uri={user.avatarUrl}
+                subtitle={`@${user.username}`}
+                value={formatKm(distanceM)}
+                delta={null}
+                mine={user.id === myId}
+                share={distanceM / Math.max(1, data.rows[0]?.distanceM ?? 1)}
+                onPress={() => router.push(`/perfil/${user.id}`)}
+              />
+            ))}
+        </>
       )}
     </ScrollView>
   );
@@ -383,13 +419,10 @@ function Gyms() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.list}
     >
-      <View style={styles.intro}>
-        <Text variant="name">Guerra de {data.city}</Text>
-        <Text tone="secondary">
-          Gana el gym con más terreno por corredor, así uno chico le puede ganar a uno grande. Hacen
-          falta 3 corredores en la semana para competir.
-        </Text>
-      </View>
+      <Intro object="shield" title={`Guerra de ${data.city}`}>
+        Gana el gym con más terreno por corredor, así uno chico le puede ganar a uno grande. Hacen
+        falta 3 corredores en la semana para competir.
+      </Intro>
       {data.gyms.length === 0 ? (
         <EmptyState object="cup" title="Ningún gym tiene territorio todavía" />
       ) : (
@@ -455,7 +488,8 @@ const useStyles = makeStyles(({ colors }) => ({
   // La fila propia sobresale del margen: la lista le deja lugar.
   scroll: { marginHorizontal: -space.sm },
   list: { paddingHorizontal: space.sm, paddingBottom: space.md },
-  intro: { gap: space.sm, paddingBottom: space.lg },
+  intro: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.lg },
+  introText: { flex: 1, gap: space.sm },
   top: {
     position: 'absolute',
     left: space.xl,

@@ -14,10 +14,12 @@ import { useSession } from '@/lib/session';
 import { formatKm } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
+import { BottomFade } from '@/ui/light';
+import { ExerciseArt } from '@/ui/exercise-art';
 import { Pill } from '@/ui/pill';
+import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Roll } from '@/ui/roll';
-import { Rows } from '@/ui/rows';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { StatTiles } from '@/ui/stats';
@@ -28,6 +30,9 @@ import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 /** Sin posiciones por este tiempo, la pantalla avisa que falta señal. */
 const LOST_MS = 25_000;
+/** Quien sale a correr, en la pantalla de antes de empezar. */
+const runner = { slug: 'corriendo', equipment: 'bodyweight' } as const;
+const RUNNER = 260;
 /** Con menos que esto no hay carrera que guardar. */
 const MIN_RUN_M = 100;
 /** Cifras que entran a lo ancho en el tamaño más grande. */
@@ -62,25 +67,28 @@ function Ready() {
   };
 
   return (
-    <Screen withTabBar={false} scroll style={styles.ready}>
+    <Screen withTabBar={false} scroll glow={0.8} style={styles.ready}>
       <BackLink />
+      <View style={styles.hero}>
+        <ExerciseArt exercise={runner} size={RUNNER} moving bare />
+      </View>
       <ScreenHeader title="Salir a correr" />
-      <Rows>
-        <Rule icon={Footprints}>
-          Cierra una vuelta de 1 a 10 km y todo lo que queda adentro es tuyo. Ir y volver por la
-          misma calle no gana terreno.
+      <Plate>
+        <Rule icon={Footprints} title="Cierra una vuelta">
+          De 1 a 10 km, y todo lo que queda adentro es tuyo. Ir y volver por la misma calle no gana
+          terreno.
         </Rule>
-        <Rule icon={Flag}>
+        <Rule icon={Flag} title="Caliéntalo para que no te lo roben">
           Cada vuelta suma 100°. Si el lugar ya es de alguien, se lo robas al tener más grados. Sin
           volver, se enfría.
         </Rule>
-        <Rule icon={ShieldCheck}>
+        <Rule icon={ShieldCheck} title="Tu recorrido es privado">
           Tu recorrido exacto se queda en este teléfono. Al terminar guardamos la distancia, el
           tiempo y el área que encerraste. Los demás ven en el mapa que es tuya, con una forma
           parecida a tu vuelta, pero no dónde empezaste ni a qué hora. Puedes borrar todo cuando
           quieras desde Mis carreras.
         </Rule>
-      </Rows>
+      </Plate>
       <View style={styles.flex} />
       {error ? (
         <Text tone="danger" accessibilityLiveRegion="polite">
@@ -99,15 +107,20 @@ function Ready() {
   );
 }
 
-function Rule({ icon: Icon, children }: { icon: typeof Flag; children: string }) {
+type RuleProps = { icon: typeof Flag; title: string; children: string };
+
+function Rule({ icon: Icon, title, children }: RuleProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.rule}>
-      <Icon color={colors.text} size={iconSize.button} />
-      <Text tone="secondary" style={styles.flex}>
-        {children}
-      </Text>
+      <Icon color={colors.fire} size={iconSize.button} />
+      <View style={styles.flex}>
+        <Text variant="cardTitle">{title}</Text>
+        <Text variant="bodySm" tone="secondary">
+          {children}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -165,11 +178,19 @@ function Running() {
   };
 
   return (
-    <Screen withTabBar={false} style={styles.running}>
+    <Screen withTabBar={false} unlit style={styles.running}>
       <View style={styles.map}>
         {last ? (
-          <TerritoryMap style={styles.flex} center={last} track={track} showUser follow />
+          <TerritoryMap
+            style={styles.fullMap}
+            center={last}
+            track={track}
+            showUser
+            follow
+            creditOnTop
+          />
         ) : null}
+        <BottomFade height={space.xxxl * 2} />
         <View style={styles.status}>
           {lost ? (
             <Pill icon={MapPinOff} tone="hot" label="Sin señal de GPS. Busca un lugar abierto" />
@@ -224,10 +245,12 @@ function confirm(title: string, message: string, onConfirm: () => void) {
 const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
   ready: { flexGrow: 1 },
-  rule: { flexDirection: 'row', gap: space.lg, paddingVertical: space.lg },
+  hero: { alignItems: 'center', marginTop: -space.xxxl },
+  rule: { flexDirection: 'row', gap: space.lg },
   // El mapa llega hasta los bordes y hasta arriba: los datos quedan debajo.
   running: { paddingTop: 0 },
   map: { flex: 1, marginHorizontal: -space.xl },
+  fullMap: { flex: 1, borderRadius: 0 },
   status: { position: 'absolute', top: space.lg, left: space.xl },
   discard: { alignItems: 'center' },
 }));

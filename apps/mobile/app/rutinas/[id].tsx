@@ -21,6 +21,7 @@ import { startWorkout } from '@/lib/start-workout';
 import { Avatar } from '@/ui/avatar';
 import { BackLink } from '@/ui/back-link';
 import { IconButton, LightButton } from '@/ui/buttons';
+import { ExerciseArt } from '@/ui/exercise-art';
 import { EmptyState, Skeleton, Toast } from '@/ui/feedback';
 import { Pill } from '@/ui/pill';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -31,6 +32,8 @@ import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 import { ExerciseSection } from '@/ui/workout';
+
+const LEAD = 264;
 
 type Notice = { message: string; tone: 'success' | 'error' };
 
@@ -66,6 +69,7 @@ export default function RutinaScreen() {
   const isMine = routine.author.id === userId;
   const items = [...routine.items].sort((a, b) => a.order - b.order);
   const exercises = new Map(routine.exercises.map((e) => [e.id, e]));
+  const lead = exercises.get(items[0]?.exerciseId ?? '');
   const fail = (reason: unknown) => setNotice({ message: errorMessage(reason), tone: 'error' });
 
   const onPublish = () =>
@@ -143,6 +147,11 @@ export default function RutinaScreen() {
             ) : null
           }
         />
+        {lead ? (
+          <View style={styles.lead}>
+            <ExerciseArt exercise={lead} size={LEAD} moving bare />
+          </View>
+        ) : null}
         <Touch
           sink="row"
           accessibilityRole="button"
@@ -196,9 +205,27 @@ export default function RutinaScreen() {
             <ExerciseSection
               key={item.order}
               name={exercise?.name ?? 'Ejercicio'}
+              exercise={exercise}
+              actions={
+                <View
+                  accessible
+                  accessibilityLabel={targetLabel(exercise, item)}
+                  style={styles.target}
+                >
+                  <Text variant="stat">
+                    {item.targetSets}
+                    <Text variant="value" tone="tertiary">
+                      {' × '}
+                    </Text>
+                    {item.targetReps}
+                  </Text>
+                  <Text variant="caption" tone="secondary">
+                    {exercise?.trackingType === 'time' ? 'segundos' : 'reps'}
+                  </Text>
+                </View>
+              }
               subtitle={`${muscle}${index + 1} de ${items.length}`}
             >
-              <Text variant="value">{targetLabel(exercise, item)}</Text>
               {item.notes ? (
                 <Text variant="bodySm" tone="secondary">
                   {item.notes}
@@ -221,6 +248,8 @@ export default function RutinaScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  lead: { alignItems: 'center', marginVertical: -space.md },
+  target: { alignItems: 'flex-end' },
   count: { paddingTop: space.lg },
   flex: { flex: 1 },
 }));

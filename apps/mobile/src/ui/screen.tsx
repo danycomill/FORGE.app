@@ -26,6 +26,8 @@ type ScreenProps = {
   header?: ReactNode;
   /** 0 a 1: cuánto fuego hay en esta pantalla. */
   glow?: number;
+  /** Sin la luz de arriba: para la que empieza con un mapa, que se apaga en el color del fondo. */
+  unlit?: boolean;
   /** Para mover algo con el scroll. */
   scrollY?: SharedValue<number>;
   style?: StyleProp<ViewStyle>;
@@ -38,6 +40,7 @@ export function Screen({
   scroll = false,
   header,
   glow,
+  unlit = false,
   scrollY,
   style,
 }: ScreenProps) {
@@ -53,7 +56,7 @@ export function Screen({
   // El margen de arriba va por fuera del scroll: el contenido no pasa por debajo de la hora.
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <Light glow={glow} scrollY={offset} />
+      {unlit ? null : <Light glow={glow} scrollY={offset} />}
       {header}
       {scroll ? (
         // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   detectRecords,
   exerciseHistorySchema,
@@ -777,4 +778,17 @@ async function finishOnServer(
   void queryClient.invalidateQueries({ queryKey: leaderboardsKey });
   // Este entreno cambió las marcas: se renuevan ahora que hay señal, para el próximo entreno.
   for (const { id } of result.workout.exercises) void loadHistory(id);
+}
+
+/**
+ * Busca un ejercicio por su nombre, para dibujarlo donde la API solo manda el nombre. Si el catálogo
+ * todavía no está en el teléfono, lo pide; hasta que llega, no hay dibujo.
+ */
+export function useExerciseNamed(): (name: string) => Exercise | undefined {
+  const catalog = useWorkout((s) => s.catalog);
+  const missing = Object.keys(catalog).length === 0;
+  useEffect(() => {
+    if (missing) void loadCatalog().catch(() => undefined);
+  }, [missing]);
+  return (name) => Object.values(catalog).find((exercise) => exercise.name === name);
 }

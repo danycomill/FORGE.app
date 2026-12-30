@@ -18,6 +18,8 @@ const tones = {
   ice: 'ice',
   danger: 'danger',
   onCream: 'onCream',
+  onStage: 'onStage',
+  onStageSoft: 'onStageSoft',
 } as const satisfies Record<string, keyof ThemeColors>;
 
 export type TextVariant = keyof typeof type;

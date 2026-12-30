@@ -18,7 +18,10 @@ import { errorMessage } from '@/lib/query';
 import { uploadRuns, useRun } from '@/lib/run';
 import { formatArea, formatKm, zoneResultLabels } from '@/lib/territory';
 import { LightButton } from '@/ui/buttons';
+import { BottomFade } from '@/ui/light';
+import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Roll } from '@/ui/roll';
 import { RouteCard } from '@/ui/route-card';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -29,6 +32,9 @@ import { space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 
 const results: readonly ZoneResult[] = ['captured', 'stolen', 'reinforced', 'contested'];
+const MAP_FADE = 160;
+/** Cifras que entran a lo ancho en el tamaño más grande. */
+const HERO_FITS = 4;
 /** La imagen para publicar, en píxeles. */
 const IMAGE_SIDE = 1080;
 
@@ -71,6 +77,7 @@ export default function CarreraScreen() {
   }
 
   const { distanceM, durationSec } = last.request;
+  const [amount = '', unit = ''] = formatKm(distanceM).split(/\s/);
   const retry = async () => {
     setRetrying(true);
     await uploadRuns();
@@ -78,17 +85,34 @@ export default function CarreraScreen() {
   };
 
   return (
-    <Screen withTabBar={false} scroll style={styles.screen}>
-      <ScreenHeader
-        title="¡Buena carrera!"
-        subtitle={result ? headline(result.run.capturedM2 + result.run.stolenM2) : undefined}
-      />
+    <Screen withTabBar={false} scroll unlit style={styles.screen}>
       {track[0] ? (
-        <TerritoryMap style={styles.map} center={track[0]} track={track} areas={areas} fitTrack />
+        <View style={styles.map}>
+          <TerritoryMap
+            style={styles.fullMap}
+            center={track[0]}
+            track={track}
+            areas={areas}
+            fitTrack
+            creditOnTop
+          />
+          <BottomFade height={MAP_FADE} />
+        </View>
       ) : null}
+      <View style={track[0] ? styles.over : undefined}>
+        <ScreenHeader
+          title="¡Buena carrera!"
+          subtitle={result ? headline(result.run.capturedM2 + result.run.stolenM2) : undefined}
+        />
+      </View>
+      <View accessible style={styles.distance}>
+        <Roll fixed value={amount} variant="hero" scale={Math.min(1, HERO_FITS / amount.length)} />
+        <Text variant="name" tone="secondary">
+          {unit}
+        </Text>
+      </View>
       <StatTiles
         tiles={[
-          { value: formatKm(distanceM), label: 'distancia', highlight: true },
           { value: formatClock(durationSec), label: 'tiempo' },
           { value: formatPace(distanceM, durationSec) ?? '–', label: 'min por km' },
         ]}
@@ -103,10 +127,7 @@ export default function CarreraScreen() {
         </View>
       ) : null}
       {result?.run.counts ? (
-        <View style={styles.section}>
-          <Text variant="name" accessibilityRole="header">
-            Tu territorio
-          </Text>
+        <Plate hot={result.zones.length > 0} title="Tu territorio">
           {result.zones.length === 0 ? (
             <Text tone="secondary">
               Esta vez no cerraste una vuelta. Termina cerca de un punto por el que ya pasaste, con
@@ -134,7 +155,7 @@ export default function CarreraScreen() {
               En disputa: ahí otra persona todavía tiene más grados. Vuelve a rodearlo otro día.
             </Text>
           ) : null}
-        </View>
+        </Plate>
       ) : null}
       {!result && waiting ? (
         <View style={styles.pending}>
@@ -220,7 +241,11 @@ const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
   screen: { gap: space.xl },
   // De borde a borde de la pantalla.
-  map: { height: 320, marginHorizontal: -space.xl },
+  map: { height: 380, marginHorizontal: -space.xl, marginTop: -space.lg },
+  fullMap: { flex: 1, borderRadius: 0 },
+  // El título se apoya donde el mapa ya se apagó.
+  over: { marginTop: -space.xxxl * 2 },
+  distance: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   section: { gap: space.sm },
   results: { gap: space.lg },
   result: { gap: 2 },

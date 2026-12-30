@@ -45,6 +45,7 @@ export function TerritoryMap({
   fitTrack = false,
   onMove,
   onPress,
+  creditOnTop = false,
   style,
 }: TerritoryMapProps) {
   const { colors, scheme } = useTheme();
@@ -169,7 +170,11 @@ export function TerritoryMap({
           </View>
         );
       })}
-      <Text variant="caption" tone="secondary" style={styles.credit}>
+      <Text
+        variant="caption"
+        tone="secondary"
+        style={[styles.credit, creditOnTop ? styles.creditTop : styles.creditBottom]}
+      >
         © OpenStreetMap
       </Text>
     </View>
@@ -188,5 +193,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
-  credit: { position: 'absolute', right: space.sm, bottom: space.xs },
+  credit: { position: 'absolute', right: space.sm },
+  creditTop: { top: space.lg },
+  creditBottom: { bottom: space.xs },
 }));

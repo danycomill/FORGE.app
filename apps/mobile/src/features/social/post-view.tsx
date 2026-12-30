@@ -1,7 +1,6 @@
 import { mainRecords, type Post } from '@forge/shared';
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { View } from 'react-native';
 
 import { duelTitle, postDetail, useFeedPost, useLike, workoutStats } from '@/lib/feed';
 import { recordLabels, recordValue } from '@/lib/labels';
@@ -9,13 +8,13 @@ import { errorMessage } from '@/lib/query';
 import { copiesLabel, exercisesLabel } from '@/lib/routines';
 import { useSession } from '@/lib/session';
 import { useStartRoutine } from '@/lib/start-workout';
+import { useExerciseNamed } from '@/lib/workout';
 import { Photo } from '@/ui/photo';
 import { DuelCard } from '@/ui/duel-card';
+import { Plate } from '@/ui/plate';
 import { PostCard, PostRecord, PostRecords, PostStats } from '@/ui/post';
-import { RoutineRow } from '@/ui/routine';
+import { RoutineHero } from '@/ui/routine-hero';
 import { Text } from '@/ui/text';
-import { space } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-provider';
 
 /** Récords que entran en una card del feed. El resto se ve al abrir la publicación. */
 const FEED_RECORDS = 3;
@@ -80,36 +79,42 @@ export function PostView({ post, now, full = false, onOpen, onComments, onError 
       ) : null}
       {workout ? <Workout workout={workout} full={full} /> : null}
       {routine ? <Routine routine={routine} full={full} /> : null}
-      {record ? (
-        <PostRecord
-          exercise={record.exerciseName}
-          label={recordLabels[record.type]}
-          value={recordValue(record.type, record.value)}
-        />
-      ) : null}
+      {record ? <Record record={record} /> : null}
       {duel ? <Duel duel={duel} /> : null}
     </PostCard>
   );
 }
 
 function Workout({ workout, full }: { workout: NonNullable<Post['workout']>; full: boolean }) {
-  const styles = useStyles();
+  const named = useExerciseNamed();
   const records = mainRecords(workout.highlights);
   const shown = full ? records : records.slice(0, FEED_RECORDS);
   return (
-    <View style={styles.content}>
-      <Text variant="name">{workout.title}</Text>
+    <Plate title={workout.title}>
       <PostStats stats={workoutStats(workout)} />
       {records.length > 0 ? (
         <PostRecords
           records={shown.map(({ exerciseName, type, value }) => ({
             name: exerciseName,
             value: recordValue(type, value),
+            exercise: named(exerciseName),
           }))}
           more={records.length - shown.length}
         />
       ) : null}
-    </View>
+    </Plate>
+  );
+}
+
+function Record({ record }: { record: NonNullable<Post['record']> }) {
+  const named = useExerciseNamed();
+  return (
+    <PostRecord
+      exercise={record.exerciseName}
+      label={recordLabels[record.type]}
+      value={recordValue(record.type, record.value)}
+      drawing={named(record.exerciseName)}
+    />
   );
 }
 
@@ -121,7 +126,8 @@ function Routine({ routine, full }: { routine: NonNullable<Post['routine']>; ful
     copiesCount > 0 ? copiesLabel(copiesCount) : null,
   ];
   return (
-    <RoutineRow
+    <RoutineHero
+      routineId={routineId}
       title={title}
       subtitle={subtitle.filter(Boolean).join(' · ')}
       starting={starting === routineId}
@@ -134,7 +140,6 @@ function Routine({ routine, full }: { routine: NonNullable<Post['routine']>; ful
 
 /** El resultado de un duelo. El ganador va a la izquierda; si empataron, quien retó. */
 function Duel({ duel }: { duel: NonNullable<Post['duel']> }) {
-  const styles = useStyles();
   const { challenger, opponent, challengerReps, opponentReps, winner } = duel;
   const sides = [
     { user: challenger, score: challengerReps },
@@ -148,11 +153,8 @@ function Duel({ duel }: { duel: NonNullable<Post['duel']> }) {
   const [left, right] = sides[1]?.winner ? sides.reverse() : sides;
   if (!left || !right) return null;
   return (
-    <View style={styles.content}>
-      <Text variant="name">{duelTitle(duel)}</Text>
+    <Plate title={duelTitle(duel)}>
       <DuelCard title={duel.exerciseName} me={left} rival={right} />
-    </View>
+    </Plate>
   );
 }
-
-const useStyles = makeStyles(() => ({ content: { gap: space.lg } }));

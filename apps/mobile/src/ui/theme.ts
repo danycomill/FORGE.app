@@ -17,6 +17,10 @@ const dark = {
   paper: '#E3E7EC',
   /** Detrás de un objeto de acero: oscuro en los dos temas, para que brille. */
   anvil: '#12161B',
+  /** Texto y filo sobre el escenario donde se mueve una figura: oscuro en los dos temas. */
+  onStage: '#F4F6F8',
+  onStageSoft: '#B4BBC5',
+  stageEdge: 'rgba(214,228,255,0.16)',
   /** El acero de una barra. */
   steel: '#7D8794',
   /** La opción elegida de un selector. */
@@ -62,6 +66,9 @@ const light: ThemeColors = {
   track: '#D5D9DF',
   paper: '#EAEDF1',
   anvil: '#1B2027',
+  onStage: '#F4F6F8',
+  onStageSoft: '#B4BBC5',
+  stageEdge: 'rgba(214,228,255,0.16)',
   steel: '#8C95A0',
   thumb: '#FFFFFF',
   border: 'rgba(12,14,17,0.12)',
@@ -104,6 +111,9 @@ export type ThemeGradients = {
   plate: Stops;
   /** La misma placa, recién salida del fuego. */
   hotPlate: Stops;
+  /** Donde se mueve una figura, oscuro en los dos temas, y la sombra que deja leer encima. */
+  stage: Stops;
+  stageFade: Stops;
   /** El canto de un disco frío. */
   disc: Stops;
   /** Un botón que enciende algo. */
@@ -129,7 +139,9 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     fade: ['rgba(11,13,17,0)', '#0B0D11'],
     light: ['#2A333F', '#161B22', 'rgba(11,13,17,0)'],
     plate: ['#20262E', '#161A20'],
-    hotPlate: ['#4A1D0D', '#1D1412'],
+    hotPlate: ['#44200F', '#201A1A', '#161A20'],
+    stage: ['#333C48', '#1A2028', '#10141A'],
+    stageFade: ['rgba(14,17,22,0)', 'rgba(14,17,22,0.94)'],
     disc: ['#8A94A1', '#4A525D', '#272C34'],
     ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
     shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
@@ -140,7 +152,9 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     fade: ['rgba(237,240,243,0)', '#EDF0F3'],
     light: ['#C9D3DE', '#E0E6EC', 'rgba(237,240,243,0)'],
     plate: ['#FFFFFF', '#F7F9FA'],
-    hotPlate: ['#FFD9C6', '#FFF1EA'],
+    hotPlate: ['#FFD3BD', '#FFF4EE', '#FFFFFF'],
+    stage: ['#333C48', '#1A2028', '#10141A'],
+    stageFade: ['rgba(14,17,22,0)', 'rgba(14,17,22,0.94)'],
     disc: ['#9AA4B0', '#69727E', '#3B424C'],
     ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
     shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],

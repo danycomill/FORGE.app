@@ -1,4 +1,4 @@
-import { formatNumber } from '@forge/shared';
+import { formatNumber, type Exercise } from '@forge/shared';
 import {
   ArrowUp,
   ImagePlus,
@@ -12,15 +12,18 @@ import { Fragment, useEffect, useRef, useState, type ReactNode, type Ref } from 
 import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { Avatar } from './avatar';
+import { ExerciseArt } from './exercise-art';
 import { Skeleton } from './feedback';
+import { Forged } from './forged';
 import { Photo } from './photo';
+import { Plate } from './plate';
 import { SparkAction, SparkBurst } from './spark';
 import { Text } from './text';
 import { iconSize, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
-/** Publicaciones y comentarios (docs/16-design-system.md §6): de borde a borde, separadas por una línea. */
+/** Publicaciones y comentarios (docs/16-design-system.md §6): quién va sobre el fondo, y lo que hizo en una placa. */
 
 type Person = { name: string; uri?: string | null };
 
@@ -211,8 +214,11 @@ export function PostStats({ stats }: { stats: readonly { value: string; label: s
   );
 }
 
+/** El ejercicio, para dibujarlo. Sin el catálogo cargado va solo el nombre. */
+type Drawn = Pick<Exercise, 'slug' | 'equipment'>;
+
 type PostRecordsProps = {
-  records: readonly { name: string; value: string }[];
+  records: readonly { name: string; value: string; exercise?: Drawn }[];
   /** Los que no entraron en la card. */
   more?: number;
 };
@@ -225,12 +231,13 @@ export function PostRecords({ records, more = 0 }: PostRecordsProps) {
       <Text variant="label" tone="secondary">
         {records.length + more === 1 ? 'Récord' : 'Récords'}
       </Text>
-      {records.map(({ name, value }) => (
+      {records.map(({ name, value, exercise }) => (
         <View key={name} accessible style={styles.record}>
-          <Text variant="body" numberOfLines={2} style={styles.flex}>
+          {exercise ? <ExerciseArt exercise={exercise} size={RECORD_ART} /> : null}
+          <Text variant="cardTitle" numberOfLines={2} style={styles.flex}>
             {name}
           </Text>
-          <Text variant="value" tone="fire">
+          <Text variant="stat" tone="fire">
             {value}
           </Text>
         </View>
@@ -250,26 +257,42 @@ type PostRecordProps = {
   label: string;
   /** "102,5 kg". */
   value: string;
+  drawing?: Drawn;
 };
 
-/** Un récord que se publica solo: la marca, encendida. */
-export function PostRecord({ exercise, label, value }: PostRecordProps) {
+const RECORD_ART = 56;
+const RECORD_HERO = 196;
+
+/** Un récord que se publica solo: la marca, encendida, y cómo se hizo. */
+export function PostRecord({ exercise, label, value, drawing }: PostRecordProps) {
+  const styles = useStyles();
   return (
-    <View accessible>
-      <Text
-        variant="timer"
-        tone="fire"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-      >
-        {value}
-      </Text>
-      <Text variant="cardTitle">{exercise}</Text>
-      <Text variant="bodySm" tone="secondary">
-        {label}
-      </Text>
-    </View>
+    <Plate hot>
+      <View style={styles.recordHero}>
+        <View accessible style={styles.flex}>
+          <Text variant="bodySm" tone="secondary">
+            {label}
+          </Text>
+          <Text
+            variant="timer"
+            tone="fire"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.4}
+          >
+            {value}
+          </Text>
+          <Text variant="cardTitle">{exercise}</Text>
+        </View>
+        {drawing ? (
+          <View style={styles.recordArt}>
+            <ExerciseArt exercise={drawing} size={RECORD_HERO} moving bare />
+          </View>
+        ) : (
+          <Forged name="medal" size={RECORD_HERO / 2} />
+        )}
+      </View>
+    </Plate>
   );
 }
 
@@ -433,17 +456,14 @@ const useStyles = makeStyles(({ colors }) => ({
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
   post: {
-    gap: space.lg,
+    gap: space.md,
     paddingTop: space.xl,
-    paddingBottom: space.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   postPressed: { opacity: 0.85 },
   skeletonLines: { gap: space.xs + 2 },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  footer: { flexDirection: 'row', gap: space.xl, marginTop: -space.sm },
+  footer: { flexDirection: 'row', gap: space.xl, marginTop: -space.xs },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -455,7 +475,9 @@ const useStyles = makeStyles(({ colors }) => ({
   stats: { flexDirection: 'row' },
   // Si no entran, cede primero la separación y después las cifras.
   statGap: { width: space.xxl + space.xs, minWidth: space.md, flexShrink: 100 },
-  records: { gap: space.xs },
+  records: { gap: space.md },
+  recordHero: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  recordArt: { marginVertical: -space.lg, marginRight: -space.xl },
   record: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   comment: { flexDirection: 'row', gap: space.md },
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

@@ -1,9 +1,17 @@
-import { formatNumber, type PastSet, type TrackingType } from '@forge/shared';
+import { formatNumber, type Exercise, type PastSet, type TrackingType } from '@forge/shared';
 import { Check, Minus, MoreHorizontal, Plus, SkipForward } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
+import {
+  Keyboard,
+  Pressable,
+  TextInput,
+  Vibration,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import Animated, {
   Easing,
+  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -14,8 +22,12 @@ import { useSecondsUntil } from '@/lib/clock';
 import { formatClock, parseDecimal } from '@/lib/labels';
 
 import { IconButton, TextLink } from './buttons';
+import { ExerciseArt } from './exercise-art';
+import { LoadedBar } from './loaded-bar';
 import { springs } from './motion';
+import { Plate } from './plate';
 import { PrimaryButton } from './primary-button';
+import { Sparks } from './sparks';
 import { Text, useFitLabel } from './text';
 import { fonts, iconSize, iconStroke, radius, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -49,8 +61,9 @@ type RestBarProps = {
   onDone: () => void;
 };
 
-/** El descanso: la barra entera se vacía mientras corre el tiempo. */
+/** El descanso: la barra sale del fuego y se enfría mientras corre el tiempo. */
 export function RestBar({ endsAt, totalSec, onAdd, onSkip, onDone }: RestBarProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const remaining = useSecondsUntil(endsAt);
   const left = totalSec > 0 ? Math.min(1, Math.max(0, remaining / totalSec)) : 0;
@@ -64,7 +77,14 @@ export function RestBar({ endsAt, totalSec, onAdd, onSkip, onDone }: RestBarProp
   useEffect(() => {
     fill.value = withTiming(left, { duration: 1000, easing: Easing.linear });
   }, [left, fill]);
-  const level = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+  const level = useAnimatedStyle(() => ({
+    transform: [{ scaleX: fill.value }],
+    backgroundColor: interpolateColor(
+      fill.value,
+      [0, 0.45, 1],
+      [colors.iceSurface, colors.track, colors.hotSurface],
+    ),
+  }));
 
   return (
     <View style={styles.rest}>
@@ -104,6 +124,8 @@ type SetsTableProps = {
   onStep: (clientId: string, field: SetField, by: number) => void;
   onToggle: (clientId: string) => void;
   onLongPress: (clientId: string, index: number) => void;
+  /** Va con barra: se ven los discos que lleva cada lado. */
+  barbell?: boolean;
   /** Con la serie que toca en grande arriba. Los ejercicios que no son el actual van sin eso. */
   focused?: boolean;
 };
@@ -128,6 +150,7 @@ export function SetsTable({
   onStep,
   onToggle,
   onLongPress,
+  barbell = false,
   focused = true,
 }: SetsTableProps) {
   const styles = useStyles();
@@ -137,18 +160,25 @@ export function SetsTable({
   const showKg = trackingType === 'weight_reps';
   const timed = trackingType === 'time';
 
+  const [strike, setStrike] = useState(0);
+  const [width, setWidth] = useState(0);
   const toggle = (clientId: string) => {
+    if (sets.some((set) => set.clientId === clientId && !set.completed)) {
+      Vibration.vibrate(20);
+      setStrike((count) => count + 1);
+    }
     // Cierra el teclado: así queda a la vista la barra de descanso.
     Keyboard.dismiss();
     onToggle(clientId);
   };
 
   return (
-    <View style={styles.sets}>
+    <View style={styles.sets} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
       {focused && current ? (
         <CurrentSet
           number={currentIndex + 1}
           set={current}
+          barbell={barbell}
           trackingType={trackingType}
           onChange={(patch) => onChange(current.clientId, patch)}
           onStep={(field, by) => onStep(current.clientId, field, by)}
@@ -226,13 +256,20 @@ export function SetsTable({
           );
         })}
       </View>
+      <View pointerEvents="none" style={styles.sparks}>
+        <Sparks strike={strike} x={width / 2} y={SPARKS_AT} reach={width * 0.6} />
+      </View>
     </View>
   );
 }
 
+/** El botón de marcar: de ahí saltan las chispas. */
+const SPARKS_AT = 212;
+
 type CurrentSetProps = {
   number: number;
   set: SetRow;
+  barbell: boolean;
   trackingType: TrackingType;
   onChange: (patch: Partial<Pick<SetRow, SetField>>) => void;
   onStep: (field: SetField, by: number) => void;
@@ -243,7 +280,15 @@ type CurrentSetProps = {
  * La serie que toca, en grande: se lee con la barra en la mano y se ajusta con un pulgar. Queda
  * siempre en el mismo lugar, así marcar una serie tras otra es tocar el mismo punto.
  */
-function CurrentSet({ number, set, trackingType, onChange, onStep, onDone }: CurrentSetProps) {
+function CurrentSet({
+  number,
+  set,
+  barbell,
+  trackingType,
+  onChange,
+  onStep,
+  onDone,
+}: CurrentSetProps) {
   const styles = useStyles();
   return (
     <View style={styles.current}>
@@ -252,6 +297,11 @@ function CurrentSet({ number, set, trackingType, onChange, onStep, onDone }: Cur
           <Dial
             unit="kg"
             name="kilos"
+            beside={
+              barbell && set.weightKg !== null ? (
+                <LoadedBar weightKg={set.weightKg} height={56} hot />
+              ) : null
+            }
             decimal
             value={set.weightKg}
             onCommit={(weightKg) => onChange({ weightKg })}
@@ -290,16 +340,23 @@ type DialProps = {
   name: string;
   value: number | null;
   decimal?: boolean;
+  /** Dibujo al lado del número, si entra. */
+  beside?: ReactNode;
   onCommit: (value: number | null) => void;
   onMinus: () => void;
   onPlus: () => void;
 };
 
 /** Un número grande que se toca para escribirlo, con − y + a mano. */
-function Dial({ unit, name, value, decimal, onCommit, onMinus, onPlus }: DialProps) {
+function Dial({ unit, name, value, decimal, beside, onCommit, onMinus, onPlus }: DialProps) {
   const styles = useStyles();
   return (
     <View style={styles.dial}>
+      {beside ? (
+        <View pointerEvents="none" style={styles.beside}>
+          {beside}
+        </View>
+      ) : null}
       <NumberCell
         big
         value={value}
@@ -481,6 +538,10 @@ export function Stepper({ label, value, onMinus, onPlus }: StepperProps) {
 type ExerciseSectionProps = {
   name: string;
   subtitle: string;
+  /** Con su dibujo: en movimiento y en grande si es el que se está haciendo. */
+  exercise?: Pick<Exercise, 'slug' | 'equipment'>;
+  /** Cómo va cada serie, cuando no se ven todas. */
+  pips?: readonly ('done' | 'record' | 'left')[];
   /** El que se está haciendo: su nombre va más grande. */
   current?: boolean;
   /** Tocar el nombre lo pone como el que se está haciendo. */
@@ -492,10 +553,12 @@ type ExerciseSectionProps = {
   children?: ReactNode;
 };
 
-/** Un ejercicio: nombre, "Pecho · 2 de 5", su menú y lo que tenga adentro. Lo separa una línea. */
+/** Un ejercicio: nombre, "Pecho · 2 de 5", su dibujo, su menú y lo que tenga adentro. */
 export function ExerciseSection({
   name,
   subtitle,
+  exercise,
+  pips,
   current = false,
   onPress,
   onMenu,
@@ -504,7 +567,7 @@ export function ExerciseSection({
 }: ExerciseSectionProps) {
   const styles = useStyles();
   return (
-    <View style={styles.exercise}>
+    <Plate hot={current}>
       <View style={styles.exerciseHeader}>
         <Touch
           sink="row"
@@ -513,15 +576,30 @@ export function ExerciseSection({
           accessibilityLabel={onPress ? `Hacer ${name} ahora` : undefined}
           pointerEvents={onPress ? 'auto' : 'none'}
           onPress={onPress}
-          style={styles.flex}
+          style={styles.opener}
         >
-          <Text variant={current ? 'name' : 'cardTitle'} numberOfLines={2}>
-            {name}
-          </Text>
-          <Text variant="bodySm" tone="secondary">
-            {subtitle}
-          </Text>
+          {!current && exercise ? <ExerciseArt exercise={exercise} size={THUMB} /> : null}
+          <View style={styles.names}>
+            <Text variant={current ? 'name' : 'cardTitle'} numberOfLines={current ? 3 : 2}>
+              {name}
+            </Text>
+            <Text variant="bodySm" tone="secondary">
+              {subtitle}
+            </Text>
+            {pips ? (
+              <View style={styles.pips}>
+                {pips.map((state, index) => (
+                  <View key={index} style={[styles.pip, styles[state]]} />
+                ))}
+              </View>
+            ) : null}
+          </View>
         </Touch>
+        {current && exercise ? (
+          <View style={styles.demo}>
+            <ExerciseArt exercise={exercise} size={DEMO} moving bare />
+          </View>
+        ) : null}
         {actions}
         {onMenu ? (
           <View style={styles.menu}>
@@ -534,10 +612,12 @@ export function ExerciseSection({
         ) : null}
       </View>
       {children}
-    </View>
+    </Plate>
   );
 }
 
+const DEMO = 184;
+const THUMB = 76;
 const STEP = 52;
 const CHECK = 30;
 
@@ -569,6 +649,14 @@ const useStyles = makeStyles(({ colors }) => ({
   current: { gap: space.xl },
   dials: { flexDirection: 'row', gap: space.xl },
   dial: { flex: 1, gap: space.sm },
+  beside: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    height: type.timer.lineHeight,
+    width: '46%',
+    justifyContent: 'center',
+  },
   dialControls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -629,12 +717,16 @@ const useStyles = makeStyles(({ colors }) => ({
   inputDim: { color: colors.textTertiary },
   inputLong: { fontSize: type.value.fontSize - 1 },
   inputEditing: { borderBottomColor: colors.fire },
-  exercise: {
-    gap: space.lg,
-    paddingTop: space.xl,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  exerciseHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  menu: { marginTop: -space.md, marginRight: -space.md },
+  sparks: { position: 'absolute', left: 0, top: 0 },
+  // Sale un poco de la placa: la figura manda y el texto igual entra al lado.
+  demo: { marginTop: -space.lg, marginBottom: -space.md, marginRight: -space.lg },
+  opener: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  names: { flex: 1, gap: 2 },
+  pips: { flexDirection: 'row', gap: space.xs, paddingTop: space.sm },
+  pip: { width: 22, height: 6, borderRadius: radius.cell },
+  done: { backgroundColor: colors.heat },
+  record: { backgroundColor: colors.amber },
+  left: { backgroundColor: colors.track },
+  exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  menu: { marginRight: -space.md },
 }));
