@@ -25,7 +25,16 @@ export default function BienvenidaScreen() {
     <Screen
       withTabBar={false}
       scroll
-      scene={<Scene height={scene} heat="hot" mood="happy" progress={0.62} cheer={cheers} />}
+      scene={
+        <Scene
+          height={scene}
+          clear={scene < 420}
+          heat="hot"
+          mood="happy"
+          progress={0.62}
+          cheer={cheers}
+        />
+      }
       style={styles.screen}
     >
       <SceneStatusBar />

@@ -27,7 +27,7 @@ import { Brasa, type BrasaHeat, type BrasaMood } from './brasa';
 import { timings } from './motion';
 import { Sparks } from './sparks';
 import { Text } from './text';
-import { iconSize, radius, shadow, space, type Theme } from './theme';
+import { iconSize, radius, shadow, size, space, type Theme } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 /** El paisaje se dibuja en 412 × 420 y se ajusta al ancho, apoyado abajo. */
@@ -55,6 +55,8 @@ const STEPS = Array.from({ length: 14 }, (_, i) => i / 13);
 const LAST = 0.86;
 const BRASA = 112;
 const EDGE = 10;
+/** El cartel de la cima nunca queda detrás de los botones de arriba. */
+const UNDER_BUTTONS = size.touch + space.xl;
 
 /** Por dónde va el camino: 0 abajo, 1 en la bandera. */
 function trail(t: number): { x: number; y: number } {
@@ -82,7 +84,7 @@ export function useDaytime(): Daytime {
 /** Lo que ocupa el paisaje en una pantalla: con el teléfono apaisado o muy ancho no la llena. */
 export function useSceneHeight(): number {
   const { width, height } = useWindowDimensions();
-  return Math.round(Math.min((width * HEIGHT) / WIDTH, height * 0.52));
+  return Math.round(Math.min((width * HEIGHT) / WIDTH, height * 0.58));
 }
 
 type SceneProps = {
@@ -98,6 +100,8 @@ type SceneProps = {
   /** Cada golpe suelta chispas. */
   strike?: number;
   scrollY?: SharedValue<number>;
+  /** Sin sol ni luna: algo se escribe justo ahí. */
+  clear?: boolean;
 };
 
 /** Un cerro, la hora del día y tu brasa subiendo hacia el próximo metal. */
@@ -110,9 +114,11 @@ export function Scene({
   cheer,
   strike = 0,
   scrollY,
+  clear = false,
 }: SceneProps) {
   const { worlds, colors } = useTheme();
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const now = new Date(useNow(60_000));
   const hours = now.getHours() + now.getMinutes() / 60;
@@ -179,7 +185,7 @@ export function Scene({
               />
             ))
           : null}
-        <Circle cx={across(sun.x)} cy={sun.y} r={25} fill={world.sun} />
+        {clear ? null : <Circle cx={across(sun.x)} cy={sun.y} r={25} fill={world.sun} />}
         <Path d={FAR} transform={hill} fill={world.far} />
         <Path d={MIDDLE} transform={hill} fill={world.middle} />
         <Path d={NEAR} transform={hill} fill={world.near} />
@@ -209,7 +215,12 @@ export function Scene({
         />
       </Svg>
       {goal ? (
-        <View style={[styles.goal, { top: top + (FLAG.y - 88) * scale }]}>
+        <View
+          style={[
+            styles.goal,
+            { top: Math.max(insets.top + UNDER_BUTTONS, top + (FLAG.y - 88) * scale) },
+          ]}
+        >
           <Flag color={colors.fire} size={iconSize.pill} />
           <Text variant="label" maxFontSizeMultiplier={1.3}>
             {goal}
