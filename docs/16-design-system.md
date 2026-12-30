@@ -33,7 +33,7 @@ Grilla de 4 y margen lateral de 20. Radio de 28 en las tarjetas, 34 en las hojas
 
 ## 5. Iconografía
 
-**Lucide**, con el grosor que fija `app/_layout.tsx`. Al comienzo de una fila van en un círculo suave de su color (`Emblem`). Nunca emojis.
+**Lucide**, con el grosor que fija `app/_layout.tsx`. Lucide es para los controles (volver, cerrar, compartir). Lo que representa una cosa —una liga, un ajuste, un alimento— lleva un dibujo nuestro: `Emblem`, con los trazos en `emblem-art.ts`. Nunca emojis.
 
 ## 6. Componentes propios
 
@@ -45,6 +45,8 @@ Grilla de 4 y margen lateral de 20. Radio de 28 en las tarjetas, 34 en las hojas
 | `Sky`, `Screen` | El fondo de las demás pantallas, márgenes y zonas seguras |
 | `PaceChart` | Tus últimos 30 días sobre tu ritmo habitual. Se recorre con el dedo |
 | `EmptyState` | Vacío o error: la brasa, qué pasa y qué se puede hacer. Con `broken`, se preocupa |
+| `Poster` | La publicación sin foto: un color entero según lo que se trabajó (naranja empuje, azul tirón, verde pierna, dorado récord), el número que manda y un disco con la mejor marca grabada. Entra rodando |
+| `MediaPager` | La foto de la publicación, de borde a borde, con los números encima; al deslizar, los ejercicios |
 | `ShareCard`, `RouteCard` | Lo que sale de la app como imagen: `shareColors`, iguales en los dos temas |
 
 Dónde está la brasa: Forja, perfil y resumen (en el paisaje); bienvenida, login (cierra los ojos mientras se escribe la contraseña), registro y primeros pasos; el entreno, con vincha mientras haces la serie y tranquila en el descanso; avisos, vacíos y errores.

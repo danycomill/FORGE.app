@@ -1,10 +1,10 @@
 import type { FeedScope } from '@forge/shared';
 import { router, useScrollToTop } from 'expo-router';
-import { ImagePlus, Search } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Search } from 'lucide-react-native';
+import { useCallback, useRef, useState } from 'react';
 import { RefreshControl, View, type FlatList } from 'react-native';
 
-import { useOnScreen } from '@/features/social/on-screen';
+import { ComposerBar } from '@/features/social/composer';
 import { FeedPost } from '@/features/social/post-view';
 import { useNow } from '@/lib/clock';
 import { refreshFeed, useFeed } from '@/lib/feed';
@@ -30,9 +30,6 @@ const SCOPES = [
   { key: 'gym', label: 'Tu gym' },
 ];
 
-const showOnScreen = ({ viewableItems }: { viewableItems: readonly { item: string }[] }) =>
-  useOnScreen.setState({ ids: viewableItems.map(({ item }) => item) });
-
 /** Social (T-19): lo que hizo la gente que sigo o la de mi gym. */
 export default function SocialScreen() {
   const styles = useStyles();
@@ -51,11 +48,6 @@ export default function SocialScreen() {
               onChange={(key) => setScope(key === 'gym' ? 'gym' : 'following')}
             />
             <View style={styles.actions}>
-              <IconButton
-                icon={ImagePlus}
-                accessibilityLabel="Publicar una foto"
-                onPress={() => router.push('/publicar')}
-              />
               <IconButton icon={Search} accessibilityLabel="Buscar personas" onPress={openSearch} />
             </View>
           </View>
@@ -79,7 +71,6 @@ function Feed({ scope, onError }: { scope: FeedScope; onError: (message: string)
   // Tocar la tab estando en ella vuelve arriba.
   const list = useRef<FlatList<string>>(null);
   useScrollToTop(list);
-  useEffect(() => () => useOnScreen.setState({ ids: [] }), []);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -111,8 +102,6 @@ function Feed({ scope, onError }: { scope: FeedScope; onError: (message: string)
       keyExtractor={(postId) => postId}
       renderItem={({ item }) => <FeedPost postId={item} now={now} onError={onError} />}
       ItemSeparatorComponent={Gap}
-      viewabilityConfig={VISIBLE}
-      onViewableItemsChanged={showOnScreen}
       contentContainerStyle={[styles.list, { paddingBottom }]}
       // Lo nuevo entra arriba sin mover lo que se está leyendo; arriba de todo, se muestra.
       maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 0 }}
@@ -126,11 +115,12 @@ function Feed({ scope, onError }: { scope: FeedScope; onError: (message: string)
         />
       }
       ListHeaderComponent={
-        training.length > 0 ? (
-          <View style={styles.live}>
+        <View style={styles.header}>
+          <ComposerBar onPress={() => router.push('/publicar')} />
+          {training.length > 0 ? (
             <LiveAvatars people={training} onPress={(id) => router.push(`/perfil/${id}`)} />
-          </View>
-        ) : undefined
+          ) : null}
+        </View>
       }
       ListEmptyComponent={
         feed.isPending ? (
@@ -198,8 +188,6 @@ function EmptyGym() {
   );
 }
 
-const VISIBLE = { itemVisiblePercentThreshold: 55 };
-
 function Gap() {
   const styles = useStyles();
   return <View style={styles.gap} />;
@@ -219,9 +207,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   actions: { flexDirection: 'row', gap: space.sm },
   list: { paddingTop: space.sm },
-  live: { paddingHorizontal: space.xl, paddingBottom: space.xl },
+  header: { gap: space.xl, paddingHorizontal: space.xl, paddingBottom: space.xl },
   skeletons: { gap: space.xxl },
   inside: { paddingHorizontal: space.xl },
-  gap: { height: space.xxl },
+  gap: {
+    height: 1,
+    marginVertical: space.xl,
+    marginHorizontal: space.xl,
+    backgroundColor: colors.border,
+  },
   end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.xl },
 }));

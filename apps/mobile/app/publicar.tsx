@@ -1,31 +1,20 @@
-import { postTextMaxLength } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ImagePlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native';
 
+import { Composer } from '@/features/social/composer';
 import { usePublishPhoto } from '@/lib/feed';
 import { pickPhoto, type Photo as PickedPhoto } from '@/lib/photos';
 import { errorMessage } from '@/lib/query';
 import { BackLink } from '@/ui/back-link';
-import { LightButton } from '@/ui/buttons';
-import { Emblem } from '@/ui/emblem';
-import { Photo } from '@/ui/photo';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
-import { TextField } from '@/ui/text-field';
-import { iconSize, radius, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { Touch } from '@/ui/touch';
-
-const CAMERA = 190;
+import { makeStyles } from '@/ui/theme-provider';
 
 /** Publicar una foto en Social (T-18): del entreno, del recorrido o de lo que sea. */
 export default function PublicarScreen() {
-  const { colors, gradients } = useTheme();
   const styles = useStyles();
   const publish = usePublishPhoto();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
@@ -59,63 +48,27 @@ export default function PublicarScreen() {
       <Screen withTabBar={false} scroll>
         <BackLink />
         <ScreenHeader title="Publicar" />
-        {photo ? (
-          <Photo uri={photo.uri} label="La foto que elegiste" zoom />
-        ) : (
-          <Touch
-            sink="row"
-            accessibilityRole="button"
-            accessibilityLabel="Elegir una foto"
-            onPress={() => void pick()}
-            style={styles.pick}
-          >
-            <LinearGradient colors={gradients.stage} style={StyleSheet.absoluteFill} />
-            <View style={styles.camera}>
-              <Emblem name="camera" size={CAMERA} />
-            </View>
-            <View style={styles.pickText}>
-              <View style={styles.pickTitle}>
-                <ImagePlus color={colors.text} size={iconSize.button} />
-                <Text variant="name">Elegir una foto</Text>
-              </View>
-              <Text tone="secondary">
-                Comparte tu entreno, el recorrido que corriste o a tu gente. La ven quienes te
-                siguen.
-              </Text>
-            </View>
-          </Touch>
-        )}
-        {photo ? (
-          <LightButton
-            icon={ImagePlus}
-            label="Elegir otra foto"
-            disabled={publish.isPending}
-            onPress={() => void pick()}
-          />
-        ) : null}
-        {photo ? (
-          <TextField
-            label="Texto (opcional)"
-            placeholder="¿Qué quieres contar?"
-            multiline
-            maxLength={postTextMaxLength}
-            value={text}
-            onChangeText={setText}
-          />
-        ) : null}
+        <Composer
+          text={text}
+          onChangeText={setText}
+          photo={photo?.uri}
+          onPick={() => void pick()}
+          onRemove={() => setPhoto(null)}
+          disabled={publish.isPending}
+        />
         {/* Arriba del botón: debajo quedaba fuera de la pantalla. */}
         {error ? (
           <Text tone="danger" accessibilityLiveRegion="polite">
             {error}
           </Text>
         ) : null}
-        {photo ? (
-          <PrimaryButton
-            label={publish.isPending ? 'Publicando…' : 'Publicar'}
-            busy={publish.isPending}
-            onPress={onPublish}
-          />
-        ) : null}
+        <PrimaryButton
+          heat
+          disabled={!photo}
+          label={publish.isPending ? 'Publicando…' : 'Publicar'}
+          busy={publish.isPending}
+          onPress={onPublish}
+        />
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -123,15 +76,4 @@ export default function PublicarScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1, backgroundColor: colors.bg },
-  pick: {
-    aspectRatio: 1,
-    justifyContent: 'space-between',
-    padding: space.xl,
-    overflow: 'hidden',
-    borderRadius: radius.surface,
-    backgroundColor: colors.surface,
-  },
-  camera: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  pickTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  pickText: { gap: space.sm },
 }));

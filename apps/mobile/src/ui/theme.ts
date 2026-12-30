@@ -325,17 +325,19 @@ export const shareColors = {
 } as const;
 
 /**
- * Las portadas de Social: un estudio a oscuras con una luz detrás, igual en los dos temas porque hace
- * de foto. La luz cambia según lo que se entrenó.
+ * Los carteles de las publicaciones: el fondo, el disco y lo escrito. Iguales en los dos temas, y con
+ * 4,5:1 o más entre lo escrito y cualquiera de sus tres colores.
  */
+export const posterColors = {
+  orange: { bg: '#FF6A2B', deep: '#F0571A', lift: '#FF8650', ink: '#1F0D04' },
+  blue: { bg: '#1C5C9C', deep: '#144A82', lift: '#2769AD', ink: '#FFFFFF' },
+  green: { bg: '#1E7443', deep: '#145A32', lift: '#267E4C', ink: '#FFFFFF' },
+  gold: { bg: '#F6B62F', deep: '#E6A01A', lift: '#FBC85A', ink: '#1E1503' },
+} as const;
+export type PosterTone = keyof typeof posterColors;
+
+/** Lo escrito sobre una foto: igual en los dos temas, porque la foto no cambia con ellos. */
 export const coverColors = {
-  stages: {
-    brick: ['#8A3A1E', '#200B05'],
-    pine: ['#2C5F59', '#081A1A'],
-    bronze: ['#6E4F22', '#1A1005'],
-    graphite: ['#454B57', '#0F1115'],
-  },
-  shade: '#000000',
   scrim: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.78)'],
   ink: '#FFFFFF',
   inkSoft: 'rgba(255,255,255,0.82)',

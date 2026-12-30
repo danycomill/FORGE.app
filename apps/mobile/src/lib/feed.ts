@@ -4,7 +4,6 @@ import {
   feedSchema,
   formatAgo,
   formatDuration,
-  formatKg,
   formatNumber,
   likeResponseSchema,
   postSchema,
@@ -343,8 +342,10 @@ export const workoutStats = ({
   durationSec,
   setsCount,
 }: NonNullable<Post['workout']>) => [
-  ...(volumeKg > 0 ? [{ value: formatKg(Math.round(volumeKg)), label: '' }] : []),
-  ...((durationSec ?? 0) >= 60 ? [{ value: formatDuration(durationSec ?? 0), label: '' }] : []),
+  ...(volumeKg > 0 ? [{ value: formatNumber(Math.round(volumeKg)), label: 'kg' }] : []),
+  ...((durationSec ?? 0) >= 60
+    ? [{ value: formatDuration(durationSec ?? 0), label: 'duración' }]
+    : []),
   { value: formatNumber(setsCount), label: setsCount === 1 ? 'serie' : 'series' },
 ];
 

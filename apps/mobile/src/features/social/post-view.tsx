@@ -1,39 +1,28 @@
-import { bodyMuscles, formatKg, mainRecords, type MuscleSets, type Post } from '@forge/shared';
+import { formatKg, mainRecords, type Post } from '@forge/shared';
 import { router } from 'expo-router';
 import { Play } from 'lucide-react-native';
 import { memo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { duelTitle, postDetail, useFeedPost, useLike, workoutStats } from '@/lib/feed';
-import { formatClock, muscleGroupLabels, plural, recordLabels, recordValue } from '@/lib/labels';
+import { formatClock, plural, recordLabels, recordValue } from '@/lib/labels';
 import { errorMessage } from '@/lib/query';
-import { copiesLabel, exercisesLabel, useRoutine } from '@/lib/routines';
+import { useRoutine } from '@/lib/routines';
 import { useSession } from '@/lib/session';
 import { useStartRoutine } from '@/lib/start-workout';
-import { useExerciseNamed } from '@/lib/workout';
+import { LightButton, TextLink } from '@/ui/buttons';
 import { DuelCard } from '@/ui/duel-card';
 import { Photo } from '@/ui/photo';
 import { PostCard } from '@/ui/post';
-import {
-  Cover,
-  ExercisePage,
-  MediaCaption,
-  MediaPager,
-  MusclePage,
-  stageOf,
-} from '@/ui/post-media';
+import { ExerciseLines, ExercisePage, MediaCaption, MediaPager } from '@/ui/post-media';
+import { Poster, posterTone } from '@/ui/poster';
 import { Text } from '@/ui/text';
-import { iconSize, radius, size, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
-import { Touch } from '@/ui/touch';
+import { space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
 
 import { PostMenu } from './post-menu';
-import { useOnScreen } from './on-screen';
 
 type WorkoutPost = NonNullable<Post['workout']>;
-
-/** Los ejercicios que entran en la segunda página. */
-const PAGE_EXERCISES = 5;
 
 type FeedPostProps = {
   postId: string;
@@ -45,7 +34,6 @@ type FeedPostProps = {
 /** Una publicación en el feed. Tocarla la abre; si comparte una rutina, abre la rutina. */
 export const FeedPost = memo(function FeedPost({ postId, now, onError }: FeedPostProps) {
   const { data: post } = useFeedPost(postId);
-  const onScreen = useOnScreen((s) => s.ids.includes(postId));
   if (!post) return null;
   const openPost = () => router.push(`/publicacion/${postId}`);
   const { routine } = post;
@@ -53,7 +41,6 @@ export const FeedPost = memo(function FeedPost({ postId, now, onError }: FeedPos
     <PostView
       post={post}
       now={now}
-      moving={onScreen}
       onOpen={routine ? () => router.push(`/rutinas/${routine.routineId}`) : openPost}
       onComments={openPost}
       onError={onError}
@@ -66,8 +53,6 @@ type PostViewProps = {
   now: number;
   /** En su propia pantalla: la foto se abre entera. */
   full?: boolean;
-  /** La figura se mueve: solo la que se está mirando. */
-  moving?: boolean;
   onOpen?: () => void;
   onComments: () => void;
   onError: (message: string) => void;
@@ -80,16 +65,16 @@ export function PostView({
   post,
   now,
   full = false,
-  moving = true,
   onOpen,
   onComments,
   onError,
   onDeleted,
 }: PostViewProps) {
+  const styles = useStyles();
   const like = useLike(post.id);
   const isMine = useSession((s) => s.user?.id === post.author.id);
   const [menu, setMenu] = useState(false);
-  const { author, workout, record, duel } = post;
+  const { author, workout, routine, record, duel } = post;
   const editable = isMine && (post.type === 'workout' || post.type === 'photo');
 
   return (
@@ -111,9 +96,19 @@ export function PostView({
         onShare={
           isMine && workout ? () => router.push(`/compartir/${workout.workoutId}`) : undefined
         }
-        media={hasMedia(post) ? <PostMedia post={post} moving={moving} zoom={full} /> : null}
+        media={post.imageUrl ? <PhotoMedia post={post} zoom={full} /> : <PosterMedia post={post} />}
       >
+        {full && workout ? <AllExercises workout={workout} /> : null}
+        {routine ? <StartRoutine routineId={routine.routineId} /> : null}
         {duel ? <Duel duel={duel} /> : null}
+        {isMine && workout && !post.imageUrl ? (
+          <View style={styles.addPhoto}>
+            <TextLink
+              label="Agregar una foto tuya"
+              onPress={() => router.push(`/publicacion/editar/${post.id}`)}
+            />
+          </View>
+        ) : null}
       </PostCard>
       {editable ? (
         <PostMenu
@@ -128,97 +123,181 @@ export function PostView({
   );
 }
 
-const hasMedia = ({ workout, routine, record, imageUrl }: Post) =>
-  Boolean(workout ?? routine ?? record ?? imageUrl);
-
-/** Lo que se ve de borde a borde: la foto, o la portada de lo que se hizo. */
-export function PostMedia({
-  post: { author, workout, routine, record, imageUrl },
-  moving,
-  zoom = false,
-}: {
-  post: Post;
-  moving: boolean;
-  zoom?: boolean;
-}) {
-  const photo = imageUrl ? (
-    <Photo fill uri={imageUrl} label={`Foto de ${author.displayName}`} zoom={zoom} />
-  ) : null;
-  if (workout) return <Workout workout={workout} photo={photo} moving={moving} />;
-  if (routine) return <Routine routine={routine} moving={moving} />;
-  if (record) return <Record record={record} moving={moving} />;
-  return photo ? <MediaPager pages={[photo]} /> : null;
+/** El entreno. Con foto: la foto y, al deslizar, lo que hizo. Sin foto: todo a la vista. */
+function workoutLines(workout: WorkoutPost) {
+  const records = mainRecords(workout.highlights);
+  const lines = workout.exercises.map((exercise) => ({
+    name: exercise.name,
+    best: bestSet(exercise),
+    record: records.some(({ exerciseName }) => exerciseName === exercise.name),
+  }));
+  // Los récords van primero: son la noticia.
+  return lines.sort((a, b) => Number(b.record) - Number(a.record));
 }
 
-/** El entreno: su foto o una portada, y al deslizar, los ejercicios y los músculos. */
-function Workout({
-  workout,
-  photo,
-  moving,
-}: {
-  workout: WorkoutPost;
-  photo: ReactNode;
-  moving: boolean;
-}) {
-  const { exercises, highlights } = workout;
-  const records = mainRecords(highlights);
-  const isRecord = (name: string) => records.some(({ exerciseName }) => exerciseName === name);
-  // El del récord manda; si no hubo, el que más series llevó. El cardio, solo si no hay otro.
-  const weight = (e: WorkoutPost['exercises'][number]) =>
-    (isRecord(e.name) ? 100 : 0) + e.sets - (e.muscleGroup === 'cardio' ? 50 : 0);
-  const main = [...exercises].sort((a, b) => weight(b) - weight(a))[0];
-  const caption = (
-    <MediaCaption
-      badge={records.length > 0 ? plural(records.length, 'récord', 'récords') : undefined}
-      title={workout.title}
-      stats={workoutStats(workout)}
-    />
+function PhotoMedia({ post, zoom }: { post: Post; zoom: boolean }) {
+  const { author, workout, imageUrl } = post;
+  if (!imageUrl) return null;
+  const photo = <Photo fill uri={imageUrl} label={`Foto de ${author.displayName}`} zoom={zoom} />;
+  return workout ? (
+    <WorkoutPhoto workout={workout} photo={photo} />
+  ) : (
+    <MediaPager pages={[photo]} />
   );
-  const sets = musclesOf(exercises);
-  const muscles = bodyMuscles
-    .filter((muscle) => sets[muscle])
-    .sort((a, b) => (sets[b] ?? 0) - (sets[a] ?? 0));
+}
 
+/** Los ejercicios que entran al deslizar la foto. */
+const PAGE_EXERCISES = 7;
+
+function WorkoutPhoto({ workout, photo }: { workout: WorkoutPost; photo: ReactNode }) {
+  const lines = workoutLines(workout);
   return (
     <MediaPager
       pages={[
-        photo ? (
-          <View key="foto" style={StyleSheet.absoluteFill}>
-            {photo}
-            {caption}
-          </View>
-        ) : (
-          <Cover key="portada" stage={stageOf(main?.muscleGroup)} exercise={main} moving={moving}>
-            {caption}
-          </Cover>
-        ),
-        ...(exercises.length > 0
+        <View key="foto" style={StyleSheet.absoluteFill}>
+          {photo}
+          <MediaCaption title={workout.title} stats={workoutStats(workout)} />
+        </View>,
+        ...(lines.length > 0
           ? [
               <ExercisePage
                 key="ejercicios"
-                exercises={exercises.slice(0, PAGE_EXERCISES).map((exercise) => ({
-                  ...exercise,
-                  sets: plural(exercise.sets, 'serie', 'series'),
-                  best: bestSet(exercise),
-                  record: isRecord(exercise.name),
-                }))}
-                more={exercises.length - PAGE_EXERCISES}
-              />,
-            ]
-          : []),
-        ...(muscles.length > 0
-          ? [
-              <MusclePage
-                key="musculos"
-                sets={sets}
-                names={muscles
-                  .slice(0, 4)
-                  .map((muscle) => muscleGroupLabels[muscle])
-                  .join(' · ')}
+                title={workout.title}
+                exercises={lines.slice(0, PAGE_EXERCISES)}
+                more={lines.length - PAGE_EXERCISES}
               />,
             ]
           : []),
       ]}
+    />
+  );
+}
+
+/** Sin foto, un cartel: el entreno, el récord o la rutina a todo color. */
+function PosterMedia({ post }: { post: Post }) {
+  const { workout, record, routine } = post;
+  if (workout) return <WorkoutPoster workout={workout} />;
+  if (record) return <RecordPoster record={record} />;
+  if (routine) return <RoutinePoster routine={routine} />;
+  return null;
+}
+
+function WorkoutPoster({ workout }: { workout: WorkoutPost }) {
+  const [hero = { value: '', label: '' }, ...stats] = workoutStats(workout);
+  const tone = posterTone(workout.exercises.map(({ muscleGroup }) => muscleGroup));
+  // El disco lleva lo más pesado que se levantó.
+  const top = workout.exercises.reduce<WorkoutPost['exercises'][number] | null>(
+    (best, item) => ((item.weightKg ?? 0) > (best?.weightKg ?? 0) ? item : best),
+    null,
+  );
+  const lines = workoutLines(workout);
+  return (
+    <MediaPager
+      pages={[
+        <Poster
+          key="cartel"
+          tone={tone}
+          title={workout.title}
+          hero={hero}
+          stats={stats}
+          mark={top?.weightKg ? { value: formatKg(top.weightKg), label: top.name } : null}
+        />,
+        ...(lines.length > 0
+          ? [
+              <ExercisePage
+                key="ejercicios"
+                tone={tone}
+                title={workout.title}
+                exercises={lines.slice(0, PAGE_EXERCISES)}
+                more={lines.length - PAGE_EXERCISES}
+              />,
+            ]
+          : []),
+      ]}
+    />
+  );
+}
+
+function RecordPoster({ record }: { record: NonNullable<Post['record']> }) {
+  const value = recordValue(record.type, record.value);
+  return (
+    <MediaPager
+      pages={[
+        <Poster
+          key="cartel"
+          tone="gold"
+          title={record.exerciseName}
+          hero={{ value, label: `Récord · ${recordLabels[record.type].toLowerCase()}` }}
+          mark={{ value: 'Récord', label: record.exerciseName }}
+        />,
+      ]}
+    />
+  );
+}
+
+function RoutinePoster({ routine }: { routine: NonNullable<Post['routine']> }) {
+  const { routineId, title, exercisesCount, copiesCount } = routine;
+  const detail = useRoutine(routineId).data;
+  const exercises = new Map(detail?.exercises.map((exercise) => [exercise.id, exercise]));
+  const items = [...(detail?.items ?? [])].sort((a, b) => a.order - b.order);
+  const tone = posterTone(
+    items.flatMap(({ exerciseId }) => exercises.get(exerciseId)?.muscleGroup ?? []),
+  );
+  const lines = items.map(({ exerciseId, targetSets, targetReps }) => ({
+    name: exercises.get(exerciseId)?.name ?? '',
+    best: targetReps ? `${targetSets} × ${targetReps}` : plural(targetSets, 'serie', 'series'),
+    record: false,
+  }));
+  const sets = items.reduce((total, { targetSets }) => total + targetSets, 0);
+  return (
+    <MediaPager
+      pages={[
+        <Poster
+          key="cartel"
+          tone={tone}
+          title={title}
+          hero={{
+            value: String(exercisesCount),
+            label: exercisesCount === 1 ? 'ejercicio' : 'ejercicios',
+          }}
+          stats={[
+            ...(sets > 0 ? [{ value: String(sets), label: sets === 1 ? 'serie' : 'series' }] : []),
+            ...(copiesCount > 0
+              ? [{ value: String(copiesCount), label: copiesCount === 1 ? 'copia' : 'copias' }]
+              : []),
+          ]}
+          mark={{ value: 'Rutina', label: title }}
+        />,
+        ...(lines.length > 0
+          ? [
+              <ExercisePage
+                key="ejercicios"
+                tone={tone}
+                title={title}
+                exercises={lines.slice(0, PAGE_EXERCISES)}
+                more={lines.length - PAGE_EXERCISES}
+              />,
+            ]
+          : []),
+      ]}
+    />
+  );
+}
+
+/** En su propia pantalla van todos, sin deslizar. */
+function AllExercises({ workout }: { workout: WorkoutPost }) {
+  const lines = workoutLines(workout);
+  return lines.length > 0 ? <ExerciseLines exercises={lines} more={0} /> : null;
+}
+
+function StartRoutine({ routineId }: { routineId: string }) {
+  const { starting, start } = useStartRoutine();
+  return (
+    <LightButton
+      icon={Play}
+      label="Empezar esta rutina"
+      busy={starting === routineId}
+      onPress={() => start(routineId)}
     />
   );
 }
@@ -229,88 +308,6 @@ function bestSet({ weightKg, reps, durationSec }: WorkoutPost['exercises'][numbe
   if (weightKg) return formatKg(weightKg);
   if (reps) return plural(reps, 'rep', 'reps');
   return durationSec ? formatClock(durationSec) : '';
-}
-
-function musclesOf(exercises: WorkoutPost['exercises']): MuscleSets {
-  const total: MuscleSets = {};
-  for (const { muscleGroup, sets } of exercises) {
-    for (const muscle of bodyMuscles) {
-      if (muscle !== muscleGroup && muscleGroup !== 'full_body') continue;
-      total[muscle] = (total[muscle] ?? 0) + sets;
-    }
-  }
-  return total;
-}
-
-function Record({ record, moving }: { record: NonNullable<Post['record']>; moving: boolean }) {
-  const exercise = useExerciseNamed()(record.exerciseName);
-  return (
-    <MediaPager
-      pages={[
-        <Cover
-          key="portada"
-          stage={stageOf(exercise?.muscleGroup)}
-          exercise={exercise}
-          moving={moving}
-        >
-          <MediaCaption
-            figure
-            badge="Récord"
-            kicker={recordLabels[record.type]}
-            title={recordValue(record.type, record.value)}
-            stats={[{ value: record.exerciseName, label: '' }]}
-          />
-        </Cover>,
-      ]}
-    />
-  );
-}
-
-function Routine({ routine, moving }: { routine: NonNullable<Post['routine']>; moving: boolean }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  const { starting, start } = useStartRoutine();
-  const { routineId, title, exercisesCount, copiesCount } = routine;
-  const detail = useRoutine(routineId).data;
-  const first = detail && [...detail.items].sort((a, b) => a.order - b.order)[0];
-  const exercise = detail?.exercises.find(({ id }) => id === first?.exerciseId);
-  const isStarting = starting === routineId;
-  return (
-    <MediaPager
-      pages={[
-        <Cover
-          key="portada"
-          stage={stageOf(exercise?.muscleGroup)}
-          exercise={exercise}
-          moving={moving}
-        >
-          <MediaCaption
-            kicker="Rutina para guardar"
-            title={title}
-            stats={[
-              { value: exercisesLabel(exercisesCount), label: '' },
-              ...(copiesCount > 0 ? [{ value: copiesLabel(copiesCount), label: '' }] : []),
-            ]}
-            action={
-              <Touch
-                accessibilityRole="button"
-                accessibilityLabel={`Empezar ${title}`}
-                disabled={isStarting}
-                onPress={() => start(routineId)}
-                style={styles.play}
-              >
-                {isStarting ? (
-                  <ActivityIndicator color={colors.onHeat} />
-                ) : (
-                  <Play color={colors.onHeat} fill={colors.onHeat} size={iconSize.button} />
-                )}
-              </Touch>
-            }
-          />
-        </Cover>,
-      ]}
-    />
-  );
 }
 
 /** El resultado de un duelo. El ganador va a la izquierda; si empataron, quien retó. */
@@ -336,14 +333,7 @@ function Duel({ duel }: { duel: NonNullable<Post['duel']> }) {
   );
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   duel: { gap: space.lg },
-  play: {
-    width: size.cta,
-    height: size.cta,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.heat,
-  },
+  addPhoto: { alignItems: 'flex-start' },
 }));

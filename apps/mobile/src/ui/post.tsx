@@ -145,6 +145,12 @@ export function PostCard({
           {bursts > 0 ? <SparkBurst key={bursts} /> : null}
         </View>
       ) : null}
+      {/* Sin foto, lo que escribió va primero. */}
+      {text && !media ? (
+        <Text numberOfLines={full ? undefined : 5} style={styles.text}>
+          {text}
+        </Text>
+      ) : null}
       {children ? <View style={styles.inside}>{children}</View> : null}
 
       <View style={styles.footer}>
@@ -162,7 +168,7 @@ export function PostCard({
         ) : null}
       </View>
 
-      {text ? (
+      {text && media ? (
         <Text numberOfLines={full ? undefined : 3} style={styles.text}>
           {text}
         </Text>
@@ -191,7 +197,7 @@ function PostAction({ icon: Icon, label, count, onPress }: PostActionProps) {
       style={styles.action}
     >
       <Icon color={colors.text} size={iconSize.tab} />
-      {count ? <Text variant="value">{formatNumber(count)}</Text> : null}
+      {count === undefined ? null : <Text variant="value">{formatNumber(count)}</Text>}
     </Touch>
   );
 }
@@ -373,7 +379,7 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
-  post: { gap: space.md },
+  post: { gap: space.lg },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl },
   name: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   menu: {
@@ -394,8 +400,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   footer: {
     flexDirection: 'row',
-    gap: space.lg,
-    marginTop: -space.xs,
+    gap: space.sm,
     paddingHorizontal: space.xl,
   },
   action: {
@@ -403,9 +408,13 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     minHeight: size.touch,
     minWidth: size.touch,
-    gap: space.xs + 2,
+    justifyContent: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
   },
-  share: { marginLeft: 'auto', marginRight: -space.md },
+  share: { marginLeft: 'auto' },
   comment: { flexDirection: 'row', gap: space.md },
   commentTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sending: { opacity: 0.6 },

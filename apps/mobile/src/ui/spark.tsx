@@ -164,7 +164,7 @@ export function SparkAction({ lit, count, onPress }: SparkActionProps) {
       }
       accessibilityState={{ selected: lit }}
       onPress={onPress}
-      style={styles.action}
+      style={[styles.action, lit && styles.lit]}
     >
       <SparkMark size={iconSize.tab} lit={lit} progress={progress} />
       <Text variant="value" tone={lit ? 'fire' : 'primary'}>
@@ -174,9 +174,18 @@ export function SparkAction({ lit, count, onPress }: SparkActionProps) {
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ colors }) => ({
   // El hueco a la derecha del martillo es para las chispas.
-  action: { flexDirection: 'row', alignItems: 'center', minHeight: size.touch, gap: space.md },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: size.touch,
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
+  },
+  lit: { backgroundColor: colors.hotSurface },
   burst: {
     position: 'absolute',
     top: 0,
