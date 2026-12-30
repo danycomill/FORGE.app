@@ -159,6 +159,17 @@ function RootStack() {
           <Stack.Screen name="carreras" />
           <Stack.Screen name="resumen" options={{ gestureEnabled: false }} />
           <Stack.Screen name="compartir/[id]" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="comida/index" />
+          <Stack.Screen name="comida/ajustes" />
+          <Stack.Screen name="comida/actividad" />
+          <Stack.Screen name="comida/alimento" />
+          <Stack.Screen name="comida/ayuno" />
+          <Stack.Screen name="comida/crear" />
+          <Stack.Screen name="comida/meta" />
+          <Stack.Screen name="comida/peso" />
+          <Stack.Screen name="comida/progreso" />
+          <Stack.Screen name="comida/receta" />
+          <Stack.Screen name="comida/agregar" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="rutinas/index" />
           <Stack.Screen name="rutinas/[id]" />
           <Stack.Screen name="rutinas/editar" />

@@ -41,6 +41,13 @@ const sections: readonly { title: string; items: readonly string[] }[] = [
     ],
   },
   {
+    title: 'Lo que comes',
+    items: [
+      'Tus comidas, recetas, agua, ayunos, tu meta y tu historial de peso se quedan en tu teléfono, igual que tu fecha de nacimiento y tu altura. No los recibimos.',
+      'Tu último peso sí se guarda en tu cuenta, porque los rankings por peso lo usan. Lo puedes cambiar en Ajustes.',
+    ],
+  },
+  {
     title: 'Quién ve tus cosas',
     items: [
       'Tu perfil, tus entrenos publicados y tus puestos en las ligas los pueden ver las demás personas que usan FORGE.',
@@ -53,6 +60,7 @@ const sections: readonly { title: string; items: readonly string[] }[] = [
     items: [
       'Supabase guarda la base de datos y las fotos. Railway hace funcionar el servidor. Expo y Google entregan los avisos.',
       'OpenFreeMap entrega las calles del mapa: recibe qué parte del mapa miras, sin saber quién eres.',
+      'Open Food Facts busca los productos de Comida: recibe lo que escribes en el buscador, sin saber quién eres.',
     ],
   },
   {

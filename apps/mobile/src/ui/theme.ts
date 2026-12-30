@@ -43,6 +43,20 @@ const light = {
   /** La chispa del anillo del logo. */
   logoDot: '#14161C',
   onSwitch: '#FFFFFF',
+  /** Comida: cada macro y el agua tienen su color en toda la app. Son relleno, no texto. */
+  protein: '#FF6A2B',
+  carbs: '#F2B233',
+  fat: '#2F9C8C',
+  water: '#3C9BE0',
+  /** Detrás del dibujo de un alimento, según qué es. */
+  paperRed: '#FFE1D6',
+  paperGreen: '#DDF1DC',
+  paperYellow: '#FFEFC4',
+  paperBlue: '#DCEBF9',
+  inkRed: '#B0340A',
+  inkGreen: '#23682F',
+  inkYellow: '#7D5400',
+  inkBlue: '#1D5C92',
 } as const;
 
 export type ThemeColors = { readonly [K in keyof typeof light]: string };
@@ -75,6 +89,18 @@ const dark: ThemeColors = {
   steel: '#7D8490',
   logoDot: '#FFF1D6',
   onSwitch: '#FFFFFF',
+  protein: '#FF6A2B',
+  carbs: '#F5BE4B',
+  fat: '#43B5A3',
+  water: '#4FACEE',
+  paperRed: '#43241A',
+  paperGreen: '#1D3522',
+  paperYellow: '#3B2F14',
+  paperBlue: '#1B2F42',
+  inkRed: '#FF9A6E',
+  inkGreen: '#8AD697',
+  inkYellow: '#FFCF6B',
+  inkBlue: '#92C8F5',
 };
 
 export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };

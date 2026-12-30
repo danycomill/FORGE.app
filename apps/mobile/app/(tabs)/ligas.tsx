@@ -1,6 +1,5 @@
 import {
   leaderboardMetricPeriods,
-  localDate,
   resolveLeaderboardPeriod,
   season,
   seasonDaysLeft,
@@ -17,7 +16,7 @@ import { Check, ChevronDown, Search } from 'lucide-react-native';
 import { useCallback, useDeferredValue, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, useWindowDimensions, View, type FlatList } from 'react-native';
 
-import { useDebounced, useNow } from '@/lib/clock';
+import { useDebounced, useToday } from '@/lib/clock';
 import {
   howToEnter,
   metricOptions,
@@ -263,11 +262,6 @@ const rowDetail = ({ user, gymName }: LeaderboardRow, scope: LeaderboardScope): 
   scope === 'gym' || !gymName ? `@${user.username}` : gymName;
 
 /** Hoy en la zona horaria del teléfono. Se renueva solo si la app queda abierta de un día al otro. */
-function useToday(): string {
-  const now = useNow(60_000);
-  return localDate(new Date(now), Intl.DateTimeFormat().resolvedOptions().timeZone);
-}
-
 /** Qué se compara: es el título de la pantalla, y tocarlo abre todas las tablas. */
 function MetricPicker({
   value,

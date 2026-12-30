@@ -1,3 +1,4 @@
+import { localDate } from '@forge/shared';
 import { useEffect, useState } from 'react';
 
 /** La hora actual, que se renueva cada `intervalMs`. */
@@ -30,4 +31,10 @@ export function useSecondsUntil(iso: string): number {
 export function useSecondsSince(iso: string): number {
   const now = useNow(1000);
   return Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
+}
+
+/** El día de hoy en este teléfono, que cambia solo a la medianoche. */
+export function useToday(): string {
+  const now = useNow(60_000);
+  return localDate(new Date(now), Intl.DateTimeFormat().resolvedOptions().timeZone);
 }

@@ -34,6 +34,7 @@ Cuando arranquen. Cada uno lee sus tasks al empezar la semana.
 | 15 | [Tasks · Semana 4](15-tasks-semana-4.md) | T-21 a T-28: arena, ligas y beta |
 | 16 | [Design system](16-design-system.md) | Colores, fuentes, medidas y componentes del Figma, sobre todo para Dev A |
 | 17 | [Territorio: corredores](17-corredores.md) | Conquistar la ciudad corriendo (T-29 a T-31), con lo pendiente en §7 |
+| 18 | [Comida](18-comida.md) | Contar calorías, macros, agua, peso y ayuno (T-32) |
 
 ## Cuando terminen de leer
 

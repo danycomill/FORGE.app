@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  Apple,
   Dumbbell,
   Footprints,
   ListChecks,
@@ -91,6 +92,12 @@ export default function NuevoScreen() {
       title: isRunning ? 'Volver a la carrera' : 'Salir a correr',
       detail: isRunning ? 'Tienes una en curso' : 'Cierra una vuelta y gana lo de adentro',
       onPress: () => router.replace('/correr'),
+    },
+    {
+      icon: Apple,
+      title: 'Anotar comida',
+      detail: 'Calorías, macros y agua',
+      onPress: () => router.replace('/comida/agregar'),
     },
     // Llega en T-22.
     { icon: Swords, title: 'Retar a alguien', detail: 'Muy pronto' },

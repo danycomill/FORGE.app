@@ -23,6 +23,7 @@ import {
   useForge,
   useFriendsTraining,
 } from '@/lib/forge';
+import { FoodToday } from '@/features/food/food-today';
 import { useGymHere } from '@/lib/gyms';
 import { formatClock, levelLabel, metalLabels, plural } from '@/lib/labels';
 import { useHasUnread } from '@/lib/notifications';
@@ -161,6 +162,7 @@ export default function ForjaScreen() {
         </View>
 
         {forge.data ? <Week forge={forge.data} /> : null}
+        <FoodToday />
         <Routines />
         <FriendsTraining now={now} />
         <Progress userId={user?.id} />
