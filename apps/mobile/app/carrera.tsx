@@ -141,7 +141,7 @@ export default function CarreraScreen() {
                 );
                 return area > 0 ? (
                   <View key={kind} accessible style={styles.result}>
-                    <Text variant="timer" tone="fire" numberOfLines={1} adjustsFontSizeToFit>
+                    <Text variant="stat" tone="fire">
                       {formatArea(Math.round(area))}
                     </Text>
                     <Text tone="secondary">{zoneResultLabels[kind]}</Text>
@@ -247,7 +247,7 @@ const useStyles = makeStyles(() => ({
   over: { marginTop: -space.xxxl * 2 },
   distance: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   section: { gap: space.sm },
-  results: { gap: space.lg },
-  result: { gap: 2 },
+  results: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },
+  result: { width: '50%', gap: 2 },
   pending: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 }));
