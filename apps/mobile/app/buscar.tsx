@@ -26,7 +26,7 @@ export default function BuscarScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} sky="air" style={styles.screen}>
+      <Screen withTabBar={false} style={styles.screen}>
         <BackLink />
         <ScreenHeader title="Buscar personas" />
         <TextField

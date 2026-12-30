@@ -30,15 +30,7 @@ import { FriendRow, FriendsLine, LiveAvatars } from '@/ui/friends';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
 import { Brasa, type BrasaHeat } from '@/ui/brasa';
 import { Chip, ChipRow, LivePill } from '@/ui/pill';
-import {
-  CommentInput,
-  CommentRow,
-  PostCard,
-  PostRecord,
-  PostRecords,
-  PostSkeleton,
-  PostStats,
-} from '@/ui/post';
+import { CommentInput, CommentRow, PostCard, PostSkeleton } from '@/ui/post';
 import { PrimaryButton } from '@/ui/primary-button';
 import {
   FollowButton,
@@ -457,22 +449,7 @@ export function SocialSection() {
         onShare={noop}
       >
         <Text variant="cardTitle">Push Day</Text>
-        <PostStats
-          stats={[
-            { value: formatKg(8420), label: 'volumen' },
-            { value: '58 min', label: 'tiempo' },
-            { value: '16', label: 'series' },
-          ]}
-        />
-        <PostRecords
-          records={[
-            { name: 'Press de banca', value: formatKg(102.5) },
-            { name: 'Press militar', value: formatKg(60) },
-          ]}
-          more={2}
-        />
       </PostCard>
-      <PostRecord exercise="Flexiones" label="Reps con cámara" value="47 reps" />
       <PostSkeleton />
       <CommentRow
         author={{ name: 'Sofi Run' }}

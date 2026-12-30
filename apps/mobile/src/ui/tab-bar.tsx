@@ -12,6 +12,7 @@ import Animated, {
 
 import { springs } from './motion';
 
+import { BottomFade } from './sky';
 import { Text } from './text';
 import { iconSize, iconStroke, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -169,9 +170,13 @@ export function TabBar({
     });
 
   return (
-    <View style={[styles.bar, { bottom: insets.bottom + size.tabBarGap }]}>
-      <TabBarRow tabs={tabs} onPressCreate={onPressCreate} />
-    </View>
+    <>
+      {/* La lista se apaga antes de llegar a la barra: nada queda asomando debajo. */}
+      <BottomFade height={insets.bottom + size.tabBarGap + size.tabBar + space.xl} />
+      <View style={[styles.bar, { bottom: insets.bottom + size.tabBarGap }]}>
+        <TabBarRow tabs={tabs} onPressCreate={onPressCreate} />
+      </View>
+    </>
   );
 }
 

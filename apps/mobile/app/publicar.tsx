@@ -56,7 +56,7 @@ export default function PublicarScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <Screen withTabBar={false} sky="air" scroll>
+      <Screen withTabBar={false} scroll>
         <BackLink />
         <ScreenHeader title="Publicar" />
         {photo ? (

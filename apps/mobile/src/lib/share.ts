@@ -49,7 +49,9 @@ function totalLabel({ unit, value }: WorkTotal): string {
   return unit === 'reps' ? repsLabel(value) : formatSetTime(value);
 }
 
-function heroOf({ unit, value }: WorkTotal): ShareContent['hero'] {
+/** Sin kilos, reps ni tiempo anotados, lo que hay para contar son las series. */
+function heroOf({ unit, value }: WorkTotal, sets: number): ShareContent['hero'] {
+  if (value === 0) return { value: String(sets), label: sets === 1 ? 'serie' : 'series' };
   if (unit === 'kg') return { value: formatNumber(value), label: 'kg levantados' };
   if (unit === 'reps') {
     return { value: formatNumber(value), label: value === 1 ? 'repetición' : 'repeticiones' };
@@ -67,8 +69,8 @@ export function shareContent(share: WorkoutShare, username: string): ShareConten
     day: formatDay(new Date(workout.startedAt)),
     title: workout.title,
     detail: [formatDuration(workout.durationSec ?? 0), workout.gymName].filter(Boolean).join(' · '),
-    hero: heroOf(total),
-    total: totalLabel(total),
+    hero: heroOf(total, workout.sets.length),
+    total: total.value === 0 ? plural(workout.sets.length, 'serie', 'series') : totalLabel(total),
     exercises: summarizeExercises(workout).map((exercise) => ({
       id: exercise.exerciseId,
       name: exercise.name,

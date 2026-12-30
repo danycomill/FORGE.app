@@ -37,7 +37,7 @@ export function PeopleScreen({ userId, list }: { userId: string; list: FollowLis
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} sky="air" style={styles.screen}>
+      <Screen withTabBar={false} style={styles.screen}>
         <BackLink />
         <ScreenHeader title={title} subtitle={owner?.displayName} />
         <PeopleList

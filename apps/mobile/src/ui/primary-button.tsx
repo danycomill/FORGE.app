@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { ActivityIndicator, StyleSheet, type GestureResponderEvent } from 'react-native';
 
 import { Text } from './text';
 import { iconSize, iconStroke, radius, size, space } from './theme';
@@ -29,7 +29,6 @@ export function PrimaryButton({ heat = false, ...props }: PrimaryButtonProps) {
     <CapsuleButton
       {...props}
       background={heat ? colors.heat : colors.ink}
-      disc={heat}
       tone={heat ? 'onHeat' : 'onInk'}
       tint={heat ? colors.onHeat : colors.onInk}
     />
@@ -38,8 +37,6 @@ export function PrimaryButton({ heat = false, ...props }: PrimaryButtonProps) {
 
 type CapsuleProps = ButtonProps & {
   background: string;
-  /** El ícono va en su propio círculo, contra el borde. */
-  disc?: boolean;
   tint: string;
   tone: 'onHeat' | 'onInk' | 'primary' | 'danger';
 };
@@ -52,7 +49,6 @@ export function CapsuleButton({
   disabled = false,
   busy = false,
   background,
-  disc = false,
   tint,
   tone,
 }: CapsuleProps) {
@@ -64,19 +60,15 @@ export function CapsuleButton({
       onPress={onPress}
       style={[styles.button, { backgroundColor: background }]}
     >
-      {busy || Icon ? (
-        <View style={disc && [styles.disc, { backgroundColor: tint }]}>
-          {busy ? (
-            <ActivityIndicator color={disc ? background : tint} size="small" />
-          ) : Icon ? (
-            <Icon
-              color={disc ? background : tint}
-              fill={iconFill ? (disc ? background : tint) : 'none'}
-              size={iconSize.button}
-              strokeWidth={iconFill ? 0 : iconStroke.regular}
-            />
-          ) : null}
-        </View>
+      {busy ? (
+        <ActivityIndicator color={tint} size="small" />
+      ) : Icon ? (
+        <Icon
+          color={tint}
+          fill={iconFill ? tint : 'none'}
+          size={iconSize.button}
+          strokeWidth={iconFill ? 0 : iconStroke.regular}
+        />
       ) : null}
       <Text variant="button" tone={tone} style={styles.label}>
         {label}
@@ -85,18 +77,7 @@ export function CapsuleButton({
   );
 }
 
-const DISC_INSET = 6;
-
 const styles = StyleSheet.create({
-  disc: {
-    position: 'absolute',
-    left: DISC_INSET,
-    width: size.cta - DISC_INSET * 2,
-    height: size.cta - DISC_INSET * 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-  },
   button: {
     minHeight: size.cta,
     flexDirection: 'row',

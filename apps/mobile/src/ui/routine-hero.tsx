@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Play } from 'lucide-react-native';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useRoutine } from '@/lib/routines';
 
-import { ExerciseArt } from './exercise-art';
+import { stageOf, Studio } from './post-media';
 import { Text } from './text';
-import { iconSize, radius, size, space } from './theme';
+import { coverColors, iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -23,10 +24,9 @@ type RoutineHeroProps = {
   starting: boolean;
 };
 
-const HEIGHT = 300;
-const ART = 212;
+const HEIGHT = 320;
 
-/** Una rutina para salir a hacerla: su primer ejercicio en movimiento y el botón que la empieza. */
+/** Una rutina para salir a hacerla: la misma portada que en Social, y el botón que la empieza. */
 export function RoutineHero({
   routineId,
   title,
@@ -36,15 +36,18 @@ export function RoutineHero({
   onStart,
   starting,
 }: RoutineHeroProps) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
+  const [measured, setMeasured] = useState(0);
   const detail = useRoutine(routineId).data;
   const first = detail && [...detail.items].sort((a, b) => a.order - b.order)[0];
   const exercise = detail?.exercises.find(({ id }) => id === first?.exerciseId);
 
   return (
-    <View style={[styles.card, width !== undefined && { width }]}>
-      <LinearGradient colors={gradients.stage} style={StyleSheet.absoluteFill} />
+    <View
+      onLayout={({ nativeEvent }) => setMeasured(nativeEvent.layout.width)}
+      style={[styles.card, width !== undefined && { width }]}
+    >
       <Touch
         sink="row"
         accessibilityRole="button"
@@ -53,14 +56,21 @@ export function RoutineHero({
         onPress={onPress}
         style={StyleSheet.absoluteFill}
       >
-        <View style={styles.art}>
-          {exercise ? <ExerciseArt exercise={exercise} size={ART} moving bare /> : null}
-        </View>
+        {measured > 0 ? (
+          <Studio
+            stage={stageOf(exercise?.muscleGroup)}
+            exercise={exercise}
+            moving
+            width={measured}
+            height={HEIGHT}
+          />
+        ) : null}
+        <LinearGradient colors={coverColors.scrim} style={styles.scrim} />
         <View style={styles.text}>
-          <Text variant="name" numberOfLines={2}>
+          <Text variant="name" numberOfLines={2} style={styles.ink}>
             {title}
           </Text>
-          <Text variant="bodySm" tone="secondary" numberOfLines={1}>
+          <Text variant="bodySm" numberOfLines={1} style={styles.inkSoft}>
             {subtitle}
           </Text>
         </View>
@@ -87,9 +97,11 @@ const useStyles = makeStyles(({ colors }) => ({
     height: HEIGHT,
     overflow: 'hidden',
     borderRadius: radius.surface,
-    backgroundColor: colors.surface,
+    backgroundColor: coverColors.stages.graphite[1],
   },
-  art: { alignItems: 'center', paddingTop: space.xs },
+  scrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: HEIGHT * 0.45 },
+  ink: { color: coverColors.ink },
+  inkSoft: { color: coverColors.inkSoft },
   text: {
     position: 'absolute',
     left: space.xl,

@@ -28,6 +28,7 @@ import {
 } from '@/lib/leaderboards';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
+import { Avatar } from '@/ui/avatar';
 import { IconButton, TextLink } from '@/ui/buttons';
 import { Card } from '@/ui/card';
 import { BottomSheet, EmptyState, Toast } from '@/ui/feedback';
@@ -159,7 +160,9 @@ export default function LigasScreen() {
             </View>
           }
           end={
-            hasPeople && data.scope === 'friends' && !isPlaceholderData ? (
+            hasPeople && data.rows.length === 0 && !isPlaceholderData ? (
+              <Chase data={data} />
+            ) : hasPeople && data.scope === 'friends' && !isPlaceholderData ? (
               <View style={styles.end}>
                 <Text variant="bodySm" tone="secondary">
                   Aquí compites con la gente que sigues.
@@ -203,6 +206,54 @@ export default function LigasScreen() {
         </>
       ) : null}
       <Toast visible={notice !== null} message={notice ?? ''} tone="error" onHide={hideNotice} />
+    </View>
+  );
+}
+
+/**
+ * Con pocos en la tabla no hay filas debajo del podio: va a quién tienes adelante y quién te
+ * sigue, que es lo que se mira en una liga chica.
+ */
+function Chase({ data: { podium, me, metric } }: { data: Leaderboard }) {
+  const styles = useStyles();
+  const at = podium.findIndex(({ user }) => user.id === me?.user.id);
+  const ahead = at > 0 ? podium[at - 1] : undefined;
+  const behind = at >= 0 ? podium[at + 1] : undefined;
+  const gap = (a: LeaderboardRow, b: LeaderboardRow) => scoreLabel(metric, a.value - b.value);
+  const line = (rival: LeaderboardRow, text: string) => (
+    <Touch
+      key={rival.user.id}
+      sink="row"
+      accessibilityRole="button"
+      accessibilityHint="Abre su perfil"
+      onPress={() => router.push(`/perfil/${rival.user.id}`)}
+      style={styles.rival}
+    >
+      <Avatar name={rival.user.displayName} uri={rival.user.avatarUrl} />
+      <Text variant="cardTitle" style={styles.flex}>
+        {text}
+      </Text>
+    </Touch>
+  );
+  return (
+    <View style={styles.end}>
+      {me && ahead
+        ? line(
+            ahead,
+            ahead.value === me.value
+              ? `Empatas con ${ahead.user.displayName}`
+              : `Te faltan ${gap(ahead, me)} para alcanzar a ${ahead.user.displayName}`,
+          )
+        : null}
+      {me && behind
+        ? line(
+            behind,
+            behind.value === me.value
+              ? `${behind.user.displayName} te empató`
+              : `Le sacas ${gap(me, behind)} a ${behind.user.displayName}`,
+          )
+        : null}
+      <TextLink label="Buscar personas" onPress={openSearch} />
     </View>
   );
 }
@@ -383,6 +434,13 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   context: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
+  rival: {
+    alignSelf: 'stretch',
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
   end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.lg },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   pinned: { position: 'absolute', left: space.lg, right: space.lg },
