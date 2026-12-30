@@ -13,23 +13,33 @@ import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 import { Avatar } from './avatar';
-import { areaBorder, areaOpacity, faceSize, type TerritoryMapProps } from './territory-map.types';
+import { SpotBubble } from './spot-bubble';
+import {
+  areaBorder,
+  areaOpacity,
+  cityZoom,
+  faceSize,
+  followZoom,
+  type TerritoryMapProps,
+} from './territory-map.types';
 import { radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
-export type { MapArea } from './territory-map.types';
+export type { MapArea, MapSpot } from './territory-map.types';
 
 /** Calles de OpenStreetMap servidas por OpenFreeMap: gratis y sin clave. */
 const mapStyles = {
   dark: 'https://tiles.openfreemap.org/styles/dark',
   light: 'https://tiles.openfreemap.org/styles/positron',
 };
-const ZOOM = 14;
-const FOLLOW_ZOOM = 16;
 
 /** El mapa de Territorio: la ciudad, los territorios con su dueño y el recorrido (T-29, T-30). */
 export function TerritoryMap({
   center,
+  zoom = cityZoom,
+  trip = 0,
+  spots = [],
+  onSpot,
   areas = [],
   selected = null,
   track = [],
@@ -84,8 +94,8 @@ export function TerritoryMap({
       first.current = false;
       return;
     }
-    if (!follow && !fitTrack) camera.current?.flyTo({ center: [lng, lat], zoom: ZOOM });
-  }, [lat, lng, follow, fitTrack]);
+    if (!follow && !fitTrack) camera.current?.flyTo({ center: [lng, lat], zoom });
+  }, [lat, lng, zoom, trip, follow, fitTrack]);
 
   return (
     <View style={[styles.frame, style]}>
@@ -111,7 +121,7 @@ export function TerritoryMap({
           initialViewState={
             bounds
               ? { bounds, padding: { top: 40, right: 40, bottom: 40, left: 40 } }
-              : { center: [lng, lat], zoom: follow ? FOLLOW_ZOOM : ZOOM }
+              : { center: [lng, lat], zoom: follow ? followZoom : zoom }
           }
           trackUserLocation={follow ? 'default' : undefined}
         />
@@ -150,6 +160,18 @@ export function TerritoryMap({
             </Marker>
           ) : null,
         )}
+        {spots.map(({ key, ...spot }) => (
+          <Marker
+            key={key}
+            id={key}
+            lngLat={[spot.center.lng, spot.center.lat]}
+            onPress={() => onSpot?.(key)}
+          >
+            <View accessible accessibilityRole="button" accessibilityLabel={spot.label}>
+              <SpotBubble {...spot} />
+            </View>
+          </Marker>
+        ))}
         {showUser ? <UserLocation /> : null}
       </Map>
     </View>

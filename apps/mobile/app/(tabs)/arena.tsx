@@ -5,12 +5,13 @@ import {
   type GymWar,
   type RunLeagueBoard,
   type TerritoryMap as TerritoryMapData,
+  type TerritoryWorld,
 } from '@forge/shared';
 import { router, useIsFocused } from 'expo-router';
-import { Footprints, History, LocateFixed, Shield } from 'lucide-react-native';
+import { ChevronRight, Footprints, Globe, History, LocateFixed, Shield } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNow } from '@/lib/clock';
@@ -28,6 +29,7 @@ import {
   useMyTerritory,
   useRunLeague,
   useTerritoryMap,
+  useTerritoryWorld,
   type MapBox,
 } from '@/lib/territory';
 import { useUserProfile } from '@/lib/users';
@@ -35,14 +37,14 @@ import { Avatar } from '@/ui/avatar';
 import { IconButton } from '@/ui/buttons';
 import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
-import { EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
+import { BottomSheet, EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
 import { Emblem, type EmblemName } from '@/ui/emblem';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Podium, RankingRow } from '@/ui/ranking';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
 import { SegmentedControl } from '@/ui/segmented-control';
-import { TerritoryMap, type MapArea } from '@/ui/territory-map';
+import { TerritoryMap, type MapArea, type MapSpot } from '@/ui/territory-map';
 import { Text } from '@/ui/text';
 import { iconSize, radius, size, space, territoryColors } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
@@ -56,8 +58,17 @@ const tabs: readonly { value: Tab; label: string }[] = [
   { value: 'gyms', label: 'Gyms' },
 ];
 
-/** Donde abre el mapa de quien no tiene gym ni dio la ubicación: Buenos Aires. */
-const defaultCenter: Coordinates = { lat: -34.6037, lng: -58.3816 };
+/** Un lugar y qué tan cerca. */
+type Place = Coordinates & { zoom: number };
+/** El mundo entero: donde abre el mapa de quien no tiene gym ni dio la ubicación. */
+const worldView = { lat: 8, lng: -30, zoom: 0.6 };
+const CITY = 13;
+/** Al tocar un lugar desde lejos se ve la ciudad entera, con sus territorios. */
+const TOWN = 11.6;
+/** Un punto que junta varios lugares se abre de a tres niveles. */
+const CLOSER = 2.6;
+/** Lo que ocupa cada punto con su cara y su etiqueta. */
+const SPOT_ROOM = 86;
 /** Con más caras, el mapa se tapa: solo los territorios más grandes. */
 const MAX_FACES = 15;
 /** Los que se paran en el podio: el resto va en la lista. */
@@ -169,18 +180,31 @@ function CityMap({ top, children }: CityMapProps) {
   const myId = useSession((s) => s.user?.id);
   const { data: profile } = useUserProfile(myId);
   const { data: mine } = useMyTerritory();
+  const { width } = useWindowDimensions();
   const [here, setHere] = useState<Coordinates | null>(null);
   const [box, setBox] = useState<MapBox | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
-  const { data, error, isFetching, refetch } = useTerritoryMap(box);
+  const far = box !== null && isTooFar(box);
+  const near = useTerritoryMap(box);
+  const world = useTerritoryWorld(box);
+  const { error, isFetching, refetch } = far ? world : near;
+  const data = far ? undefined : near.data;
+  const [view, setView] = useState<Place | null>(null);
+  const [trip, setTrip] = useState(0);
+  const [listing, setListing] = useState(false);
+  const go = (next: Place) => {
+    setView(next);
+    setTrip((count) => count + 1);
+    setSelected(null);
+  };
   const now = useNow(60_000);
 
-  // Sin pedir el permiso: eso pasa al tocar "Ver dónde estoy" o al correr.
+  // El mapa abre donde está la persona: el permiso se pide acá, que es donde se entiende para qué.
   useEffect(() => {
     let current = true;
-    void currentLocation({ ask: false }).then((location) => {
+    void currentLocation({ ask: true, rough: true }).then((location) => {
       if (current && location) setHere(location);
     });
     return () => {
@@ -189,9 +213,11 @@ function CityMap({ top, children }: CityMapProps) {
   }, []);
 
   const locate = async () => {
-    const location = await currentLocation({ ask: true });
-    if (location) setHere(location);
-    else setNotice('No pudimos encontrarte. Revisa el permiso de ubicación.');
+    const location = await currentLocation({ ask: true, rough: true });
+    if (location) {
+      setHere(location);
+      go({ ...location, zoom: CITY });
+    } else setNotice('No pudimos encontrarte. Revisa el permiso de ubicación.');
   };
 
   const areas = useMemo<MapArea[]>(() => {
@@ -212,10 +238,45 @@ function CityMap({ top, children }: CityMapProps) {
     });
   }, [data, myId, colors]);
 
+  const spots = useMemo<MapSpot[]>(() => {
+    if (!box || !far || !world.data) return [];
+    const perDegree = width / (box.maxLng - box.minLng);
+    const drawn: { x: number; y: number }[] = [];
+    const owners = new Map(world.data.owners.map((owner) => [owner.id, owner]));
+    return world.data.spots.flatMap(({ center: middle, leaderId, areaM2, people }) => {
+      const leader = owners.get(leaderId);
+      if (!leader) return [];
+      const areaLabel = formatArea(areaM2);
+      // Vienen del más grande al más chico: el que choca con uno ya dibujado queda en un punto.
+      const x = middle.lng * perDegree;
+      const y = Math.asinh(Math.tan((middle.lat * Math.PI) / 180)) * (180 / Math.PI) * perDegree;
+      const dot = drawn.some((other) => Math.hypot(other.x - x, other.y - y) < SPOT_ROOM);
+      if (!dot) drawn.push({ x, y });
+      return [
+        {
+          key: `${middle.lat}:${middle.lng}`,
+          center: middle,
+          areaM2,
+          areaLabel,
+          people,
+          dot,
+          color: leaderId === myId ? colors.fire : colorOf(leaderId),
+          face: { name: leader.displayName, uri: leader.avatarUrl },
+          label: `${areaLabel} conquistados. Manda ${leader.displayName}. Acercar`,
+        },
+      ];
+    });
+  }, [box, width, far, world.data, myId, colors]);
+
+  const inView = useMemo(
+    () => ranking(far ? world.data : near.data, far),
+    [far, world.data, near.data],
+  );
+
   const area = data?.territories.find((item) => areaKey(item) === selected);
   const owner = data?.owners.find(({ id }) => id === area?.ownerId);
-  const center =
-    here ?? (profile?.gym ? { lat: profile.gym.lat, lng: profile.gym.lng } : defaultCenter);
+  const home = here ?? (profile?.gym ? { lat: profile.gym.lat, lng: profile.gym.lng } : null);
+  const { zoom, ...center } = view ?? (home ? { ...home, zoom: CITY } : worldView);
   const shieldHours = mine?.shieldedUntil
     ? Math.ceil((Date.parse(mine.shieldedUntil) - now) / 3_600_000)
     : 0;
@@ -228,6 +289,16 @@ function CityMap({ top, children }: CityMapProps) {
         <TerritoryMap
           style={styles.city}
           center={center}
+          zoom={zoom}
+          trip={trip}
+          spots={spots}
+          onSpot={(key) => {
+            const index = spots.findIndex((spot) => spot.key === key);
+            const spot = world.data?.spots[index];
+            if (!spot || !box) return;
+            const now = Math.log2(275 / (box.maxLng - box.minLng));
+            go({ ...spot.center, zoom: spot.places === 1 ? TOWN : Math.min(TOWN, now + CLOSER) });
+          }}
           areas={areas}
           selected={selected}
           showUser={here !== null}
@@ -250,12 +321,20 @@ function CityMap({ top, children }: CityMapProps) {
         ) : (
           <View />
         )}
-        <IconButton
-          floating
-          icon={LocateFixed}
-          accessibilityLabel="Ver dónde estoy"
-          onPress={() => void locate()}
-        />
+        <View style={styles.tools}>
+          <IconButton
+            floating
+            icon={LocateFixed}
+            accessibilityLabel="Ver dónde estoy"
+            onPress={() => void locate()}
+          />
+          <IconButton
+            floating
+            icon={Globe}
+            accessibilityLabel="Ver el mundo entero"
+            onPress={() => go({ ...worldView, lng: home?.lng ?? worldView.lng })}
+          />
+        </View>
       </View>
       <View style={styles.bottom} pointerEvents="box-none">
         {error ? (
@@ -292,30 +371,107 @@ function CityMap({ top, children }: CityMapProps) {
             </Card>
           </Touch>
         ) : (
-          <View style={styles.legend}>
-            {box && isTooFar(box) ? (
-              <Text variant="caption">Acerca el mapa para ver los territorios</Text>
-            ) : (
-              <>
-                <Key color={colors.fire} label="Tuyo" />
-                <Text variant="caption">Cada color es una persona</Text>
-              </>
-            )}
-          </View>
+          <InView {...inView} loading={isFetching} onPress={() => setListing(true)} />
         )}
         {children}
       </View>
+      <BottomSheet visible={listing} onClose={() => setListing(false)} title="Quiénes mandan aquí">
+        <ScrollView style={styles.leaders} showsVerticalScrollIndicator={false}>
+          {inView.leaders.map(({ owner: leader, areaM2 }, index) => (
+            <RankingRow
+              key={leader.id}
+              rank={index + 1}
+              name={leader.displayName}
+              uri={leader.avatarUrl}
+              subtitle={leader.gymName}
+              value={formatArea(areaM2)}
+              delta={null}
+              mine={leader.id === myId}
+              share={areaM2 / (inView.leaders[0]?.areaM2 ?? 1)}
+              onPress={() => {
+                setListing(false);
+                router.push(`/perfil/${leader.id}`);
+              }}
+            />
+          ))}
+        </ScrollView>
+      </BottomSheet>
     </View>
   );
 }
 
-function Key({ color, label }: { color: string; label: string }) {
+type Owner = TerritoryMapData['owners'][number];
+type Ranking = {
+  areaM2: number;
+  people: number;
+  leaders: { owner: Owner; areaM2: number }[];
+};
+
+/** Quiénes tienen más en la parte del mapa que se ve. */
+function ranking(data: TerritoryMapData | TerritoryWorld | undefined, far: boolean): Ranking {
+  if (!data) return { areaM2: 0, people: 0, leaders: [] };
+  const owners = new Map(data.owners.map((owner) => [owner.id, owner]));
+  const named = (items: Iterable<readonly [string, number]>) =>
+    [...items].flatMap(([id, areaM2]) => {
+      const owner = owners.get(id);
+      return owner ? [{ owner, areaM2 }] : [];
+    });
+  if ('leaders' in data) {
+    if (!far) return { areaM2: 0, people: 0, leaders: [] };
+    const { areaM2, people, leaders } = data;
+    return { areaM2, people, leaders: named(leaders.map((item) => [item.ownerId, item.areaM2])) };
+  }
+  const totals = new Map<string, number>();
+  for (const { ownerId, areaM2 } of data.territories) {
+    totals.set(ownerId, (totals.get(ownerId) ?? 0) + areaM2);
+  }
+  const leaders = named(totals).sort((a, b) => b.areaM2 - a.areaM2);
+  return {
+    areaM2: leaders.reduce((total, item) => total + item.areaM2, 0),
+    people: leaders.length,
+    leaders,
+  };
+}
+
+type InViewProps = Ranking & { loading: boolean; onPress: () => void };
+
+/** Lo que hay en pantalla: cuánto, entre cuántos, y la puerta a la lista. */
+function InView({ areaM2, people, leaders, loading, onPress }: InViewProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
+  if (people === 0) {
+    return (
+      <View style={styles.legend}>
+        <Text variant="label">
+          {loading ? 'Buscando territorios…' : 'Nadie conquistó aquí todavía'}
+        </Text>
+      </View>
+    );
+  }
   return (
-    <View style={styles.key}>
-      <View style={[styles.dot, { backgroundColor: color }]} />
-      <Text variant="caption">{label}</Text>
-    </View>
+    <Touch
+      sink="row"
+      accessibilityRole="button"
+      accessibilityLabel={`${formatArea(areaM2)} conquistados por ${plural(people, 'persona', 'personas')}. Ver quiénes`}
+      onPress={onPress}
+    >
+      <Card style={styles.owner}>
+        <View style={styles.faces}>
+          {leaders.slice(0, 3).map(({ owner }, index) => (
+            <View key={owner.id} style={[styles.stacked, index > 0 && styles.overlap]}>
+              <Avatar name={owner.displayName} uri={owner.avatarUrl} size={32} />
+            </View>
+          ))}
+        </View>
+        <View style={styles.flex}>
+          <Text variant="cardTitle">{formatArea(areaM2)} conquistados</Text>
+          <Text variant="bodySm" tone="secondary">
+            {people === 1 ? 'De' : 'Entre'} {plural(people, 'persona', 'personas')}
+          </Text>
+        </View>
+        <ChevronRight color={colors.textTertiary} size={iconSize.row} />
+      </Card>
+    </Touch>
   );
 }
 
@@ -334,7 +490,7 @@ function Intro({ object, title, children }: IntroProps) {
           {children}
         </Text>
       </View>
-      <Emblem name={object} size={TROPHY} />
+      <Emblem bare name={object} size={TROPHY} />
     </View>
   );
 }
@@ -494,8 +650,9 @@ const useStyles = makeStyles(({ colors }) => ({
     right: space.xl,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
+  tools: { gap: space.md },
   // Deja libre el crédito del mapa, que va abajo a la derecha.
   bottom: {
     position: 'absolute',
@@ -514,8 +671,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
-  key: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  dot: { width: 10, height: 10, borderRadius: radius.pill },
+  faces: { flexDirection: 'row' },
+  stacked: { padding: 2, borderRadius: radius.pill, backgroundColor: colors.surface },
+  overlap: { marginLeft: -12 },
+  leaders: { maxHeight: 420 },
   owner: { flexDirection: 'row', alignItems: 'center' },
   gym: {
     minHeight: 84,

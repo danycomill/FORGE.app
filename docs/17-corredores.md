@@ -29,6 +29,7 @@ INTVL es la referencia: tu ruta reclama espacio en el mapa y otros te lo quitan.
 *(Números iniciales: se ajustan con datos de la beta.)*
 
 ## 4. Con quién se juega
+- **El mapa abre donde estás** (si no das la ubicación, en tu gym; sin gym, en el mundo) y se aleja hasta el planeta entero. De lejos cada lugar conquistado es un punto con la cara de quien más tiene y cuánto hay (`GET /territory/world`, de a cuadros); al tocarlo se acerca hasta ver las áreas. "Quiénes mandan aquí" lista a los dueños de lo que hay en pantalla.
 - **Tu mapa:** tu territorio en naranja, y el barrio que te falta.
 - **Guerra de gyms (solo con gym):** tu territorio suma también para tu gym. De lunes a domingo gana el gym con más km² de la ciudad; se cuenta el promedio por corredor activo, para que un gym chico le gane a uno grande.
 - **Ligas por nivel:** menos de 10 km, de 10 a 25 y más de 25 km por semana.

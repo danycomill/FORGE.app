@@ -20,7 +20,14 @@ const timeout = (ms: number) => new Promise<null>((resolve) => setTimeout(() => 
  * Dónde está el teléfono, o `null` si no hay permiso, señal o precisión. Nunca falla: sin ubicación
  * se entrena igual. Con `ask` pide el permiso si todavía no se decidió.
  */
-export async function currentLocation({ ask }: { ask: boolean }): Promise<Coordinates | null> {
+export async function currentLocation({
+  ask,
+  rough = false,
+}: {
+  ask: boolean;
+  /** Alcanza con saber el barrio: sirve adentro de un edificio y llega antes. */
+  rough?: boolean;
+}): Promise<Coordinates | null> {
   if (!available) return null;
   try {
     const Location = await import('expo-location');
@@ -29,12 +36,14 @@ export async function currentLocation({ ask }: { ask: boolean }): Promise<Coordi
     if (!permission.granted) return null;
 
     const position = await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+      Location.getCurrentPositionAsync({
+        accuracy: rough ? Location.Accuracy.Balanced : Location.Accuracy.High,
+      }),
       timeout(TIMEOUT_MS),
     ]);
     if (!position || position.mocked) return null;
     const { latitude, longitude, accuracy } = position.coords;
-    if (accuracy !== null && accuracy > MAX_ERROR_M) return null;
+    if (!rough && accuracy !== null && accuracy > MAX_ERROR_M) return null;
     return { lat: latitude, lng: longitude };
   } catch {
     return null;

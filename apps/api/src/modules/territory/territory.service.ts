@@ -26,6 +26,8 @@ import {
   type ZoneResult,
   type TerritoryMap,
   type TerritoryMapQuery,
+  type TerritoryWorld,
+  type TerritoryWorldQuery,
 } from '@forge/shared';
 import { fromDbDate, toDbDate } from '../../common/db-date';
 import { conflict, notFound } from '../../common/errors';
@@ -45,6 +47,9 @@ const maxZonesOnMap = 80_000;
 /** Unos 3 km más que lo visible: el borde de la pantalla no corta un territorio a la mitad. */
 const mapMargin = 0.03;
 const boardSize = 50;
+/** Territorios a menos de esto, en grados, son el mismo lugar: unos 10 km. */
+const placeStep = 0.1;
+const worldLeaders = 20;
 
 @Injectable()
 export class TerritoryService {
@@ -144,10 +149,6 @@ export class TerritoryService {
       const zones = byOwner.get(ownerId) ?? new Map<string, number>();
       byOwner.set(ownerId, zones.set(zone, heat));
     }
-    const owners = await this.prisma.user.findMany({
-      where: { id: { in: [...byOwner.keys()] } },
-      select: { ...userSummarySelect, gym: { select: { name: true } } },
-    });
     return {
       territories: [...byOwner]
         .flatMap(([ownerId, heats]) =>
@@ -162,8 +163,64 @@ export class TerritoryService {
           })),
         )
         .sort((a, b) => b.areaM2 - a.areaM2),
-      owners: owners.map(({ gym, ...owner }) => ({ ...owner, gymName: gym?.name ?? null })),
+      owners: await this.owners([...byOwner.keys()]),
     };
+  }
+
+  /**
+   * Lo mismo, de lejos: un punto por cuadro de `step` grados, con cuánto hay y quién tiene más.
+   * shortcut: recorre todas las celdas de esa parte del mapa; con millones, guardar un resumen por
+   * lugar y actualizarlo cada tanto.
+   */
+  async world(box: TerritoryWorldQuery, now: Date = new Date()): Promise<TerritoryWorld> {
+    const [found] = await this.prisma.$queryRaw<
+      Pick<TerritoryWorld, 'areaM2' | 'people' | 'spots' | 'leaders'>[]
+    >`
+      WITH owned AS (${ownedZones(
+        Prisma.sql`z.lat BETWEEN ${box.minLat} AND ${box.maxLat}
+          AND z.lng BETWEEN ${box.minLng} AND ${box.maxLng}`,
+        now,
+      )}), pieces AS (
+        SELECT "userId", FLOOR(lat / ${placeStep}::float8) AS y, FLOOR(lng / ${placeStep}::float8) AS x,
+          ${preciseArea} AS area, AVG(lat) AS lat, AVG(lng) AS lng
+        FROM owned GROUP BY 1, 2, 3
+      ), places AS (
+        SELECT y, x, SUM(area) AS area,
+          SUM(lat * area) / SUM(area) AS lat, SUM(lng * area) / SUM(area) AS lng
+        FROM pieces GROUP BY y, x
+      ), cells AS (
+        SELECT *, FLOOR(lat / ${box.step}::float8) AS cy, FLOOR(lng / ${box.step}::float8) AS cx FROM places
+      ), shares AS (
+        SELECT c.cy, c.cx, p."userId", SUM(p.area) AS area
+        FROM pieces p JOIN cells c USING (y, x) GROUP BY 1, 2, 3
+      ), heads AS (
+        SELECT cy, cx, COUNT(*)::int AS people,
+          (ARRAY_AGG("userId" ORDER BY area DESC, "userId"))[1] AS leader
+        FROM shares GROUP BY cy, cx
+      ), spots AS (
+        SELECT cy, cx, COUNT(*)::int AS places, SUM(area) AS area,
+          (ARRAY_AGG(lat ORDER BY area DESC))[1] AS lat, (ARRAY_AGG(lng ORDER BY area DESC))[1] AS lng
+        FROM cells GROUP BY cy, cx
+      ), people AS (
+        SELECT "userId", SUM(area) AS area FROM pieces GROUP BY "userId"
+      )
+      SELECT
+        (SELECT COALESCE(ROUND(SUM(area)), 0)::float8 FROM people) AS "areaM2",
+        (SELECT COUNT(*)::int FROM people) AS people,
+        (SELECT COALESCE(JSON_AGG(JSON_BUILD_OBJECT(
+          'center', JSON_BUILD_OBJECT('lat', s.lat, 'lng', s.lng), 'areaM2', ROUND(s.area),
+          'people', l.people, 'places', s.places, 'leaderId', l.leader
+        ) ORDER BY s.area DESC), '[]') FROM spots s JOIN heads l USING (cy, cx)) AS spots,
+        (SELECT COALESCE(JSON_AGG(JSON_BUILD_OBJECT('ownerId', "userId", 'areaM2', ROUND(area))
+          ORDER BY area DESC, "userId"), '[]')
+          FROM (SELECT * FROM people ORDER BY area DESC, "userId" LIMIT ${worldLeaders}) top) AS leaders
+    `;
+    if (!found) return { areaM2: 0, people: 0, spots: [], leaders: [], owners: [] };
+    const ids = [
+      ...found.spots.map(({ leaderId }) => leaderId),
+      ...found.leaders.map(({ ownerId }) => ownerId),
+    ];
+    return { ...found, owners: await this.owners([...new Set(ids)]) };
   }
 
   async mine(userId: string, now: Date = new Date()): Promise<MyTerritory> {
@@ -302,6 +359,14 @@ export class TerritoryService {
 
   // ─── Adentro ────────────────────────────────────────────────────────────────
 
+  private async owners(ids: string[]): Promise<TerritoryMap['owners']> {
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: { ...userSummarySelect, gym: { select: { name: true } } },
+    });
+    return users.map(({ gym, ...owner }) => ({ ...owner, gymName: gym?.name ?? null }));
+  }
+
   private async user(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -382,13 +447,14 @@ export class TerritoryService {
   }
 }
 
+const preciseArea = Prisma.sql`SUM(${equatorZoneM2}::float8 * COS(RADIANS(lat)) ^ 2)`;
 /** Los metros cuadrados de las filas: `areaM2`, en la base. */
-const area = Prisma.sql`COALESCE(ROUND(SUM(${equatorZoneM2}::float8 * COS(RADIANS(lat)) ^ 2)), 0)::int`;
+const area = Prisma.sql`COALESCE(ROUND(${preciseArea}), 0)::int`;
 
 /** Cada celda que cumple `where`, con su dueño. */
 const ownedZones = (where: Prisma.Sql, now: Date) => Prisma.sql`
-  SELECT zone, "userId", lat FROM (
-    SELECT DISTINCT ON (z.zone) z.zone, z."userId", z.lat, ${heatNow(now)} AS heat
+  SELECT zone, "userId", lat, lng FROM (
+    SELECT DISTINCT ON (z.zone) z.zone, z."userId", z.lat, z.lng, ${heatNow(now)} AS heat
     FROM "ZoneHeat" z WHERE ${where}
     ORDER BY z.zone, heat DESC, z."userId"
   ) top WHERE heat >= ${minZoneHeat}

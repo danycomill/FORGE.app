@@ -11,6 +11,7 @@ import {
   zoneAt,
   zoneCenter,
   territoryMapSchema,
+  territoryWorldSchema,
   type CreateRunRequest,
 } from '@forge/shared';
 import { randomUUID } from 'node:crypto';
@@ -314,6 +315,53 @@ describe('Territorio', () => {
     });
   });
 
+  it('de lejos junta lo conquistado por lugar, con quién manda en cada uno', async () => {
+    const now = new Date();
+    const [ana, beto, caro] = [await user('ana'), await user('beto'), await user('caro')];
+    const palermo = { lat: -34.58, lng: -58.42 };
+    const near = zoneAt({ lat: -34.581, lng: -58.43 });
+    const rosario = zoneAt({ lat: -32.95, lng: -60.65 });
+    const madrid = zoneAt({ lat: 40.42, lng: -3.7 });
+    const own = (userId: string, zone: string, heat = 100, heatAt = now) =>
+      prisma.zoneHeat.create({
+        data: { zone, userId, heat, heatAt, lastOn: now, ...zoneCenter(zone) },
+      });
+    await own(ana, zoneAt(palermo));
+    await own(ana, near);
+    // Con menos grados no es suya, y lo que se enfrió no es de nadie.
+    await own(beto, near, 50);
+    await own(beto, rosario);
+    await own(caro, madrid);
+    await own(
+      caro,
+      zoneAt({ lat: 35.68, lng: 139.7 }),
+      100,
+      new Date(now.getTime() - 90 * 86_400_000),
+    );
+
+    const everywhere = { minLat: -85, maxLat: 85, minLng: -180, maxLng: 180 };
+    const far = territoryWorldSchema.parse(await territory.world({ ...everywhere, step: 32 }, now));
+    expect(far).toMatchObject({ people: 3, leaders: [{ ownerId: ana }, {}, {}] });
+    expect(far.spots).toHaveLength(2);
+    // El punto cae donde más hay, no entre las dos ciudades.
+    expect(far.spots[0]).toMatchObject({ people: 2, places: 2, leaderId: ana });
+    expect(far.spots[0]?.center.lat).toBeCloseTo(-34.58, 1);
+    expect(far.areaM2).toBe(far.spots.reduce((total, spot) => total + spot.areaM2, 0));
+    expect(far.owners.map(({ id }) => id).sort()).toEqual([ana, beto, caro].sort());
+
+    const country = await territory.world(
+      { minLat: -36, maxLat: -32, minLng: -62, maxLng: -57, step: 1 },
+      now,
+    );
+    expect(country.spots.map(({ leaderId, places }) => [leaderId, places])).toEqual([
+      [ana, 1],
+      [beto, 1],
+    ]);
+    expect(
+      await territory.world({ minLat: 0, maxLat: 1, minLng: 0, maxLng: 1, step: 1 }, now),
+    ).toEqual({ areaM2: 0, people: 0, spots: [], leaders: [], owners: [] });
+  });
+
   describe('por HTTP', () => {
     const http = () => request(app.getHttpServer());
     const ip = () => `10.30.${testNumber}.1`;
@@ -373,6 +421,9 @@ describe('Territorio', () => {
       await auth(http().get('/territory/map?minLat=-35&maxLat=-34&minLng=-59&maxLng=-58')).expect(
         400,
       );
+      const world = '/territory/world?minLat=-85&maxLat=85&minLng=-180&maxLng=180';
+      expect(territoryWorldSchema.parse(await get(`${world}&step=32`)).people).toBe(1);
+      await auth(http().get(`${world}&step=0.1`)).expect(400);
       expect(myTerritorySchema.parse(await get('/territory/me'))).toMatchObject({
         areaM2: areaOf(zone),
       });

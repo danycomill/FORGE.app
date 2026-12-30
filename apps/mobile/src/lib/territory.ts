@@ -5,7 +5,9 @@ import {
   runLeagueBoardSchema,
   runListSchema,
   territoryMapSchema,
+  territoryWorldSchema,
   type RunLeague,
+  worldSteps,
   type ZoneResult,
 } from '@forge/shared';
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
@@ -40,6 +42,34 @@ export function useTerritoryMap(box: MapBox | null) {
     enabled,
     placeholderData: keepPreviousData,
   });
+}
+
+/** De lejos: qué lugares del mundo están conquistados y quién manda en cada uno. */
+export function useTerritoryWorld(box: MapBox | null) {
+  const enabled = box !== null && isTooFar(box);
+  const query = enabled ? worldQuery(box) : '';
+  return useQuery({
+    queryKey: [...territoryKey, 'world', query],
+    queryFn: () => api(`/territory/world?${query}`, { schema: territoryWorldSchema }),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Unos cinco cuadros a lo ancho, siempre en las mismas líneas: mover apenas no pide de nuevo. */
+function worldQuery({ minLat, maxLat, minLng, maxLng }: MapBox): string {
+  // Cruza la línea del cambio de fecha: se pide la vuelta completa.
+  const [west, east] = minLng < -180 || maxLng > 180 ? [-180, 180] : [minLng, maxLng];
+  const span = Math.max(maxLat - minLat, east - west);
+  const step = worldSteps.find((size) => size >= span / 5) ?? worldSteps.at(-1)!;
+  const edge = (value: number, limit: number) =>
+    Math.max(-limit, Math.min(limit, value)).toFixed(2);
+  const low = (value: number) => Math.floor(value / step) * step;
+  const high = (value: number) => Math.ceil(value / step) * step;
+  return (
+    `minLat=${edge(low(minLat), 85)}&maxLat=${edge(high(maxLat), 85)}` +
+    `&minLng=${edge(low(west), 180)}&maxLng=${edge(high(east), 180)}&step=${step}`
+  );
 }
 
 export const useMyTerritory = () =>

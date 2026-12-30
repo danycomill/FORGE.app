@@ -97,6 +97,51 @@ export const territoryMapSchema = z.object({
   owners: z.array(userSummarySchema.extend({ gymName: z.string().nullable() })),
 });
 
+/** De cuántos grados es cada cuadro del mapa lejano: de una ciudad a un continente. */
+export const worldSteps = [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32] as const;
+/** Más cuadros que estos no entran en una pantalla. */
+const maxWorldCells = 600;
+
+/** `GET /territory/world`: lo conquistado visto de lejos, juntado de a cuadros. */
+export const territoryWorldQuerySchema = z
+  .object({
+    minLat: z.coerce.number().pipe(latitudeSchema),
+    maxLat: z.coerce.number().pipe(latitudeSchema),
+    minLng: z.coerce.number().pipe(longitudeSchema),
+    maxLng: z.coerce.number().pipe(longitudeSchema),
+    step: z.coerce.number().pipe(z.literal(worldSteps)),
+  })
+  .refine((box) => box.minLat < box.maxLat && box.minLng < box.maxLng, {
+    error: 'La parte del mapa no es válida.',
+  })
+  .refine(
+    ({ minLat, maxLat, minLng, maxLng, step }) =>
+      ((maxLat - minLat) / step + 1) * ((maxLng - minLng) / step + 1) <= maxWorldCells,
+    { error: 'Esa parte del mapa es muy grande para ese detalle.' },
+  );
+
+export const territoryWorldSchema = z.object({
+  /** Todo lo conquistado en esta parte del mapa, y entre cuántas personas. */
+  areaM2: z.number().int(),
+  people: z.number().int(),
+  /** De la más conquistada a la menos. */
+  spots: z.array(
+    z.object({
+      /** Un lugar con territorio de verdad: donde más hay, no el medio del cuadro. */
+      center: coordinatesSchema,
+      areaM2: z.number().int(),
+      people: z.number().int(),
+      /** Cuántos lugares distintos junta. Con uno solo ya se puede ir directo. */
+      places: z.number().int(),
+      /** Quién tiene más. */
+      leaderId: idSchema,
+    }),
+  ),
+  /** Quienes más tienen en esta parte del mapa. */
+  leaders: z.array(z.object({ ownerId: idSchema, areaM2: z.number().int() })),
+  owners: z.array(userSummarySchema.extend({ gymName: z.string().nullable() })),
+});
+
 export const runLeagueSchema = z.enum(runLeagues);
 
 /** `GET /territory/me`. */
@@ -146,6 +191,8 @@ export type RunList = z.infer<typeof runListSchema>;
 export type ZoneResult = z.infer<typeof zoneResultSchema>;
 export type TerritoryMapQuery = z.infer<typeof territoryMapQuerySchema>;
 export type TerritoryMap = z.infer<typeof territoryMapSchema>;
+export type TerritoryWorldQuery = z.infer<typeof territoryWorldQuerySchema>;
+export type TerritoryWorld = z.infer<typeof territoryWorldSchema>;
 export type MyTerritory = z.infer<typeof myTerritorySchema>;
 export type RunLeagueBoard = z.infer<typeof runLeagueBoardSchema>;
 export type GymWar = z.infer<typeof gymWarSchema>;

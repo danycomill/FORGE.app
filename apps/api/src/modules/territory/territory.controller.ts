@@ -10,12 +10,15 @@ import {
   runListSchema,
   territoryMapQuerySchema,
   territoryMapSchema,
+  territoryWorldQuerySchema,
+  territoryWorldSchema,
   type CreateRunResponse,
   type GymWar,
   type MyTerritory,
   type RunLeagueBoard,
   type RunList,
   type TerritoryMap,
+  type TerritoryWorld,
 } from '@forge/shared';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { CurrentUserId } from '../auth/current-user.decorator';
@@ -27,6 +30,8 @@ class RunsQueryDto extends createZodDto(paginationQuerySchema) {}
 class RunListDto extends createZodDto(runListSchema) {}
 class TerritoryMapQueryDto extends createZodDto(territoryMapQuerySchema) {}
 class TerritoryMapDto extends createZodDto(territoryMapSchema) {}
+class TerritoryWorldQueryDto extends createZodDto(territoryWorldQuerySchema) {}
+class TerritoryWorldDto extends createZodDto(territoryWorldSchema) {}
 class MyTerritoryDto extends createZodDto(myTerritorySchema) {}
 class RunLeagueBoardDto extends createZodDto(runLeagueBoardSchema) {}
 class GymWarDto extends createZodDto(gymWarSchema) {}
@@ -56,6 +61,13 @@ export class TerritoryController {
   @ZodResponse({ status: 200, type: TerritoryMapDto })
   map(@Query() query: TerritoryMapQueryDto): Promise<TerritoryMap> {
     return this.territory.map(query);
+  }
+
+  @Get('territory/world')
+  @ApiOperation({ summary: 'Lo conquistado en el mundo, de lejos: dónde, cuánto y quién manda' })
+  @ZodResponse({ status: 200, type: TerritoryWorldDto })
+  world(@Query() query: TerritoryWorldQueryDto): Promise<TerritoryWorld> {
+    return this.territory.world(query);
   }
 
   @Get('territory/me')

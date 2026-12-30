@@ -1,22 +1,37 @@
 import { trackLines, type Coordinates } from '@forge/shared';
-import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Svg, { Circle, G, Image, Path, Rect } from 'react-native-svg';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { PanResponder, Pressable, View, type ViewStyle } from 'react-native';
+import Svg, { Circle, G, Image, Path } from 'react-native-svg';
 
 import { Avatar } from './avatar';
-import { areaBorder, areaOpacity, faceSize, type TerritoryMapProps } from './territory-map.types';
+import { SpotBubble } from './spot-bubble';
+import {
+  areaBorder,
+  areaOpacity,
+  cityZoom,
+  faceSize,
+  followZoom,
+  type TerritoryMapProps,
+} from './territory-map.types';
 import { Text } from './text';
 import { radius, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
+import { Touch } from './touch';
 
-export type { MapArea } from './territory-map.types';
+export type { MapArea, MapSpot } from './territory-map.types';
 
 /**
  * El mapa en la vista previa del navegador, donde MapLibre no corre: los mismos territorios y el
- * mismo recorrido sobre una foto fija de las calles. No se mueve con el dedo; en el teléfono, sí.
+ * mismo recorrido sobre las calles de OpenStreetMap. Se arrastra y se acerca con la rueda.
  */
 
 const TILE = 256;
+/** Las calles, casi sin color: en el teléfono el mapa ya viene así. */
+const day = { position: 'absolute', filter: 'saturate(0.3) brightness(1.04)' } satisfies ViewStyle;
+const night = {
+  position: 'absolute',
+  filter: 'invert(1) hue-rotate(180deg) saturate(0.25) brightness(0.85)',
+} satisfies ViewStyle;
 
 const worldPixels = ({ lat, lng }: Coordinates, zoom: number) => {
   const size = TILE * 2 ** zoom;
@@ -37,6 +52,10 @@ const fromPixels = (x: number, y: number, zoom: number): Coordinates => {
 
 export function TerritoryMap({
   center,
+  zoom: wanted = cityZoom,
+  trip = 0,
+  spots = [],
+  onSpot,
   areas = [],
   selected = null,
   track = [],
@@ -54,7 +73,8 @@ export function TerritoryMap({
 
   const last = track.at(-1);
   let middle = follow && last ? last : center;
-  let zoom = follow ? 16 : 14;
+  // Los niveles de MapLibre son para cuadros de 512: acá son de 256.
+  let zoom = follow ? followZoom : wanted + 1;
   if (fitTrack && track.length > 1 && width > 0) {
     const lats = track.map(({ lat }) => lat);
     const lngs = track.map(({ lng }) => lng);
@@ -67,6 +87,51 @@ export function TerritoryMap({
       if (b.x - a.x < width - 60 && b.y - a.y < height - 60) break;
     }
   }
+  // Lo que movió la persona vale hasta que el mapa va a otro lado.
+  const trail = `${center.lat},${center.lng},${wanted},${trip}`;
+  const [moved, setMoved] = useState<(Coordinates & { zoom: number; trail: string }) | null>(null);
+  if (moved?.trail === trail && !follow) {
+    middle = { lat: moved.lat, lng: moved.lng };
+    zoom = moved.zoom;
+  }
+  const now = { ...middle, zoom, trail, width, height };
+  const live = useRef(now);
+  const grabbed = useRef(now);
+  useEffect(() => {
+    live.current = now;
+  });
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, { dx, dy }) => Math.hypot(dx, dy) > 4,
+        onPanResponderGrant: () => {
+          grabbed.current = live.current;
+        },
+        onPanResponderMove: (_, { dx, dy }) => {
+          const from = grabbed.current;
+          const { x, y } = worldPixels(from, from.zoom);
+          setMoved({
+            ...fromPixels(x - dx, y - dy, from.zoom),
+            zoom: from.zoom,
+            trail: from.trail,
+          });
+        },
+      }),
+    [],
+  );
+  const onWheel = ({ nativeEvent }: { nativeEvent: WheelEvent }) => {
+    const from = live.current;
+    const next = Math.min(18, Math.max(1, from.zoom - nativeEvent.deltaY / 250));
+    // Lo que está bajo el puntero se queda quieto.
+    const [dx, dy] = [nativeEvent.offsetX - from.width / 2, nativeEvent.offsetY - from.height / 2];
+    const { x, y } = worldPixels(from, from.zoom);
+    const scale = 2 ** (next - from.zoom);
+    setMoved({
+      ...fromPixels((x + dx) * scale - dx, (y + dy) * scale - dy, next),
+      zoom: next,
+      trail: from.trail,
+    });
+  };
   const origin = worldPixels(middle, zoom);
   const left = origin.x - width / 2;
   const top = origin.y - height / 2;
@@ -81,25 +146,34 @@ export function TerritoryMap({
     const { x, y } = worldPixels({ lat, lng }, zoom);
     const northWest = fromPixels(x - width / 2, y - height / 2, zoom);
     const southEast = fromPixels(x + width / 2, y + height / 2, zoom);
-    onMove({
-      minLat: southEast.lat,
-      maxLat: northWest.lat,
-      minLng: northWest.lng,
-      maxLng: southEast.lng,
-    });
+    const timer = setTimeout(
+      () =>
+        onMove({
+          minLat: southEast.lat,
+          maxLat: northWest.lat,
+          minLng: northWest.lng,
+          maxLng: southEast.lng,
+        }),
+      200,
+    );
+    return () => clearTimeout(timer);
     // `onMove` cambia en cada dibujo: solo importa cuándo se movió el mapa.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lng, zoom, width, height]);
 
+  const level = Math.max(0, Math.round(zoom));
+  const across = 2 ** level;
+  const side = TILE * 2 ** (zoom - level);
   const tiles: { key: string; x: number; y: number; href: string }[] = [];
   if (width > 0) {
-    for (let x = Math.floor(left / TILE); x * TILE < left + width; x += 1) {
-      for (let y = Math.floor(top / TILE); y * TILE < top + height; y += 1) {
+    for (let x = Math.floor(left / side); x * side < left + width; x += 1) {
+      for (let y = Math.floor(top / side); y * side < top + height; y += 1) {
+        if (y < 0 || y >= across) continue;
         tiles.push({
-          key: `${x}-${y}`,
-          x: x * TILE - left,
-          y: y * TILE - top,
-          href: `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`,
+          key: `${level}-${x}-${y}`,
+          x: x * side - left,
+          y: y * side - top,
+          href: `https://tile.openstreetmap.org/${level}/${((x % across) + across) % across}/${y}.png`,
         });
       }
     }
@@ -107,7 +181,18 @@ export function TerritoryMap({
   const user = worldPixels(last ?? center, zoom);
 
   return (
-    <View style={[styles.frame, style]} onLayout={({ nativeEvent }) => setSize(nativeEvent.layout)}>
+    <View
+      {...pan.panHandlers}
+      {...{ onWheel }}
+      style={[styles.frame, style]}
+      onLayout={({ nativeEvent }) => setSize(nativeEvent.layout)}
+    >
+      <Svg width={width} height={height} style={scheme === 'dark' ? night : day}>
+        {tiles.map(({ key, ...tile }) => (
+          // Medio píxel de más: sin él se ven las juntas.
+          <Image key={key} {...tile} width={side + 0.5} height={side + 0.5} />
+        ))}
+      </Svg>
       <Pressable
         accessible={false}
         onPress={({ nativeEvent }) => {
@@ -117,12 +202,6 @@ export function TerritoryMap({
         }}
       >
         <Svg width={width} height={height}>
-          {tiles.map(({ key, ...tile }) => (
-            <Image key={key} {...tile} width={TILE} height={TILE} />
-          ))}
-          {scheme === 'dark' ? (
-            <Rect width={width} height={height} fill={colors.bg} opacity={0.72} />
-          ) : null}
           {areas.map(({ key, rings, color, heat }) => (
             <Path
               key={key}
@@ -170,6 +249,20 @@ export function TerritoryMap({
           </View>
         );
       })}
+      {spots.map(({ key, ...spot }) => {
+        const { x, y } = worldPixels(spot.center, zoom);
+        return (
+          <Touch
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={spot.label}
+            onPress={() => onSpot?.(key)}
+            style={[styles.spot, { left: x - left, top: y - top }]}
+          >
+            <SpotBubble {...spot} />
+          </Touch>
+        );
+      })}
       <Text
         variant="caption"
         tone="secondary"
@@ -193,6 +286,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
+  spot: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
   credit: { position: 'absolute', right: space.sm },
   creditTop: { top: space.lg },
   creditBottom: { bottom: space.xs },
