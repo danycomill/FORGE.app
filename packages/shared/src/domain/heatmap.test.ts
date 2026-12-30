@@ -1,5 +1,6 @@
 import type { CalendarDay } from '../contracts/stats';
-import { heatLevels, workoutsInYear, yearHeatmap, weeklyVolumes } from './heatmap';
+import { addDays } from './calendar';
+import { heatLevels, trainingPace, workoutsInYear, yearHeatmap, weeklyVolumes } from './heatmap';
 
 const day = (
   date: string,
@@ -80,5 +81,47 @@ describe('weeklyVolumes', () => {
       ['2026-12-21', 0, 0],
       ['2026-12-28', 300, 1],
     ]);
+  });
+});
+
+describe('trainingPace', () => {
+  const every = (days: number, volumeKg: (ago: number) => number) =>
+    Array.from({ length: days }, (_, ago) => ({
+      date: addDays('2026-07-31', -ago),
+      state: 'trained' as const,
+      volumeKg: volumeKg(ago),
+      sessions: 1,
+    }));
+
+  it('suma los 7 días que terminan en cada fecha', () => {
+    const { points } = trainingPace(
+      every(3, () => 100),
+      '2026-07-31',
+      5,
+    );
+    expect(points.map(({ loadKg }) => loadKg)).toEqual([0, 0, 100, 200, 300]);
+    expect(points.at(-1)).toMatchObject({ date: '2026-07-31', trained: true });
+  });
+
+  it('sin cuatro semanas de historia no compara', () => {
+    expect(
+      trainingPace(
+        every(20, () => 100),
+        '2026-07-31',
+        30,
+      ),
+    ).toMatchObject({
+      usual: null,
+      state: null,
+    });
+    expect(trainingPace([], '2026-07-31', 30).state).toBeNull();
+  });
+
+  it('dice si vas por debajo, dentro o por encima de lo habitual', () => {
+    const at = (volumeKg: (ago: number) => number) =>
+      trainingPace(every(90, volumeKg), '2026-07-31', 30).state;
+    expect(at(() => 100)).toBe('within');
+    expect(at((ago) => (ago < 7 ? 10 : 100))).toBe('below');
+    expect(at((ago) => (ago < 7 ? 300 : 100))).toBe('above');
   });
 });

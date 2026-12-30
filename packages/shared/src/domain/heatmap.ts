@@ -76,3 +76,51 @@ export function weeklyVolumes(
     };
   });
 }
+
+export type PacePoint = {
+  date: string;
+  /** Kilos de los 7 días que terminan en esa fecha. */
+  loadKg: number;
+  trained: boolean;
+};
+
+export type Pace = {
+  points: PacePoint[];
+  /** Entre qué kilos te mueves casi siempre. `null` si todavía no hay cuatro semanas de historia. */
+  usual: { lowKg: number; highKg: number } | null;
+  /** Dónde estás hoy respecto de eso. */
+  state: 'below' | 'within' | 'above' | null;
+};
+
+const PACE_WINDOW = 7;
+const PACE_HISTORY = 84;
+const PACE_MIN_DAYS = 28;
+
+/** Tu carga de los últimos `days` días, comparada con la mitad central de tus últimas 12 semanas. */
+export function trainingPace(calendar: readonly CalendarDay[], today: string, days: number): Pace {
+  const byDate = new Map(calendar.map((day) => [day.date, day]));
+  const volumeOn = (ago: number) => byDate.get(addDays(today, -ago))?.volumeKg ?? 0;
+  const loadAt = (ago: number) =>
+    Array.from({ length: PACE_WINDOW }, (_, i) => volumeOn(ago + i)).reduce((a, b) => a + b, 0);
+  const points = Array.from({ length: days }, (_, i): PacePoint => {
+    const ago = days - 1 - i;
+    const date = addDays(today, -ago);
+    return { date, loadKg: loadAt(ago), trained: byDate.get(date)?.state === 'trained' };
+  });
+
+  const first = calendar
+    .filter((day) => day.volumeKg > 0)
+    .reduce<string | null>((min, { date }) => (min === null || date < min ? date : min), null);
+  // La historia arranca cuando la primera ventana ya está completa.
+  const history = Array.from({ length: PACE_HISTORY }, (_, ago) => ago).filter(
+    (ago) => first !== null && addDays(today, -ago - PACE_WINDOW + 1) >= first,
+  );
+  if (history.length < PACE_MIN_DAYS) return { points, usual: null, state: null };
+
+  const loads = history.map(loadAt).sort((a, b) => a - b);
+  const quantile = (share: number) => loads[Math.round((loads.length - 1) * share)] ?? 0;
+  const usual = { lowKg: quantile(0.25), highKg: quantile(0.75) };
+  const now = points.at(-1)?.loadKg ?? 0;
+  const state = now < usual.lowKg ? 'below' : now > usual.highKg ? 'above' : 'within';
+  return { points, usual, state };
+}
