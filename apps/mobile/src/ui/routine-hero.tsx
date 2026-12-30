@@ -23,8 +23,8 @@ type RoutineHeroProps = {
   starting: boolean;
 };
 
-const HEIGHT = 292;
-const ART = 236;
+const HEIGHT = 300;
+const ART = 212;
 
 /** Una rutina para salir a hacerla: su primer ejercicio en movimiento y el botón que la empieza. */
 export function RoutineHero({
@@ -45,7 +45,6 @@ export function RoutineHero({
   return (
     <View style={[styles.card, width !== undefined && { width }]}>
       <LinearGradient colors={gradients.stage} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={styles.edge} />
       <Touch
         sink="row"
         accessibilityRole="button"
@@ -57,12 +56,11 @@ export function RoutineHero({
         <View style={styles.art}>
           {exercise ? <ExerciseArt exercise={exercise} size={ART} moving bare /> : null}
         </View>
-        <LinearGradient colors={gradients.stageFade} style={styles.fade} />
         <View style={styles.text}>
-          <Text variant="name" tone="onStage" numberOfLines={2}>
+          <Text variant="name" numberOfLines={2}>
             {title}
           </Text>
-          <Text variant="bodySm" tone="onStageSoft" numberOfLines={1}>
+          <Text variant="bodySm" tone="secondary" numberOfLines={1}>
             {subtitle}
           </Text>
         </View>
@@ -89,16 +87,9 @@ const useStyles = makeStyles(({ colors }) => ({
     height: HEIGHT,
     overflow: 'hidden',
     borderRadius: radius.surface,
-    backgroundColor: colors.anvil,
-  },
-  edge: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: radius.surface,
-    borderTopWidth: 1,
-    borderColor: colors.stageEdge,
+    backgroundColor: colors.surface,
   },
   art: { alignItems: 'center', paddingTop: space.xs },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: HEIGHT * 0.55 },
   text: {
     position: 'absolute',
     left: space.xl,

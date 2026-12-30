@@ -29,7 +29,7 @@ import { Plate } from './plate';
 import { PrimaryButton } from './primary-button';
 import { Sparks } from './sparks';
 import { Text, useFitLabel } from './text';
-import { fonts, iconSize, iconStroke, radius, size, space, type } from './theme';
+import { fonts, iconSize, iconStroke, radius, shadow, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -409,7 +409,9 @@ type NumberCellProps = {
 };
 
 /** El número grande baja de tamaño cuando no entra: "122,75" mide el doble que "80". */
-const bigFontSize = (length: number) => Math.min(type.timer.fontSize, Math.floor(270 / length));
+const BIG_WIDTH = 230;
+const bigFontSize = (length: number) =>
+  Math.min(type.timer.fontSize, Math.floor(BIG_WIDTH / length));
 
 /**
  * Celda editable. Mientras se escribe guarda el texto tal cual ("82,"); al terminar, el número.
@@ -634,6 +636,7 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
+    boxShadow: shadow.float,
   },
   restFill: {
     position: 'absolute',
@@ -669,7 +672,8 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.control,
+    backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
   stepper: { flex: 1, gap: space.sm },
   tableHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -684,7 +688,7 @@ const useStyles = makeStyles(({ colors }) => ({
     height: CHECK,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.thumb,
+    borderColor: colors.textTertiary,
   },
   checkFill: {
     position: 'absolute',
@@ -728,5 +732,5 @@ const useStyles = makeStyles(({ colors }) => ({
   record: { backgroundColor: colors.amber },
   left: { backgroundColor: colors.track },
   exerciseHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  menu: { marginRight: -space.md },
+  menu: { marginRight: -space.sm },
 }));

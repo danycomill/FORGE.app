@@ -1,12 +1,21 @@
-import { formatDay, formatNumber, levelProgress, weeklyVolumes, type Forge } from '@forge/shared';
+import {
+  formatDay,
+  formatNumber,
+  levelProgress,
+  metalLevelStart,
+  trainingPace,
+  weeklyVolumes,
+  type Forge,
+} from '@forge/shared';
 import { router } from 'expo-router';
 import { Bell, ChevronRight, CloudUpload, MapPin, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import { useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { ScrollView, useWindowDimensions, View, Vibration } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 
 import { useNow, useSecondsSince } from '@/lib/clock';
 import {
+  dayMood,
   friendsDetail,
   lastSetLabel,
   startedLabel,
@@ -15,7 +24,7 @@ import {
   useFriendsTraining,
 } from '@/lib/forge';
 import { useGymHere } from '@/lib/gyms';
-import { formatClock } from '@/lib/labels';
+import { formatClock, levelLabel, metalLabels, plural } from '@/lib/labels';
 import { useHasUnread } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { useSession } from '@/lib/session';
@@ -24,18 +33,18 @@ import { startWorkout, useStartRoutine } from '@/lib/start-workout';
 import { useUserProfile, useUserStats, useWeekMuscles } from '@/lib/users';
 import { useWorkout } from '@/lib/workout';
 import { Avatar } from '@/ui/avatar';
+import type { BrasaMood } from '@/ui/brasa';
 import { IconButton, LightButton, TextLink } from '@/ui/buttons';
 import { BottomSheet, EmptyState, Skeleton } from '@/ui/feedback';
 import { FriendRow, FriendsLine } from '@/ui/friends';
-import { HeatGauge } from '@/ui/heat-gauge';
 import { WeekStrip } from '@/ui/heatmaps';
 import { MusclePlate } from '@/ui/muscle-plate';
-import { Piece } from '@/ui/piece';
-import { PieceStage } from '@/ui/piece-stage';
+import { PaceChart } from '@/ui/pace-chart';
 import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Roll } from '@/ui/roll';
 import { RoutineHero } from '@/ui/routine-hero';
+import { Scene, SceneSheet, SceneStatusBar, useSceneHeight, useSceneInk } from '@/ui/scene';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { iconSize, radius, size, space } from '@/ui/theme';
@@ -55,7 +64,13 @@ export default function ForjaScreen() {
   const hasUnread = useHasUnread();
   const now = useNow(60_000);
   const scrollY = useSharedValue(0);
-  const heat = forge.data ? levelProgress(forge.data.temperature, forge.data.level) : 0;
+  const sceneHeight = useSceneHeight();
+  const ink = useSceneInk();
+  const [cheers, setCheers] = useState(0);
+  const poke = () => {
+    Vibration.vibrate(14);
+    setCheers((count) => count + 1);
+  };
 
   useEffect(() => {
     // navigate y no push: si la abrió el aviso del descanso, los dos piden la misma pantalla.
@@ -66,93 +81,137 @@ export default function ForjaScreen() {
   }, []);
 
   return (
-    <Screen scroll glow={heat && 0.35 + heat * 0.65} scrollY={scrollY} style={styles.screen}>
-      <View style={styles.top}>
-        <Text variant="label" tone="secondary" style={styles.date}>
-          {formatDay(new Date(now))}
-        </Text>
-        <IconButton
-          icon={Bell}
-          accessibilityLabel={hasUnread ? 'Notificaciones, hay nuevas' : 'Notificaciones'}
-          badge={hasUnread}
-          onPress={() => router.push('/notificaciones')}
+    <Screen
+      scroll
+      scene={
+        <Scene
+          height={sceneHeight}
+          scrollY={scrollY}
+          cheer={cheers}
+          {...(forge.data && climb(forge.data))}
+          {...(forge.error && !forge.data && { heat: 'cold', mood: 'worried' })}
         />
-        <Avatar
-          name={user?.displayName ?? 'Tú'}
-          uri={user?.avatarUrl}
-          size={size.avatar - space.sm}
-          accessibilityLabel="Abrir tu perfil"
-          onPress={() => router.push('/perfil')}
-        />
-      </View>
-
-      {forge.data ? (
-        <Streak forge={forge.data} scrollY={scrollY} />
-      ) : forge.error ? (
-        <View style={styles.block}>
-          <EmptyState
-            object="broken"
-            title="No pudimos cargar tu racha"
-            message={errorMessage(forge.error)}
-          />
-          <LightButton
-            label={forge.isFetching ? 'Cargando…' : 'Reintentar'}
-            disabled={forge.isFetching}
-            onPress={() => void forge.refetch()}
-          />
-        </View>
-      ) : (
-        <StreakSkeleton />
-      )}
-
-      <View style={styles.start}>
-        {active ? (
-          <ActiveWorkout startedAt={active.startedAt} title={active.title} />
+      }
+      scrollY={scrollY}
+      style={styles.screen}
+    >
+      <SceneStatusBar />
+      <SceneSheet
+        scene={sceneHeight}
+        onPoke={poke}
+        over={
+          <>
+            <View style={styles.top}>
+              <Text variant="label" style={[styles.date, { color: ink }]}>
+                {formatDay(new Date(now))}
+              </Text>
+              <IconButton
+                icon={Bell}
+                accessibilityLabel={hasUnread ? 'Notificaciones, hay nuevas' : 'Notificaciones'}
+                badge={hasUnread}
+                onPress={() => router.push('/notificaciones')}
+              />
+              <Avatar
+                name={user?.displayName ?? 'Tú'}
+                uri={user?.avatarUrl}
+                size={size.touch}
+                accessibilityLabel="Abrir tu perfil"
+                onPress={() => router.push('/perfil')}
+              />
+            </View>
+            {forge.data ? <Streak days={forge.data.streakDays} ink={ink} /> : null}
+          </>
+        }
+      >
+        {forge.data ? (
+          <Mood forge={forge.data} />
+        ) : forge.error ? (
+          <View style={styles.block}>
+            <EmptyState
+              plain
+              title="No pudimos cargar tu racha"
+              message={errorMessage(forge.error)}
+            />
+            <LightButton
+              label={forge.isFetching ? 'Cargando…' : 'Reintentar'}
+              disabled={forge.isFetching}
+              onPress={() => void forge.refetch()}
+            />
+          </View>
         ) : (
-          <PrimaryButton
-            heat
-            label="Empezar entreno"
-            icon={Zap}
-            iconFill
-            onPress={({ nativeEvent: { pageX, pageY } }) =>
-              startWorkout(undefined, { from: { x: pageX, y: pageY } })
-            }
-          />
+          <StreakSkeleton />
         )}
-        <SavingWorkout />
-        <GymLine userId={user?.id} />
-      </View>
 
-      <Routines />
-      <FriendsTraining now={now} />
-      {forge.data ? <Week forge={forge.data} /> : null}
-      <Progress userId={user?.id} />
+        <View style={styles.start}>
+          {active ? (
+            <ActiveWorkout startedAt={active.startedAt} title={active.title} />
+          ) : (
+            <PrimaryButton
+              heat
+              label="Empezar entreno"
+              icon={Zap}
+              iconFill
+              onPress={({ nativeEvent: { pageX, pageY } }) =>
+                startWorkout(undefined, { from: { x: pageX, y: pageY } })
+              }
+            />
+          )}
+          <SavingWorkout />
+          <GymLine userId={user?.id} />
+        </View>
+
+        {forge.data ? <Week forge={forge.data} /> : null}
+        <Routines />
+        <FriendsTraining now={now} />
+        <Progress userId={user?.id} />
+      </SceneSheet>
     </Screen>
   );
 }
 
-/** La pieza, que se sale por la derecha, y sobre su borde la racha: lo primero que se lee. */
-function Streak({ forge, scrollY }: { forge: Forge; scrollY: SharedValue<number> }) {
-  const styles = useStyles();
-  const { streakDays } = forge;
-  const heat = levelProgress(forge.temperature, forge.level);
+/** Cómo está tu brasa y cuánto le falta para el próximo metal. */
+function climb(forge: Forge) {
+  const { temperature, level, heat, nextLevel, daysToNextLevel: days } = forge;
+  const trained = forge.week.some(({ isToday, state }) => isToday && state === 'trained');
+  const mood: BrasaMood = trained ? 'happy' : heat === 'cold' ? 'asleep' : 'calm';
+  const goal = nextLevel
+    ? days === null
+      ? `${metalLabels[nextLevel]} a ${formatNumber(metalLevelStart[nextLevel])}°`
+      : `${metalLabels[nextLevel]} en ${plural(days, 'día', 'días')}`
+    : undefined;
+  return { heat, mood, goal, progress: levelProgress(temperature, level) };
+}
 
+/** La racha, escrita en el cielo. */
+function Streak({ days, ink }: { days: number; ink: string }) {
+  const styles = useStyles();
   return (
-    <PieceStage piece={(side) => <Piece heat={heat} size={side} />} heat={heat} scrollY={scrollY}>
-      <View accessible accessibilityRole="header">
-        {/* Cuatro cifras con su punto entran a lo ancho. */}
-        <Roll value={formatNumber(streakDays)} variant="hero" scale={streakDays > 999 ? 0.8 : 1} />
-        <Text variant="name" style={styles.unit}>
-          {streakDays === 1 ? 'día seguido' : 'días seguidos'}
-        </Text>
-      </View>
+    <View accessible accessibilityRole="header" style={styles.streak}>
+      {/* Cuatro cifras con su punto también entran. */}
+      <Roll value={formatNumber(days)} variant="hero" color={ink} scale={days > 999 ? 0.62 : 0.9} />
+      <Text variant="cardTitle" style={{ color: ink }}>
+        {days === 1 ? 'día seguido' : 'días seguidos'}
+      </Text>
+    </View>
+  );
+}
+
+/** Lo que te dice la brasa hoy, y su temperatura. */
+function Mood({ forge }: { forge: Forge }) {
+  const styles = useStyles();
+  const { temperature, level, heat, longestStreak } = forge;
+  const { title, message } = dayMood(forge);
+  return (
+    <View style={styles.mood}>
+      <Text variant="title">{title}</Text>
+      <Text tone="secondary">{message}</Text>
       {/* Quien nunca tuvo racha no necesita su temperatura: necesita saber cómo se enciende. */}
-      {forge.longestStreak === 0 ? (
-        <Text tone="secondary">Entrena 10 minutos y enciende tu racha</Text>
-      ) : (
-        <HeatGauge forge={forge} />
+      {longestStreak === 0 ? null : (
+        <Text variant="label" tone={heat === 'cold' ? 'ice' : 'fire'}>
+          {`${formatNumber(temperature)}° · ${levelLabel(level, heat)}`}
+        </Text>
       )}
-    </PieceStage>
+    </View>
   );
 }
 
@@ -207,6 +266,7 @@ function Week({ forge }: { forge: Forge }) {
     <Plate>
       <WeekStrip
         days={forge.week.map(toDayCell)}
+        dates={forge.week.map(({ date }) => Number(date.slice(8)))}
         todayIndex={forge.week.findIndex((day) => day.isToday)}
         goal={{ done: forge.trainedThisWeek, target: forge.weeklyGoal }}
         shields={forge.shields}
@@ -216,30 +276,31 @@ function Week({ forge }: { forge: Forge }) {
 }
 
 const WEEKS = 8;
+const PACE_DAYS = 30;
 
 /** Qué trabajaste estos días y cuántos kilos moviste por semana. Sin entrenos todavía, no aparece. */
 function Progress({ userId }: { userId: string | undefined }) {
   const muscles = useWeekMuscles(userId);
   const stats = useUserStats(userId).data;
   const weeks = stats ? weeklyVolumes(stats.calendar, stats.today, WEEKS) : [];
+  const pace = stats ? trainingPace(stats.calendar, stats.today, PACE_DAYS) : null;
   return (
     <>
+      {pace?.points.some(({ loadKg }) => loadKg > 0) ? <PaceChart pace={pace} /> : null}
       {muscles ? <MusclePlate title="Últimos 7 días" week={muscles} mine /> : null}
       {weeks.some(({ volumeKg }) => volumeKg > 0) ? <VolumeChart weeks={weeks} /> : null}
     </>
   );
 }
 
-/** Lo mismo que `Streak`, con el mismo alto, mientras llegan los datos: la pieza, todavía fría. */
+/** Lo mismo que `Mood` mientras llegan los datos. */
 function StreakSkeleton() {
   const styles = useStyles();
   return (
-    <PieceStage piece={(side) => <Piece heat={0} size={side} />}>
-      <View style={styles.loading}>
-        <Skeleton width={132} height={84} />
-        <Skeleton width="58%" height={20} />
-      </View>
-    </PieceStage>
+    <View style={styles.mood}>
+      <Skeleton width="62%" height={30} />
+      <Skeleton width="80%" height={18} />
+    </View>
   );
 }
 
@@ -344,17 +405,23 @@ function ActiveWorkout({ startedAt, title }: { startedAt: string; title: string 
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  screen: { gap: space.lg, paddingTop: space.sm },
-  top: { zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  screen: { gap: 0, paddingTop: 0, paddingHorizontal: space.xl },
+  top: {
+    zIndex: 1,
+    paddingTop: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
   date: { flex: 1 },
   block: { gap: space.sm },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bleed: { marginHorizontal: -space.xl },
   cards: { gap: space.md, paddingHorizontal: space.xl },
-  unit: { marginTop: -space.sm, marginBottom: space.sm },
-  loading: { gap: space.lg },
+  streak: { alignSelf: 'flex-start', paddingTop: space.sm },
+  mood: { gap: space.sm },
   start: { gap: space.md, marginVertical: space.sm },
-  note: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   shrink: { flexShrink: 1 },
   list: { gap: space.xs },
   active: {

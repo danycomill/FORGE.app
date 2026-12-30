@@ -65,13 +65,13 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.lg,
     borderRadius: radius.control,
     borderWidth: 1.5,
-    borderColor: 'transparent',
+    borderColor: colors.border,
     // El borde ya marca el foco: sin esto, en web se suma el del navegador.
     outlineWidth: 0,
-    backgroundColor: colors.control,
+    backgroundColor: colors.surface,
     color: colors.text,
   },
   multiline: { minHeight: 104, paddingVertical: space.lg, textAlignVertical: 'top' },
-  focused: { borderColor: colors.text },
+  focused: { borderColor: colors.heat },
   invalid: { borderColor: colors.danger },
 }));

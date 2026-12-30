@@ -1,6 +1,5 @@
 import { formatMonth, yearHeatmap, type CalendarDay } from '@forge/shared';
 import { Snowflake } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -35,38 +34,69 @@ const cellLabels: Record<DayCell['kind'], string> = {
 
 type WeekStripProps = {
   days: readonly DayCell[];
+  /** El número de cada día en el mes. */
+  dates?: readonly number[];
   /** Índice de hoy (0 = lunes). */
   todayIndex: number;
   goal?: { done: number; target: number };
   shields?: number;
 };
 
-/** Qué parte de la barra se llena según cuánto entrenaste ese día. */
-const FILL = { 1: 0.45, 2: 0.72, 3: 1 } as const;
-const DAY_HEIGHT = 72;
+/** Cuánto se enciende un día según lo que moviste. En oscuro, un paso más: el número tiene que leerse. */
+const LEVEL = { light: { 1: 2, 2: 3, 3: 3 }, dark: { 1: 3, 2: 3, 3: 4 } } as const;
 
-function DayFill({ intensity, order }: { intensity: 1 | 2 | 3; order: number }) {
-  const { gradients } = useTheme();
+/** El círculo de un día. Los entrenados se encienden de a uno. */
+function Day({
+  day,
+  date,
+  today,
+  order,
+}: {
+  day: DayCell;
+  date?: number;
+  today: boolean;
+  order: number;
+}) {
+  const { scheme, colors, gradients } = useTheme();
   const styles = useStyles();
-  const rise = useSharedValue(0);
+  const lit = useSharedValue(0);
+  const trained = day.kind === 'trained';
   useEffect(() => {
-    rise.value = withDelay(200 + order * STAGGER, withSpring(FILL[intensity], springs.drop));
-  }, [intensity, order, rise]);
+    lit.value = trained ? withDelay(200 + order * STAGGER, withSpring(1, springs.pop)) : 0;
+  }, [lit, order, trained]);
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - rise.value) * DAY_HEIGHT }],
+    opacity: Math.min(1, lit.value * 2),
+    transform: [{ scale: 0.6 + lit.value * 0.4 }],
   }));
   return (
-    <Animated.View style={[styles.fill, style]}>
-      <LinearGradient
-        colors={[gradients.heat[4], gradients.heat[3], gradients.heat[2]]}
-        style={StyleSheet.absoluteFill}
-      />
-    </Animated.View>
+    <View style={[styles.circle, day.kind === 'frozen' && styles.frozen, today && styles.today]}>
+      {trained ? (
+        <Animated.View
+          style={[
+            styles.fill,
+            { backgroundColor: gradients.heat[LEVEL[scheme][day.intensity]] },
+            style,
+          ]}
+        />
+      ) : null}
+      {day.kind === 'frozen' ? (
+        <Snowflake color={colors.ice} size={iconSize.row} />
+      ) : (
+        <Text
+          variant="value"
+          tone={trained ? undefined : today ? 'primary' : 'tertiary'}
+          maxFontSizeMultiplier={1.2}
+          style={trained && styles.onHeat}
+        >
+          {date ?? (trained ? '✓' : '')}
+        </Text>
+      )}
+    </View>
   );
 }
 
-/** La semana: siete barras de acero que se calientan de abajo hacia arriba, la meta y los escudos. */
-export function WeekStrip({ days, todayIndex, goal, shields }: WeekStripProps) {
+/** La semana: siete días en círculo, encendidos los que entrenaste, la meta y los escudos. */
+export function WeekStrip({ days, dates, todayIndex, goal, shields }: WeekStripProps) {
   const { colors } = useTheme();
   const styles = useStyles();
 
@@ -97,25 +127,10 @@ export function WeekStrip({ days, todayIndex, goal, shields }: WeekStripProps) {
               accessibilityLabel={`${name}: ${cellLabels[day.kind]}`}
               style={styles.day}
             >
-              <View
-                style={[
-                  styles.bar,
-                  day.kind === 'frozen' && styles.frozen,
-                  day.kind === 'today' && styles.today,
-                ]}
-              >
-                {day.kind === 'trained' ? (
-                  <DayFill intensity={day.intensity} order={index} />
-                ) : null}
-                {day.kind === 'frozen' ? (
-                  <View style={styles.mark}>
-                    <Snowflake color={colors.ice} size={iconSize.inline} />
-                  </View>
-                ) : null}
-              </View>
               <Text variant="caption" tone={index === todayIndex ? 'primary' : 'tertiary'}>
                 {name[0]}
               </Text>
+              <Day day={day} date={dates?.[index]} today={index === todayIndex} order={index} />
             </View>
           );
         })}
@@ -203,20 +218,22 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   shields: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   weekBlock: { gap: space.lg },
-  week: { flexDirection: 'row', gap: space.sm },
+  week: { flexDirection: 'row', gap: space.xs + 2 },
   day: { flex: 1, alignItems: 'center', gap: space.sm },
-  bar: {
-    alignSelf: 'stretch',
-    height: DAY_HEIGHT,
+  circle: {
+    width: '100%',
+    maxWidth: 44,
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
-    borderRadius: radius.small,
+    borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
-  // Más alta que la barra: al caer no deja ver el fondo.
-  fill: { position: 'absolute', left: 0, right: 0, top: 0, height: DAY_HEIGHT * 1.3 },
+  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill },
+  onHeat: { color: colors.onHeat },
   frozen: { backgroundColor: colors.iceSurface },
-  today: { borderWidth: 1.5, borderColor: colors.fire, backgroundColor: 'transparent' },
-  mark: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  today: { borderWidth: 2, borderColor: colors.heat },
   yearBlock: { gap: space.md },
   shrink: { flexShrink: 1 },
   year: {

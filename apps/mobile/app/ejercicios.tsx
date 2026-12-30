@@ -11,7 +11,7 @@ import { loadCatalog, useWorkout } from '@/lib/workout';
 import { goBack } from '@/ui/back-link';
 import { IconButton } from '@/ui/buttons';
 import { ExerciseArt } from '@/ui/exercise-art';
-import { Light } from '@/ui/light';
+import { Sky } from '@/ui/sky';
 import { ChipRow } from '@/ui/pill';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
@@ -82,7 +82,7 @@ export default function EjerciciosScreen() {
 
   return (
     <View style={styles.sheet}>
-      <Light />
+      <Sky />
       <View style={styles.top}>
         <Text variant="name" accessibilityRole="header" style={styles.flex}>
           Agregar ejercicio
@@ -153,7 +153,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.xl,
     backgroundColor: colors.bg,
   },
-  top: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   list: { paddingBottom: space.xxl },
   row: {
     minHeight: THUMB + space.md,

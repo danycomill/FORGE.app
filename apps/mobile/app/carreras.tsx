@@ -31,7 +31,7 @@ export default function CarrerasScreen() {
   const longest = Math.max(1, ...(data ?? []).map(({ distanceM }) => distanceM));
 
   return (
-    <Screen withTabBar={false} style={styles.screen}>
+    <Screen withTabBar={false} sky="field" style={styles.screen}>
       <PagedList
         pages={runs}
         data={data ?? []}
@@ -45,7 +45,7 @@ export default function CarrerasScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <BackLink />
-            <ScreenHeader object="pin" title="Mis carreras" />
+            <ScreenHeader title="Mis carreras" />
             {pending > 0 ? (
               <Text variant="bodySm" tone="secondary">
                 {plural(pending, 'carrera espera', 'carreras esperan')} señal para subirse.
@@ -130,10 +130,10 @@ function RunRow({ run, share, order }: { run: Run; share: number; order: number 
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
-  screen: { paddingBottom: 0 },
-  // De borde a borde: si no, la lista corta la luz del objeto.
+  screen: { paddingTop: 0, paddingBottom: 0 },
+  // De borde a borde: si no, la lista corta la sombra del botón de volver.
   list: { marginHorizontal: -space.xl },
-  content: { paddingHorizontal: space.xl },
+  content: { paddingTop: space.lg, paddingHorizontal: space.xl },
   header: { gap: space.lg, paddingBottom: space.sm },
   run: {
     gap: space.md,

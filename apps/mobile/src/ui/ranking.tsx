@@ -1,8 +1,7 @@
 import { formatNumber } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -15,7 +14,7 @@ import { Bar } from './bar';
 import { RowsSkeleton, Skeleton } from './feedback';
 import { springs, STAGGER } from './motion';
 import { Text } from './text';
-import { iconSize, iconStroke, radius, space } from './theme';
+import { iconSize, iconStroke, radius, shadow, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -153,24 +152,24 @@ export function MyRankingRow({
       onPress={onPress}
       style={styles.pinned}
     >
-      <Text variant="stat" tone="onCream" style={styles.rank}>
+      <Text variant="stat" tone="onInk" style={styles.rank}>
         {formatNumber(rank)}
       </Text>
       <Avatar name={name} uri={uri} />
       <View style={styles.who}>
-        <Text variant="cardTitle" tone="onCream" numberOfLines={1}>
+        <Text variant="cardTitle" tone="onInk" numberOfLines={1}>
           Tú · {value}
         </Text>
         {detail ? (
-          <Text variant="bodySm" tone="onCream" numberOfLines={1} style={styles.soft}>
+          <Text variant="bodySm" tone="onInk" numberOfLines={1} style={styles.soft}>
             {detail}
           </Text>
         ) : null}
       </View>
       {delta ? (
         <View style={styles.trend}>
-          <Trend color={colors.onCream} size={iconSize.row} strokeWidth={iconStroke.bold} />
-          <Text variant="value" tone="onCream">
+          <Trend color={colors.onInk} size={iconSize.row} strokeWidth={iconStroke.bold} />
+          <Text variant="value" tone="onInk">
             {Math.abs(delta)}
           </Text>
         </View>
@@ -235,7 +234,6 @@ function PodiumStep({
   hot,
   order,
 }: PodiumStepProps) {
-  const { gradients } = useTheme();
   const styles = useStyles();
   const risen = useSharedValue(0);
   useEffect(() => {
@@ -259,12 +257,7 @@ function PodiumStep({
         <Text variant="cardTitle" numberOfLines={1}>
           {name.split(' ')[0]}
         </Text>
-        <View style={[styles.block, { height }]}>
-          <LinearGradient
-            colors={hot ? gradients.ember : gradients.plate}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.blockEdge} />
+        <View style={[styles.block, hot ? styles.first : styles.free, { height }]}>
           <Text variant={hot ? 'timer' : 'big'} tone={tone} maxFontSizeMultiplier={1}>
             {rank}
           </Text>
@@ -312,7 +305,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.sm,
     borderRadius: radius.control,
   },
-  mine: { backgroundColor: colors.control },
+  mine: { backgroundColor: colors.hotSurface },
   // Lugar para dos cifras: así los avatares quedan en columna.
   rank: { minWidth: 24 },
   longRank: { minWidth: 38 },
@@ -328,12 +321,8 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
     borderRadius: radius.surface,
-    backgroundColor: colors.cream,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.24,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
+    backgroundColor: colors.ink,
+    boxShadow: shadow.float,
   },
   soft: { opacity: 0.72 },
   loading: { gap: space.xl },
@@ -354,16 +343,8 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: space.md,
     paddingHorizontal: space.sm,
     overflow: 'hidden',
-    borderTopLeftRadius: radius.control,
-    borderTopRightRadius: radius.control,
+    borderRadius: radius.surface,
   },
+  first: { backgroundColor: colors.heat },
   free: { backgroundColor: colors.surface },
-  blockEdge: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 1,
-    backgroundColor: colors.edge,
-  },
 }));

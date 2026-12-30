@@ -10,7 +10,7 @@ import { pickPhoto, type Photo as PickedPhoto } from '@/lib/photos';
 import { errorMessage } from '@/lib/query';
 import { BackLink } from '@/ui/back-link';
 import { LightButton } from '@/ui/buttons';
-import { Forged } from '@/ui/forged';
+import { Emblem } from '@/ui/emblem';
 import { Photo } from '@/ui/photo';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
@@ -56,7 +56,7 @@ export default function PublicarScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} sky="air" scroll>
         <BackLink />
         <ScreenHeader title="Publicar" />
         {photo ? (
@@ -71,16 +71,14 @@ export default function PublicarScreen() {
           >
             <LinearGradient colors={gradients.stage} style={StyleSheet.absoluteFill} />
             <View style={styles.camera}>
-              <Forged name="camera" size={CAMERA} alive />
+              <Emblem name="camera" size={CAMERA} />
             </View>
             <View style={styles.pickText}>
               <View style={styles.pickTitle}>
-                <ImagePlus color={colors.onStage} size={iconSize.button} />
-                <Text variant="name" tone="onStage">
-                  Elegir una foto
-                </Text>
+                <ImagePlus color={colors.text} size={iconSize.button} />
+                <Text variant="name">Elegir una foto</Text>
               </View>
-              <Text tone="onStageSoft">
+              <Text tone="secondary">
                 Comparte tu entreno, el recorrido que corriste o a tu gente. La ven quienes te
                 siguen.
               </Text>
@@ -126,7 +124,7 @@ export default function PublicarScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1, backgroundColor: colors.bg },
   pick: {
-    aspectRatio: 4 / 5,
+    aspectRatio: 1,
     justifyContent: 'space-between',
     padding: space.xl,
     overflow: 'hidden',

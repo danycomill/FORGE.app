@@ -101,18 +101,18 @@ export default function PublicacionScreen() {
 
   if (error instanceof ApiRequestError && error.status === 404) {
     return (
-      <Screen withTabBar={false}>
+      <Screen withTabBar={false} sky="air">
         <BackLink />
-        <EmptyState object="broken" title="Esta publicación ya no existe" />
+        <EmptyState broken title="Esta publicación ya no existe" />
       </Screen>
     );
   }
   if (error && !post) {
     return (
-      <Screen withTabBar={false}>
+      <Screen withTabBar={false} sky="air">
         <BackLink />
         <EmptyState
-          object="broken"
+          broken
           title="No pudimos cargar la publicación"
           message={errorMessage(error)}
           action={{
@@ -134,7 +134,7 @@ export default function PublicacionScreen() {
       keyboardVerticalOffset={-insets.bottom}
       style={styles.root}
     >
-      <Screen withTabBar={false} style={styles.screen}>
+      <Screen withTabBar={false} sky="air" style={styles.screen}>
         <BackLink />
         <PagedList
           ref={list}

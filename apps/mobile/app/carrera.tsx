@@ -18,7 +18,7 @@ import { errorMessage } from '@/lib/query';
 import { uploadRuns, useRun } from '@/lib/run';
 import { formatArea, formatKm, zoneResultLabels } from '@/lib/territory';
 import { LightButton } from '@/ui/buttons';
-import { BottomFade } from '@/ui/light';
+import { BottomFade } from '@/ui/sky';
 import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Roll } from '@/ui/roll';
@@ -85,7 +85,7 @@ export default function CarreraScreen() {
   };
 
   return (
-    <Screen withTabBar={false} scroll unlit style={styles.screen}>
+    <Screen withTabBar={false} scroll sky="none" style={styles.screen}>
       {track[0] ? (
         <View style={styles.map}>
           <TerritoryMap

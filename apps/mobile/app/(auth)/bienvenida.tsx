@@ -1,41 +1,55 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
 import { LightButton } from '@/ui/buttons';
 import { Logo } from '@/ui/logo';
-import { Piece } from '@/ui/piece';
 import { PrimaryButton } from '@/ui/primary-button';
+import { Scene, SceneSheet, SceneStatusBar, useSceneInk } from '@/ui/scene';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
 import { space } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-provider';
 
-/** Lo que ocupan el logo, la frase y los botones: el resto es de la pieza. */
-const REST = 360;
-const MAX_PIECE = 460;
+/** Lo que ocupan la frase y los botones: el resto es paisaje. */
+const REST = 290;
 
-/** Bienvenida (docs/16 §8): la pieza al rojo, FORGE, "Crear cuenta" y "Ya tengo cuenta". */
+/** Bienvenida (docs/16 §8): la brasa sube el cerro, FORGE, "Crear cuenta" y "Ya tengo cuenta". */
 export default function BienvenidaScreen() {
   const styles = useStyles();
-  const window = useWindowDimensions();
-  const size = Math.min(window.width * 1.08, window.height - REST, MAX_PIECE);
+  const { height } = useWindowDimensions();
+  const [cheers, setCheers] = useState(0);
+  const scene = height - REST;
 
   return (
-    <Screen withTabBar={false}>
-      <View style={styles.hero}>
-        <Piece heat={0.5} size={size} />
-      </View>
-      <Logo size={34} />
-      <Text variant="name" tone="secondary" style={styles.phrase}>
-        Entrena, supera tus marcas y reta a tus amigos.
-      </Text>
-      <PrimaryButton label="Crear cuenta" onPress={() => router.push('/registro')} />
-      <LightButton label="Ya tengo cuenta" onPress={() => router.push('/login')} />
+    <Screen
+      withTabBar={false}
+      scroll
+      scene={<Scene height={scene} heat="hot" mood="happy" progress={0.62} cheer={cheers} />}
+      style={styles.screen}
+    >
+      <SceneStatusBar />
+      <SceneSheet
+        scene={scene}
+        onPoke={() => setCheers((count) => count + 1)}
+        over={
+          <View style={styles.logo}>
+            <Logo size={38} ink={useSceneInk()} />
+          </View>
+        }
+      >
+        <Text variant="title">Entrena, supera tus marcas y reta a tus amigos.</Text>
+        <View style={styles.actions}>
+          <PrimaryButton label="Crear cuenta" onPress={() => router.push('/registro')} />
+          <LightButton label="Ya tengo cuenta" onPress={() => router.push('/login')} />
+        </View>
+      </SceneSheet>
     </Screen>
   );
 }
 
 const useStyles = makeStyles(() => ({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  phrase: { maxWidth: 320, paddingBottom: space.md },
+  screen: { gap: 0, paddingTop: 0 },
+  logo: { alignItems: 'center', paddingTop: space.xxxl },
+  actions: { gap: space.md },
 }));

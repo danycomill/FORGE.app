@@ -14,7 +14,7 @@ import { useSession } from '@/lib/session';
 import { formatKm } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
-import { BottomFade } from '@/ui/light';
+import { BottomFade } from '@/ui/sky';
 import { ExerciseArt } from '@/ui/exercise-art';
 import { Pill } from '@/ui/pill';
 import { Plate } from '@/ui/plate';
@@ -67,7 +67,7 @@ function Ready() {
   };
 
   return (
-    <Screen withTabBar={false} scroll glow={0.8} style={styles.ready}>
+    <Screen withTabBar={false} scroll sky="field" style={styles.ready}>
       <BackLink />
       <View style={styles.hero}>
         <ExerciseArt exercise={runner} size={RUNNER} moving bare />
@@ -178,7 +178,7 @@ function Running() {
   };
 
   return (
-    <Screen withTabBar={false} unlit style={styles.running}>
+    <Screen withTabBar={false} sky="none" style={styles.running}>
       <View style={styles.map}>
         {last ? (
           <TerritoryMap

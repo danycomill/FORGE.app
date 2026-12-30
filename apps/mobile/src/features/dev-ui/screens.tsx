@@ -23,12 +23,13 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { metricOptions, scopeOptions } from '@/lib/leaderboards';
+import { levelLabel } from '@/lib/labels';
 import { IconButton, LightButton, RoundButton } from '@/ui/buttons';
 import { DuelCard } from '@/ui/duel-card';
 import { FriendRow, FriendsLine, LiveAvatars } from '@/ui/friends';
 import { WeekStrip, YearHeatmap } from '@/ui/heatmaps';
+import { Brasa, type BrasaHeat } from '@/ui/brasa';
 import { Chip, ChipRow, LivePill } from '@/ui/pill';
-import { Piece } from '@/ui/piece';
 import {
   CommentInput,
   CommentRow,
@@ -79,19 +80,19 @@ const TABS = [
 
 export function ForjaSection() {
   const styles = useStyles();
-  const [heat, setHeat] = useState(0.74);
+  const [heat, setHeat] = useState<BrasaHeat>('hot');
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('forja');
 
   return (
     <Section title="01 · Forja">
       <View style={styles.centered}>
-        <Piece heat={heat} size={260} />
+        <Brasa heat={heat} size={260} playful />
       </View>
       <View style={styles.centered}>
-        {[0, 0.17, 0.5, 0.74, 1].map((value) => (
+        {(['cold', 'hot', 'molten'] as const).map((value) => (
           <Chip
             key={value}
-            label={`${Math.round(value * 100)} %`}
+            label={levelLabel('steel', value)}
             selected={heat === value}
             onPress={() => setHeat(value)}
           />
@@ -310,7 +311,7 @@ export function PerfilSection() {
         detail="@dani · Iron Club Palermo"
         level="Acero fundido"
         streakDays={42}
-        heat={0.95}
+        heat="molten"
       />
       <ProfileCounters
         counters={[

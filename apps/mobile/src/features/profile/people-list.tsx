@@ -39,7 +39,7 @@ export function PeopleList({ list, header, empty, onError }: PeopleListProps) {
     if (!list.error) return empty;
     return (
       <EmptyState
-        object="broken"
+        broken
         title="No pudimos cargar la lista"
         message={errorMessage(list.error)}
         action={{

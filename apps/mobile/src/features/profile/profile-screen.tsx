@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Settings } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 
 import { useNow } from '@/lib/clock';
 import { levelLabel } from '@/lib/labels';
@@ -35,6 +36,7 @@ import {
 } from '@/ui/profile';
 import { RoutineRow } from '@/ui/routine';
 import { Rows } from '@/ui/rows';
+import { Scene, SceneSheet, SceneStatusBar, useSceneHeight } from '@/ui/scene';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
@@ -57,6 +59,9 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
   const isMe = userId === myId;
+  const scrollY = useSharedValue(0);
+  const [cheers, setCheers] = useState(0);
+  const sceneHeight = Math.min(useSceneHeight(), 336);
 
   // La app abrió sin señal: todavía no se sabe de quién es la sesión.
   const offline = !userId;
@@ -66,71 +71,88 @@ export function ProfileScreen({ userId }: { userId: string | undefined }) {
       <Screen
         withTabBar={false}
         scroll
-        glow={stats.data ? HEAT[stats.data.heat] * 0.8 : 0}
+        scrollY={scrollY}
+        scene={
+          <Scene
+            height={sceneHeight}
+            scrollY={scrollY}
+            cheer={cheers}
+            heat={stats.data?.heat}
+            mood={stats.data?.heat === 'cold' ? 'asleep' : 'happy'}
+            progress={stats.data && CLIMB[stats.data.level]}
+          />
+        }
         style={styles.screen}
       >
-        <BackLink
-          right={
-            isMe ? (
-              <View style={styles.gear}>
-                <IconButton
-                  icon={Settings}
-                  accessibilityLabel="Ajustes"
-                  onPress={() => router.push('/ajustes')}
-                />
-              </View>
-            ) : profile ? (
-              <Follow
-                userId={profile.id}
-                name={profile.displayName}
-                following={profile.isFollowing}
-                onError={setNotice}
-              />
-            ) : null
+        <SceneStatusBar />
+        <SceneSheet
+          scene={sceneHeight}
+
+          onPoke={() => setCheers((count) => count + 1)}
+          over={
+            <BackLink
+              right={
+                isMe ? (
+                  <IconButton
+                    icon={Settings}
+                    accessibilityLabel="Ajustes"
+                    onPress={() => router.push('/ajustes')}
+                  />
+                ) : profile ? (
+                  <Follow
+                    userId={profile.id}
+                    name={profile.displayName}
+                    following={profile.isFollowing}
+                    onError={setNotice}
+                  />
+                ) : null
+              }
+            />
           }
-        />
-        {profile ? (
-          <>
-            <Identity profile={profile} stats={stats.data} statsFailed={stats.isError} />
-            {stats.data ? (
-              <Progress stats={stats.data} isMe={isMe} />
-            ) : stats.error ? (
-              <Retry
-                message="No pudimos cargar el calendario y los récords."
-                loading={stats.isFetching}
-                onPress={() => void stats.refetch()}
-              />
-            ) : (
+        >
+          {profile ? (
+            <>
+              <Identity profile={profile} stats={stats.data} statsFailed={stats.isError} />
+              {stats.data ? (
+                <Progress stats={stats.data} isMe={isMe} />
+              ) : stats.error ? (
+                <Retry
+                  message="No pudimos cargar el calendario y los récords."
+                  loading={stats.isFetching}
+                  onPress={() => void stats.refetch()}
+                />
+              ) : (
+                <ProgressSkeleton />
+              )}
+              <PublishedRoutines userId={profile.id} isMe={isMe} />
+              <LatestWorkouts userId={profile.id} isMe={isMe} />
+            </>
+          ) : error || offline ? (
+            <EmptyState
+              broken
+              title="No pudimos cargar el perfil"
+              message={error ? errorMessage(error) : 'Revisa tu conexión y prueba de nuevo.'}
+              action={{
+                label: isFetching ? 'Cargando…' : 'Reintentar',
+                onPress: () =>
+                  void (offline ? reloadUser() : Promise.all([refetch(), stats.refetch()])),
+              }}
+            />
+          ) : (
+            <>
+              <IdentitySkeleton />
               <ProgressSkeleton />
-            )}
-            <PublishedRoutines userId={profile.id} isMe={isMe} />
-            <LatestWorkouts userId={profile.id} isMe={isMe} />
-          </>
-        ) : error || offline ? (
-          <EmptyState
-            object="broken"
-            title="No pudimos cargar el perfil"
-            message={error ? errorMessage(error) : 'Revisa tu conexión y prueba de nuevo.'}
-            action={{
-              label: isFetching ? 'Cargando…' : 'Reintentar',
-              onPress: () =>
-                void (offline ? reloadUser() : Promise.all([refetch(), stats.refetch()])),
-            }}
-          />
-        ) : (
-          <>
-            <IdentitySkeleton />
-            <ProgressSkeleton />
-          </>
-        )}
+            </>
+          )}
+        </SceneSheet>
       </Screen>
       <Toast visible={notice !== null} message={notice ?? ''} tone="error" onHide={hideNotice} />
     </View>
   );
 }
 
-/** Cuánto se enciende su pieza en cada estado. */
-const HEAT = { cold: 0.16, hot: 0.55, molten: 0.95 } as const;
+/** Hasta dónde subió su brasa en el cerro: cada metal, un tramo. */
+const CLIMB = { iron: 0.2, steel: 0.45, titanium: 0.72, obsidian: 1 } as const;
 
 /** Avatar, nombre, nivel, bio y contadores. */
 function Identity({
@@ -151,7 +173,7 @@ function Identity({
         uri={avatarUrl}
         detail={personDetail(username, gym?.name)}
         streakDays={stats?.streakDays}
-        heat={stats ? HEAT[stats.heat] : 0}
+        heat={stats?.heat}
         level={stats ? levelLabel(stats.level, stats.heat) : statsFailed ? null : undefined}
       />
       {bio ? <Text>{bio}</Text> : null}
@@ -348,9 +370,8 @@ function ProgressSkeleton() {
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  screen: { gap: space.lg },
+  screen: { gap: 0, paddingTop: 0 },
   // El ícono llega al margen; su zona de toque lo pasa.
-  gear: { marginRight: -space.md },
   section: { gap: space.sm, paddingTop: space.lg },
   more: { alignItems: 'flex-start' },
   identity: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: space.lg },

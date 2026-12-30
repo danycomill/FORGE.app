@@ -7,13 +7,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Light } from './light';
-import { size, space } from './theme';
+import { Sky } from './sky';
+import { size, space, type SkyName } from './theme';
 import { makeStyles } from './theme-provider';
 
 /** Margen de abajo de una pantalla: el del sistema y, en una tab, el lugar de la barra. */
 export function useBottomSpace(withTabBar = false): number {
-  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? size.tabBar : 0);
+  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? size.tabBar + size.tabBarGap : 0);
 }
 
 type ScreenProps = {
@@ -24,23 +24,23 @@ type ScreenProps = {
   scroll?: boolean;
   /** Fijo arriba: no se mueve con el scroll. */
   header?: ReactNode;
-  /** 0 a 1: cuánto fuego hay en esta pantalla. */
-  glow?: number;
-  /** Sin la luz de arriba: para la que empieza con un mapa, que se apaga en el color del fondo. */
-  unlit?: boolean;
+  /** Un paisaje detrás, en lugar del cielo. */
+  scene?: ReactNode;
+  /** El color de arriba. `none`: para la que empieza con un mapa. */
+  sky?: SkyName | 'none';
   /** Para mover algo con el scroll. */
   scrollY?: SharedValue<number>;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Contenedor de pantalla: la luz del taller, margen lateral de 20 y safe areas. */
+/** Contenedor de pantalla: su cielo, margen lateral de 20 y safe areas. */
 export function Screen({
   children,
   withTabBar = true,
   scroll = false,
   header,
-  glow,
-  unlit = false,
+  sky = 'plain',
+  scene,
   scrollY,
   style,
 }: ScreenProps) {
@@ -56,7 +56,7 @@ export function Screen({
   // El margen de arriba va por fuera del scroll: el contenido no pasa por debajo de la hora.
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      {unlit ? null : <Light glow={glow} scrollY={offset} />}
+      {scene ?? (sky === 'none' ? null : <Sky name={sky} scrollY={offset} />)}
       {header}
       {scroll ? (
         // `handled`: con el teclado abierto, el primer toque en un botón o una opción ya cuenta. Con
@@ -87,7 +87,7 @@ const useStyles = makeStyles((t) => ({
     flex: 1,
   },
   content: {
-    gap: space.lg,
+    gap: space.xl,
     paddingHorizontal: space.xl,
   },
 }));

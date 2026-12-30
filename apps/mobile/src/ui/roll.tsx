@@ -17,14 +17,16 @@ type RollProps = {
   value: string;
   variant?: TextVariant;
   tone?: TextTone;
+  /** Sobre un cielo, que no tiene un tono del tema. */
+  color?: string;
   /** Todas las cifras del mismo ancho: para un reloj, que cambia cada segundo. */
   fixed?: boolean;
   /** Multiplica el tamaño de la variante. */
   scale?: number;
 };
 
-/** Ancho de una cifra de Big Shoulders respecto de su tamaño. */
-const DIGIT = 0.5;
+/** Ancho de una cifra de Geist respecto de su tamaño. */
+const DIGIT = 0.62;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 const roll = { stiffness: 120, damping: 19, mass: 1 } as const;
 
@@ -32,12 +34,20 @@ const roll = { stiffness: 120, damping: 19, mass: 1 } as const;
  * Una cifra que rueda hasta su valor, como el contador de una máquina. Cada dígito gira por su cuenta
  * y los de la derecha llegan después. Un lector de pantalla lee el número entero.
  */
-export function Roll({ value, variant = 'stat', tone, fixed = false, scale = 1 }: RollProps) {
+export function Roll({
+  value,
+  variant = 'stat',
+  tone,
+  color,
+  fixed = false,
+  scale = 1,
+}: RollProps) {
   const reduced = useReducedMotion();
   const base = type[variant];
   const text = {
     fontSize: base.fontSize * scale,
     lineHeight: base.lineHeight * scale,
+    ...(color !== undefined && { color }),
   };
   const chars = [...value];
   return (
@@ -75,7 +85,7 @@ type DigitProps = {
   order: number;
   variant: TextVariant;
   tone?: TextTone;
-  text: { fontSize: number; lineHeight: number };
+  text: { fontSize: number; lineHeight: number; color?: string };
   width?: number;
 };
 

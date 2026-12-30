@@ -24,7 +24,7 @@ export default function RutinasScreen() {
   const routines = data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <Screen withTabBar={false} scroll>
+    <Screen withTabBar={false} sky="ember" scroll>
       <BackLink />
       <ScreenHeader
         title="Mis rutinas"
@@ -35,7 +35,7 @@ export default function RutinasScreen() {
 
       {error && routines.length === 0 ? (
         <EmptyState
-          object="broken"
+          broken
           title="No pudimos cargar tus rutinas"
           message={errorMessage(error)}
           action={{ label: 'Reintentar', onPress: () => void refetch() }}
@@ -44,7 +44,6 @@ export default function RutinasScreen() {
 
       {data && routines.length === 0 ? (
         <EmptyState
-          object="plan"
           title="Todavía no tienes rutinas"
           message="Arma la tuya con tus ejercicios, series y repeticiones, y empieza a entrenar con un toque."
           action={{ label: 'Crear mi primera rutina', onPress: openNew }}

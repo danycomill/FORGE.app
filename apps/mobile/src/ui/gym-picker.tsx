@@ -132,7 +132,7 @@ export function GymPicker({
               {selected ? (
                 <View style={styles.check}>
                   <Check
-                    color={colors.onCream}
+                    color={colors.onInk}
                     size={iconSize.inline}
                     strokeWidth={iconStroke.bold}
                   />
@@ -309,6 +309,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.ink,
   },
 }));

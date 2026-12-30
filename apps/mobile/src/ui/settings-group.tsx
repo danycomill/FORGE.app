@@ -2,9 +2,9 @@ import { ChevronRight } from 'lucide-react-native';
 import { Children, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Forged, type ForgedName } from './forged';
+import { Emblem, type EmblemName } from './emblem';
 import { Text } from './text';
-import { iconSize, radius, size, space } from './theme';
+import { iconSize, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -44,8 +44,8 @@ export function SettingsGroup({ title, footer, children }: SettingsGroupProps) {
 type SettingsRowProps = {
   title: string;
   detail?: string;
-  /** Un objeto del taller, de acero. */
-  object?: ForgedName;
+  /** Un ícono en su círculo. */
+  object?: EmblemName;
   /** En lugar del ícono: un avatar. */
   left?: ReactNode;
   /** En lugar de la flecha: un interruptor. */
@@ -56,8 +56,6 @@ type SettingsRowProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
 };
-
-const TILE = 48;
 
 export function SettingsRow({
   title,
@@ -75,12 +73,7 @@ export function SettingsRow({
   const styles = useStyles();
   const content = (
     <>
-      {left ??
-        (object ? (
-          <View style={styles.tile}>
-            <Forged name={object} size={TILE * 0.8} />
-          </View>
-        ) : null)}
+      {left ?? (object ? <Emblem name={object} /> : null)}
       <View style={styles.text}>
         <Text variant="cardTitle" tone={danger ? 'danger' : 'primary'}>
           {title}
@@ -118,6 +111,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.lg,
     borderRadius: radius.surface,
     backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
   divided: { borderTopWidth: 1, borderTopColor: colors.border },
   row: {
@@ -126,14 +120,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.md,
-  },
-  tile: {
-    width: TILE,
-    height: TILE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.control,
-    backgroundColor: colors.anvil,
   },
   text: { flex: 1, gap: 2 },
 }));

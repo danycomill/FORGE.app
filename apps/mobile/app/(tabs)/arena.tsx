@@ -36,7 +36,7 @@ import { IconButton } from '@/ui/buttons';
 import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
 import { EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
-import { Forged, type ForgedName } from '@/ui/forged';
+import { Emblem, type EmblemName } from '@/ui/emblem';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Podium, RankingRow } from '@/ui/ranking';
 import { Screen } from '@/ui/screen';
@@ -121,7 +121,7 @@ export default function ArenaScreen() {
 
   if (tab !== 'map') {
     return (
-      <Screen>
+      <Screen sky="field">
         {header}
         <View style={styles.flex}>{tab === 'league' ? <League /> : <Gyms />}</View>
         {run}
@@ -319,7 +319,7 @@ function Key({ color, label }: { color: string; label: string }) {
   );
 }
 
-type IntroProps = { object: ForgedName; title: string; children: string };
+type IntroProps = { object: EmblemName; title: string; children: string };
 
 /** Qué se compite en esta tabla, con su trofeo. */
 function Intro({ object, title, children }: IntroProps) {
@@ -334,7 +334,7 @@ function Intro({ object, title, children }: IntroProps) {
           {children}
         </Text>
       </View>
-      <Forged name={object} size={TROPHY} alive unlit />
+      <Emblem name={object} size={TROPHY} />
     </View>
   );
 }
@@ -359,7 +359,6 @@ function League() {
       </Intro>
       {data.rows.length === 0 ? (
         <EmptyState
-          object="cup"
           title="Nadie corrió todavía esta semana"
           message="La primera carrera se queda con el puesto 1."
         />
@@ -405,7 +404,6 @@ function Gyms() {
   if (!data.city) {
     return (
       <EmptyState
-        object="cup"
         title="Elige tu gym para sumar a su equipo"
         message="Cada territorio que conquistas suma para tu gym en la guerra de tu ciudad. Sin gym también juegas."
         action={{ label: 'Elegir mi gym', onPress: () => router.push('/ajustes/gym') }}
@@ -424,7 +422,7 @@ function Gyms() {
         falta 3 corredores en la semana para competir.
       </Intro>
       {data.gyms.length === 0 ? (
-        <EmptyState object="cup" title="Ningún gym tiene territorio todavía" />
+        <EmptyState title="Ningún gym tiene territorio todavía" />
       ) : (
         data.gyms.map((gym, index) => (
           <GymRow

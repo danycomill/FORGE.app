@@ -13,7 +13,7 @@ import Animated, {
 import { springs } from './motion';
 
 import { Text } from './text';
-import { iconSize, iconStroke, radius, size, space } from './theme';
+import { iconSize, iconStroke, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -22,13 +22,13 @@ export function TabGlyph({ icon: Icon, focused }: { icon: LucideIcon; focused: b
   const { colors } = useTheme();
   const hop = useSharedValue(0);
   useEffect(() => {
-    // Al elegirla, el ícono da un golpe de martillo.
+    // Al elegirla, el ícono da un saltito.
     if (focused) {
       hop.value = withSequence(withTiming(1, { duration: 90 }), withSpring(0, springs.pop));
     }
   }, [focused, hop]);
   const strike = useAnimatedStyle(() => ({
-    transform: [{ translateY: -hop.value * 4 }, { rotate: `${-hop.value * 10}deg` }],
+    transform: [{ translateY: -hop.value * 3 }],
   }));
   return (
     <Animated.View style={strike}>
@@ -120,7 +120,7 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
         style={styles.tab}
       >
         <View style={styles.plus}>
-          <Plus color={colors.onCream} size={iconSize.tab} strokeWidth={iconStroke.bold} />
+          <Plus color={colors.onInk} size={iconSize.tab} strokeWidth={iconStroke.bold} />
         </View>
       </Touch>
       {items.slice(middle)}
@@ -130,7 +130,7 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
 
 type TabBarProps = BottomTabBarProps & Pick<TabBarRowProps, 'onPressCreate'>;
 
-/** Barra de abajo, de borde a borde. Las rutas con `href: null` no se muestran. */
+/** Barra de abajo, flotando sobre el contenido. Las rutas con `href: null` no se muestran. */
 export function TabBar({
   state,
   descriptors,
@@ -169,7 +169,7 @@ export function TabBar({
     });
 
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
+    <View style={[styles.bar, { bottom: insets.bottom + size.tabBarGap }]}>
       <TabBarRow tabs={tabs} onPressCreate={onPressCreate} />
     </View>
   );
@@ -181,12 +181,12 @@ const PILL = 56;
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.bar,
+    left: space.lg,
+    right: space.lg,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    boxShadow: shadow.float,
   },
   row: { height: size.tabBar, flexDirection: 'row', alignItems: 'center' },
   tab: {
@@ -200,18 +200,18 @@ const useStyles = makeStyles(({ colors }) => ({
   pill: {
     position: 'absolute',
     left: 0,
-    top: 7,
+    top: 8,
     width: PILL,
     height: 32,
     borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
   plus: {
-    width: size.avatar,
-    height: size.avatar - space.sm,
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
-    backgroundColor: colors.cream,
+    borderRadius: radius.pill,
+    backgroundColor: colors.ink,
   },
 }));

@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { springs } from './motion';
 import { Text, useFitLabel } from './text';
-import { radius, size, space } from './theme';
+import { radius, shadow, size, space } from './theme';
 import { makeStyles } from './theme-provider';
 
 type SegmentedControlProps<T extends string> = {
@@ -71,7 +71,7 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const useStyles = makeStyles(({ colors, scheme }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   track: {
     height: size.touch - space.xs,
     flexDirection: 'row',
@@ -86,10 +86,7 @@ const useStyles = makeStyles(({ colors, scheme }) => ({
     left: INSET,
     borderRadius: radius.pill,
     backgroundColor: colors.thumb,
-    shadowColor: colors.shadow,
-    shadowOpacity: scheme === 'dark' ? 0 : 0.12,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    boxShadow: shadow.card,
   },
   segment: {
     flex: 1,

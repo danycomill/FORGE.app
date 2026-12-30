@@ -165,7 +165,6 @@ export function StatesSection() {
     <Section title="Vacío, error y carga">
       <Card>
         <EmptyState
-          object="plan"
           title="Todavía no hay entrenos"
           message="Cuando termines tu primer entreno aparece aquí."
         />

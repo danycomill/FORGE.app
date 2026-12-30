@@ -1,15 +1,14 @@
 import { formatKg, formatNumber, type UserStats } from '@forge/shared';
 import { ChevronRight, Flame, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar } from './avatar';
 import { Bar } from './bar';
-import { Embers } from './embers';
+import type { BrasaHeat } from './brasa';
 import { Skeleton } from './feedback';
-import { Forged } from './forged';
+import { Emblem } from './emblem';
 import { LoadedBar } from './loaded-bar';
-import { Piece } from './piece';
 import { Pill } from './pill';
 import { Plate } from './plate';
 import { Roll } from './roll';
@@ -30,65 +29,42 @@ type ProfileHeaderProps = {
   detail: string;
   /** Los días de racha. `undefined` mientras carga o si no se sabe. */
   streakDays: number | undefined;
-  /** Qué tan caliente está su pieza, de 0 a 1. */
-  heat: number;
+  /** Cómo está su brasa. `undefined` mientras no se sabe. */
+  heat: BrasaHeat | undefined;
   /** "Acero fundido". `undefined` mientras carga: va un bloque del mismo alto. `null`: no se sabe. */
   level: string | null | undefined;
 };
 
-/** Del dibujo de la pieza: dónde queda el hueco y cuánto mide. */
-const HOLE = { x: 0.49, y: 0.51, size: 0.44 };
+const FACE = 104;
 
-/** Su cara, dentro de su propia pieza: qué tan encendida está cuenta cuánto entrena. */
+/** Quién es. Su cara se monta sobre el paisaje donde sube su brasa. */
 export function ProfileHeader({ name, uri, detail, streakDays, heat, level }: ProfileHeaderProps) {
   const styles = useStyles();
-  const { width } = useWindowDimensions();
-  const side = Math.min(width * 0.78, 330);
-  const face = side * HOLE.size;
   return (
     <View style={styles.header}>
-      <View style={[styles.medallion, { height: side * 0.86 }]}>
-        <View
-          style={{ width: side, height: side, marginTop: -side * 0.08, marginRight: -side * 0.1 }}
-        >
-          <View
-            style={{
-              position: 'absolute',
-              left: side * HOLE.x - face / 2,
-              top: side * HOLE.y - face / 2,
-            }}
-          >
-            <Avatar name={name} uri={uri} size={face} />
-          </View>
-          <Piece heat={heat} size={side} />
-          <View pointerEvents="none" style={styles.embers}>
-            <Embers heat={heat} height={side * 0.8} />
-          </View>
-        </View>
-        {streakDays !== undefined ? (
-          <View accessible style={styles.streak}>
-            <Roll value={formatNumber(streakDays)} variant="timer" />
-            <Text variant="label" tone="secondary">
-              {streakDays === 1 ? 'día de racha' : 'días de racha'}
-            </Text>
-          </View>
-        ) : null}
+      <View style={styles.face}>
+        <Avatar name={name} uri={uri} size={FACE} />
       </View>
       <View style={styles.headerText}>
-        <Text
-          variant="big"
-          accessibilityRole="header"
-          numberOfLines={2}
-          adjustsFontSizeToFit
-          minimumFontScale={0.6}
-        >
+        <Text variant="title" accessibilityRole="header" numberOfLines={2} style={styles.centered}>
           {name}
         </Text>
-        <Text tone="secondary">{detail}</Text>
+        <Text tone="secondary" style={styles.centered}>
+          {detail}
+        </Text>
+      </View>
+      <View style={styles.badges}>
+        {streakDays === undefined ? null : (
+          <Pill
+            icon={Flame}
+            tone={heat === 'cold' ? 'ice' : 'hot'}
+            label={`${formatNumber(streakDays)} ${streakDays === 1 ? 'día' : 'días'} de racha`}
+          />
+        )}
         {level ? (
-          <Pill icon={Flame} tone="hot" small label={level} />
+          <Pill label={level} />
         ) : level === undefined ? (
-          <Skeleton width={122} height={26} round />
+          <Skeleton width={122} height={32} round />
         ) : null}
       </View>
     </View>
@@ -179,10 +155,7 @@ export function RecordsWall({ records, hint }: RecordsWallProps) {
   const best = Math.max(...LIFTS.map(({ key }) => records[key] ?? 0));
 
   return (
-    <Plate title="Muro de récords">
-      <View pointerEvents="none" style={styles.medal}>
-        <Forged name="medal" size={MEDAL} />
-      </View>
+    <Plate title="Muro de récords" aside={<Emblem name="medal" />}>
       {records.totalKg === null ? null : (
         <View>
           <View accessible accessibilityLabel={formatKg(records.totalKg)} style={styles.total}>
@@ -240,7 +213,6 @@ export function RecordsWall({ records, hint }: RecordsWallProps) {
   );
 }
 
-const MEDAL = 128;
 const LIFT_BAR = 60;
 
 // ─── WorkoutRow ─────────────────────────────────────────────────────────────────
@@ -326,7 +298,7 @@ export function FollowButton({ name, following, onPress }: FollowButtonProps) {
       onPress={onPress}
       style={[styles.follow, following && styles.following]}
     >
-      <Text variant="label" tone={following ? 'primary' : 'onCream'} numberOfLines={1}>
+      <Text variant="label" tone={following ? 'primary' : 'onInk'} numberOfLines={1}>
         {following ? 'Siguiendo' : 'Seguir'}
       </Text>
     </Touch>
@@ -374,18 +346,23 @@ export function PersonRow({ name, uri, detail, onPress, action }: PersonRowProps
 
 const useStyles = makeStyles(({ colors }) => ({
   shrink: { flexShrink: 1 },
-  header: { gap: space.sm },
-  medallion: { alignItems: 'flex-end' },
-  embers: { position: 'absolute', top: 0, height: '60%', left: '10%', right: '40%' },
-  streak: { position: 'absolute', left: 0, bottom: 0 },
-  headerText: { gap: space.sm },
+  header: { gap: space.lg, marginTop: -space.xxl - FACE / 2 },
+  face: {
+    alignSelf: 'center',
+    padding: 5,
+    borderRadius: radius.pill,
+    backgroundColor: colors.bg,
+  },
+  headerText: { gap: space.xs },
+  centered: { textAlign: 'center' },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
   counters: { flexDirection: 'row', gap: 0, paddingHorizontal: 0, paddingVertical: space.md },
   counter: {
     flex: 1,
     minHeight: size.touch,
     justifyContent: 'center',
-    paddingLeft: space.xl,
-    paddingRight: space.xs,
+    alignItems: 'center',
+    paddingHorizontal: space.xs,
   },
   cut: { borderLeftWidth: 1, borderLeftColor: colors.border },
   counterLabel: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -397,7 +374,6 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  medal: { position: 'absolute', top: -space.md, right: -space.sm },
   total: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   unit: { paddingBottom: space.md },
   lift: {
@@ -420,16 +396,14 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.ink,
   },
-  following: { borderWidth: 1, borderColor: colors.edge, backgroundColor: colors.control },
+  following: { backgroundColor: colors.control },
   person: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     paddingBottom: space.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   personMain: {
     flex: 1,

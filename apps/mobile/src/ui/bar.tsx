@@ -43,7 +43,7 @@ export function Bar({ share, order = 0, height = 6, cold = false }: BarProps) {
         <LinearGradient
           colors={
             cold
-              ? [colors.thumb, colors.thumb]
+              ? [colors.textTertiary, colors.textTertiary]
               : [gradients.heat[2], gradients.heat[3], gradients.heat[4]]
           }
           start={{ x: 0, y: 0 }}

@@ -9,7 +9,6 @@
     "eas-build-post-install": "pnpm --filter @forge/shared build"
   },
   "dependencies": {
-    "@expo-google-fonts/big-shoulders-display": "^0.2.3",
     "@expo-google-fonts/geist": "^0.4.2",
     "@forge/shared": "workspace:*",
     "@hookform/resolvers": "^7.0.20",

@@ -57,7 +57,7 @@ export default function SocialScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen style={styles.screen}>
+      <Screen sky="air" style={styles.screen}>
         <PagedList
           ref={list}
           pages={feed}
@@ -108,7 +108,7 @@ export default function SocialScreen() {
               </View>
             ) : feed.error ? (
               <EmptyState
-                object="broken"
+                broken
                 title="No pudimos cargar el feed"
                 message={errorMessage(feed.error)}
                 action={{
@@ -118,7 +118,6 @@ export default function SocialScreen() {
               />
             ) : (
               <EmptyState
-                object="chain"
                 title="Tu feed está vacío"
                 message="Sigue a tus amigos y a la gente de tu gym: sus entrenos, récords y rutinas aparecen aquí."
                 action={{ label: 'Buscar personas', onPress: openSearch }}
@@ -147,7 +146,7 @@ const useStyles = makeStyles(({ colors }) => ({
   // La lista ocupa toda la pantalla: el margen va adentro y se puede deslizar desde el borde.
   screen: { paddingTop: 0, paddingBottom: 0, paddingHorizontal: 0 },
   list: { paddingTop: space.lg, paddingHorizontal: space.xl },
-  header: { gap: space.lg },
-  actions: { flexDirection: 'row' },
+  header: { gap: space.lg, paddingBottom: space.lg },
+  actions: { flexDirection: 'row', gap: space.sm },
   end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.xl },
 }));

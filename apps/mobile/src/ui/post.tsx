@@ -8,18 +8,17 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Fragment, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Image, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { Avatar } from './avatar';
 import { ExerciseArt } from './exercise-art';
 import { Skeleton } from './feedback';
-import { Forged } from './forged';
+import { Emblem } from './emblem';
 import { Photo } from './photo';
-import { Plate } from './plate';
 import { SparkAction, SparkBurst } from './spark';
 import { Text } from './text';
-import { iconSize, radius, size, space, type } from './theme';
+import { iconSize, radius, shadow, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -191,24 +190,18 @@ export function PostSkeleton() {
 
 // ─── Contenido de la publicación ────────────────────────────────────────────────
 
-/** Los números de un entreno en una línea: volumen, tiempo y series. */
+/** Los números de un entreno : volumen, tiempo y series. */
 export function PostStats({ stats }: { stats: readonly { value: string; label: string }[] }) {
   const styles = useStyles();
   return (
     <View style={styles.stats}>
-      {stats.map(({ value, label }, index) => (
-        <Fragment key={label}>
-          {index > 0 ? <View style={styles.statGap} /> : null}
-          {/* El número se puede achicar; si lo más ancho es la palabra, se cortaría. */}
-          <View accessible style={value.length > label.length && styles.shrink}>
-            <Text variant="stat" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-              {value}
-            </Text>
-            <Text variant="caption" tone="secondary" numberOfLines={1}>
-              {label}
-            </Text>
-          </View>
-        </Fragment>
+      {stats.map(({ value, label }) => (
+        <View key={label} accessible>
+          <Text variant="stat">{value}</Text>
+          <Text variant="caption" tone="secondary">
+            {label}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -267,32 +260,30 @@ const RECORD_HERO = 196;
 export function PostRecord({ exercise, label, value, drawing }: PostRecordProps) {
   const styles = useStyles();
   return (
-    <Plate hot>
-      <View style={styles.recordHero}>
-        <View accessible style={styles.flex}>
-          <Text variant="bodySm" tone="secondary">
-            {label}
-          </Text>
-          <Text
-            variant="timer"
-            tone="fire"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.4}
-          >
-            {value}
-          </Text>
-          <Text variant="cardTitle">{exercise}</Text>
-        </View>
-        {drawing ? (
-          <View style={styles.recordArt}>
-            <ExerciseArt exercise={drawing} size={RECORD_HERO} moving bare />
-          </View>
-        ) : (
-          <Forged name="medal" size={RECORD_HERO / 2} />
-        )}
+    <View style={styles.recordHero}>
+      <View accessible style={styles.flex}>
+        <Text variant="bodySm" tone="secondary">
+          {label}
+        </Text>
+        <Text
+          variant="timer"
+          tone="fire"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.4}
+        >
+          {value}
+        </Text>
+        <Text variant="cardTitle">{exercise}</Text>
       </View>
-    </Plate>
+      {drawing ? (
+        <View style={styles.recordArt}>
+          <ExerciseArt exercise={drawing} size={RECORD_HERO} moving bare />
+        </View>
+      ) : (
+        <Emblem name="medal" size={RECORD_HERO / 2} />
+      )}
+    </View>
   );
 }
 
@@ -444,7 +435,7 @@ export function CommentInput({
             pressed && styles.pressed,
           ]}
         >
-          <ArrowUp color={empty ? colors.textSecondary : colors.onCream} size={iconSize.button} />
+          <ArrowUp color={empty ? colors.textSecondary : colors.onInk} size={iconSize.button} />
         </Pressable>
       </View>
     </View>
@@ -456,14 +447,19 @@ const useStyles = makeStyles(({ colors }) => ({
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
   post: {
-    gap: space.md,
-    paddingTop: space.xl,
+    gap: space.lg,
+    marginBottom: space.lg,
+    padding: space.xl,
+    paddingBottom: space.sm,
+    borderRadius: radius.surface,
+    backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
-  postPressed: { opacity: 0.85 },
+  postPressed: { backgroundColor: colors.control },
   skeletonLines: { gap: space.xs + 2 },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  footer: { flexDirection: 'row', gap: space.xl, marginTop: -space.xs },
+  footer: { flexDirection: 'row', gap: space.lg, marginTop: -space.sm },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -472,11 +468,18 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.xs + 2,
   },
   share: { marginLeft: 'auto', marginRight: -space.md },
-  stats: { flexDirection: 'row' },
-  // Si no entran, cede primero la separación y después las cifras.
-  statGap: { width: space.xxl + space.xs, minWidth: space.md, flexShrink: 100 },
+  // Si no entran en un renglón, bajan: nunca se cortan.
+  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xxl, rowGap: space.sm },
   records: { gap: space.md },
-  recordHero: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  recordHero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.lg,
+    overflow: 'hidden',
+    borderRadius: radius.control,
+    backgroundColor: colors.hotSurface,
+  },
   recordArt: { marginVertical: -space.lg, marginRight: -space.xl },
   record: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   comment: { flexDirection: 'row', gap: space.md },
@@ -524,7 +527,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.ink,
   },
   sendEmpty: { backgroundColor: colors.control },
 }));

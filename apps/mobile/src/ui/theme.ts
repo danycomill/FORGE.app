@@ -1,98 +1,79 @@
 /**
- * Tokens del design system (docs/16-design-system.md). La interfaz es acero: grises fríos y casi sin
- * cajas. El naranja es calor y solo aparece donde hay esfuerzo: la pieza, los días entrenados, los
- * récords y los botones que encienden algo. Ningún componente usa un valor suelto: todo sale de acá.
+ * Tokens del design system (docs/16-design-system.md). La pantalla es aire: fondo claro, tarjetas
+ * blancas y un cielo de color que dice en qué sección o estado estás. El naranja es calor y solo
+ * aparece donde hay esfuerzo. Ningún componente usa un valor suelto: todo sale de acá.
  */
 
 export type ColorScheme = 'dark' | 'light';
 
-const dark = {
-  bg: '#0B0D11',
-  /** Lo que flota sobre la pantalla: hojas, tu puesto, avisos. */
-  surface: '#171B21',
-  /** Botones callados y campos de texto. */
-  control: '#232830',
-  track: '#2F3640',
-  /** Detrás del dibujo de un ejercicio. */
-  paper: '#E3E7EC',
-  /** Detrás de un objeto de acero: oscuro en los dos temas, para que brille. */
-  anvil: '#12161B',
-  /** Texto y filo sobre el escenario donde se mueve una figura: oscuro en los dos temas. */
-  onStage: '#F4F6F8',
-  onStageSoft: '#B4BBC5',
-  stageEdge: 'rgba(214,228,255,0.16)',
-  /** El acero de una barra. */
-  steel: '#7D8794',
+const light = {
+  bg: '#F5F6F8',
+  /** Las tarjetas y lo que flota: hojas, barra, avisos. */
+  surface: '#FFFFFF',
+  /** Botones callados, campos de texto y el círculo de un ícono. */
+  control: '#ECEEF2',
+  track: '#E3E6EB',
   /** La opción elegida de un selector. */
-  thumb: '#444A54',
-  border: 'rgba(214,228,255,0.11)',
-  /** El filo de una placa: la luz le pega de arriba. */
-  edge: 'rgba(214,228,255,0.16)',
-  text: '#F4F6F8',
-  textSecondary: '#A3AAB4',
-  textTertiary: '#8A919B',
+  thumb: '#FFFFFF',
+  border: 'rgba(20,22,28,0.08)',
+  text: '#14161C',
+  textSecondary: '#555A66',
+  textTertiary: '#636874',
   /** Calor como relleno, siempre con `onHeat` encima. */
-  heat: '#FF5A1F',
-  onHeat: '#190700',
+  heat: '#FF6A2B',
+  onHeat: '#260B00',
   /** Calor como texto o ícono. */
-  fire: '#FF6B35',
-  amber: '#FFB347',
-  hotSurface: '#24130C',
-  ice: '#8FC3DC',
-  iceSurface: '#17262F',
-  live: '#3DDC84',
-  danger: '#FF6A60',
-  dangerSurface: '#2C1412',
+  fire: '#C03A06',
+  amber: '#8A5000',
+  hotSurface: '#FFEDE3',
+  ice: '#1D6590',
+  iceSurface: '#E1EFF8',
+  live: '#16703A',
+  liveSurface: '#DFF3E6',
+  danger: '#B9281E',
+  dangerSurface: '#FCE6E4',
   /** El botón principal: lo contrario del fondo. */
-  cream: '#F4F6F8',
-  onCream: '#0B0D11',
+  ink: '#14161C',
+  onInk: '#FFFFFF',
   /** Iniciales sobre el fondo de un avatar. */
   onAvatar: 'rgba(0,0,0,0.8)',
-  /** La barra de abajo deja adivinar lo que pasa por detrás. */
-  bar: 'rgba(14,17,21,0.96)',
-  overlay: 'rgba(0,0,0,0.62)',
-  shadow: '#000000',
+  overlay: 'rgba(20,22,28,0.36)',
+  /** El acero de una barra. */
+  steel: '#9AA1AC',
   /** La chispa del anillo del logo. */
-  logoDot: '#FFF1D6',
+  logoDot: '#14161C',
   onSwitch: '#FFFFFF',
 } as const;
 
-export type ThemeColors = { readonly [K in keyof typeof dark]: string };
+export type ThemeColors = { readonly [K in keyof typeof light]: string };
 
-const light: ThemeColors = {
-  bg: '#EDF0F3',
-  surface: '#FFFFFF',
-  control: '#DDE2E8',
-  track: '#D5D9DF',
-  paper: '#EAEDF1',
-  anvil: '#1B2027',
-  onStage: '#F4F6F8',
-  onStageSoft: '#B4BBC5',
-  stageEdge: 'rgba(214,228,255,0.16)',
-  steel: '#8C95A0',
-  thumb: '#FFFFFF',
-  border: 'rgba(12,14,17,0.12)',
-  edge: 'rgba(255,255,255,0.95)',
-  text: '#0C0E11',
-  textSecondary: '#495059',
-  textTertiary: '#555C66',
-  heat: '#FF5A1F',
-  onHeat: '#190700',
-  fire: '#B83604',
-  amber: '#8A4700',
-  hotSurface: '#FFE3D6',
-  ice: '#1C6586',
-  iceSurface: '#D8EAF3',
-  live: '#16703A',
-  danger: '#B9281E',
-  dangerSurface: '#FBE3E1',
-  cream: '#0C0E11',
-  onCream: '#FFFFFF',
+const dark: ThemeColors = {
+  bg: '#0E0F12',
+  surface: '#1A1C21',
+  control: '#282B32',
+  track: '#30343C',
+  thumb: '#4A4F5A',
+  border: 'rgba(255,255,255,0.09)',
+  text: '#F5F6F8',
+  textSecondary: '#A9AEB9',
+  textTertiary: '#9096A2',
+  heat: '#FF6A2B',
+  onHeat: '#260B00',
+  fire: '#FF8450',
+  amber: '#FFC05C',
+  hotSurface: '#38201A',
+  ice: '#8CC6EA',
+  iceSurface: '#1A2C39',
+  live: '#4ADB8A',
+  liveSurface: '#15301F',
+  danger: '#FF7A70',
+  dangerSurface: '#381B1A',
+  ink: '#F5F6F8',
+  onInk: '#14161C',
   onAvatar: 'rgba(0,0,0,0.8)',
-  bar: 'rgba(248,250,251,0.97)',
-  overlay: 'rgba(12,14,17,0.4)',
-  shadow: '#0C0E11',
-  logoDot: '#0C0E11',
+  overlay: 'rgba(0,0,0,0.6)',
+  steel: '#7D8490',
+  logoDot: '#FFF1D6',
   onSwitch: '#FFFFFF',
 };
 
@@ -100,65 +81,186 @@ export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
 
 type Stops = readonly [string, string, ...string[]];
 
+/** El cielo de una pantalla: su sección, o cómo vas. */
+export type SkyName = 'plain' | 'ember' | 'ice' | 'gold' | 'field' | 'air';
+
 export type ThemeGradients = {
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
   heat: readonly [string, string, string, string, string];
   /** De nada al fondo de la pantalla: la lista se apaga detrás de lo que queda fijo abajo. */
   fade: Stops;
-  /** La luz del taller, que entra por arriba: fría siempre, tibia donde hay fuego. */
-  light: Stops;
-  /** Una placa de acero, iluminada de arriba. */
-  plate: Stops;
-  /** La misma placa, recién salida del fuego. */
-  hotPlate: Stops;
-  /** Donde se mueve una figura, oscuro en los dos temas, y la sombra que deja leer encima. */
+  /** Arriba de cada pantalla, hasta fundirse con el fondo. */
+  skies: Record<SkyName, Stops>;
+  /** Detrás de una figura en movimiento. */
   stage: Stops;
-  stageFade: Stops;
   /** El canto de un disco frío. */
   disc: Stops;
-  /** Un botón que enciende algo. */
-  ember: Stops;
-  /** El reflejo que recorre el metal encendido. */
-  shine: Stops;
+  /** La brasa, del centro al borde: fría, tibia y fundida. */
+  brasa: Record<'cold' | 'hot' | 'molten', readonly [string, string, string, string]>;
   /** Fondos del avatar sin foto: el nombre decide cuál le toca a cada persona. */
   avatars: readonly Stops[];
 };
 
 const avatars: readonly Stops[] = [
-  ['#DCE1E6', '#A9B2BC'],
-  ['#C8D5DC', '#8CA3B3'],
-  ['#D3DBD0', '#9DAD98'],
-  ['#E6D6CC', '#BCA08F'],
-  ['#DEDAD2', '#ADA698'],
-  ['#D3DADF', '#98A5AD'],
+  ['#FFD9C2', '#FFB48C'],
+  ['#CFE4F5', '#9DC4E4'],
+  ['#D5EFD9', '#A3D6AE'],
+  ['#FFE7AE', '#F6C968'],
+  ['#F9D3DA', '#EDA5B3'],
+  ['#DDE1E8', '#B5BCC8'],
 ];
 
+const brasa: ThemeGradients['brasa'] = {
+  cold: ['#E3F2FC', '#A9D3EF', '#6FA9D6', '#4C86B8'],
+  hot: ['#FFE29A', '#FFA24D', '#FF6F33', '#E9501A'],
+  molten: ['#FFF3C4', '#FFC24A', '#FF7A2B', '#F04E14'],
+};
+
 export const gradientSets: Record<ColorScheme, ThemeGradients> = {
-  dark: {
-    heat: ['#262C34', '#6A2310', '#B93C12', '#FF5A1F', '#FFB347'],
-    fade: ['rgba(11,13,17,0)', '#0B0D11'],
-    light: ['#2A333F', '#161B22', 'rgba(11,13,17,0)'],
-    plate: ['#20262E', '#161A20'],
-    hotPlate: ['#44200F', '#201A1A', '#161A20'],
-    stage: ['#333C48', '#1A2028', '#10141A'],
-    stageFade: ['rgba(14,17,22,0)', 'rgba(14,17,22,0.94)'],
-    disc: ['#8A94A1', '#4A525D', '#272C34'],
-    ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
-    shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
+  light: {
+    heat: ['#E6E8ED', '#FFD3BC', '#FFA67C', '#FF6A2B', '#C63E0A'],
+    fade: ['rgba(245,246,248,0)', '#F5F6F8'],
+    skies: {
+      plain: ['#EAEDF2', 'rgba(245,246,248,0)'],
+      ember: ['#FFD3B4', '#FFE9DB', 'rgba(245,246,248,0)'],
+      ice: ['#C6DFF2', '#E2EEF7', 'rgba(245,246,248,0)'],
+      gold: ['#FFE3A3', '#FFF2D3', 'rgba(245,246,248,0)'],
+      field: ['#C3EACD', '#E2F4E7', 'rgba(245,246,248,0)'],
+      air: ['#D3E3FB', '#E9F0FB', 'rgba(245,246,248,0)'],
+    },
+    stage: ['#FFE3D2', '#FFF3EB'],
+    disc: ['#9AA4B0', '#69727E', '#3B424C'],
+    brasa,
     avatars,
   },
-  light: {
-    heat: ['#DFE2E7', '#FFC9B2', '#FF9A6E', '#FF5A1F', '#B93406'],
-    fade: ['rgba(237,240,243,0)', '#EDF0F3'],
-    light: ['#C9D3DE', '#E0E6EC', 'rgba(237,240,243,0)'],
-    plate: ['#FFFFFF', '#F7F9FA'],
-    hotPlate: ['#FFD3BD', '#FFF4EE', '#FFFFFF'],
-    stage: ['#333C48', '#1A2028', '#10141A'],
-    stageFade: ['rgba(14,17,22,0)', 'rgba(14,17,22,0.94)'],
-    disc: ['#9AA4B0', '#69727E', '#3B424C'],
-    ember: ['#FF7A33', '#FF5A1F', '#F0480C'],
-    shine: ['rgba(255,226,190,0)', 'rgba(255,226,190,0.5)', 'rgba(255,226,190,0)'],
+  dark: {
+    heat: ['#2A2D34', '#5E2A18', '#A8431A', '#FF6A2B', '#FFB25C'],
+    fade: ['rgba(14,15,18,0)', '#0E0F12'],
+    skies: {
+      plain: ['#1C1F26', 'rgba(14,15,18,0)'],
+      ember: ['#5A2512', '#26150F', 'rgba(14,15,18,0)'],
+      ice: ['#1D3A4F', '#14222D', 'rgba(14,15,18,0)'],
+      gold: ['#4A3813', '#251E10', 'rgba(14,15,18,0)'],
+      field: ['#1B4029', '#13241A', 'rgba(14,15,18,0)'],
+      air: ['#20345A', '#151D2D', 'rgba(14,15,18,0)'],
+    },
+    stage: ['#4A2A1C', '#2A1E1A'],
+    disc: ['#8A94A1', '#4A525D', '#272C34'],
+    brasa,
     avatars,
+  },
+};
+
+/** La cara de la brasa: la misma en los dos temas. */
+export const brasaColors = {
+  face: '#3A1204',
+  band: '#FFFFFF',
+  stripe: '#E9501A',
+  tongue: '#FF7A5A',
+  shine: 'rgba(255,255,255,0.45)',
+} as const;
+
+type World = {
+  sky: Stops;
+  far: string;
+  middle: string;
+  near: string;
+  /** El camino y el mástil. */
+  trail: string;
+  /** El sol o la luna. */
+  sun: string;
+  /** Lo que se escribe sobre el cielo. */
+  ink: string;
+  /** El cielo es oscuro: los íconos del sistema van claros. */
+  light: boolean;
+};
+
+type Worlds = Record<'dawn' | 'day' | 'dusk' | 'night', World>;
+
+const night: World = {
+  sky: ['#1B2350', '#3A3F7A', '#7A6A9E'],
+  far: '#4A4B85',
+  middle: '#34376B',
+  near: '#1F2450',
+  trail: '#C9CBF2',
+  sun: '#F6F1DC',
+  ink: '#FFFFFF',
+  light: true,
+};
+
+/** El paisaje según la hora. En oscuro es el mismo lugar con menos luz. */
+const worldSets: Record<ColorScheme, Worlds> = {
+  light: {
+    dawn: {
+      sky: ['#FFC6A8', '#FFE3CE', '#FFF4E8'],
+      far: '#F3BFA6',
+      middle: '#E59C82',
+      near: '#C9705A',
+      trail: '#FFE9DC',
+      sun: '#FFF3DA',
+      ink: '#2A1009',
+      light: false,
+    },
+    day: {
+      sky: ['#9FD3F5', '#CDEAFA', '#F1F9FD'],
+      far: '#B4D8EA',
+      middle: '#86BFCB',
+      near: '#4E9A8C',
+      trail: '#EAFBF3',
+      sun: '#FFFFFF',
+      ink: '#0B2A3A',
+      light: false,
+    },
+    dusk: {
+      sky: ['#FF9E6B', '#FFC48F', '#FFE7C7'],
+      far: '#F2A27F',
+      middle: '#CF6F62',
+      near: '#8E4152',
+      trail: '#FFE2CF',
+      sun: '#FFF1C9',
+      ink: '#2A1009',
+      light: false,
+    },
+    night,
+  },
+  dark: {
+    dawn: {
+      sky: ['#3B2333', '#6E3F45', '#B06A5A'],
+      far: '#7A4850',
+      middle: '#573343',
+      near: '#351F31',
+      trail: '#F3CDBB',
+      sun: '#FFE3C2',
+      ink: '#FFFFFF',
+      light: true,
+    },
+    day: {
+      sky: ['#10303F', '#1F5262', '#4A8790'],
+      far: '#2E6670',
+      middle: '#1E4C54',
+      near: '#12343A',
+      trail: '#CDEDE4',
+      sun: '#E9F6F4',
+      ink: '#FFFFFF',
+      light: true,
+    },
+    dusk: {
+      sky: ['#46202B', '#8A3F3A', '#D07A4C'],
+      far: '#8E4642',
+      middle: '#5F2C3A',
+      near: '#361A2B',
+      trail: '#FAD3B8',
+      sun: '#FFE2AE',
+      ink: '#FFFFFF',
+      light: true,
+    },
+    night: {
+      ...night,
+      sky: ['#0B1030', '#1E2350', '#443F70'],
+      far: '#2C2E5C',
+      middle: '#1E2148',
+      near: '#141733',
+    },
   },
 };
 
@@ -187,47 +289,71 @@ export const territoryColors = [
  * temas.
  */
 export const shareColors = {
-  steel: '#0B0D11',
-  fire: '#FF5A1F',
+  fire: '#FF6A2B',
   amber: '#FFB347',
-  ink: '#0C0E11',
+  ink: '#260B00',
   inkSoft: '#525963',
   white: '#F4F6F8',
-  whiteSoft: '#A3AAB4',
-  line: 'rgba(255,255,255,0.18)',
-  /** Apaga la pieza de "Calor" hacia abajo. */
-  fade: {
-    colors: ['rgba(11,13,17,0)', 'rgba(11,13,17,0)', '#0B0D11'],
-    locations: [0, 0.22, 0.5],
-  },
+  line: 'rgba(38,11,0,0.22)',
+  /** El fondo de "Calor" y su brasa. */
+  heat: ['#FFB86B', '#FF8A47', '#FF6A2B'],
+  sun: ['#FFE0A3', '#FFB35A', 'rgba(255,122,53,0)'],
 } as const;
 
-/**
- * Dos familias. Big Shoulders, angosta y de taller, para cifras y títulos: entra enorme en un
- * teléfono. Geist para todo lo que se lee y lo que se toca.
- */
+/** Una sola familia, Geist: el peso y el tamaño hacen la jerarquía. */
 export const fonts = {
-  display: 'BigShouldersDisplay_800ExtraBold',
-  displayBold: 'BigShouldersDisplay_700Bold',
   text: 'Geist_400Regular',
   textMedium: 'Geist_500Medium',
   textSemibold: 'Geist_600SemiBold',
   textBold: 'Geist_700Bold',
 } as const;
 
+/** Todas las cifras del mismo ancho: un número que cambia no empuja a lo de al lado. */
+const figures = { fontVariant: ['tabular-nums'] as 'tabular-nums'[] };
+
 export const type = {
-  /** La racha: el número más grande de la app. */
-  hero: { fontFamily: fonts.display, fontSize: 184, lineHeight: 184, letterSpacing: -3 },
-  /** El número que manda dentro de una placa. */
-  big: { fontFamily: fonts.display, fontSize: 60, lineHeight: 70, letterSpacing: -0.5 },
+  /** El número de la brasa: el más grande de la app. */
+  hero: {
+    fontFamily: fonts.textBold,
+    fontSize: 104,
+    lineHeight: 112,
+    letterSpacing: -5,
+    ...figures,
+  },
+  /** El número que manda dentro de una tarjeta. */
+  big: {
+    fontFamily: fonts.textBold,
+    fontSize: 42,
+    lineHeight: 50,
+    letterSpacing: -1.6,
+    ...figures,
+  },
   /** El cronómetro de una carrera y los números de la serie en curso. */
-  timer: { fontFamily: fonts.displayBold, fontSize: 84, lineHeight: 88, letterSpacing: -0.5 },
-  title: { fontFamily: fonts.display, fontSize: 44, lineHeight: 52, letterSpacing: 0 },
-  name: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, letterSpacing: 0.1 },
-  stat: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 36, letterSpacing: 0 },
+  timer: {
+    fontFamily: fonts.textBold,
+    fontSize: 64,
+    lineHeight: 72,
+    letterSpacing: -2.6,
+    ...figures,
+  },
+  title: { fontFamily: fonts.textBold, fontSize: 32, lineHeight: 38, letterSpacing: -1 },
+  name: { fontFamily: fonts.textBold, fontSize: 21, lineHeight: 27, letterSpacing: -0.5 },
+  stat: {
+    fontFamily: fonts.textBold,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.8,
+    ...figures,
+  },
   cardTitle: { fontFamily: fonts.textSemibold, fontSize: 17, lineHeight: 23, letterSpacing: -0.3 },
   /** Cifras en una fila. */
-  value: { fontFamily: fonts.displayBold, fontSize: 23, lineHeight: 27, letterSpacing: 0.2 },
+  value: {
+    fontFamily: fonts.textSemibold,
+    fontSize: 17,
+    lineHeight: 23,
+    letterSpacing: -0.3,
+    ...figures,
+  },
   body: { fontFamily: fonts.text, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
   bodySm: { fontFamily: fonts.text, fontSize: 14, lineHeight: 20 },
   /** Nombre de un campo, encabezado de una columna. */
@@ -242,20 +368,28 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 }
 /** Lo de adentro siempre es menor que lo de afuera. */
 export const radius = {
   cell: 3,
-  small: 8,
-  control: 14,
-  surface: 22,
-  sheet: 30,
+  small: 10,
+  control: 18,
+  surface: 28,
+  sheet: 34,
   pill: 999,
 } as const;
 
+/** Solo dan sombra las tarjetas y lo que flota. */
+export const shadow = {
+  card: '0px 6px 24px rgba(20,22,28,0.05)',
+  float: '0px 10px 32px rgba(20,22,28,0.16)',
+} as const;
+
 export const size = {
-  cta: 56,
+  cta: 60,
   /** Mínimo cómodo para el dedo en Android. */
   touch: 48,
-  avatar: 44,
-  avatarProfile: 88,
-  tabBar: 64,
+  avatar: 46,
+  avatarProfile: 96,
+  /** La barra de abajo, y lo que flota sobre el borde. */
+  tabBar: 66,
+  tabBarGap: 10,
   restBar: 64,
   yearCell: 10.4,
 } as const;
@@ -270,11 +404,17 @@ export type Theme = {
   scheme: ColorScheme;
   colors: ThemeColors;
   gradients: ThemeGradients;
+  worlds: Worlds;
 };
 
 export function getTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: palettes[scheme], gradients: gradientSets[scheme] };
+  return {
+    scheme,
+    colors: palettes[scheme],
+    gradients: gradientSets[scheme],
+    worlds: worldSets[scheme],
+  };
 }
 
 /** Tema por defecto si el usuario nunca eligió (docs/16 §2.1). */
-export const DEFAULT_SCHEME: ColorScheme = 'dark';
+export const DEFAULT_SCHEME: ColorScheme = 'light';

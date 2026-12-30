@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { radius, space } from './theme';
+import { radius, shadow, space } from './theme';
 import { makeStyles } from './theme-provider';
 
 type CardProps = {
@@ -21,10 +21,6 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: space.lg,
     borderRadius: radius.surface,
     backgroundColor: colors.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.16,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    boxShadow: shadow.float,
   },
 }));

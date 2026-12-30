@@ -116,5 +116,5 @@ const useStyles = makeStyles(({ colors }) => ({
     overflow: 'hidden',
     borderRadius: radius.control,
   },
-  steel: { backgroundColor: colors.anvil },
+  steel: { backgroundColor: colors.control },
 }));

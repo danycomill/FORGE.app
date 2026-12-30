@@ -86,6 +86,6 @@ const useStyles = makeStyles(({ colors }) => ({
     top: 0,
     bottom: 0,
     width: 1.5,
-    backgroundColor: colors.edge,
+    backgroundColor: colors.border,
   },
 }));

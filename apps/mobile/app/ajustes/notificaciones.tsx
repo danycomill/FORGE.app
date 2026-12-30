@@ -37,7 +37,7 @@ export default function AjustesNotificacionesScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} scroll>
         <BackLink />
-        <ScreenHeader object="bell" title="Notificaciones" />
+        <ScreenHeader title="Notificaciones" />
         <PushPrompt />
         {settings.data ? (
           <SettingsGroup footer="Lo que apagues deja de sonar en tu teléfono, pero lo sigues viendo en la campana.">
@@ -63,7 +63,7 @@ export default function AjustesNotificacionesScreen() {
           </SettingsGroup>
         ) : settings.error ? (
           <EmptyState
-            object="broken"
+            broken
             title="No pudimos cargar tus avisos"
             message={errorMessage(settings.error)}
             action={{ label: 'Reintentar', onPress: () => void settings.refetch() }}

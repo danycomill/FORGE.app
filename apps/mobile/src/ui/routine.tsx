@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react-native';
 import { ActivityIndicator, View } from 'react-native';
 
-import { Forged } from './forged';
+import { Emblem } from './emblem';
 import { Text } from './text';
 import { iconSize, radius, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
@@ -35,9 +35,7 @@ export function RoutineRow({ title, subtitle, onPress, onStart, starting }: Rout
 
   return (
     <View style={styles.row}>
-      <View style={styles.tile}>
-        <Forged name="plan" size={TILE * 0.82} />
-      </View>
+      <Emblem name="plan" size={TILE} />
       {onPress ? (
         <Touch
           sink="row"
@@ -73,14 +71,6 @@ const TILE = 56;
 const useStyles = makeStyles(({ colors }) => ({
   row: { minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: space.md },
   text: { flex: 1, justifyContent: 'center', gap: 2, paddingVertical: space.md },
-  tile: {
-    width: TILE,
-    height: TILE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.control,
-    backgroundColor: colors.anvil,
-  },
   play: {
     width: size.touch,
     height: size.touch,

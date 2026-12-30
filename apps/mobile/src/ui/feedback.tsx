@@ -22,10 +22,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LightButton, TextLink } from './buttons';
-import { Forged, type ForgedName } from './forged';
+import { Brasa } from './brasa';
 import { springs, timings } from './motion';
 import { Text } from './text';
-import { iconSize, radius, space } from './theme';
+import { iconSize, radius, shadow, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 type BottomSheetProps = {
@@ -164,23 +164,37 @@ export function Toast({ message, tone = 'success', visible, onHide, duration = 2
   );
 }
 
-/** El objeto manda: es lo único que hay para ver. */
-const EMPTY_OBJECT = 176;
+const EMPTY_BRASA = 128;
 
 type EmptyStateProps = {
-  /** Sin esto cuando el objeto ya está en el título. */
-  object?: ForgedName;
+  /** Falló algo: la brasa se preocupa. */
+  broken?: boolean;
+  /** Sin la brasa: ya está en otra parte de la pantalla. */
+  plain?: boolean;
   title: string;
   message?: string;
   action?: { label: string; onPress: () => void };
 };
 
 /** No hay nada para mostrar, o no se pudo traer: qué pasa y qué se puede hacer. */
-export function EmptyState({ object, title, message, action }: EmptyStateProps) {
+export function EmptyState({
+  broken = false,
+  plain = false,
+  title,
+  message,
+  action,
+}: EmptyStateProps) {
   const styles = useStyles();
   return (
     <View style={styles.empty}>
-      {object ? <Forged alive name={object} size={EMPTY_OBJECT} /> : null}
+      {plain ? null : (
+        <Brasa
+          playful
+          size={EMPTY_BRASA}
+          heat={broken ? 'cold' : 'hot'}
+          mood={broken ? 'worried' : 'calm'}
+        />
+      )}
       <View style={styles.emptyText}>
         <Text variant="name">{title}</Text>
         {message ? <Text tone="secondary">{message}</Text> : null}
@@ -302,11 +316,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: space.lg,
     borderRadius: radius.surface,
     backgroundColor: colors.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.22,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
+    boxShadow: shadow.float,
   },
   retry: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },

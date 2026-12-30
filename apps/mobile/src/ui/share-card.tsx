@@ -13,7 +13,6 @@ import {
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { Logo } from './logo';
-import { StillPiece } from './piece';
 import { fonts, radius, shareColors } from './theme';
 import { useTheme } from './theme-provider';
 
@@ -128,19 +127,18 @@ const PRTag = ({ styles }: { styles: CardStyles }) => (
 
 const moreLabel = (more: number) => `y ${more} ${more === 1 ? 'ejercicio' : 'ejercicios'} más`;
 
-/** Calor: la pieza al rojo, el número grande y lo que se hizo, sobre acero. */
+/** Calor: la brasa, el número grande y lo que se hizo. */
 function HeatTemplate({ content, styles }: TemplateProps) {
   const { hero, streak } = content;
   const { shown, more } = fitExercises(content.exercises, ROWS);
   return (
     <View style={styles.heat}>
-      <View style={styles.piece}>
-        <StillPiece heat={0.5} size={styles.pieceSize.width} />
+      <LinearGradient colors={shareColors.heat} style={StyleSheet.absoluteFill} />
+      <View style={styles.sun}>
+        <LinearGradient colors={shareColors.sun} style={StyleSheet.absoluteFill} />
       </View>
-      {/* La pieza se apaga hacia abajo: los textos van sobre acero. */}
-      <LinearGradient {...shareColors.fade} style={StyleSheet.absoluteFill} />
       <View style={styles.header}>
-        <Logo size={styles.logo.height} ink={shareColors.white} />
+        <Logo size={styles.logo.height} tint={shareColors.ink} />
         <CardText style={styles.session}>{content.session}</CardText>
       </View>
       <View>
@@ -170,8 +168,8 @@ function HeatTemplate({ content, styles }: TemplateProps) {
           {streak ? (
             <View style={styles.streak}>
               <Flame
-                color={shareColors.fire}
-                fill={shareColors.fire}
+                color={shareColors.ink}
+                fill={shareColors.ink}
                 size={styles.flame.width}
                 strokeWidth={1}
                 absoluteStrokeWidth={false}
@@ -186,7 +184,7 @@ function HeatTemplate({ content, styles }: TemplateProps) {
   );
 }
 
-/** Recibo: un ticket de papel sobre acero, con lo que se hizo en cada ejercicio y el total. */
+/** Recibo: un ticket de papel sobre la brasa, con lo que se hizo en cada ejercicio y el total. */
 function ReceiptTemplate({ content, styles }: TemplateProps) {
   const { streak } = content;
   const { shown, more } = fitExercises(content.exercises, ROWS);
@@ -314,7 +312,7 @@ function createStyles(k: number) {
     lineHeight: lineHeight * k,
     letterSpacing: spacing * k,
   });
-  const { ink, inkSoft, white, whiteSoft, amber } = shareColors;
+  const { ink, inkSoft, amber } = shareColors;
 
   return {
     ...StyleSheet.create({
@@ -343,35 +341,42 @@ function createStyles(k: number) {
         justifyContent: 'space-between',
         overflow: 'hidden',
         padding: MARGIN * k,
-        backgroundColor: shareColors.steel,
+        backgroundColor: shareColors.fire,
       },
-      // Se sale por la derecha y por arriba: es más grande que la tarjeta.
-      piece: { position: 'absolute', top: 6 * k, right: -58 * k },
-      pieceSize: { width: 272 * k },
+      // Se sale por la derecha: es más grande que la tarjeta.
+      sun: {
+        position: 'absolute',
+        top: 44 * k,
+        right: -70 * k,
+        width: 280 * k,
+        height: 280 * k,
+        overflow: 'hidden',
+        borderRadius: radius.pill,
+      },
       logo: { height: 13 * k },
-      session: { ...font('textSemibold', 11, 16, -0.1), color: white },
-      hero: { ...font('textBold', 64, 62, -2.8), color: white },
-      heroLabel: { ...font('textMedium', 13, 18, -0.1), color: whiteSoft },
-      title: { ...font('textBold', 15, 20, -0.3), marginTop: 10 * k, color: white },
-      detail: { ...font('text', 11, 15, -0.1), color: whiteSoft },
+      session: { ...font('textSemibold', 11, 16, -0.1), color: ink },
+      hero: { ...font('textBold', 64, 62, -2.8), color: ink },
+      heroLabel: { ...font('textSemibold', 13, 18, -0.1), color: ink },
+      title: { ...font('textBold', 15, 20, -0.3), marginTop: 10 * k, color: ink },
+      detail: { ...font('textMedium', 11, 15, -0.1), color: ink },
       line: { height: k, marginVertical: 9 * k, backgroundColor: shareColors.line },
       items: { gap: 5 * k },
       itemRow: { flexDirection: 'row', alignItems: 'center', gap: 6 * k },
-      heatName: { ...font('text', 12, 16, -0.1), flexShrink: 1, color: white },
+      heatName: { ...font('textMedium', 12, 16, -0.1), flexShrink: 1, color: ink },
       heatValue: {
         ...font('textSemibold', 12, 16, -0.18),
         marginLeft: 'auto',
-        color: white,
+        color: ink,
         fontVariant: ['tabular-nums'],
       },
-      streakText: { ...font('textBold', 12, 18, -0.2), color: white },
-      username: { ...font('textMedium', 11.5, 18), marginLeft: 'auto', color: whiteSoft },
+      streakText: { ...font('textBold', 12, 18, -0.2), color: ink },
+      username: { ...font('textMedium', 11.5, 18), marginLeft: 'auto', color: ink },
 
       table: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: shareColors.steel,
+        backgroundColor: shareColors.fire,
       },
       paper: {
         gap: 8 * k,

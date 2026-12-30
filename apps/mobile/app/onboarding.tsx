@@ -1,3 +1,4 @@
+import { Brasa } from '@/ui/brasa';
 import { bodyweightSchema, formatNumber, type Gym } from '@forge/shared';
 import { useState } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
@@ -72,12 +73,13 @@ export default function OnboardingScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <Screen withTabBar={false} scroll style={styles.content}>
+      <Screen withTabBar={false} scroll sky="ember" style={styles.content}>
         <View style={styles.progress}>
           {Array.from({ length: STEPS }, (_, i) => (
             <View key={i} style={[styles.bar, i <= step && styles.barActive]} />
           ))}
         </View>
+        <Brasa playful size={104} heat="hot" mood={step === 0 ? 'happy' : 'calm'} cheer={step} />
         <Text variant="label" tone="secondary">
           Paso {step + 1} de {STEPS}
         </Text>

@@ -51,12 +51,12 @@ export default function RutinaScreen() {
 
   if (!routine) {
     return (
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} sky="ember" scroll>
         <BackLink />
         {isPending ? [40, 60, 110, 110].map((h, i) => <Skeleton key={i} height={h} />) : null}
         {error ? (
           <EmptyState
-            object="broken"
+            broken
             title="No pudimos abrir la rutina"
             message={errorMessage(error)}
             action={{ label: 'Reintentar', onPress: () => void refetch() }}
@@ -133,7 +133,7 @@ export default function RutinaScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} sky="ember" scroll>
         <BackLink />
         <ScreenHeader
           title={routine.title}

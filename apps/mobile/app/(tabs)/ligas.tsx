@@ -112,7 +112,7 @@ export default function LigasScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen style={styles.screen}>
+      <Screen sky="gold" style={styles.screen}>
         <PagedList
           ref={list}
           pages={leaderboard}
@@ -145,7 +145,7 @@ export default function LigasScreen() {
                 <NobodyYet data={data} />
               ) : error ? (
                 <EmptyState
-                  object="broken"
+                  broken
                   title="No pudimos cargar el ranking"
                   message={errorMessage(error)}
                   action={{
@@ -329,7 +329,6 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   if (scopeName === null && (scope === 'gym' || (isPlace && !hasGym))) {
     return (
       <EmptyState
-        object="pin"
         title="Elige tu gym"
         message={
           isPlace
@@ -343,7 +342,6 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   if (scopeName === null && isPlace) {
     return (
       <EmptyState
-        object="pin"
         title={scope === 'city' ? 'Falta tu ciudad' : 'Falta tu país'}
         message={`${scope === 'city' ? 'Complétala' : 'Complétalo'} en tu perfil para compararte con la gente de cerca.`}
         action={{ label: 'Completar mi perfil', onPress: () => router.push('/ajustes/perfil') }}
@@ -352,7 +350,6 @@ function NobodyYet({ data: { scope, scopeName, metric, period } }: { data: Leade
   }
   return (
     <EmptyState
-      object="cup"
       title={period === 'week' ? 'Nadie tiene marca esta semana' : 'Nadie tiene marca todavía'}
       message={howToEnter(metric, period)}
     />
@@ -368,7 +365,7 @@ const useStyles = makeStyles(({ colors }) => ({
   list: { paddingTop: space.lg, paddingHorizontal: space.xl },
   header: { gap: space.lg, paddingBottom: space.sm },
   waiting: { opacity: 0.4 },
-  top: { flexDirection: 'row', alignItems: 'center', marginRight: -space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   metric: {
     flex: 1,
     minHeight: size.touch,

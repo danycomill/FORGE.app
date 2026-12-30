@@ -117,7 +117,9 @@ export default function NuevoScreen() {
             onPress={onPress}
             style={styles.row}
           >
-            <Icon color={colors.text} size={iconSize.tab} />
+            <View style={[styles.icon, !!onPress && styles.ready]}>
+              <Icon color={onPress ? colors.fire : colors.textTertiary} size={iconSize.button} />
+            </View>
             <View style={styles.rowText}>
               <Text variant="cardTitle">{title}</Text>
               <Text variant="bodySm" tone="secondary">
@@ -129,7 +131,7 @@ export default function NuevoScreen() {
       </Animated.View>
       {/* El mismo lugar y tamaño que el "+" de la barra, que queda justo debajo. */}
       <View
-        style={[styles.dock, { height: size.tabBar + insets.bottom, paddingBottom: insets.bottom }]}
+        style={[styles.dock, { height: size.tabBar, marginBottom: insets.bottom + size.tabBarGap }]}
       >
         <Touch
           accessibilityRole="button"
@@ -139,7 +141,7 @@ export default function NuevoScreen() {
           style={styles.plus}
         >
           <Animated.View style={cross}>
-            <Plus color={colors.onCream} size={iconSize.tab} strokeWidth={iconStroke.bold} />
+            <Plus color={colors.onInk} size={iconSize.tab} strokeWidth={iconStroke.bold} />
           </Animated.View>
         </Touch>
       </View>
@@ -166,14 +168,23 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: space.md,
     paddingHorizontal: space.xl,
   },
+  icon: {
+    width: size.touch,
+    height: size.touch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.control,
+  },
+  ready: { backgroundColor: colors.hotSurface },
   rowText: { flex: 1 },
   dock: { alignItems: 'center', justifyContent: 'center' },
   plus: {
-    width: size.avatar,
-    height: size.avatar - space.sm,
+    width: size.touch,
+    height: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
-    backgroundColor: colors.cream,
+    borderRadius: radius.pill,
+    backgroundColor: colors.ink,
   },
 }));

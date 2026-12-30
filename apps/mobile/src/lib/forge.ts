@@ -2,6 +2,7 @@ import {
   forgeSchema,
   formatKg,
   friendsTrainingResponseSchema,
+  type Forge,
   type FriendTraining,
   type WeekDay,
 } from '@forge/shared';
@@ -11,7 +12,7 @@ import { useIsFocused } from 'expo-router';
 import type { DayCell } from '@/ui/heatmaps';
 
 import { api } from './api';
-import { lowerFirst } from './labels';
+import { lowerFirst, plural } from './labels';
 
 /** Datos de Forja (T-15). Con `subscribed`, una pantalla tapada no pide nada y al volver se refresca. */
 
@@ -66,4 +67,29 @@ export function startedLabel(startedAt: string, now: number): string {
   if (minutes < 1) return 'Recién empezó';
   if (minutes < 60) return `Hace ${minutes} min`;
   return `Hace ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+/** Lo que te dice la brasa hoy, en un título corto y una frase. Sale de tus datos: nunca promete ni reta. */
+export function dayMood(forge: Forge): { title: string; message: string } {
+  const { streakDays, longestStreak, trainedThisWeek, weeklyGoal, week } = forge;
+  if (longestStreak === 0) {
+    return { title: 'Hola, soy tu brasa', message: 'Entrena 10 minutos y me enciendo contigo.' };
+  }
+  if (streakDays === 0) {
+    return {
+      title: 'Me estoy enfriando',
+      message: `Tu mejor racha fue de ${plural(longestStreak, 'día', 'días')}. Con un entreno vuelvo a arder.`,
+    };
+  }
+  const left = Math.max(0, weeklyGoal - trainedThisWeek);
+  const goal =
+    left === 0
+      ? 'Ya cumpliste tu meta de la semana.'
+      : `Te ${left === 1 ? 'falta 1 día' : `faltan ${left} días`} para cumplir tu semana.`;
+  if (week.some(({ isToday, state }) => isToday && state === 'trained')) {
+    return { title: '¡Qué calor hoy!', message: goal };
+  }
+  if (left === 0)
+    return { title: 'Semana cumplida', message: 'Hoy descansa sin culpa: yo guardo el calor.' };
+  return { title: '¿Encendemos hoy?', message: goal };
 }

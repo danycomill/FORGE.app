@@ -1,9 +1,8 @@
 import { formatAgo, notificationPath, notificationText, type AppNotification } from '@forge/shared';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Flame, MessageCircle, UserPlus, type LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 
 import { PushPrompt } from '@/features/notifications/push-prompt';
 import { useNow } from '@/lib/clock';
@@ -12,7 +11,7 @@ import { errorMessage } from '@/lib/query';
 import { Avatar } from '@/ui/avatar';
 import { BackLink } from '@/ui/back-link';
 import { EmptyState, RowsSkeleton } from '@/ui/feedback';
-import { Forged } from '@/ui/forged';
+import { Brasa } from '@/ui/brasa';
 import { PagedList } from '@/ui/paged-list';
 import { Screen, useBottomSpace } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -38,14 +37,14 @@ export default function NotificacionesScreen() {
   return (
     <Screen withTabBar={false} style={styles.screen}>
       <BackLink />
-      <ScreenHeader object="bell" title="Notificaciones" />
+      <ScreenHeader title="Notificaciones" />
       <PushPrompt />
       {list.isPending ? (
         <RowsSkeleton />
       ) : items.length === 0 ? (
         list.error ? (
           <EmptyState
-            object="broken"
+            broken
             title="No pudimos cargar tus notificaciones"
             message={errorMessage(list.error)}
             action={{
@@ -100,7 +99,7 @@ const badges: Partial<Record<AppNotification['type'], LucideIcon>> = {
 };
 
 function Row({ item, now }: { item: AppNotification; now: number }) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const { type, actor, count, postId, read, at } = item;
   const { body } = notificationText({ type, actorName: actor?.displayName ?? null, count });
@@ -114,7 +113,6 @@ function Row({ item, now }: { item: AppNotification; now: number }) {
       onPress={() => router.push(notificationPath({ type, postId, actorId: actor?.id ?? null }))}
       style={[styles.row, !read && styles.fresh]}
     >
-      {read ? null : <LinearGradient colors={gradients.hotPlate} style={StyleSheet.absoluteFill} />}
       {actor ? (
         <View>
           <Avatar name={actor.displayName} uri={actor.avatarUrl} size={FACE} />
@@ -129,7 +127,7 @@ function Row({ item, now }: { item: AppNotification; now: number }) {
           ) : null}
         </View>
       ) : (
-        <Forged name="anvil" size={FACE} />
+        <Brasa size={FACE} heat="hot" />
       )}
       <View style={styles.flex}>
         <Text variant={read ? 'body' : 'cardTitle'}>{body}</Text>
@@ -158,8 +156,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: space.sm,
     padding: space.lg,
     borderRadius: radius.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.edge,
+    backgroundColor: colors.hotSurface,
   },
   badge: {
     position: 'absolute',

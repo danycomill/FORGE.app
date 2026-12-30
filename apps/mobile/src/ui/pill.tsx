@@ -99,8 +99,8 @@ export function Chip({
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
     >
-      {Icon ? <Icon color={selected ? colors.onCream : colors.text} size={iconSize.pill} /> : null}
-      <Text variant="label" tone={selected ? 'onCream' : 'primary'}>
+      {Icon ? <Icon color={selected ? colors.onInk : colors.text} size={iconSize.pill} /> : null}
+      <Text variant="label" tone={selected ? 'onInk' : 'primary'}>
         {label}
       </Text>
     </Touch>
@@ -194,5 +194,5 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
-  chipSelected: { backgroundColor: colors.cream },
+  chipSelected: { backgroundColor: colors.ink },
 }));

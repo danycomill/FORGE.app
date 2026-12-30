@@ -11,6 +11,7 @@ import { useSecondsSince } from '@/lib/clock';
 import { formatClock, muscleGroupLabels } from '@/lib/labels';
 import { setWorkoutScreenOpen } from '@/lib/rest-notification';
 import { livePRs, marksFrom, useWorkout, workoutTotals, type LiveExercise } from '@/lib/workout';
+import { Brasa } from '@/ui/brasa';
 import { IconButton, LightButton, TextLink } from '@/ui/buttons';
 import { ExerciseArt } from '@/ui/exercise-art';
 import { LivePill } from '@/ui/pill';
@@ -120,6 +121,7 @@ export default function EntrenoScreen() {
       <Screen
         withTabBar={false}
         scroll
+        sky="ember"
         header={
           <View style={styles.topBar}>
             <IconButton
@@ -155,9 +157,18 @@ export default function EntrenoScreen() {
           { paddingBottom: insets.bottom + size.restBar + size.cta + space.xxxl },
         ]}
       >
-        <Text variant="name" accessibilityRole="header">
-          {active.title}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text variant="title" accessibilityRole="header" style={styles.flex}>
+            {active.title}
+          </Text>
+          <Brasa
+            playful
+            size={88}
+            heat={totals.prCount > 0 ? 'molten' : 'hot'}
+            mood={active.rest ? 'calm' : 'effort'}
+            cheer={totals.setsCount}
+          />
+        </View>
         <StatTiles
           tiles={[
             { value: formatNumber(totals.volumeKg), label: 'kg volumen' },
@@ -363,10 +374,10 @@ function ExerciseBlock({
 
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
-  screen: { gap: space.md, paddingTop: space.sm },
+  screen: { gap: space.lg, paddingTop: space.sm },
   // Fija: el cronómetro y la salida están siempre a la vista.
   topBar: {
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.xl,
     minHeight: size.touch + space.sm,
     flexDirection: 'row',
     alignItems: 'center',
@@ -374,7 +385,8 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.sm,
   },
   clock: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  topActions: { flexDirection: 'row', alignItems: 'center' },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   add: { gap: space.lg },
   first: { alignItems: 'center' },
   flex: { flex: 1 },
@@ -383,7 +395,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
-    marginRight: -space.md,
   },
   offline: { minHeight: type.bodySm.lineHeight * 2 },
   footer: {

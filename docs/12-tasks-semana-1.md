@@ -52,7 +52,7 @@
 - Expo SDK 58 (React Native 0.88, Nueva Arquitectura), TypeScript y Expo Router en `apps/mobile`.
 - Tabs Forja · Ligas · (+) · Arena · Social con un `TabBar` propio flotante (versión inicial; el estilo final sale de T-04). Perfil se abre desde el avatar.
 - Grupo de rutas `(auth)` y guard de sesión (placeholder hasta T-07).
-- Carga de Unbounded y Geist con splash screen.
+- Carga de las fuentes con splash screen.
 - `eas.json` con perfiles `development`, `preview` y `production`; `app.config.ts` con `API_URL` por entorno.
 - Dev build instalado en los Android de los dos.
 

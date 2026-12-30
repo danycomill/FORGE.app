@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { iconSize, size, space } from './theme';
+import { iconSize, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -22,27 +22,30 @@ export function BackLink({ right }: { right?: ReactNode }) {
         onPress={goBack}
         style={styles.back}
       >
-        <ChevronLeft color={colors.text} size={iconSize.tab + space.xs} />
+        <ChevronLeft color={colors.text} size={iconSize.tab} />
       </Touch>
       <View style={styles.right}>{right}</View>
     </View>
   );
 }
 
-const useStyles = makeStyles(() => ({
-  // La flecha queda alineada con el texto de abajo, no con el borde de su zona de toque.
+const useStyles = makeStyles(({ colors }) => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: -space.md,
-    marginBottom: -space.sm,
   },
   back: {
     width: size.touch,
     height: size.touch,
+    alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: -space.sm,
+    // La punta de la flecha no llega al centro de su dibujo: así se ve centrada.
+    paddingRight: 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 }));

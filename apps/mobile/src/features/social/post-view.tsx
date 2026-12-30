@@ -1,6 +1,7 @@
 import { mainRecords, type Post } from '@forge/shared';
 import { router } from 'expo-router';
 import { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { duelTitle, postDetail, useFeedPost, useLike, workoutStats } from '@/lib/feed';
 import { recordLabels, recordValue } from '@/lib/labels';
@@ -11,10 +12,10 @@ import { useStartRoutine } from '@/lib/start-workout';
 import { useExerciseNamed } from '@/lib/workout';
 import { Photo } from '@/ui/photo';
 import { DuelCard } from '@/ui/duel-card';
-import { Plate } from '@/ui/plate';
 import { PostCard, PostRecord, PostRecords, PostStats } from '@/ui/post';
 import { RoutineHero } from '@/ui/routine-hero';
 import { Text } from '@/ui/text';
+import { space } from '@/ui/theme';
 
 /** Récords que entran en una card del feed. El resto se ve al abrir la publicación. */
 const FEED_RECORDS = 3;
@@ -90,7 +91,8 @@ function Workout({ workout, full }: { workout: NonNullable<Post['workout']>; ful
   const records = mainRecords(workout.highlights);
   const shown = full ? records : records.slice(0, FEED_RECORDS);
   return (
-    <Plate title={workout.title}>
+    <View style={styles.body}>
+      <Text variant="name">{workout.title}</Text>
       <PostStats stats={workoutStats(workout)} />
       {records.length > 0 ? (
         <PostRecords
@@ -102,7 +104,7 @@ function Workout({ workout, full }: { workout: NonNullable<Post['workout']>; ful
           more={records.length - shown.length}
         />
       ) : null}
-    </Plate>
+    </View>
   );
 }
 
@@ -153,8 +155,11 @@ function Duel({ duel }: { duel: NonNullable<Post['duel']> }) {
   const [left, right] = sides[1]?.winner ? sides.reverse() : sides;
   if (!left || !right) return null;
   return (
-    <Plate title={duelTitle(duel)}>
+    <View style={styles.body}>
+      <Text variant="name">{duelTitle(duel)}</Text>
       <DuelCard title={duel.exerciseName} me={left} rival={right} />
-    </Plate>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ body: { gap: space.lg } });

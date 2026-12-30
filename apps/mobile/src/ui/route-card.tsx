@@ -37,7 +37,7 @@ export function RouteCard({ ref, track, distanceM, durationSec }: RouteCardProps
               key={d.slice(0, 24)}
               d={d}
               fill="none"
-              stroke={shareColors.fire}
+              stroke={shareColors.ink}
               strokeWidth={6}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -52,7 +52,7 @@ export function RouteCard({ ref, track, distanceM, durationSec }: RouteCardProps
             {formatClock(durationSec)}
             {pace ? ` · ${pace} min/km` : ''}
           </Text>
-          <Logo size={16} tint={shareColors.white} />
+          <Logo size={16} tint={shareColors.ink} />
         </View>
       </View>
     </View>
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     overflow: 'hidden',
     borderRadius: radius.surface,
-    backgroundColor: shareColors.steel,
+    backgroundColor: shareColors.fire,
   },
   data: { gap: space.xs, padding: space.xl },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     fontSize: 40,
     lineHeight: 44,
     letterSpacing: -1.4,
-    color: shareColors.white,
+    color: shareColors.ink,
   },
-  detail: { fontFamily: fonts.textSemibold, color: shareColors.whiteSoft },
+  detail: { fontFamily: fonts.textSemibold, color: shareColors.ink },
 });

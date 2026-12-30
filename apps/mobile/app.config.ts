@@ -8,7 +8,7 @@ const APP_ENVS: readonly string[] = ['development', 'preview', 'production'];
 const APP_ID = 'com.forgeapp.forge';
 
 /** `colors.bg` de src/ui/theme.ts: fondo nativo, splash e ícono adaptable. */
-const BG = '#0E0D0B';
+const BG = '#0E0F12';
 
 /**
  * Cada entorno es una app aparte en el teléfono, así el dev build, el preview y la versión de

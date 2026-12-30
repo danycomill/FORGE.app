@@ -38,7 +38,7 @@ export default function AjustesScreen() {
     <View style={styles.root}>
       <Screen withTabBar={false} scroll style={styles.screen}>
         <BackLink />
-        <ScreenHeader object="gear" title="Ajustes" />
+        <ScreenHeader title="Ajustes" />
 
         {user ? (
           <SettingsGroup>

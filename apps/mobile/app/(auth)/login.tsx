@@ -1,6 +1,7 @@
 import { loginRequestSchema } from '@forge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 
@@ -8,6 +9,7 @@ import { fieldForApiError } from '@/lib/form-errors';
 import { useSession } from '@/lib/session';
 import { BackLink } from '@/ui/back-link';
 import { TextLink } from '@/ui/buttons';
+import { Brasa } from '@/ui/brasa';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -15,6 +17,8 @@ import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
 
 export default function LoginScreen() {
+  // La brasa cierra los ojos mientras se escribe la contraseña.
+  const [secret, setSecret] = useState(false);
   const login = useSession((state) => state.login);
   const {
     control,
@@ -37,8 +41,9 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} scroll sky="ember">
         <BackLink />
+        <Brasa playful size={104} heat="hot" mood={secret ? 'asleep' : 'calm'} />
         <ScreenHeader title="Entra a FORGE" />
 
         <Controller
@@ -66,10 +71,14 @@ export default function LoginScreen() {
             <TextField
               label="Contraseña"
               secureTextEntry
+              onFocus={() => setSecret(true)}
               autoComplete="current-password"
               value={field.value}
               onChangeText={field.onChange}
-              onBlur={field.onBlur}
+              onBlur={() => {
+                setSecret(false);
+                field.onBlur();
+              }}
               error={errors.password && (errors.password.message ?? 'Escribe tu contraseña.')}
               returnKeyType="go"
               onSubmitEditing={() => void onSubmit()}

@@ -1,10 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Text } from './text';
-import { radius, space } from './theme';
-import { makeStyles, useTheme } from './theme-provider';
+import { radius, shadow, space } from './theme';
+import { makeStyles } from './theme-provider';
 import { Touch } from './touch';
 
 type PlateProps = {
@@ -12,18 +11,15 @@ type PlateProps = {
   /** Un nombre corto, con lo que se quiera al costado. */
   title?: string;
   aside?: ReactNode;
-  /** Recién salida del fuego: para lo que está pasando ahora. */
+  /** Teñida: para lo que está pasando ahora. */
   hot?: boolean;
-  /** Toda la placa se toca. */
+  /** Toda la tarjeta se toca. */
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * Una placa de acero: junta los datos de un mismo tema. Se distingue del fondo por cómo le pega la
- * luz de arriba, no por un borde. Nunca va una dentro de otra.
- */
+/** Una tarjeta: junta los datos de un mismo tema. Nunca va una dentro de otra. */
 export function Plate({
   children,
   title,
@@ -33,15 +29,9 @@ export function Plate({
   accessibilityLabel,
   style,
 }: PlateProps) {
-  const { gradients } = useTheme();
   const styles = useStyles();
   const inside = (
     <>
-      <LinearGradient
-        colors={hot ? gradients.hotPlate : gradients.plate}
-        style={StyleSheet.absoluteFill}
-      />
-      <View pointerEvents="none" style={styles.edge} />
       {title || aside ? (
         <View style={styles.header}>
           {title ? (
@@ -55,38 +45,30 @@ export function Plate({
       {children}
     </>
   );
-  if (!onPress) return <View style={[styles.plate, style]}>{inside}</View>;
+  const look = [styles.plate, hot && styles.hot, style];
+  if (!onPress) return <View style={look}>{inside}</View>;
   return (
     <Touch
       sink="row"
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={[styles.plate, style]}
+      style={look}
     >
       {inside}
     </Touch>
   );
 }
 
-const useStyles = makeStyles(({ colors, scheme }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   plate: {
     gap: space.lg,
     padding: space.xl,
-    overflow: 'hidden',
     borderRadius: radius.surface,
     backgroundColor: colors.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: scheme === 'dark' ? 0 : 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    boxShadow: shadow.card,
   },
-  edge: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: radius.surface,
-    borderTopWidth: 1,
-    borderColor: colors.edge,
-  },
+  hot: { backgroundColor: colors.hotSurface },
   header: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -24,7 +24,7 @@ El plan está en `docs/`, un tema por archivo y numerado en orden de lectura. El
 - TypeScript estricto.
 - Contratos de request/response solo en `packages/shared` (zod), usados por la app y por la API.
 - Lógica de dominio pura (racha, PR, reglas de reps, ELO) en `packages/shared`, con tests.
-- UI: colores (de la paleta del tema activo, claro u oscuro), fuentes, radios y espaciados solo desde `apps/mobile/src/ui/theme.ts`. Unbounded para números y títulos, Geist para texto.
+- UI: colores (de la paleta del tema activo, claro u oscuro), fuentes, radios y espaciados solo desde `apps/mobile/src/ui/theme.ts`. Geist para todo. La brasa y el paisaje: docs/16 §6.
 - Formato es-AR (`8.420`, `82,5 kg`) con un único helper de formato.
 - Errores de la API con forma `{ "error": { "code", "message" } }`; paginación por cursor.
 - Sin Expo Go: dev builds con EAS (la cámara usa módulos nativos).

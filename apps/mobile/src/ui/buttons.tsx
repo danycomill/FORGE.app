@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { CapsuleButton, type ButtonProps } from './primary-button';
 import { Text } from './text';
-import { iconSize, radius, size, space } from './theme';
+import { iconSize, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -62,11 +62,11 @@ type IconButtonProps = {
   /** Punto naranja arriba a la derecha (notificaciones nuevas). */
   badge?: boolean;
   disabled?: boolean;
-  /** Con fondo: para lo que flota sobre un mapa o una foto. */
+  /** Con más sombra: para lo que flota sobre un mapa o una foto. */
   floating?: boolean;
 };
 
-/** Un ícono que se toca. Sin fondo salvo que flote: la zona del dedo es de 48. */
+/** Un ícono que se toca, en su círculo. */
 export function IconButton({
   icon: Icon,
   accessibilityLabel,
@@ -86,7 +86,7 @@ export function IconButton({
       onPress={onPress}
       style={[styles.iconButton, floating && styles.floating]}
     >
-      <Icon color={colors.text} size={iconSize.tab} />
+      <Icon color={colors.text} size={iconSize.button} />
       {badge ? <View style={styles.badge} /> : null}
     </Touch>
   );
@@ -114,7 +114,7 @@ export function RoundButton({
 }: RoundButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const tint = primary ? colors.onCream : colors.text;
+  const tint = primary ? colors.onInk : colors.text;
   return (
     <Touch
       accessibilityRole="button"
@@ -151,14 +151,11 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
   floating: {
-    backgroundColor: colors.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    boxShadow: shadow.float,
   },
   badge: {
     position: 'absolute',
@@ -168,7 +165,7 @@ const useStyles = makeStyles(({ colors }) => ({
     height: 9,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.bg,
+    borderColor: colors.surface,
     backgroundColor: colors.heat,
   },
   round: { alignItems: 'center', gap: space.sm, minWidth: size.cta + space.lg },
@@ -180,5 +177,5 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
-  primary: { backgroundColor: colors.cream },
+  primary: { backgroundColor: colors.ink },
 }));
