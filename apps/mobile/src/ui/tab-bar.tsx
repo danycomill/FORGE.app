@@ -129,7 +129,11 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
   );
 }
 
-type TabBarProps = BottomTabBarProps & Pick<TabBarRowProps, 'onPressCreate'>;
+type TabBarProps = BottomTabBarProps &
+  Pick<TabBarRowProps, 'onPressCreate'> & {
+    /** Lo que está en curso, apoyado sobre la barra. */
+    above?: ReactNode;
+  };
 
 /** Barra de abajo, flotando sobre el contenido. Las rutas con `href: null` no se muestran. */
 export function TabBar({
@@ -139,6 +143,7 @@ export function TabBar({
   navigateToTab,
   insets,
   onPressCreate,
+  above,
 }: TabBarProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -173,6 +178,12 @@ export function TabBar({
     <>
       {/* La lista se apaga antes de llegar a la barra: nada queda asomando debajo. */}
       <BottomFade height={insets.bottom + size.tabBarGap + size.tabBar + space.xl} />
+      <View
+        pointerEvents="box-none"
+        style={[styles.above, { bottom: insets.bottom + size.tabBarGap + size.tabBar + space.sm }]}
+      >
+        {above}
+      </View>
       <View style={[styles.bar, { bottom: insets.bottom + size.tabBarGap }]}>
         <TabBarRow tabs={tabs} onPressCreate={onPressCreate} />
       </View>
@@ -184,6 +195,7 @@ export function TabBar({
 const PILL = 56;
 
 const useStyles = makeStyles(({ colors }) => ({
+  above: { position: 'absolute', left: space.lg, right: space.lg },
   bar: {
     position: 'absolute',
     left: space.lg,

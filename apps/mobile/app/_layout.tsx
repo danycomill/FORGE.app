@@ -18,8 +18,10 @@ import { LucideProvider } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
 import { Appearance } from 'react-native';
 
+import { useLiveSurface } from '@/lib/live';
 import { usePushNotifications } from '@/lib/push';
 import { queryClient, useQueryLifecycle } from '@/lib/query';
+import { useReminderSync } from '@/lib/reminders';
 import { useRestNotification } from '@/lib/rest-notification';
 import { useRunSync } from '@/lib/run';
 import { recoverRun } from '@/lib/run-tracking';
@@ -94,6 +96,8 @@ function RootStack() {
   useQueryLifecycle();
   useRestNotification(ready && isSignedIn && onboarded);
   usePushNotifications(ready && isSignedIn && onboarded);
+  useLiveSurface(ready && isSignedIn && onboarded);
+  useReminderSync(ready && isSignedIn && onboarded);
 
   useEffect(() => {
     if (fontError) console.error('No se pudieron cargar las fuentes', fontError);

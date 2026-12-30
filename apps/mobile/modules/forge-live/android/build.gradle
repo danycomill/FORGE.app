@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.forgeapp.live'
+version = '1.0.0'
+
+android {
+  namespace 'com.forgeapp.live'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Desde 1.17 trae `setRequestPromotedOngoing` (Live Updates de Android 16).
+  implementation 'androidx.core:core:1.17.0'
+}

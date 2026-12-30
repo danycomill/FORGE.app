@@ -132,6 +132,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           microphonePermission: false,
         },
       ],
+      // Isla dinámica y pantalla bloqueada del iPhone (src/lib/live). En Android lo hace modules/forge-live.
+      ['expo-widgets', { widgets: [] }],
       // Ícono chico en blanco y color `fire` de src/ui/theme.ts.
       ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#FF4D1A' }],
     ],

@@ -25,6 +25,7 @@ export * from './domain/nutrition';
 export * from './domain/plates';
 export * from './domain/notifications';
 export * from './domain/place';
+export * from './domain/reminders';
 export * from './domain/season';
 export * from './domain/share';
 export * from './domain/streak';

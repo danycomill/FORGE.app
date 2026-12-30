@@ -15,6 +15,8 @@ const light = {
   track: '#E3E6EB',
   /** La opción elegida de un selector. */
   thumb: '#FFFFFF',
+  /** Un interruptor apagado: 3:1 con la tarjeta. */
+  switchOff: '#8B93A0',
   border: 'rgba(20,22,28,0.08)',
   text: '#14161C',
   textSecondary: '#555A66',
@@ -67,6 +69,7 @@ const dark: ThemeColors = {
   control: '#282B32',
   track: '#30343C',
   thumb: '#4A4F5A',
+  switchOff: '#6F7683',
   border: 'rgba(255,255,255,0.09)',
   text: '#F5F6F8',
   textSecondary: '#A9AEB9',
@@ -335,6 +338,18 @@ export const posterColors = {
   gold: { bg: '#F6B62F', deep: '#E6A01A', lift: '#FBC85A', ink: '#1E1503' },
 } as const;
 export type PosterTone = keyof typeof posterColors;
+
+/** La pastilla de lo que está en curso: negra en los dos temas, como la isla del teléfono. */
+export const islandColors = {
+  bg: '#0E0F12',
+  edge: 'rgba(255,255,255,0.14)',
+  /** Lo que queda de descanso. */
+  rest: '#5A2A14',
+  ink: '#FFFFFF',
+  soft: '#C3C9D2',
+  action: '#FFFFFF',
+  actionInk: '#0E0F12',
+} as const;
 
 /** Lo escrito sobre una foto: igual en los dos temas, porque la foto no cambia con ellos. */
 export const coverColors = {

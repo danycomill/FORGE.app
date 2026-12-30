@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Flame, Map, Trophy, Users } from 'lucide-react-native';
 
+import { LiveIsland } from '@/features/live/live-island';
 import { TabBar, tabIcon } from '@/ui/tab-bar';
 import { useTheme } from '@/ui/theme-provider';
 
@@ -11,7 +12,9 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   return (
     <Tabs
-      tabBar={(props) => <TabBar {...props} onPressCreate={() => router.push('/nuevo')} />}
+      tabBar={(props) => (
+        <TabBar {...props} above={<LiveIsland />} onPressCreate={() => router.push('/nuevo')} />
+      )}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}
     >
       <Tabs.Screen name="index" options={{ title: 'Forja', tabBarIcon: tabIcon(Flame) }} />

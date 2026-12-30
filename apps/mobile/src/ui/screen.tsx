@@ -7,13 +7,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useIslandVisible } from '@/lib/live';
+
+import { ISLAND_SPACE } from './island';
 import { Sky } from './sky';
 import { size, space, type SkyName } from './theme';
 import { makeStyles } from './theme-provider';
 
-/** Margen de abajo de una pantalla: el del sistema y, en una tab, el lugar de la barra. */
+/** Margen de abajo de una pantalla: el del sistema y, en una tab, el de la barra y lo que está en curso. */
 export function useBottomSpace(withTabBar = false): number {
-  return useSafeAreaInsets().bottom + space.lg + (withTabBar ? size.tabBar + size.tabBarGap : 0);
+  const island = useIslandVisible() ? ISLAND_SPACE : 0;
+  const { bottom } = useSafeAreaInsets();
+  return bottom + space.lg + (withTabBar ? size.tabBar + size.tabBarGap + island : 0);
 }
 
 type ScreenProps = {

@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNow } from '@/lib/clock';
 import { plural } from '@/lib/labels';
+import { useIslandVisible } from '@/lib/live';
 import { currentLocation } from '@/lib/location';
 import { errorMessage } from '@/lib/query';
 import { useRun } from '@/lib/run';
@@ -39,6 +40,7 @@ import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
 import { BottomSheet, EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
 import { Emblem, type EmblemName } from '@/ui/emblem';
+import { ISLAND_SPACE } from '@/ui/island';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Podium, RankingRow } from '@/ui/ranking';
 import { Screen } from '@/ui/screen';
@@ -174,6 +176,7 @@ type CityMapProps = {
 };
 
 function CityMap({ top, children }: CityMapProps) {
+  const island = useIslandVisible();
   const { colors } = useTheme();
   const styles = useStyles();
   const isFocused = useIsFocused();
@@ -336,7 +339,10 @@ function CityMap({ top, children }: CityMapProps) {
           />
         </View>
       </View>
-      <View style={styles.bottom} pointerEvents="box-none">
+      <View
+        style={[styles.bottom, island && { bottom: space.xxxl + ISLAND_SPACE }]}
+        pointerEvents="box-none"
+      >
         {error ? (
           <Card>
             <Retry

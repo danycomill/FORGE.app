@@ -47,6 +47,7 @@ Grilla de 4 y margen lateral de 20. Radio de 28 en las tarjetas, 34 en las hojas
 | `EmptyState` | Vacío o error: la brasa, qué pasa y qué se puede hacer. Con `broken`, se preocupa |
 | `Poster` | La publicación sin foto: un color entero según lo que se trabajó (naranja empuje, azul tirón, verde pierna, dorado récord), el número que manda y un disco con la mejor marca grabada. Entra rodando |
 | `MediaPager` | La foto de la publicación, de borde a borde, con los números encima; al deslizar, los ejercicios |
+| `Island` | Lo que está en curso, sobre la barra de tabs: negra en los dos temas, con el descanso que se vacía. Es la versión de la app de la isla dinámica (iPhone) y de la notificación fija (Android), que salen de `src/lib/live` |
 | `ShareCard`, `RouteCard` | Lo que sale de la app como imagen: `shareColors`, iguales en los dos temas |
 
 Dónde está la brasa: Forja, perfil y resumen (en el paisaje); bienvenida, login (cierra los ojos mientras se escribe la contraseña), registro y primeros pasos; el entreno, con vincha mientras haces la serie y tranquila en el descanso; avisos, vacíos y errores.

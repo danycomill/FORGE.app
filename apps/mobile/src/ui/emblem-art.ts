@@ -214,15 +214,6 @@ export const emblems = {
       [orange, circle(13, 12, 3.2)],
     ],
   },
-  flag: {
-    paper: 'paperRed',
-    strokes: [
-      ['#00000018', 'M6 41.500c0-3.5 18-3.5 18 0s-18 3.5-18 0Z'],
-      [darkSteel, 'M14 6v35', 3.4],
-      [ember, 'M15.5 8c8-3 12 3 24 0-2 4-3 6-3 8.500s1 4.5 3 8c-12 3-16-3-24 0Z'],
-      [orange, 'M15.5 8c5-1.9 8.5-.2 13 .5v16.200c-4.5-.7-8-2-13-.2Z'],
-    ],
-  },
   lock: {
     paper: 'paperBlue',
     strokes: [
@@ -290,13 +281,26 @@ export const emblems = {
       [cream, circle(24, 26, 3)],
     ],
   },
-  crown: {
+  glass: {
+    paper: 'paperBlue',
+    strokes: [
+      [cream, 'M11 6h26l-3 33c-.2 2.2-1.6 3.500-3.7 3.500H17.7c-2.1 0-3.5-1.300-3.7-3.500Z'],
+      [
+        blue,
+        'M13.4 18c5-3 9 3 21.300 0L32.6 37.500c-.1 1.6-1.1 2.500-2.700 2.500H18.100c-1.600 0-2.600-.9-2.700-2.500Z',
+      ],
+      [steel, 'M11 6h26l-3 33c-.2 2.2-1.6 3.500-3.7 3.500H17.7c-2.1 0-3.5-1.300-3.7-3.500Z', 2],
+      [shine, 'M18.5 23l.9 11', 2.6],
+    ],
+  },
+  clock: {
     paper: 'paperYellow',
     strokes: [
-      [gold, 'M7 15l9 8 8-14 8 14 9-8-4 21H11Z'],
-      [darkGold, rect(10, 34, 28, 7, 2)],
-      [red, circle(24, 29, 3)],
-      [cream, `${circle(7, 14, 2.6)}${circle(41, 14, 2.6)}${circle(24, 8, 2.8)}`],
+      [darkSteel, 'M12 38l-3.500 4.500M36 38l3.500 4.500', 4],
+      [orange, circle(24, 24, 18)],
+      [cream, circle(24, 24, 13.5)],
+      [darkSteel, 'M24 15.500V24l6 4', 3.2],
+      [orange, circle(24, 24, 2)],
     ],
   },
 } satisfies Record<string, Art>;

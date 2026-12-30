@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
+    "@expo/ui": "~58.2.1",
     "@forge/shared": "workspace:*",
     "@hookform/resolvers": "^7.0.20",
     "@maplibre/maplibre-react-native": "^11.5.2",
@@ -33,6 +34,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.17",
+    "expo-widgets": "~58.0.35",
     "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -59,6 +61,13 @@
       "exclude": [
         "typescript"
       ]
+    },
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "expo-widgets"
+        ]
+      }
     }
   }
 }

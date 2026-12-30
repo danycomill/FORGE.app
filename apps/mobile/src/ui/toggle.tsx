@@ -33,7 +33,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: ToggleProps
   }, [value, on]);
 
   const track = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.value, [0, 1], [colors.thumb, colors.live]),
+    backgroundColor: interpolateColor(on.value, [0, 1], [colors.switchOff, colors.live]),
   }));
   const knob = useAnimatedStyle(() => ({
     transform: [{ translateX: on.value * (WIDTH - KNOB - INSET * 2) }],

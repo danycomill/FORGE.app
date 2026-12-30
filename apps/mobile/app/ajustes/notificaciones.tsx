@@ -2,6 +2,7 @@ import type { NotificationType } from '@forge/shared';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { Reminders } from '@/features/notifications/reminders';
 import { PushPrompt } from '@/features/notifications/push-prompt';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
@@ -57,7 +58,10 @@ export default function AjustesNotificacionesScreen() {
         <ScreenHeader title="Notificaciones" />
         <PushPrompt />
         {settings.data ? (
-          <SettingsGroup footer="Lo que apagues deja de sonar en tu teléfono, pero lo sigues viendo en la campana.">
+          <SettingsGroup
+            title="De otras personas y tu racha"
+            footer="Lo que apagues deja de sonar en tu teléfono, pero lo sigues viendo en la campana."
+          >
             {TYPES.map(({ type, object, title, detail }) => (
               <SettingsRow
                 key={type}
@@ -89,6 +93,7 @@ export default function AjustesNotificacionesScreen() {
         ) : (
           <Skeleton height={280} />
         )}
+        <Reminders onDenied={setNotice} />
       </Screen>
       <Toast visible={notice !== null} message={notice ?? ''} tone="error" onHide={hideNotice} />
     </View>
