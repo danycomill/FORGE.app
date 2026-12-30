@@ -30,6 +30,7 @@ import { useSession } from '@/lib/session';
 import { Avatar } from '@/ui/avatar';
 import { IconButton, TextLink } from '@/ui/buttons';
 import { Card } from '@/ui/card';
+import { Emblem } from '@/ui/emblem';
 import { BottomSheet, EmptyState, Toast } from '@/ui/feedback';
 import { PagedList } from '@/ui/paged-list';
 import { MyRankingRow, Podium, RankingRow, RankingSkeleton } from '@/ui/ranking';
@@ -294,8 +295,8 @@ function MetricPicker({
       </Touch>
       <IconButton icon={Search} accessibilityLabel="Buscar personas" onPress={openSearch} />
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="Ligas">
-        <ScrollView style={{ maxHeight: height * 0.6 }} showsVerticalScrollIndicator={false}>
-          {metricOptions.map(({ value: option, label, icon: Icon, accessibilityLabel }) => (
+        <ScrollView style={{ maxHeight: height * 0.7 }} showsVerticalScrollIndicator={false}>
+          {metricOptions.map(({ value: option, label, art, camera, accessibilityLabel }) => (
             <Touch
               key={option}
               sink="row"
@@ -308,10 +309,15 @@ function MetricPicker({
               }}
               style={styles.option}
             >
+              <Emblem name={art} size={40} />
               <Text variant="cardTitle" tone={option === value ? 'primary' : 'secondary'}>
                 {label}
               </Text>
-              {Icon ? <Icon color={colors.textSecondary} size={iconSize.row} /> : null}
+              {camera ? (
+                <Text variant="caption" tone="secondary">
+                  Con cámara
+                </Text>
+              ) : null}
               <View style={styles.flex} />
               {option === value ? <Check color={colors.text} size={iconSize.button} /> : null}
             </Touch>
@@ -426,7 +432,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.control,
   },
-  option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md },
   context: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
   rival: {
     alignSelf: 'stretch',

@@ -6,6 +6,7 @@ import { PushPrompt } from '@/features/notifications/push-prompt';
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/lib/notifications';
 import { errorMessage } from '@/lib/query';
 import { BackLink } from '@/ui/back-link';
+import type { EmblemName } from '@/ui/emblem';
 import { EmptyState, Skeleton, Toast } from '@/ui/feedback';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -14,15 +15,31 @@ import { makeStyles } from '@/ui/theme-provider';
 import { Toggle } from '@/ui/toggle';
 
 /** Los avisos de duelos se suman cuando estén los duelos (T-22). */
-const TYPES: { type: NotificationType; title: string; detail: string }[] = [
+const TYPES: { type: NotificationType; object: EmblemName; title: string; detail: string }[] = [
   {
     type: 'streak_at_risk',
+    object: 'flame',
     title: 'Racha en riesgo',
     detail: 'Si hoy te toca entrenar para no perderla',
   },
-  { type: 'new_follower', title: 'Nuevos seguidores', detail: 'Cuando alguien empieza a seguirte' },
-  { type: 'likes', title: 'Chispas', detail: 'Cuando le dan chispas a una publicación tuya' },
-  { type: 'comments', title: 'Comentarios', detail: 'Cuando comentan una publicación tuya' },
+  {
+    type: 'new_follower',
+    object: 'friend',
+    title: 'Nuevos seguidores',
+    detail: 'Cuando alguien empieza a seguirte',
+  },
+  {
+    type: 'likes',
+    object: 'spark',
+    title: 'Chispas',
+    detail: 'Cuando le dan chispas a una publicación tuya',
+  },
+  {
+    type: 'comments',
+    object: 'comment',
+    title: 'Comentarios',
+    detail: 'Cuando comentan una publicación tuya',
+  },
 ];
 
 /** Qué avisos llegan al teléfono (T-25). Lo apagado igual aparece en la campana. */
@@ -41,9 +58,10 @@ export default function AjustesNotificacionesScreen() {
         <PushPrompt />
         {settings.data ? (
           <SettingsGroup footer="Lo que apagues deja de sonar en tu teléfono, pero lo sigues viendo en la campana.">
-            {TYPES.map(({ type, title, detail }) => (
+            {TYPES.map(({ type, object, title, detail }) => (
               <SettingsRow
                 key={type}
+                object={object}
                 title={title}
                 detail={detail}
                 right={

@@ -3,10 +3,10 @@ import { Check, Plus } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 
 import { springs } from '@/ui/motion';
 import { Text } from '@/ui/text';
+import { Drawing } from '@/ui/drawing';
 import { iconSize, iconStroke, radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
@@ -46,23 +46,7 @@ export function FoodTile({ food, size: side = 48 }: { food: Food; size?: number 
           style={{ width: side * 0.88, height: side * 0.88 }}
         />
       ) : art ? (
-        <Svg width={side * 0.72} height={side * 0.72} viewBox="0 0 48 48">
-          {art.strokes.map(([color, d, width]) =>
-            width ? (
-              <Path
-                key={d}
-                d={d}
-                stroke={color}
-                strokeWidth={width}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            ) : (
-              <Path key={color + d} d={d} fill={color} />
-            ),
-          )}
-        </Svg>
+        <Drawing strokes={art.strokes} size={side * 0.72} />
       ) : (
         <Icon color={colors[ink]} size={side * 0.46} strokeWidth={iconStroke.regular} />
       )}

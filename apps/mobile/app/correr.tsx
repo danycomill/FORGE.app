@@ -1,6 +1,6 @@
 import { formatPace } from '@forge/shared';
 import { router } from 'expo-router';
-import { Flag, Footprints, MapPinOff, Pause, Play, ShieldCheck } from 'lucide-react-native';
+import { Flag, MapPinOff, Pause, Play } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -15,6 +15,8 @@ import { formatKm } from '@/lib/territory';
 import { BackLink } from '@/ui/back-link';
 import { LightButton, TextLink } from '@/ui/buttons';
 import { BottomFade } from '@/ui/sky';
+import { Emblem, type EmblemName } from '@/ui/emblem';
+import { BottomSheet } from '@/ui/feedback';
 import { ExerciseArt } from '@/ui/exercise-art';
 import { Pill } from '@/ui/pill';
 import { Plate } from '@/ui/plate';
@@ -25,8 +27,8 @@ import { ScreenHeader } from '@/ui/screen-header';
 import { StatTiles } from '@/ui/stats';
 import { TerritoryMap } from '@/ui/territory-map';
 import { Text } from '@/ui/text';
-import { iconSize, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { space } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-provider';
 
 /** Sin posiciones por este tiempo, la pantalla avisa que falta señal. */
 const LOST_MS = 25_000;
@@ -48,6 +50,7 @@ function Ready() {
   const styles = useStyles();
   const userId = useSession((s) => s.user?.id);
   const [starting, setStarting] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
@@ -74,21 +77,28 @@ function Ready() {
       </View>
       <ScreenHeader title="Salir a correr" />
       <Plate>
-        <Rule icon={Footprints} title="Cierra una vuelta">
-          De 1 a 10 km, y todo lo que queda adentro es tuyo. Ir y volver por la misma calle no gana
-          terreno.
+        <Rule art="loop" title="Cierra una vuelta">
+          De 1 a 10 km, y lo de adentro es tuyo. Ir y volver por la misma calle no gana terreno.
         </Rule>
-        <Rule icon={Flag} title="Caliéntalo para que no te lo roben">
-          Cada vuelta suma 100°. Si el lugar ya es de alguien, se lo robas al tener más grados. Sin
-          volver, se enfría.
+        <Rule art="flame" title="Caliéntalo para que no te lo roben">
+          Cada vuelta suma 100°. Con más grados que el dueño, se lo robas. Sin volver, se enfría.
         </Rule>
-        <Rule icon={ShieldCheck} title="Tu recorrido es privado">
+        <Rule art="lock" title="Tu recorrido es privado">
+          Queda en este teléfono. Los demás ven qué zona es tuya, no dónde empezaste ni a qué hora.
+        </Rule>
+        <View style={styles.more}>
+          <TextLink label="Qué guardamos" onPress={() => setAsking(true)} />
+        </View>
+      </Plate>
+      <BottomSheet visible={asking} onClose={() => setAsking(false)} title="Qué guardamos">
+        <Text tone="secondary">
           Tu recorrido exacto se queda en este teléfono. Al terminar guardamos la distancia, el
           tiempo y el área que encerraste. Los demás ven en el mapa que es tuya, con una forma
-          parecida a tu vuelta, pero no dónde empezaste ni a qué hora. Puedes borrar todo cuando
-          quieras desde Mis carreras.
-        </Rule>
-      </Plate>
+          parecida a tu vuelta, pero no dónde empezaste ni a qué hora.
+        </Text>
+        <Text tone="secondary">Puedes borrar todo cuando quieras desde Mis carreras.</Text>
+        <LightButton label="Entendido" onPress={() => setAsking(false)} />
+      </BottomSheet>
       <View style={styles.flex} />
       {error ? (
         <Text tone="danger" accessibilityLiveRegion="polite">
@@ -107,14 +117,13 @@ function Ready() {
   );
 }
 
-type RuleProps = { icon: typeof Flag; title: string; children: string };
+type RuleProps = { art: EmblemName; title: string; children: string };
 
-function Rule({ icon: Icon, title, children }: RuleProps) {
-  const { colors } = useTheme();
+function Rule({ art, title, children }: RuleProps) {
   const styles = useStyles();
   return (
     <View style={styles.rule}>
-      <Icon color={colors.fire} size={iconSize.button} />
+      <Emblem name={art} />
       <View style={styles.flex}>
         <Text variant="cardTitle">{title}</Text>
         <Text variant="bodySm" tone="secondary">
@@ -201,7 +210,7 @@ function Running() {
           )}
         </View>
       </View>
-      <View accessible>
+      <View accessible style={styles.distance}>
         <Roll fixed value={amount} variant="hero" scale={Math.min(1, HERO_FITS / amount.length)} />
         <Text variant="name" tone="secondary">
           {unit}
@@ -246,6 +255,8 @@ const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
   ready: { flexGrow: 1 },
   hero: { alignItems: 'center', marginTop: -space.xxxl },
+  more: { alignItems: 'flex-start' },
+  distance: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   rule: { flexDirection: 'row', gap: space.lg },
   // El mapa llega hasta los bordes y hasta arriba: los datos quedan debajo.
   running: { paddingTop: 0 },

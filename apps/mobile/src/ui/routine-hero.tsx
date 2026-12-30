@@ -1,13 +1,13 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import type { MuscleGroup } from '@forge/shared';
 import { Play } from 'lucide-react-native';
-import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useRoutine } from '@/lib/routines';
 
-import { stageOf, Studio } from './post-media';
+import type { Paper } from './drawing';
+import { ExerciseArt } from './exercise-art';
 import { Text } from './text';
-import { coverColors, iconSize, radius, size, space } from './theme';
+import { iconSize, radius, shadow, size, space } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 import { Touch } from './touch';
 
@@ -24,9 +24,27 @@ type RoutineHeroProps = {
   starting: boolean;
 };
 
-const HEIGHT = 320;
+const HEIGHT = 300;
+/** El color de fondo dice qué se entrena: así las rutinas se distinguen de un vistazo. */
+const papers: Record<MuscleGroup, Paper> = {
+  chest: 'paperRed',
+  shoulders: 'paperYellow',
+  triceps: 'paperRed',
+  back: 'paperBlue',
+  biceps: 'paperBlue',
+  forearms: 'paperBlue',
+  quads: 'paperGreen',
+  hamstrings: 'paperGreen',
+  glutes: 'paperGreen',
+  calves: 'paperGreen',
+  core: 'paperYellow',
+  full_body: 'paperYellow',
+  cardio: 'paperRed',
+};
+const STAGE = 208;
+const ART = 200;
 
-/** Una rutina para salir a hacerla: la misma portada que en Social, y el botón que la empieza. */
+/** Una rutina para salir a hacerla: su primer ejercicio en movimiento y el botón que la empieza. */
 export function RoutineHero({
   routineId,
   title,
@@ -38,16 +56,15 @@ export function RoutineHero({
 }: RoutineHeroProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const [measured, setMeasured] = useState(0);
   const detail = useRoutine(routineId).data;
   const first = detail && [...detail.items].sort((a, b) => a.order - b.order)[0];
   const exercise = detail?.exercises.find(({ id }) => id === first?.exerciseId);
 
+  const paper = exercise ? papers[exercise.muscleGroup] : 'paperRed';
+
   return (
-    <View
-      onLayout={({ nativeEvent }) => setMeasured(nativeEvent.layout.width)}
-      style={[styles.card, width !== undefined && { width }]}
-    >
+    <View style={[styles.card, width !== undefined && { width }]}>
+      <View style={[styles.stage, { backgroundColor: colors[paper] }]} />
       <Touch
         sink="row"
         accessibilityRole="button"
@@ -56,21 +73,14 @@ export function RoutineHero({
         onPress={onPress}
         style={StyleSheet.absoluteFill}
       >
-        {measured > 0 ? (
-          <Studio
-            stage={stageOf(exercise?.muscleGroup)}
-            exercise={exercise}
-            moving
-            width={measured}
-            height={HEIGHT}
-          />
-        ) : null}
-        <LinearGradient colors={coverColors.scrim} style={styles.scrim} />
+        <View style={styles.art}>
+          {exercise ? <ExerciseArt exercise={exercise} size={ART} moving bare /> : null}
+        </View>
         <View style={styles.text}>
-          <Text variant="name" numberOfLines={2} style={styles.ink}>
+          <Text variant="name" numberOfLines={2}>
             {title}
           </Text>
-          <Text variant="bodySm" numberOfLines={1} style={styles.inkSoft}>
+          <Text variant="bodySm" tone="secondary" numberOfLines={1}>
             {subtitle}
           </Text>
         </View>
@@ -97,11 +107,11 @@ const useStyles = makeStyles(({ colors }) => ({
     height: HEIGHT,
     overflow: 'hidden',
     borderRadius: radius.surface,
-    backgroundColor: coverColors.stages.graphite[1],
+    backgroundColor: colors.surface,
+    boxShadow: shadow.card,
   },
-  scrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: HEIGHT * 0.45 },
-  ink: { color: coverColors.ink },
-  inkSoft: { color: coverColors.inkSoft },
+  stage: { position: 'absolute', top: 0, left: 0, right: 0, height: STAGE },
+  art: { height: STAGE, alignItems: 'center', justifyContent: 'flex-end' },
   text: {
     position: 'absolute',
     left: space.xl,

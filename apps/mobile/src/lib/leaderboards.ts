@@ -11,7 +11,7 @@ import {
 } from '@forge/shared';
 import { keepPreviousData, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import { Camera, type LucideIcon } from 'lucide-react-native';
+import type { EmblemName } from '@/ui/emblem';
 
 import { api } from './api';
 import { plural } from './labels';
@@ -54,28 +54,35 @@ export function useLeaderboard(
 
 // ─── Textos ─────────────────────────────────────────────────────────────────────
 
-type MetricLabel = { label: string; icon?: LucideIcon; accessibilityLabel?: string };
+type MetricLabel = {
+  label: string;
+  art: EmblemName;
+  /** La cuenta la cámara: "Sentadillas" no es "Sentadilla". */
+  camera?: true;
+  accessibilityLabel?: string;
+};
 
-/** Las que cuenta la cámara llevan su ícono: "Sentadillas" no es "Sentadilla". */
 const metricLabels: Record<LeaderboardMetric, MetricLabel> = {
-  streak: { label: 'Racha' },
-  weekly_volume: { label: 'Volumen' },
-  weekly_attendance: { label: 'Asistencia' },
-  bench: { label: 'Banca' },
-  squat: { label: 'Sentadilla' },
-  deadlift: { label: 'Peso muerto' },
-  total: { label: 'Total' },
+  streak: { label: 'Racha', art: 'flame' },
+  weekly_volume: { label: 'Volumen', art: 'plate' },
+  weekly_attendance: { label: 'Asistencia', art: 'calendar' },
+  bench: { label: 'Banca', art: 'bench' },
+  squat: { label: 'Sentadilla', art: 'squat' },
+  deadlift: { label: 'Peso muerto', art: 'deadlift' },
+  total: { label: 'Total', art: 'cup' },
   camera_pushups: {
     label: 'Flexiones',
-    icon: Camera,
+    art: 'phone',
+    camera: true,
     accessibilityLabel: 'Flexiones con cámara',
   },
   camera_squats: {
     label: 'Sentadillas',
-    icon: Camera,
+    art: 'phone',
+    camera: true,
     accessibilityLabel: 'Sentadillas con cámara',
   },
-  duel_elo: { label: 'ELO' },
+  duel_elo: { label: 'ELO', art: 'swords' },
 };
 
 export const metricOptions = leaderboardMetrics.map((value) => ({

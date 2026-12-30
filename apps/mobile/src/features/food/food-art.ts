@@ -1,10 +1,7 @@
-/**
- * Los dibujos de los alimentos, hechos para Forge sobre una grilla de 48. Cada trazo es un relleno
- * (`[color, camino]`) o una línea (`[color, camino, grosor]`), y se pintan en orden.
- */
-export type Stroke = readonly [color: string, path: string, width?: number];
-type Paper = 'paperRed' | 'paperGreen' | 'paperYellow' | 'paperBlue';
-export type FoodArt = { paper: Paper; strokes: readonly Stroke[] };
+import type { Art, Paper, Stroke } from '@/ui/drawing';
+
+/** Los dibujos de los alimentos, hechos para Forge sobre una grilla de 48. */
+export type FoodArt = Art;
 
 /** Una elipse, girada `deg` grados. */
 function oval(x: number, y: number, rx: number, ry = rx, deg = 0): string {

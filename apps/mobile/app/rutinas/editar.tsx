@@ -15,6 +15,8 @@ import {
 } from '@/lib/routines';
 import { BackLink } from '@/ui/back-link';
 import { LightButton } from '@/ui/buttons';
+import { Emblem } from '@/ui/emblem';
+import { Plate } from '@/ui/plate';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { Text } from '@/ui/text';
@@ -100,6 +102,19 @@ export default function EditarRutinaScreen() {
         <Text variant="name" accessibilityRole="header" style={styles.count}>
           Ejercicios
         </Text>
+        {items.length === 0 ? (
+          <Plate>
+            <View style={styles.none}>
+              <Emblem name="plan" size={64} />
+              <View style={styles.noneText}>
+                <Text variant="cardTitle">Arma tu lista</Text>
+                <Text variant="bodySm" tone="secondary">
+                  Agrega ejercicios y elige cuántas series y repeticiones haces de cada uno.
+                </Text>
+              </View>
+            </View>
+          </Plate>
+        ) : null}
         {items.map((item, index) => (
           <ItemEditor key={item.exerciseId} item={item} index={index} total={items.length} />
         ))}
@@ -211,6 +226,8 @@ function SmallAction({ icon: Icon, label, onPress, disabled = false }: SmallActi
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1, backgroundColor: colors.bg },
+  none: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  noneText: { flex: 1, gap: 2 },
   count: { paddingTop: space.lg },
   // Los íconos llegan al margen; su zona de toque lo pasa.
   actions: { flexDirection: 'row', marginTop: -space.sm, marginRight: -space.md },

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { MoreHorizontal, Play } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ask } from '@/lib/dialog';
 import { muscleGroupLabels } from '@/lib/labels';
@@ -21,9 +21,9 @@ import { startWorkout } from '@/lib/start-workout';
 import { Avatar } from '@/ui/avatar';
 import { BackLink } from '@/ui/back-link';
 import { IconButton, LightButton } from '@/ui/buttons';
+import { ExerciseArt } from '@/ui/exercise-art';
 import { EmptyState, Skeleton, Toast } from '@/ui/feedback';
 import { Pill } from '@/ui/pill';
-import { stageOf, Studio } from '@/ui/post-media';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -33,14 +33,13 @@ import { makeStyles } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 import { ExerciseSection } from '@/ui/workout';
 
-const LEAD = 340;
+const LEAD = 264;
 
 type Notice = { message: string; tone: 'success' | 'error' };
 
 /** Detalle de una rutina propia o pública (T-13): ver, empezar, publicar o guardar. */
 export default function RutinaScreen() {
   const styles = useStyles();
-  const { width } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useSession((s) => s.user?.id);
   const { data: routine, error, isPending, refetch } = useRoutine(id);
@@ -52,7 +51,7 @@ export default function RutinaScreen() {
 
   if (!routine) {
     return (
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} sky="ember" scroll>
         <BackLink />
         {isPending ? [40, 60, 110, 110].map((h, i) => <Skeleton key={i} height={h} />) : null}
         {error ? (
@@ -134,7 +133,7 @@ export default function RutinaScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll>
+      <Screen withTabBar={false} sky="ember" scroll>
         <BackLink />
         <ScreenHeader
           title={routine.title}
@@ -150,13 +149,7 @@ export default function RutinaScreen() {
         />
         {lead ? (
           <View style={styles.lead}>
-            <Studio
-              stage={stageOf(lead.muscleGroup)}
-              exercise={lead}
-              moving
-              width={width}
-              height={LEAD}
-            />
+            <ExerciseArt exercise={lead} size={LEAD} moving bare />
           </View>
         ) : null}
         <Touch
@@ -255,7 +248,7 @@ export default function RutinaScreen() {
 const useStyles = makeStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   author: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  lead: { height: LEAD, marginHorizontal: -space.xl },
+  lead: { alignItems: 'center', marginVertical: -space.md },
   target: { alignItems: 'flex-end' },
   count: { paddingTop: space.lg },
   flex: { flex: 1 },

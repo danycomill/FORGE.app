@@ -8,6 +8,7 @@ import { useCreateGym, useGyms } from '@/lib/gyms';
 import { currentLocation, locateAddress } from '@/lib/location';
 import { errorMessage } from '@/lib/query';
 import { LightButton } from '@/ui/buttons';
+import { Emblem } from './emblem';
 import { RowsSkeleton } from '@/ui/feedback';
 import { PrimaryButton } from '@/ui/primary-button';
 import { Rows } from '@/ui/rows';
@@ -123,6 +124,7 @@ export function GymPicker({
               }}
               style={styles.row}
             >
+              <Emblem name="gym" />
               <View style={styles.flex}>
                 <Text variant="cardTitle">{gym.name}</Text>
                 <Text variant="bodySm" tone="secondary">

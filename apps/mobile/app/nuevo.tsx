@@ -1,13 +1,5 @@
 import { router } from 'expo-router';
-import {
-  Apple,
-  Dumbbell,
-  Footprints,
-  ListChecks,
-  Plus,
-  Swords,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import { useCallback, useEffect } from 'react';
 import { BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -23,6 +15,7 @@ import { useRun } from '@/lib/run';
 import { startWorkout } from '@/lib/start-workout';
 import { useWorkout } from '@/lib/workout';
 import { goBack } from '@/ui/back-link';
+import { Emblem, type EmblemName } from '@/ui/emblem';
 import { springs, timings } from '@/ui/motion';
 import { Text } from '@/ui/text';
 import { iconSize, iconStroke, radius, size, space } from '@/ui/theme';
@@ -30,7 +23,7 @@ import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 
 type Action = {
-  icon: LucideIcon;
+  art: EmblemName;
   title: string;
   /** Texto de abajo: qué hace, o que todavía no está. */
   detail: string;
@@ -76,31 +69,31 @@ export default function NuevoScreen() {
 
   const actions: Action[] = [
     {
-      icon: Dumbbell,
+      art: 'dumbbell',
       title: hasActive ? 'Volver al entreno' : 'Empezar entreno',
       detail: hasActive ? 'Tienes uno en curso' : 'Vacío, agregas los ejercicios sobre la marcha',
       onPress: () => startWorkout(undefined, { replace: true }),
     },
     {
-      icon: ListChecks,
+      art: 'plan',
       title: 'Empezar rutina',
       detail: 'Elige una de las tuyas o crea una nueva',
       onPress: () => router.replace('/rutinas'),
     },
     {
-      icon: Footprints,
+      art: 'shoe',
       title: isRunning ? 'Volver a la carrera' : 'Salir a correr',
       detail: isRunning ? 'Tienes una en curso' : 'Cierra una vuelta y gana lo de adentro',
       onPress: () => router.replace('/correr'),
     },
     {
-      icon: Apple,
+      art: 'apple',
       title: 'Anotar comida',
       detail: 'Calorías, macros y agua',
       onPress: () => router.replace('/comida/agregar'),
     },
     // Llega en T-22.
-    { icon: Swords, title: 'Retar a alguien', detail: 'Muy pronto' },
+    { art: 'swords', title: 'Retar a alguien', detail: 'Muy pronto' },
   ];
 
   return (
@@ -114,7 +107,7 @@ export default function NuevoScreen() {
         />
       </Animated.View>
       <Animated.View style={[styles.menu, menu]}>
-        {actions.map(({ icon: Icon, title, detail, onPress }) => (
+        {actions.map(({ art, title, detail, onPress }) => (
           <Touch
             key={title}
             sink="row"
@@ -122,11 +115,9 @@ export default function NuevoScreen() {
             accessibilityState={{ disabled: !onPress }}
             disabled={!onPress}
             onPress={onPress}
-            style={styles.row}
+            style={[styles.row, !onPress && styles.soon]}
           >
-            <View style={[styles.icon, !!onPress && styles.ready]}>
-              <Icon color={onPress ? colors.fire : colors.textTertiary} size={iconSize.button} />
-            </View>
+            <Emblem name={art} size={52} />
             <View style={styles.rowText}>
               <Text variant="cardTitle">{title}</Text>
               <Text variant="bodySm" tone="secondary">
@@ -175,15 +166,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: space.md,
     paddingHorizontal: space.xl,
   },
-  icon: {
-    width: size.touch,
-    height: size.touch,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.control,
-  },
-  ready: { backgroundColor: colors.hotSurface },
+  soon: { opacity: 0.45 },
   rowText: { flex: 1 },
   dock: { alignItems: 'center', justifyContent: 'center' },
   plus: {

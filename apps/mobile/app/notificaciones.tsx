@@ -130,7 +130,10 @@ function Row({ item, now }: { item: AppNotification; now: number }) {
         <Brasa size={FACE} heat="hot" />
       )}
       <View style={styles.flex}>
-        <Text variant={read ? 'body' : 'cardTitle'}>{body}</Text>
+        <Text>
+          {actor ? <Text variant="cardTitle">{actor.displayName}</Text> : null}
+          {actor ? body.slice(actor.displayName.length) : body}
+        </Text>
         <Text variant="caption" tone="secondary">
           {when}
         </Text>
