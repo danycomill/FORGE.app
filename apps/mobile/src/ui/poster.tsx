@@ -1,6 +1,12 @@
+import { useAthleteSex } from '@/lib/athlete';
+import pressF from '../../assets/forge/pressF.webp';
+import squatM from '../../assets/forge/squatM.webp';
+import curlM from '../../assets/forge/curlM.webp';
+import athleteF from '../../assets/forge/athleteF.webp';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { MuscleGroup } from '@forge/shared';
 import { useEffect, useId } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Image, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,6 +16,10 @@ import Animated, {
 import Svg, { Circle, Defs, Path, Text as SvgText, TextPath } from 'react-native-svg';
 
 import { Text } from './text';
+import press from '../../assets/forge/press.webp';
+import squat from '../../assets/forge/squat.webp';
+import curl from '../../assets/forge/curl.webp';
+import athlete from '../../assets/forge/athlete.webp';
 import { fonts, posterColors, space, type PosterTone } from './theme';
 import { makeStyles } from './theme-provider';
 
@@ -55,18 +65,44 @@ export type PosterProps = {
 };
 
 export function Poster({ tone, title, hero, stats = [], mark }: PosterProps) {
+  const female = useAthleteSex() === 'female';
   const styles = useStyles();
-  const { bg, ink } = posterColors[tone];
-  const paint = { color: ink };
+  const { bg, lift } = posterColors[tone];
+  const paint = { color: '#FFF' };
   return (
     <View style={[StyleSheet.absoluteFill, styles.poster, { backgroundColor: bg }]}>
+      <LinearGradient
+        colors={['#111629', bg, lift]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.75 }}
+        style={StyleSheet.absoluteFill}
+      />
       <Disc tone={tone} mark={mark} />
       <Text variant="title" numberOfLines={2} style={[styles.title, paint]}>
         {title}
       </Text>
+      <Image
+        accessible={false}
+        source={
+          {
+            orange: female ? pressF : press,
+            blue: female ? curl : curlM,
+            green: female ? squat : squatM,
+            gold: female ? athleteF : athlete,
+          }[tone]
+        }
+        style={styles.figure}
+        resizeMode="contain"
+      />
+      <LinearGradient colors={['#10132200', '#101322DF', '#101322']} style={styles.fade} />
       <View style={styles.bottom}>
         <View accessible>
-          <Text variant="hero" numberOfLines={1} adjustsFontSizeToFit style={paint}>
+          <Text
+            variant="hero"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={[paint, { fontSize: 64, lineHeight: 70, letterSpacing: -2.5 }]}
+          >
             {hero.value}
           </Text>
           <Text variant="name" style={[styles.unit, paint]}>
@@ -140,7 +176,7 @@ function Disc({ tone, mark }: { tone: PosterTone; mark: PosterProps['mark'] }) {
         {mark ? (
           <SvgText
             x={200}
-            y={150}
+            y={144}
             fill={ink}
             fontSize={mark.value.length > 7 ? 26 : 34}
             fontFamily={fonts.textBold}
@@ -157,10 +193,19 @@ function Disc({ tone, mark }: { tone: PosterTone; mark: PosterProps['mark'] }) {
 const useStyles = makeStyles(() => ({
   poster: { overflow: 'hidden', padding: space.xl, justifyContent: 'space-between' },
   // Se va por la derecha: se lee lo grabado y se nota que es enorme.
-  disc: { position: 'absolute', width: '104%', aspectRatio: 1, right: '-26%', top: '3%' },
-  title: { maxWidth: '78%' },
-  bottom: { gap: space.lg },
-  unit: { marginTop: -space.lg },
-  stats: { flexDirection: 'row', gap: space.xxl },
+  disc: { position: 'absolute', width: '64%', aspectRatio: 1, right: '-11%', top: '14%' },
+  figure: { position: 'absolute', left: '2%', top: '20%', width: '51%', height: '42%' },
+  fade: { position: 'absolute', left: 0, right: 0, top: '43%', bottom: 0 },
+  title: { maxWidth: '84%' },
+  bottom: { gap: space.sm },
+  unit: { marginTop: -space.sm },
+  stats: {
+    flexDirection: 'row',
+    gap: space.lg,
+    borderTopWidth: 1,
+    borderTopColor: '#FFFFFF35',
+    paddingTop: space.sm,
+    flexWrap: 'wrap',
+  },
   stat: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs + 2 },
 }));

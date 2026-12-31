@@ -1,7 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { formatNumber } from '@forge/shared';
-import { ArrowDown, ArrowUp } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Crown } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { View, type DimensionValue } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,6 +10,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { Brasa } from './brasa';
 import { Avatar } from './avatar';
 import { Bar } from './bar';
 import { RowsSkeleton, Skeleton } from './feedback';
@@ -135,7 +137,6 @@ export function MyRankingRow({
   delta,
   onPress,
 }: Omit<RankingRowProps, 'mine'>) {
-  const { colors } = useTheme();
   const styles = useStyles();
   // Sin la foto de la semana pasada no se sabe cuánto te moviste: va tu gym.
   const detail = delta === null ? subtitle : weekMove(delta);
@@ -152,37 +153,39 @@ export function MyRankingRow({
       onPress={onPress}
       style={styles.pinned}
     >
-      <Text variant="stat" tone="onInk" style={styles.rank}>
+      <Text variant="stat" tone="onInk" style={[styles.rank, styles.white]}>
         {formatNumber(rank)}
       </Text>
       <Avatar name={name} uri={uri} />
       <View style={styles.who}>
-        <Text variant="cardTitle" tone="onInk" numberOfLines={1}>
+        <Text variant="cardTitle" tone="onInk" style={styles.white} numberOfLines={1}>
           Tú · {value}
         </Text>
         {detail ? (
-          <Text variant="bodySm" tone="onInk" numberOfLines={1} style={styles.soft}>
+          <Text variant="bodySm" tone="onInk" numberOfLines={1} style={[styles.soft, styles.white]}>
             {detail}
           </Text>
         ) : null}
       </View>
       {delta ? (
         <View style={styles.trend}>
-          <Trend color={colors.onInk} size={iconSize.row} strokeWidth={iconStroke.bold} />
-          <Text variant="value" tone="onInk">
+          <Trend color="#FFFFFF" size={iconSize.row} strokeWidth={iconStroke.bold} />
+          <Text variant="value" tone="onInk" style={styles.white}>
             {Math.abs(delta)}
           </Text>
         </View>
-      ) : null}
+      ) : (
+        <Brasa heat="hot" size={42} />
+      )}
     </Touch>
   );
 }
 
 /** Alto de cada escalón y orden en que se paran: segundo, primero, tercero. */
 const STEPS = [
-  { place: 1, height: 132, avatar: 60 },
-  { place: 0, height: 164, avatar: 84 },
-  { place: 2, height: 108, avatar: 60 },
+  { place: 1, height: 100, avatar: 60 },
+  { place: 0, height: 132, avatar: 84 },
+  { place: 2, height: 92, avatar: 60 },
 ] as const;
 
 /** Los tres primeros, cada uno en su escalón. Suben de atrás para adelante: el primero, al final. */
@@ -190,6 +193,25 @@ export function Podium({ top }: { top: readonly RankedPerson[] }) {
   const styles = useStyles();
   return (
     <View style={styles.podium}>
+      {top.length > 0
+        ? Array.from({ length: 24 }, (_, i) => (
+            <View
+              pointerEvents="none"
+              key={'confetti' + i}
+              style={{
+                position: 'absolute',
+                left: (((i * 43 + 4) % 99) + '%') as DimensionValue,
+                top: (i * 31) % 175,
+                width: i % 3 === 0 ? 4 : 7,
+                height: 3,
+                borderRadius: 2,
+                opacity: 0.74,
+                backgroundColor: ['#FF9140', '#DBAC35', '#AC89FF', '#FFCE92'][i % 4],
+                transform: [{ rotate: i * 37 + 'deg' }],
+              }}
+            />
+          ))
+        : null}
       {STEPS.map(({ place, height, avatar }) => {
         const person = top[place];
         return person ? (
@@ -243,7 +265,7 @@ function PodiumStep({
     opacity: Math.min(1, risen.value * 3),
     transform: [{ translateY: (1 - risen.value) * height }],
   }));
-  const tone = hot ? 'onHeat' : 'primary';
+
   return (
     <Touch
       accessibilityRole="button"
@@ -253,24 +275,45 @@ function PodiumStep({
       style={styles.who}
     >
       <Animated.View style={[styles.step, rise]}>
-        <Avatar name={name} uri={uri} size={avatar} ring={hot} />
+        {hot ? (
+          <Crown color="#E99B16" fill="#FFC449" size={26} style={{ marginBottom: -6 }} />
+        ) : null}
+        <View
+          style={{
+            padding: 3,
+            borderRadius: 70,
+            borderWidth: 3,
+            borderColor: rank === 1 ? '#FFB01D' : rank === 2 ? '#9BACC9' : '#DE8F5C',
+          }}
+        >
+          <Avatar name={name} uri={uri} size={avatar} />
+        </View>
         <Text variant="cardTitle" numberOfLines={1}>
           {name.split(' ')[0]}
         </Text>
-        <View style={[styles.block, hot ? styles.first : styles.free, { height }]}>
-          <Text variant={hot ? 'timer' : 'big'} tone={tone} maxFontSizeMultiplier={1}>
+        <LinearGradient
+          colors={
+            rank === 1
+              ? ['#FFE68B', '#FFAF2C']
+              : rank === 2
+                ? ['#F3F9FF', '#C2CDE2']
+                : ['#FFE4CB', '#EEB289']
+          }
+          style={[styles.block, { height }]}
+        >
+          <Text variant={hot ? 'timer' : 'big'} tone="onHeat" maxFontSizeMultiplier={1}>
             {rank}
           </Text>
           <Text
             variant="cardTitle"
-            tone={tone}
+            tone="onHeat"
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={1.1}
           >
             {value}
           </Text>
-        </View>
+        </LinearGradient>
       </Animated.View>
     </Touch>
   );
@@ -321,10 +364,11 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: space.md,
     paddingHorizontal: space.lg,
     borderRadius: radius.surface,
-    backgroundColor: colors.ink,
+    backgroundColor: '#242039',
     boxShadow: shadow.float,
   },
-  soft: { opacity: 0.72 },
+  white: { color: '#fff' },
+  soft: { opacity: 0.8 },
   loading: { gap: space.xl },
   // Los escalones suben desde el piso: lo que todavía está abajo no se ve.
   podium: {
@@ -340,11 +384,12 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: space.xs,
-    paddingBottom: space.md,
+    paddingBottom: space.sm,
     paddingHorizontal: space.sm,
     overflow: 'hidden',
-    borderRadius: radius.surface,
+    borderRadius: radius.control,
+    borderTopWidth: 3,
+    borderTopColor: '#FFFFFF60',
   },
-  first: { backgroundColor: colors.heat },
-  free: { backgroundColor: colors.surface },
+  free: { backgroundColor: colors.control },
 }));

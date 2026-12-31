@@ -107,7 +107,7 @@ export default function NuevoScreen() {
         />
       </Animated.View>
       <Animated.View style={[styles.menu, menu]}>
-        {actions.map(({ art, title, detail, onPress }) => (
+        {actions.map(({ art, title, detail, onPress }, index) => (
           <Touch
             key={title}
             sink="row"
@@ -115,7 +115,7 @@ export default function NuevoScreen() {
             accessibilityState={{ disabled: !onPress }}
             disabled={!onPress}
             onPress={onPress}
-            style={[styles.row, !onPress && styles.soon]}
+            style={[styles.row, index > 0 && styles.divider, !onPress && styles.soon]}
           >
             <Emblem name={art} size={52} />
             <View style={styles.rowText}>
@@ -139,7 +139,7 @@ export default function NuevoScreen() {
           style={styles.plus}
         >
           <Animated.View style={cross}>
-            <Plus color={colors.onInk} size={iconSize.tab} strokeWidth={iconStroke.bold} />
+            <Plus color={colors.onHeat} size={iconSize.tab} strokeWidth={iconStroke.bold} />
           </Animated.View>
         </Touch>
       </View>
@@ -158,6 +158,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surface,
     transformOrigin: 'bottom center',
   },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -175,6 +176,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.heat,
   },
 }));

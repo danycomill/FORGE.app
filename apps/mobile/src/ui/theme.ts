@@ -7,22 +7,22 @@
 export type ColorScheme = 'dark' | 'light';
 
 const light = {
-  bg: '#F5F6F8',
+  bg: '#F5F6FA',
   /** Las tarjetas y lo que flota: hojas, barra, avisos. */
   surface: '#FFFFFF',
   /** Botones callados, campos de texto y el círculo de un ícono. */
-  control: '#ECEEF2',
+  control: '#E9ECF4',
   track: '#E3E6EB',
   /** La opción elegida de un selector. */
   thumb: '#FFFFFF',
   /** Un interruptor apagado: 3:1 con la tarjeta. */
   switchOff: '#8B93A0',
   border: 'rgba(20,22,28,0.08)',
-  text: '#14161C',
+  text: '#151928',
   textSecondary: '#555A66',
   textTertiary: '#636874',
   /** Calor como relleno, siempre con `onHeat` encima. */
-  heat: '#FF6A2B',
+  heat: '#FF712E',
   onHeat: '#260B00',
   /** Calor como texto o ícono. */
   fire: '#C03A06',
@@ -35,7 +35,7 @@ const light = {
   danger: '#B9281E',
   dangerSurface: '#FCE6E4',
   /** El botón principal: lo contrario del fondo. */
-  ink: '#14161C',
+  ink: '#151928',
   onInk: '#FFFFFF',
   /** Iniciales sobre el fondo de un avatar. */
   onAvatar: 'rgba(0,0,0,0.8)',
@@ -43,10 +43,10 @@ const light = {
   /** El acero de una barra. */
   steel: '#9AA1AC',
   /** La chispa del anillo del logo. */
-  logoDot: '#14161C',
+  logoDot: '#151928',
   onSwitch: '#FFFFFF',
   /** Comida: cada macro y el agua tienen su color en toda la app. Son relleno, no texto. */
-  protein: '#FF6A2B',
+  protein: '#FF712E',
   carbs: '#F2B233',
   fat: '#2F9C8C',
   water: '#3C9BE0',
@@ -64,17 +64,17 @@ const light = {
 export type ThemeColors = { readonly [K in keyof typeof light]: string };
 
 const dark: ThemeColors = {
-  bg: '#0E0F12',
-  surface: '#1A1C21',
-  control: '#282B32',
-  track: '#30343C',
-  thumb: '#4A4F5A',
+  bg: '#10121A',
+  surface: '#1D202C',
+  control: '#2C3040',
+  track: '#353A4E',
+  thumb: '#484E66',
   switchOff: '#6F7683',
   border: 'rgba(255,255,255,0.09)',
-  text: '#F5F6F8',
-  textSecondary: '#A9AEB9',
-  textTertiary: '#9096A2',
-  heat: '#FF6A2B',
+  text: '#F5F6FA',
+  textSecondary: '#B8BECE',
+  textTertiary: '#9EA6BB',
+  heat: '#FF712E',
   onHeat: '#260B00',
   fire: '#FF8450',
   amber: '#FFC05C',
@@ -85,14 +85,14 @@ const dark: ThemeColors = {
   liveSurface: '#15301F',
   danger: '#FF7A70',
   dangerSurface: '#381B1A',
-  ink: '#F5F6F8',
-  onInk: '#14161C',
+  ink: '#F5F6FA',
+  onInk: '#151928',
   onAvatar: 'rgba(0,0,0,0.8)',
   overlay: 'rgba(0,0,0,0.6)',
   steel: '#7D8490',
   logoDot: '#FFF1D6',
   onSwitch: '#FFFFFF',
-  protein: '#FF6A2B',
+  protein: '#FF712E',
   carbs: '#F5BE4B',
   fat: '#43B5A3',
   water: '#4FACEE',
@@ -111,7 +111,7 @@ export const palettes: Record<ColorScheme, ThemeColors> = { dark, light };
 type Stops = readonly [string, string, ...string[]];
 
 /** El cielo de una pantalla: su sección, o cómo vas. */
-export type SkyName = 'plain' | 'ember' | 'ice' | 'gold' | 'field';
+export type SkyName = 'plain' | 'ember' | 'ice' | 'gold' | 'field' | 'league';
 
 export type ThemeGradients = {
   /** 5 niveles del mapa de calor, de "sin actividad" a "máxima intensidad". */
@@ -147,14 +147,15 @@ const brasa: ThemeGradients['brasa'] = {
 
 export const gradientSets: Record<ColorScheme, ThemeGradients> = {
   light: {
-    heat: ['#E6E8ED', '#FFD3BC', '#FFA67C', '#FF6A2B', '#C63E0A'],
-    fade: ['rgba(245,246,248,0)', '#F5F6F8'],
+    heat: ['#E6E8ED', '#FFD3BC', '#FFA67C', '#FF712E', '#C63E0A'],
+    fade: ['rgba(245,246,250,0)', '#F5F6FA'],
     skies: {
-      plain: ['#EAEDF2', 'rgba(245,246,248,0)'],
-      ember: ['#FFD3B4', '#FFE9DB', 'rgba(245,246,248,0)'],
-      ice: ['#C6DFF2', '#E2EEF7', 'rgba(245,246,248,0)'],
-      gold: ['#FFE3A3', '#FFF2D3', 'rgba(245,246,248,0)'],
-      field: ['#C3EACD', '#E2F4E7', 'rgba(245,246,248,0)'],
+      plain: ['#EAEDF2', 'rgba(245,246,250,0)'],
+      ember: ['#FFDAC2', '#FFE9DB', 'rgba(245,246,250,0)'],
+      ice: ['#C6DFF2', '#E2EEF7', 'rgba(245,246,250,0)'],
+      league: ['#FFF1BA', '#FBF2DB', 'rgba(245,246,250,0)'],
+      gold: ['#FFE3A3', '#FFF2D3', 'rgba(245,246,250,0)'],
+      field: ['#C6F4E6', '#E2F4E7', 'rgba(245,246,250,0)'],
     },
     stage: ['#FFE3D2', '#FFF3EB'],
     disc: ['#9AA4B0', '#69727E', '#3B424C'],
@@ -162,14 +163,15 @@ export const gradientSets: Record<ColorScheme, ThemeGradients> = {
     avatars,
   },
   dark: {
-    heat: ['#2A2D34', '#5E2A18', '#A8431A', '#FF6A2B', '#FFB25C'],
-    fade: ['rgba(14,15,18,0)', '#0E0F12'],
+    heat: ['#2A2D34', '#5E2A18', '#A8431A', '#FF712E', '#FFB25C'],
+    fade: ['rgba(16,18,26,0)', '#10121A'],
     skies: {
-      plain: ['#1C1F26', 'rgba(14,15,18,0)'],
-      ember: ['#3A1B10', '#1A1210', 'rgba(14,15,18,0)'],
-      ice: ['#152A3A', '#10171E', 'rgba(14,15,18,0)'],
-      gold: ['#2F2410', '#171410', 'rgba(14,15,18,0)'],
-      field: ['#13291B', '#101613', 'rgba(14,15,18,0)'],
+      plain: ['#1C1F26', 'rgba(16,18,26,0)'],
+      ember: ['#3A1B10', '#1A1210', 'rgba(16,18,26,0)'],
+      ice: ['#152A3A', '#10171E', 'rgba(16,18,26,0)'],
+      league: ['#39275F', '#1B1832', 'rgba(16,18,26,0)'],
+      gold: ['#2F2410', '#171410', 'rgba(16,18,26,0)'],
+      field: ['#103330', '#101613', 'rgba(16,18,26,0)'],
     },
     stage: ['#2E323B', '#16181D'],
     disc: ['#8A94A1', '#4A525D', '#272C34'],
@@ -316,14 +318,14 @@ export const territoryColors = [
  * temas.
  */
 export const shareColors = {
-  fire: '#FF6A2B',
+  fire: '#FF712E',
   amber: '#FFB347',
   ink: '#260B00',
   inkSoft: '#525963',
   white: '#F4F6F8',
   line: 'rgba(38,11,0,0.22)',
   /** El fondo de "Calor" y su brasa. */
-  heat: ['#FFB86B', '#FF8A47', '#FF6A2B'],
+  heat: ['#FFB86B', '#FF8A47', '#FF712E'],
   sun: ['#FFE0A3', '#FFB35A', 'rgba(255,122,53,0)'],
 } as const;
 
@@ -332,7 +334,7 @@ export const shareColors = {
  * 4,5:1 o más entre lo escrito y cualquiera de sus tres colores.
  */
 export const posterColors = {
-  orange: { bg: '#FF6A2B', deep: '#F0571A', lift: '#FF8650', ink: '#1F0D04' },
+  orange: { bg: '#FF712E', deep: '#F0571A', lift: '#FF8650', ink: '#1F0D04' },
   blue: { bg: '#1C5C9C', deep: '#144A82', lift: '#2769AD', ink: '#FFFFFF' },
   green: { bg: '#1E7443', deep: '#145A32', lift: '#267E4C', ink: '#FFFFFF' },
   gold: { bg: '#F6B62F', deep: '#E6A01A', lift: '#FBC85A', ink: '#1E1503' },
@@ -341,14 +343,14 @@ export type PosterTone = keyof typeof posterColors;
 
 /** La pastilla de lo que está en curso: negra en los dos temas, como la isla del teléfono. */
 export const islandColors = {
-  bg: '#0E0F12',
+  bg: '#10121A',
   edge: 'rgba(255,255,255,0.14)',
   /** Lo que queda de descanso. */
   rest: '#5A2A14',
   ink: '#FFFFFF',
   soft: '#C3C9D2',
   action: '#FFFFFF',
-  actionInk: '#0E0F12',
+  actionInk: '#10121A',
 } as const;
 
 /** Lo escrito sobre una foto: igual en los dos temas, porque la foto no cambia con ellos. */
@@ -425,17 +427,17 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 }
 
 /** Lo de adentro siempre es menor que lo de afuera. */
 export const radius = {
-  cell: 3,
-  small: 10,
+  cell: 5,
+  small: 12,
   control: 18,
-  surface: 28,
+  surface: 24,
   sheet: 34,
   pill: 999,
 } as const;
 
 /** Solo dan sombra las tarjetas y lo que flota. */
 export const shadow = {
-  card: '0px 6px 24px rgba(20,22,28,0.05)',
+  card: '0px 5px 18px rgba(29,38,72,0.07)',
   float: '0px 10px 32px rgba(20,22,28,0.16)',
 } as const;
 

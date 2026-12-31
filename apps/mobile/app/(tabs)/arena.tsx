@@ -1,3 +1,5 @@
+import { Ripples } from '@/ui/ripples';
+import art_map from '../../assets/forge/map.png';
 import {
   formatNumber,
   isInTerritory,
@@ -8,7 +10,15 @@ import {
   type TerritoryWorld,
 } from '@forge/shared';
 import { router, useIsFocused } from 'expo-router';
-import { ChevronRight, Footprints, Globe, History, LocateFixed, Shield } from 'lucide-react-native';
+import {
+  ChevronRight,
+  Map as MapIcon,
+  Footprints,
+  Globe,
+  History,
+  LocateFixed,
+  Shield,
+} from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
@@ -39,6 +49,7 @@ import { IconButton } from '@/ui/buttons';
 import { Bar } from '@/ui/bar';
 import { Card } from '@/ui/card';
 import { BottomSheet, EmptyState, Retry, RowsSkeleton, Toast } from '@/ui/feedback';
+import { Image } from 'react-native';
 import { Emblem, type EmblemName } from '@/ui/emblem';
 import { ISLAND_SPACE } from '@/ui/island';
 import { PrimaryButton } from '@/ui/primary-button';
@@ -95,7 +106,8 @@ function colorOf(ownerId: string): string {
 
 /** Arena: Territorio, el juego de conquistar la ciudad corriendo (T-30, T-31). */
 export default function ArenaScreen() {
-  const { gradients } = useTheme();
+  const { scheme, colors } = useTheme();
+  const sea = scheme === 'light' ? '#08665D' : '#96F4DC';
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('map');
@@ -115,11 +127,6 @@ export default function ArenaScreen() {
     <>
       <ScreenHeader
         title="Territorio"
-        subtitle={
-          mine
-            ? `${formatArea(mine.areaM2)} tuyos · ${formatKm(mine.weekDistanceM)} esta semana`
-            : 'Corre y haz tuya la ciudad'
-        }
         right={
           <IconButton
             icon={History}
@@ -128,6 +135,26 @@ export default function ArenaScreen() {
           />
         }
       />
+      <View style={styles.summary}>
+        {mine ? (
+          <>
+            <View style={styles.metric}>
+              <MapIcon size={18} color={sea} />
+              <Text variant="label" style={{ color: sea }}>
+                {formatArea(mine.areaM2)} tuyos
+              </Text>
+            </View>
+            <View style={styles.metric}>
+              <Footprints size={18} color={sea} />
+              <Text variant="label" style={{ color: sea }}>
+                {formatKm(mine.weekDistanceM)} esta semana
+              </Text>
+            </View>
+          </>
+        ) : (
+          <Text style={{ color: sea }}>Corre y haz tuya la ciudad</Text>
+        )}
+      </View>
       <SegmentedControl options={tabs} value={tab} onChange={setTab} />
     </>
   );
@@ -154,10 +181,9 @@ export default function ArenaScreen() {
       >
         <LinearGradient
           pointerEvents="none"
-          colors={gradients.fade}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 0, y: 0 }}
-          locations={[0, 0.42]}
+          colors={scheme === 'light' ? ['#C6F4E6', '#EBF6F3'] : ['#10332F', colors.bg]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={styles.headerFade}
         />
         {header}
@@ -442,8 +468,7 @@ function ranking(data: TerritoryMapData | TerritoryWorld | undefined, far: boole
 type InViewProps = Ranking & { loading: boolean; onPress: () => void };
 
 /** Lo que hay en pantalla: cuánto, entre cuántos, y la puerta a la lista. */
-function InView({ areaM2, people, leaders, loading, onPress }: InViewProps) {
-  const { colors } = useTheme();
+function InView({ areaM2, people, loading, onPress }: InViewProps) {
   const styles = useStyles();
   if (people === 0) {
     return (
@@ -461,22 +486,35 @@ function InView({ areaM2, people, leaders, loading, onPress }: InViewProps) {
       accessibilityLabel={`${formatArea(areaM2)} conquistados por ${plural(people, 'persona', 'personas')}. Ver quiénes`}
       onPress={onPress}
     >
-      <Card style={styles.owner}>
-        <View style={styles.faces}>
-          {leaders.slice(0, 3).map(({ owner }, index) => (
-            <View key={owner.id} style={[styles.stacked, index > 0 && styles.overlap]}>
-              <Avatar name={owner.displayName} uri={owner.avatarUrl} size={32} />
-            </View>
-          ))}
-        </View>
+      <LinearGradient
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        colors={['#083E3B', '#098369']}
+        style={styles.report}
+      >
+        <Ripples />
         <View style={styles.flex}>
-          <Text variant="cardTitle">{formatArea(areaM2)} conquistados</Text>
-          <Text variant="bodySm" tone="secondary">
-            {people === 1 ? 'De' : 'Entre'} {plural(people, 'persona', 'personas')}
+          <Text
+            variant="caption"
+            style={{
+              color: '#fff',
+              textTransform: 'uppercase',
+              letterSpacing: 1,
+              fontWeight: '800',
+            }}
+          >
+            {plural(people, 'persona', 'personas')}
+          </Text>
+          <Text variant="title" style={styles.white}>
+            {formatArea(areaM2)}{' '}
+            <Text variant="label" style={styles.white}>
+              conquistados
+            </Text>
           </Text>
         </View>
-        <ChevronRight color={colors.textTertiary} size={iconSize.row} />
-      </Card>
+        <Image resizeMode="contain" style={{ width: 74, height: 80 }} source={art_map} />
+        <ChevronRight color="#FFF" size={iconSize.row} />
+      </LinearGradient>
     </Touch>
   );
 }
@@ -643,7 +681,25 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   map: { position: 'absolute', top: 0, left: 0, right: 0 },
   city: { flex: 1, borderRadius: 0 },
-  header: { gap: space.lg, paddingHorizontal: space.xl, paddingBottom: space.xxl },
+  white: { color: '#FFF' },
+  metric: { flexDirection: 'row', gap: space.xs, alignItems: 'center' },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  report: {
+    overflow: 'hidden',
+    flexDirection: 'row',
+    borderRadius: radius.control,
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  header: { gap: space.sm, paddingHorizontal: space.xl, paddingBottom: space.md },
   headerFade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   // La fila propia sobresale del margen: la lista le deja lugar.
   scroll: { marginHorizontal: -space.sm },
@@ -677,9 +733,6 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
-  faces: { flexDirection: 'row' },
-  stacked: { padding: 2, borderRadius: radius.pill, backgroundColor: colors.surface },
-  overlap: { marginLeft: -12 },
   leaders: { maxHeight: 420 },
   owner: { flexDirection: 'row', alignItems: 'center' },
   gym: {

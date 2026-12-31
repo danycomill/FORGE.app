@@ -9,7 +9,7 @@ import {
 } from '@forge/shared';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, type DimensionValue } from 'react-native';
 
 import { useFood } from '@/lib/food';
 import { IconButton } from '@/ui/buttons';
@@ -44,7 +44,7 @@ type DaysProps = { date: string; today: string; onChange: (date: string) => void
 
 /** La semana: cada día es un tanque que se llenó hasta donde comiste. Tocarlo lo abre. */
 export function WeekTanks({ date, today, onChange }: DaysProps) {
-  const { colors, gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const share = useShare();
   const start = weekStart(date);
@@ -65,20 +65,24 @@ export function WeekTanks({ date, today, onChange }: DaysProps) {
             onPress={() => onChange(day)}
             style={styles.day}
           >
-            <Text variant="caption" tone={selected ? 'primary' : 'secondary'}>
+            <Text variant="caption" style={{ fontWeight: '700' }}>
               {letter}
             </Text>
             <View style={[styles.tank, selected && styles.selected]}>
+              <Text variant="cardTitle" tone={selected ? 'onInk' : 'primary'}>
+                {Number(day.slice(8))}
+              </Text>
+            </View>
+            <View style={styles.track}>
               <View
                 style={{
-                  height: `${Math.min(1, filled) * 100}%`,
-                  backgroundColor: selected ? colors.heat : gradients.heat[2],
+                  height: 7,
+                  borderRadius: 7,
+                  width: (Math.min(1, filled) * 100 + '%') as DimensionValue,
+                  backgroundColor: selected ? colors.heat : colors.fat,
                 }}
               />
             </View>
-            <Text variant="label" tone={selected ? 'primary' : 'secondary'}>
-              {Number(day.slice(8))}
-            </Text>
           </Touch>
         );
       })}
@@ -181,13 +185,14 @@ const useStyles = makeStyles(({ colors }) => ({
   tank: {
     width: '100%',
     maxWidth: 40,
-    height: 54,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-    borderRadius: radius.small + 2,
-    backgroundColor: colors.track,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.small,
+    backgroundColor: colors.surface,
   },
-  selected: { outlineWidth: 2, outlineOffset: 2, outlineColor: colors.text },
+  track: { width: '100%', maxWidth: 40, borderRadius: 7, backgroundColor: colors.track },
+  selected: { backgroundColor: colors.ink },
   month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 2 },

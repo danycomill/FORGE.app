@@ -74,8 +74,15 @@ export default function ComidaScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll sky="ember" style={styles.screen}>
+      <Screen withTabBar={false} scroll sky="field" style={styles.screen}>
         <BackLink
+          heading={
+            date === today ? (
+              <Text variant="title" accessibilityRole="header">
+                Hoy
+              </Text>
+            ) : null
+          }
           right={
             <>
               <IconButton
@@ -91,25 +98,29 @@ export default function ComidaScreen() {
             </>
           }
         />
-        <ScreenHeader
-          title={date === today ? 'Hoy' : dayTitle(date)}
-          right={picked ? <TextLink label="Volver a hoy" onPress={() => setPicked(null)} /> : null}
-        />
+        {date === today && !picked ? null : (
+          <ScreenHeader
+            title={dayTitle(date)}
+            right={
+              picked ? <TextLink label="Volver a hoy" onPress={() => setPicked(null)} /> : null
+            }
+          />
+        )}
         <WeekTanks date={date} today={today} onChange={change} />
 
-        <Plate>
-          {goal && goalKcal ? (
-            <Fuel
-              eaten={eaten}
-              burned={prefs.addBurned ? burned : 0}
-              goal={goal}
-              goalKcal={goalKcal}
-              meals={day.entries.length}
-            />
-          ) : (
+        {goal && goalKcal ? (
+          <Fuel
+            eaten={eaten}
+            burned={prefs.addBurned ? burned : 0}
+            goal={goal}
+            goalKcal={goalKcal}
+            meals={day.entries.length}
+          />
+        ) : (
+          <Plate>
             <NoGoal>{eaten.kcal > 0 ? <MacroTrio value={eaten} /> : null}</NoGoal>
-          )}
-        </Plate>
+          </Plate>
+        )}
 
         {shown.map((meal) => (
           <MealPlate
@@ -315,7 +326,7 @@ function Link({
 
 const useStyles = makeStyles(() => ({
   root: { flex: 1 },
-  screen: { gap: space.lg, paddingBottom: space.xxxl * 2 },
+  screen: { paddingTop: space.xxl, gap: space.lg, paddingBottom: space.xxxl * 2 },
   flex: { flex: 1 },
   noGoal: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   moved: {

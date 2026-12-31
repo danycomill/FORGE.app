@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { formatDay, formatPace, type Run } from '@forge/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -106,13 +107,13 @@ const SHOWN = 12;
 
 /** Las últimas, una columna por carrera, con la más larga encendida. */
 function LastRuns({ runs }: { runs: readonly Run[] }) {
-  const { gradients } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const total = runs.reduce((sum, { distanceM }) => sum + distanceM, 0);
   const longest = Math.max(1, ...runs.map(({ distanceM }) => distanceM));
   const won = runs.reduce((sum, { capturedM2, stolenM2 }) => sum + capturedM2 + stolenM2, 0);
   return (
-    <Plate title={`Tus últimas ${runs.length}`} aside={<Emblem name="shoe" />}>
+    <Plate title={`Tus últimas ${runs.length}`} aside={<Emblem name="shoe" size={64} bare />}>
       <View
         accessible
         accessibilityLabel={`La más larga, ${formatKm(longest)}`}
@@ -127,12 +128,9 @@ function LastRuns({ runs }: { runs: readonly Run[] }) {
                   {formatKm(distanceM)}
                 </Text>
               ) : null}
-              <View
-                style={[
-                  styles.stick,
-                  { height: `${Math.max(6, (distanceM / longest) * 80)}%` },
-                  { backgroundColor: gradients.heat[best ? 3 : 2] },
-                ]}
+              <LinearGradient
+                colors={best ? ['#FFA455', '#FF6326'] : [colors.fat, colors.live]}
+                style={[styles.stick, { height: `${Math.max(6, (distanceM / longest) * 80)}%` }]}
               />
             </View>
           );
@@ -182,13 +180,15 @@ const useStyles = makeStyles(({ colors }) => ({
   run: {
     gap: space.md,
     paddingVertical: space.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+    marginTop: space.sm,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   chart: { height: 120, flexDirection: 'row', alignItems: 'flex-end', gap: space.xs + 2 },
   column: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end' },
-  stick: { width: '100%', borderRadius: radius.pill },
+  stick: { width: '100%', borderRadius: radius.small },
   best: { width: 64, textAlign: 'center' },
   right: { alignItems: 'flex-end' },
   erase: { alignItems: 'flex-start', paddingVertical: space.xl },

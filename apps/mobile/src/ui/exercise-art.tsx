@@ -1,5 +1,6 @@
+import { useAthleteSex } from '@/lib/athlete';
 import type { Equipment } from '@forge/shared';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Image, View, type ImageSourcePropType } from 'react-native';
 import Animated, {
   Easing,
@@ -45,10 +46,11 @@ type ExerciseArtProps = {
   bare?: boolean;
 };
 
-/** Un ejercicio de un vistazo, con el músculo que trabaja al rojo. Su nombre va siempre al lado. */
+/** Un ejercicio de un vistazo, con el atleta elegido. Su nombre va siempre al lado. */
 export function ExerciseArt({ exercise, size, moving = false, bare = false }: ExerciseArtProps) {
   const styles = useStyles();
   const reduced = useReducedMotion();
+  const sex = useAthleteSex() ?? 'male';
   const drawn = exerciseDrawings[exercise.slug];
   const box = { width: size, height: size };
   return (
@@ -58,33 +60,44 @@ export function ExerciseArt({ exercise, size, moving = false, bare = false }: Ex
       style={[styles.tile, !bare && styles.steel, box]}
     >
       {drawn && moving && !reduced ? (
-        <Moving key={exercise.slug} drawn={drawn} size={size} />
+        <Moving key={exercise.slug + sex} sheet={drawn[sex]} drawn={drawn} size={size} />
+      ) : drawn ? (
+        <Image
+          source={drawn[sex]}
+          resizeMode="stretch"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: size * drawn.columns,
+            height: size * drawn.rows,
+          }}
+        />
       ) : (
         <Image
-          source={drawn ? drawn.still : equipment[exercise.equipment]}
+          source={equipment[exercise.equipment]}
           accessibilityIgnoresInvertColors
           resizeMode="contain"
           // El ejercicio que no está en el catálogo dibujado muestra su equipo.
-          style={drawn ? box : { width: size * 0.84, height: size * 0.84 }}
+          style={{ width: size * 0.84, height: size * 0.84 }}
         />
       )}
     </View>
   );
 }
 
-const COLUMNS = 5;
-const ROWS = 4;
-const FRAMES = COLUMNS * ROWS;
-
 function Moving({
-  drawn: { sheet, still, cycle },
+  drawn: { columns, rows, cycle },
+  sheet,
   size,
 }: {
   drawn: ExerciseDrawing;
+  sheet: ImageSourcePropType;
   size: number;
 }) {
+  const frames = columns * rows;
   const time = useSharedValue(0);
-  const [loaded, setLoaded] = useState(false);
+
   useEffect(() => {
     time.value = withRepeat(
       withTiming(1, { duration: cycle ? drawing.cycle : drawing.rep, easing: Easing.linear }),
@@ -93,34 +106,28 @@ function Moving({
   }, [time, cycle]);
 
   // La hoja se corre por detrás de la ventana, cuadro a cuadro. Al ir y volver no repite los extremos.
-  const steps = cycle ? FRAMES : FRAMES * 2 - 2;
+  const steps = cycle ? frames : frames * 2 - 2;
   const frame = useAnimatedStyle(() => {
     const step = Math.floor(time.value * steps) % steps;
-    const index = step < FRAMES ? step : steps - step;
+    const index = step < frames ? step : steps - step;
     return {
       transform: [
-        { translateX: -(index % COLUMNS) * size },
-        { translateY: -Math.floor(index / COLUMNS) * size },
+        { translateX: -(index % columns) * size },
+        { translateY: -Math.floor(index / columns) * size },
       ],
     };
   });
   return (
     <View style={{ width: size, height: size, overflow: 'hidden' }}>
-      {/* La hoja pesa más que la pose: hasta que llega, la figura ya está ahí. */}
-      {loaded ? null : (
-        <Image
-          source={still}
-          accessibilityIgnoresInvertColors
-          resizeMode="contain"
-          style={{ position: 'absolute', width: size, height: size }}
-        />
-      )}
       <Animated.Image
         source={sheet}
-        onLoad={() => setLoaded(true)}
+
         accessibilityIgnoresInvertColors
         resizeMode="stretch"
-        style={[{ width: size * COLUMNS, height: size * ROWS }, frame]}
+        style={[
+          { position: 'absolute', left: 0, top: 0, width: size * columns, height: size * rows },
+          frame,
+        ]}
       />
     </View>
   );

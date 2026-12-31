@@ -43,7 +43,28 @@ export function MealPlate({ meal, date, day, goalKcal, isNow }: MealPlateProps) 
     <Animated.View layout={LinearTransition.duration(timings.enter.duration)}>
       <Plate style={styles.plate}>
         <View style={styles.header}>
-          <Icon color={colors.text} size={iconSize.tab} />
+          <View
+            style={[
+              styles.tile,
+              {
+                backgroundColor: {
+                  breakfast: '#FFDFBC',
+                  lunch: '#FFF0BF',
+                  dinner: '#E0DCFF',
+                  snack: '#CFF4E9',
+                }[meal],
+              },
+            ]}
+          >
+            <Icon
+              color={
+                { breakfast: '#A94802', lunch: '#855209', dinner: '#5633A0', snack: '#106754' }[
+                  meal
+                ]
+              }
+              size={21}
+            />
+          </View>
           <View style={styles.flex}>
             <Text variant="cardTitle" accessibilityRole="header">
               {mealLabels[meal]}
@@ -66,7 +87,10 @@ export function MealPlate({ meal, date, day, goalKcal, isNow }: MealPlateProps) 
           </Touch>
         </View>
         {entries.length > 0 ? (
-          <Animated.View entering={FadeIn.duration(timings.enter.duration)}>
+          <Animated.View
+            style={{ borderTopWidth: 1, borderTopColor: colors.border }}
+            entering={FadeIn.duration(timings.enter.duration)}
+          >
             <Rows>
               {entries.map(({ id, food, amount }) => (
                 <FoodRow
@@ -104,6 +128,7 @@ export function MealPlate({ meal, date, day, goalKcal, isNow }: MealPlateProps) 
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  tile: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   plate: { gap: space.sm, paddingVertical: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },
@@ -113,7 +138,9 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.control,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   repeat: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 }));

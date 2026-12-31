@@ -7,7 +7,7 @@ import { Avatar } from '@/ui/avatar';
 import { IconButton } from '@/ui/buttons';
 import { Photo } from '@/ui/photo';
 import { Text } from '@/ui/text';
-import { iconSize, radius, size, space, type } from '@/ui/theme';
+import { iconSize, shadow, radius, size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 
@@ -114,7 +114,8 @@ export function Composer({ text, onChangeText, photo, onPick, onRemove, disabled
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   bar: {
-    minHeight: 66,
+    boxShadow: shadow.card,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
@@ -128,7 +129,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     gap: space.xs + 2,
     paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
     backgroundColor: colors.heat,
   },
   composer: { gap: space.lg },

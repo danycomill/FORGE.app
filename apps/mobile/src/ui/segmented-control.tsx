@@ -58,7 +58,7 @@ export function SegmentedControl<T extends string>({
           >
             <Text
               variant="label"
-              tone={selected ? 'primary' : 'secondary'}
+              tone={selected ? 'onInk' : 'secondary'}
               style={styles.label}
               {...fit}
             >
@@ -73,7 +73,7 @@ export function SegmentedControl<T extends string>({
 
 const useStyles = makeStyles(({ colors }) => ({
   track: {
-    height: size.touch - space.xs,
+    height: size.touch - space.sm,
     flexDirection: 'row',
     padding: INSET,
     borderRadius: radius.pill,
@@ -85,7 +85,7 @@ const useStyles = makeStyles(({ colors }) => ({
     bottom: INSET,
     left: INSET,
     borderRadius: radius.pill,
-    backgroundColor: colors.thumb,
+    backgroundColor: colors.ink,
     boxShadow: shadow.card,
   },
   segment: {
@@ -94,5 +94,5 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     paddingHorizontal: space.xs,
   },
-  label: { textAlign: 'center' },
+  label: { fontWeight: '600', textAlign: 'center' },
 }));

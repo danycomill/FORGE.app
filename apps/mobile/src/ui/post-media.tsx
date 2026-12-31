@@ -171,7 +171,7 @@ export function ExercisePage({ title, tone, ...lines }: ExercisePageProps) {
 const useStyles = makeStyles(({ colors }) => ({
   pager: { gap: space.md },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: space.xs + 2, height: DOT },
-  dot: { height: DOT, borderRadius: radius.pill, backgroundColor: colors.text },
+  dot: { height: DOT, borderRadius: radius.pill, backgroundColor: colors.heat },
   caption: {
     position: 'absolute',
     left: 0,
@@ -186,7 +186,14 @@ const useStyles = makeStyles(({ colors }) => ({
   ink: { color: coverColors.ink },
   soft: { color: coverColors.inkSoft },
   lines: { gap: space.lg },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  line: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingBottom: space.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
   lineName: { flex: 1 },
   page: {
     flex: 1,

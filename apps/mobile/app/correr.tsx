@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ripples } from '@/ui/ripples';
 import { formatPace } from '@forge/shared';
 import { router } from 'expo-router';
 import { Flag, MapPinOff, Pause, Play } from 'lucide-react-native';
@@ -34,7 +36,7 @@ import { makeStyles } from '@/ui/theme-provider';
 const LOST_MS = 25_000;
 /** Quien sale a correr, en la pantalla de antes de empezar. */
 const runner = { slug: 'corriendo', equipment: 'bodyweight' } as const;
-const RUNNER = 260;
+const RUNNER = 192;
 /** Con menos que esto no hay carrera que guardar. */
 const MIN_RUN_M = 100;
 /** Cifras que entran a lo ancho en el tamaño más grande. */
@@ -72,9 +74,15 @@ function Ready() {
   return (
     <Screen withTabBar={false} scroll sky="field" style={styles.ready}>
       <BackLink />
-      <View style={styles.hero}>
+      <LinearGradient
+        colors={['#A8EBCA', '#45C1A0', '#087965']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.hero}
+      >
+        <Ripples />
         <ExerciseArt exercise={runner} size={RUNNER} moving bare />
-      </View>
+      </LinearGradient>
       <ScreenHeader title="Salir a correr" />
       <Plate>
         <Rule art="loop" title="Cierra una vuelta">
@@ -254,7 +262,7 @@ function confirm(title: string, message: string, onConfirm: () => void) {
 const useStyles = makeStyles(() => ({
   flex: { flex: 1 },
   ready: { flexGrow: 1 },
-  hero: { alignItems: 'center', marginTop: -space.xxxl },
+  hero: { alignItems: 'center', overflow: 'hidden', borderRadius: 24 },
   more: { alignItems: 'flex-start' },
   distance: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   rule: { flexDirection: 'row', gap: space.lg },

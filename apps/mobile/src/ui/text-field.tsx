@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { Text } from './text';
-import { radius, size, space, type } from './theme';
+import { radius, shadow, size, space, type } from './theme';
 import { makeStyles, useTheme } from './theme-provider';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -64,7 +64,8 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: size.cta,
     paddingHorizontal: space.lg,
     borderRadius: radius.control,
-    borderWidth: 1.5,
+    boxShadow: shadow.card,
+    borderWidth: 1,
     borderColor: colors.border,
     // El borde ya marca el foco: sin esto, en web se suma el del navegador.
     outlineWidth: 0,
@@ -72,6 +73,6 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   multiline: { minHeight: 104, paddingVertical: space.lg, textAlignVertical: 'top' },
-  focused: { borderColor: colors.heat },
+  focused: { boxShadow: '0px 0px 0px 3px rgba(255,112,46,0.18)', borderColor: colors.heat },
   invalid: { borderColor: colors.danger },
 }));

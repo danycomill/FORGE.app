@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { MuscleGroup } from '@forge/shared';
 import { Play } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -64,7 +65,12 @@ export function RoutineHero({
 
   return (
     <View style={[styles.card, width !== undefined && { width }]}>
-      <View style={[styles.stage, { backgroundColor: colors[paper] }]} />
+      <LinearGradient
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        colors={[colors[paper], colors.surface, colors[paper]]}
+        style={styles.stage}
+      />
       <Touch
         sink="row"
         accessibilityRole="button"
@@ -127,7 +133,7 @@ const useStyles = makeStyles(({ colors }) => ({
     height: size.cta,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
     backgroundColor: colors.heat,
   },
 }));
