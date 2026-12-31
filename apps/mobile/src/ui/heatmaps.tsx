@@ -9,6 +9,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { Emblem } from './emblem';
 import { springs, STAGGER } from './motion';
 
 import { Text } from './text';
@@ -103,20 +104,35 @@ export function WeekStrip({ days, dates, todayIndex, goal, shields }: WeekStripP
   return (
     <View style={styles.weekBlock}>
       <View style={styles.header}>
-        <Text variant="name" accessibilityRole="header">
+        <Text variant="cardTitle" accessibilityRole="header">
           {goal
             ? `${goal.done} de ${goal.target} ${goal.target === 1 ? 'día' : 'días'} esta semana`
             : 'Esta semana'}
         </Text>
         {shields !== undefined ? (
           <View style={styles.shields}>
-            <Snowflake color={colors.ice} size={iconSize.inline} />
+            <Emblem bare name="shield" size={24} />
             <Text variant="label" tone="ice">
               {shields} {shields === 1 ? 'escudo' : 'escudos'}
             </Text>
           </View>
         ) : null}
       </View>
+      {goal ? (
+        <View style={styles.week}>
+          {Array.from({ length: goal.target }, (_, index) => (
+            <View
+              key={index}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: 6,
+                backgroundColor: index < goal.done ? colors.heat : colors.track,
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
       <View style={styles.week}>
         {DAYS.map((name, index) => {
           const day = days[index] ?? { kind: 'empty' };
@@ -217,9 +233,9 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.sm,
   },
   shields: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  weekBlock: { gap: space.lg },
+  weekBlock: { gap: space.md },
   week: { flexDirection: 'row', gap: space.xs + 2 },
-  day: { flex: 1, alignItems: 'center', gap: space.sm },
+  day: { flex: 1, alignItems: 'center', gap: space.xs },
   circle: {
     width: '100%',
     maxWidth: 44,
@@ -227,10 +243,10 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    borderRadius: radius.pill,
+    borderRadius: radius.small,
     backgroundColor: colors.control,
   },
-  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill },
+  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.small },
   onHeat: { color: colors.onHeat },
   frozen: { backgroundColor: colors.iceSurface },
   today: { borderWidth: 2, borderColor: colors.heat },

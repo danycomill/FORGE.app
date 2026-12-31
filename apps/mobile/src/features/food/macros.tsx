@@ -1,3 +1,4 @@
+import { Beef, Wheat, Droplet } from 'lucide-react-native';
 import { formatNumber, macros, type Macro, type Nutrition } from '@forge/shared';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,8 +12,13 @@ import Animated, {
 import { STAGGER, timings } from '@/ui/motion';
 import { Text } from '@/ui/text';
 import { radius, space } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-provider';
+import { makeStyles } from '@/ui/theme-provider';
 
+const hues = {
+  protein: { paper: '#FFE5D6', tint: '#F26425', icon: Beef },
+  carbs: { paper: '#FFF0BF', tint: '#CD9216', icon: Wheat },
+  fat: { paper: '#CFF4E9', tint: '#168875', icon: Droplet },
+};
 import { macroLabels } from './labels';
 
 /** Una barra de un color liso. Solo dibujo: el número va escrito al lado. */
@@ -20,11 +26,13 @@ export function Fill({
   share,
   color,
   height = 8,
+  muted = false,
   order = 0,
 }: {
   share: number;
   color: string;
   height?: number;
+  muted?: boolean;
   order?: number;
 }) {
   const styles = useStyles();
@@ -39,7 +47,7 @@ export function Fill({
     transform: [{ translateX: `${(value.value - 1) * 100}%` }],
   }));
   return (
-    <View style={[styles.track, { height }]}>
+    <View style={[styles.track, { height }, muted && { backgroundColor: '#15252510' }]}>
       <Animated.View
         style={[StyleSheet.absoluteFill, styles.round, { backgroundColor: color }, move]}
       />
@@ -55,33 +63,39 @@ export function MacroTrio({
   value: Pick<Nutrition, Macro>;
   goal?: Record<Macro, number>;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.trio}>
-      {macros.map((macro, index) => (
-        <View key={macro} accessible style={styles.macro}>
-          <View style={styles.name}>
-            <View style={[styles.dot, { backgroundColor: colors[macro] }]} />
-            <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.shrink}>
-              {macro === 'carbs' ? 'Carbos' : macroLabels[macro]}
-            </Text>
+      {macros.map((macro, index) => {
+        const { icon: Icon, paper, tint } = hues[macro];
+        return (
+          <View key={macro} accessible style={[styles.macro, { backgroundColor: paper }]}>
+            <View style={styles.name}>
+              <Icon color="#142B2B" size={16} />
+              <Text variant="caption" adjustsFontSizeToFit numberOfLines={1} style={styles.shrink}>
+                {macro === 'carbs' ? 'Carbos' : macroLabels[macro]}
+              </Text>
+            </View>
+            <View style={styles.amount}>
+              <Text variant="name" style={styles.ink}>
+                {formatNumber(Math.round(value[macro]))}
+              </Text>
+              <Text variant="caption" style={styles.ink}>
+                {goal ? `/ ${formatNumber(goal[macro])} g` : 'g'}
+              </Text>
+            </View>
+            {goal ? (
+              <Fill
+                share={goal[macro] > 0 ? value[macro] / goal[macro] : 0}
+                color={tint}
+                height={7}
+                muted
+                order={index + 2}
+              />
+            ) : null}
           </View>
-          <View style={styles.amount}>
-            <Text variant="stat">{formatNumber(Math.round(value[macro]))}</Text>
-            <Text variant="bodySm" tone="secondary">
-              {goal ? `/ ${formatNumber(goal[macro])} g` : 'g'}
-            </Text>
-          </View>
-          {goal ? (
-            <Fill
-              share={goal[macro] > 0 ? value[macro] / goal[macro] : 0}
-              color={colors[macro]}
-              order={index + 2}
-            />
-          ) : null}
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -89,10 +103,16 @@ export function MacroTrio({
 const useStyles = makeStyles(({ colors }) => ({
   track: { overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.track },
   round: { borderRadius: radius.pill },
-  trio: { flexDirection: 'row', gap: space.lg },
-  macro: { flex: 1, gap: space.xs + 2 },
-  name: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  shrink: { flexShrink: 1 },
-  dot: { width: 8, height: 8, borderRadius: radius.pill },
-  amount: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: space.xs },
+  trio: { flexDirection: 'row', gap: space.sm },
+  macro: {
+    flex: 1,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.lg,
+    borderRadius: radius.control,
+    gap: space.sm,
+  },
+  name: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  shrink: { flexShrink: 1, color: '#142B2B', fontWeight: '700' },
+  ink: { color: '#142B2B' },
+  amount: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 2 },
 }));

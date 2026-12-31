@@ -1,3 +1,4 @@
+import Svg, { Circle } from 'react-native-svg';
 import {
   formatDay,
   formatNumber,
@@ -203,15 +204,47 @@ function Mood({ forge }: { forge: Forge }) {
   const styles = useStyles();
   const { temperature, level, heat, longestStreak } = forge;
   const { title, message } = dayMood(forge);
+  const { colors } = useTheme();
   return (
-    <View style={styles.mood}>
-      <Text variant="title">{title}</Text>
-      <Text tone="secondary">{message}</Text>
+    <View style={styles.summary}>
+      <View style={[styles.mood, { flex: 1 }]}>
+        <Text variant="title" style={{ fontSize: 26, lineHeight: 32 }}>
+          {title}
+        </Text>
+        <Text tone="secondary">{message}</Text>
+      </View>
       {/* Quien nunca tuvo racha no necesita su temperatura: necesita saber cómo se enciende. */}
       {longestStreak === 0 ? null : (
-        <Text variant="label" tone={heat === 'cold' ? 'ice' : 'fire'}>
-          {`${formatNumber(temperature)}° · ${levelLabel(level, heat)}`}
-        </Text>
+        <View style={styles.gauge}>
+          <Svg width={86} height={86} style={{ position: 'absolute' }}>
+            <Circle cx={43} cy={43} r={39} stroke={colors.track} strokeWidth={6} fill="none" />
+            <Circle
+              cx={43}
+              cy={43}
+              r={39}
+              stroke={heat === 'cold' ? colors.ice : colors.heat}
+              strokeWidth={6}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={[78 * Math.PI, 78 * Math.PI]}
+              strokeDashoffset={
+                78 * Math.PI * (1 - Math.min(1, Math.max(0, levelProgress(temperature, level))))
+              }
+              transform="rotate(-90 43 43)"
+            />
+          </Svg>
+          <Text variant="name" tone={heat === 'cold' ? 'ice' : 'fire'}>
+            {formatNumber(temperature)}°
+          </Text>
+          <Text
+            variant="caption"
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            style={{ textAlign: 'center' }}
+          >
+            {levelLabel(level, heat)}
+          </Text>
+        </View>
       )}
     </View>
   );
@@ -421,6 +454,8 @@ const useStyles = makeStyles(({ colors }) => ({
   bleed: { marginHorizontal: -space.xl },
   cards: { gap: space.md, paddingHorizontal: space.xl },
   streak: { alignSelf: 'flex-start', paddingTop: space.sm },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  gauge: { width: 86, height: 86, alignItems: 'center', justifyContent: 'center', padding: 10 },
   mood: { gap: space.sm },
   start: { gap: space.md, marginVertical: space.sm },
   note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },

@@ -114,7 +114,7 @@ export function PostCard({
           onPress={onAuthor}
           style={styles.author}
         >
-          <Avatar name={author.name} uri={author.uri} size={42} />
+          <Avatar name={author.name} uri={author.uri} size={46} />
           <View style={styles.flex}>
             <View style={styles.name}>
               <Text variant="cardTitle" numberOfLines={1} style={styles.shrink}>
@@ -379,7 +379,12 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
-  post: { gap: space.lg },
+  post: {
+    gap: space.md,
+    paddingVertical: space.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.surface,
+  },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl },
   name: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   menu: {
@@ -412,7 +417,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: space.sm,
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
-    backgroundColor: colors.control,
+    backgroundColor: colors.bg,
   },
   share: { marginLeft: 'auto' },
   comment: { flexDirection: 'row', gap: space.md },

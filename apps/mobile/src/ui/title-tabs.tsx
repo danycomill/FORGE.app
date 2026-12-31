@@ -57,7 +57,7 @@ const useStyles = makeStyles(({ colors }) => ({
     bottom: 4,
     height: 3,
     borderRadius: 2,
-    backgroundColor: colors.text,
+    backgroundColor: colors.heat,
     transformOrigin: 'left center',
   },
 }));

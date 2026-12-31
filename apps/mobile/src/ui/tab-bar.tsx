@@ -34,7 +34,7 @@ export function TabGlyph({ icon: Icon, focused }: { icon: LucideIcon; focused: b
   return (
     <Animated.View style={strike}>
       <Icon
-        color={focused ? colors.text : colors.textTertiary}
+        color={focused ? colors.fire : colors.textTertiary}
         size={iconSize.tab}
         strokeWidth={focused ? iconStroke.bold : iconStroke.regular}
       />
@@ -97,7 +97,7 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
       <View style={styles.glyph}>{icon}</View>
       <Text
         variant="tab"
-        tone={focused ? 'primary' : 'tertiary'}
+        tone={focused ? 'fire' : 'tertiary'}
         numberOfLines={1}
         maxFontSizeMultiplier={1.2}
       >
@@ -121,7 +121,7 @@ export function TabBarRow({ tabs, onPressCreate }: TabBarRowProps) {
         style={styles.tab}
       >
         <View style={styles.plus}>
-          <Plus color={colors.onInk} size={iconSize.tab} strokeWidth={iconStroke.bold} />
+          <Plus color={colors.onHeat} size={iconSize.tab} strokeWidth={iconStroke.bold} />
         </View>
       </Touch>
       {items.slice(middle)}
@@ -159,7 +159,7 @@ export function TabBar({
         label: options?.title ?? name,
         icon: options?.tabBarIcon?.({
           focused,
-          color: focused ? colors.text : colors.textTertiary,
+          color: focused ? colors.fire : colors.textTertiary,
           size: iconSize.tab,
         }),
         focused,
@@ -201,7 +201,9 @@ const useStyles = makeStyles(({ colors }) => ({
     left: space.lg,
     right: space.lg,
     paddingHorizontal: space.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.sheet,
+    borderColor: colors.border,
+    borderWidth: 1,
     backgroundColor: colors.surface,
     boxShadow: shadow.float,
   },
@@ -221,7 +223,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: PILL,
     height: 32,
     borderRadius: radius.pill,
-    backgroundColor: colors.control,
+    backgroundColor: 'transparent',
   },
   plus: {
     width: size.touch,
@@ -229,6 +231,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.heat,
   },
 }));

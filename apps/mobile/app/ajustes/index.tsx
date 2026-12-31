@@ -1,3 +1,5 @@
+import { AthletePicker } from '@/ui/athlete-picker';
+import { useAthleteSex, saveAthleteSex } from '@/lib/athlete';
 import { openURL } from 'expo-linking';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -23,6 +25,7 @@ import { ThemeSwitch } from '@/ui/theme-switch';
 /** Ajustes (docs/16 §8): tu perfil, tu gym, la meta semanal, el tema y cerrar sesión. */
 export default function AjustesScreen() {
   const styles = useStyles();
+  const sex = useAthleteSex();
   const user = useSession((state) => state.user);
   const logout = useSession((state) => state.logout);
   const { data: profile } = useUserProfile(user?.id);
@@ -36,7 +39,7 @@ export default function AjustesScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen withTabBar={false} scroll style={styles.screen}>
+      <Screen withTabBar={false} scroll sky="ice" style={styles.screen}>
         <BackLink />
         <ScreenHeader title="Ajustes" />
 
@@ -80,6 +83,11 @@ export default function AjustesScreen() {
           </Section>
         ) : null}
 
+        {user && (
+          <Section title="Imágenes de ejercicios">
+            <AthletePicker value={sex} onChange={(v) => saveAthleteSex(user.id, v)} />
+          </Section>
+        )}
         <Section title="Tema">
           <ThemeSwitch />
         </Section>

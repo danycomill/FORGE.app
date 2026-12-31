@@ -1,5 +1,6 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, StyleSheet, type GestureResponderEvent } from 'react-native';
+import { ActivityIndicator, View, StyleSheet, type GestureResponderEvent } from 'react-native';
 
 import { Text } from './text';
 import { iconSize, iconStroke, radius, size, space } from './theme';
@@ -60,15 +61,26 @@ export function CapsuleButton({
       onPress={onPress}
       style={[styles.button, { backgroundColor: background }]}
     >
+      {tone === 'onHeat' ? (
+        <LinearGradient
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          colors={['#FF9343', '#FF6526']}
+        />
+      ) : null}
       {busy ? (
         <ActivityIndicator color={tint} size="small" />
       ) : Icon ? (
-        <Icon
-          color={tint}
-          fill={iconFill ? tint : 'none'}
-          size={iconSize.button}
-          strokeWidth={iconFill ? 0 : iconStroke.regular}
-        />
+        <View>
+          <Icon
+            color={tint}
+            fill={iconFill ? tint : 'none'}
+            size={iconSize.button}
+            strokeWidth={iconFill ? 0 : iconStroke.regular}
+          />
+        </View>
       ) : null}
       <Text variant="button" tone={tone} style={styles.label}>
         {label}
@@ -86,7 +98,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingHorizontal: space.xl,
     paddingVertical: space.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
+    overflow: 'hidden',
   },
   label: { flexShrink: 1, textAlign: 'center' },
 });

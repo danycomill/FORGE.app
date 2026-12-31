@@ -49,7 +49,7 @@ export default function BienvenidaScreen() {
       >
         <Text variant="title">Entrena, supera tus marcas y reta a tus amigos.</Text>
         <View style={styles.actions}>
-          <PrimaryButton label="Crear cuenta" onPress={() => router.push('/registro')} />
+          <PrimaryButton heat label="Crear cuenta" onPress={() => router.push('/registro')} />
           <LightButton label="Ya tengo cuenta" onPress={() => router.push('/login')} />
         </View>
       </SceneSheet>

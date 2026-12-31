@@ -19,7 +19,7 @@ import { PrimaryButton } from '@/ui/primary-button';
 import { Screen } from '@/ui/screen';
 import { StatTiles } from '@/ui/stats';
 import { Text } from '@/ui/text';
-import { size, space, type } from '@/ui/theme';
+import { radius, size, space, type } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { ExerciseSection, GhostLine, RestBar, SetsTable } from '@/ui/workout';
 
@@ -384,11 +384,25 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  clock: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  clock: {
+    backgroundColor: colors.hotSurface,
+    borderRadius: radius.control,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   add: { gap: space.lg },
-  first: { alignItems: 'center' },
+  first: {
+    alignItems: 'center',
+    backgroundColor: colors.paperRed,
+    borderRadius: radius.surface,
+    paddingVertical: space.sm,
+  },
   flex: { flex: 1 },
   addSet: {
     flexDirection: 'row',

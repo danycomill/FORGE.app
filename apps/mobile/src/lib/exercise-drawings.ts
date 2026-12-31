@@ -1,308 +1,510 @@
-/**
- * Los dibujos de los ejercicios, hechos para Forge. Cada uno trae la pose quieta y una hoja de 20
- * cuadros (5 por 4) del movimiento. Se llaman igual que el `slug` del catálogo.
- */
-import pressBanca from '../../assets/ejercicios/press-banca.webp';
-import pressBancaQuieto from '../../assets/ejercicios/press-banca-quieto.webp';
-import pressBancaInclinado from '../../assets/ejercicios/press-banca-inclinado.webp';
-import pressBancaInclinadoQuieto from '../../assets/ejercicios/press-banca-inclinado-quieto.webp';
-import pressBancaDeclinado from '../../assets/ejercicios/press-banca-declinado.webp';
-import pressBancaDeclinadoQuieto from '../../assets/ejercicios/press-banca-declinado-quieto.webp';
-import pressMancuernas from '../../assets/ejercicios/press-mancuernas.webp';
-import pressMancuernasQuieto from '../../assets/ejercicios/press-mancuernas-quieto.webp';
-import pressInclinadoMancuernas from '../../assets/ejercicios/press-inclinado-mancuernas.webp';
-import pressInclinadoMancuernasQuieto from '../../assets/ejercicios/press-inclinado-mancuernas-quieto.webp';
-import aperturasMancuernas from '../../assets/ejercicios/aperturas-mancuernas.webp';
-import aperturasMancuernasQuieto from '../../assets/ejercicios/aperturas-mancuernas-quieto.webp';
-import crucePoleas from '../../assets/ejercicios/cruce-poleas.webp';
-import crucePoleasQuieto from '../../assets/ejercicios/cruce-poleas-quieto.webp';
-import pressPechoMaquina from '../../assets/ejercicios/press-pecho-maquina.webp';
-import pressPechoMaquinaQuieto from '../../assets/ejercicios/press-pecho-maquina-quieto.webp';
-import pecDeck from '../../assets/ejercicios/pec-deck.webp';
-import pecDeckQuieto from '../../assets/ejercicios/pec-deck-quieto.webp';
-import flexiones from '../../assets/ejercicios/flexiones.webp';
-import flexionesQuieto from '../../assets/ejercicios/flexiones-quieto.webp';
-import flexionesDiamante from '../../assets/ejercicios/flexiones-diamante.webp';
-import flexionesDiamanteQuieto from '../../assets/ejercicios/flexiones-diamante-quieto.webp';
-import fondosParalelas from '../../assets/ejercicios/fondos-paralelas.webp';
-import fondosParalelasQuieto from '../../assets/ejercicios/fondos-paralelas-quieto.webp';
-import pesoMuerto from '../../assets/ejercicios/peso-muerto.webp';
-import pesoMuertoQuieto from '../../assets/ejercicios/peso-muerto-quieto.webp';
-import remoBarra from '../../assets/ejercicios/remo-barra.webp';
-import remoBarraQuieto from '../../assets/ejercicios/remo-barra-quieto.webp';
-import remoMancuerna from '../../assets/ejercicios/remo-mancuerna.webp';
-import remoMancuernaQuieto from '../../assets/ejercicios/remo-mancuerna-quieto.webp';
-import remoPoleaBaja from '../../assets/ejercicios/remo-polea-baja.webp';
-import remoPoleaBajaQuieto from '../../assets/ejercicios/remo-polea-baja-quieto.webp';
-import remoMaquina from '../../assets/ejercicios/remo-maquina.webp';
-import remoMaquinaQuieto from '../../assets/ejercicios/remo-maquina-quieto.webp';
-import jalonPecho from '../../assets/ejercicios/jalon-pecho.webp';
-import jalonPechoQuieto from '../../assets/ejercicios/jalon-pecho-quieto.webp';
-import jalonAgarreCerrado from '../../assets/ejercicios/jalon-agarre-cerrado.webp';
-import jalonAgarreCerradoQuieto from '../../assets/ejercicios/jalon-agarre-cerrado-quieto.webp';
-import pulloverPolea from '../../assets/ejercicios/pullover-polea.webp';
-import pulloverPoleaQuieto from '../../assets/ejercicios/pullover-polea-quieto.webp';
-import remoT from '../../assets/ejercicios/remo-t.webp';
-import remoTQuieto from '../../assets/ejercicios/remo-t-quieto.webp';
-import pesoMuertoRack from '../../assets/ejercicios/peso-muerto-rack.webp';
-import pesoMuertoRackQuieto from '../../assets/ejercicios/peso-muerto-rack-quieto.webp';
-import dominadas from '../../assets/ejercicios/dominadas.webp';
-import dominadasQuieto from '../../assets/ejercicios/dominadas-quieto.webp';
-import dominadasSupinas from '../../assets/ejercicios/dominadas-supinas.webp';
-import dominadasSupinasQuieto from '../../assets/ejercicios/dominadas-supinas-quieto.webp';
-import remoInvertido from '../../assets/ejercicios/remo-invertido.webp';
-import remoInvertidoQuieto from '../../assets/ejercicios/remo-invertido-quieto.webp';
-import hiperextensiones from '../../assets/ejercicios/hiperextensiones.webp';
-import hiperextensionesQuieto from '../../assets/ejercicios/hiperextensiones-quieto.webp';
-import pressMilitar from '../../assets/ejercicios/press-militar.webp';
-import pressMilitarQuieto from '../../assets/ejercicios/press-militar-quieto.webp';
-import pressHombrosMancuernas from '../../assets/ejercicios/press-hombros-mancuernas.webp';
-import pressHombrosMancuernasQuieto from '../../assets/ejercicios/press-hombros-mancuernas-quieto.webp';
-import pressArnold from '../../assets/ejercicios/press-arnold.webp';
-import pressArnoldQuieto from '../../assets/ejercicios/press-arnold-quieto.webp';
-import elevacionesLaterales from '../../assets/ejercicios/elevaciones-laterales.webp';
-import elevacionesLateralesQuieto from '../../assets/ejercicios/elevaciones-laterales-quieto.webp';
-import elevacionesLateralesPolea from '../../assets/ejercicios/elevaciones-laterales-polea.webp';
-import elevacionesLateralesPoleaQuieto from '../../assets/ejercicios/elevaciones-laterales-polea-quieto.webp';
-import elevacionesFrontales from '../../assets/ejercicios/elevaciones-frontales.webp';
-import elevacionesFrontalesQuieto from '../../assets/ejercicios/elevaciones-frontales-quieto.webp';
-import pajaros from '../../assets/ejercicios/pajaros.webp';
-import pajarosQuieto from '../../assets/ejercicios/pajaros-quieto.webp';
-import facePull from '../../assets/ejercicios/face-pull.webp';
-import facePullQuieto from '../../assets/ejercicios/face-pull-quieto.webp';
-import remoAlMenton from '../../assets/ejercicios/remo-al-menton.webp';
-import remoAlMentonQuieto from '../../assets/ejercicios/remo-al-menton-quieto.webp';
-import pressHombrosMaquina from '../../assets/ejercicios/press-hombros-maquina.webp';
-import pressHombrosMaquinaQuieto from '../../assets/ejercicios/press-hombros-maquina-quieto.webp';
-import encogimientos from '../../assets/ejercicios/encogimientos.webp';
-import encogimientosQuieto from '../../assets/ejercicios/encogimientos-quieto.webp';
-import curlBarra from '../../assets/ejercicios/curl-barra.webp';
-import curlBarraQuieto from '../../assets/ejercicios/curl-barra-quieto.webp';
-import curlMancuernas from '../../assets/ejercicios/curl-mancuernas.webp';
-import curlMancuernasQuieto from '../../assets/ejercicios/curl-mancuernas-quieto.webp';
-import curlMartillo from '../../assets/ejercicios/curl-martillo.webp';
-import curlMartilloQuieto from '../../assets/ejercicios/curl-martillo-quieto.webp';
-import curlPredicador from '../../assets/ejercicios/curl-predicador.webp';
-import curlPredicadorQuieto from '../../assets/ejercicios/curl-predicador-quieto.webp';
-import curlPolea from '../../assets/ejercicios/curl-polea.webp';
-import curlPoleaQuieto from '../../assets/ejercicios/curl-polea-quieto.webp';
-import curlConcentrado from '../../assets/ejercicios/curl-concentrado.webp';
-import curlConcentradoQuieto from '../../assets/ejercicios/curl-concentrado-quieto.webp';
-import curlBarraZ from '../../assets/ejercicios/curl-barra-z.webp';
-import curlBarraZQuieto from '../../assets/ejercicios/curl-barra-z-quieto.webp';
-import pressFrances from '../../assets/ejercicios/press-frances.webp';
-import pressFrancesQuieto from '../../assets/ejercicios/press-frances-quieto.webp';
-import extensionTricepsPolea from '../../assets/ejercicios/extension-triceps-polea.webp';
-import extensionTricepsPoleaQuieto from '../../assets/ejercicios/extension-triceps-polea-quieto.webp';
-import extensionTricepsCuerda from '../../assets/ejercicios/extension-triceps-cuerda.webp';
-import extensionTricepsCuerdaQuieto from '../../assets/ejercicios/extension-triceps-cuerda-quieto.webp';
-import extensionTricepsMancuerna from '../../assets/ejercicios/extension-triceps-mancuerna.webp';
-import extensionTricepsMancuernaQuieto from '../../assets/ejercicios/extension-triceps-mancuerna-quieto.webp';
-import pressBancaCerrado from '../../assets/ejercicios/press-banca-cerrado.webp';
-import pressBancaCerradoQuieto from '../../assets/ejercicios/press-banca-cerrado-quieto.webp';
-import patadaTriceps from '../../assets/ejercicios/patada-triceps.webp';
-import patadaTricepsQuieto from '../../assets/ejercicios/patada-triceps-quieto.webp';
-import fondosBanco from '../../assets/ejercicios/fondos-banco.webp';
-import fondosBancoQuieto from '../../assets/ejercicios/fondos-banco-quieto.webp';
-import curlMuneca from '../../assets/ejercicios/curl-muneca.webp';
-import curlMunecaQuieto from '../../assets/ejercicios/curl-muneca-quieto.webp';
-import colgarseBarra from '../../assets/ejercicios/colgarse-barra.webp';
-import colgarseBarraQuieto from '../../assets/ejercicios/colgarse-barra-quieto.webp';
-import plancha from '../../assets/ejercicios/plancha.webp';
-import planchaQuieto from '../../assets/ejercicios/plancha-quieto.webp';
-import planchaLateral from '../../assets/ejercicios/plancha-lateral.webp';
-import planchaLateralQuieto from '../../assets/ejercicios/plancha-lateral-quieto.webp';
-import abdominales from '../../assets/ejercicios/abdominales.webp';
-import abdominalesQuieto from '../../assets/ejercicios/abdominales-quieto.webp';
-import crunchBicicleta from '../../assets/ejercicios/crunch-bicicleta.webp';
-import crunchBicicletaQuieto from '../../assets/ejercicios/crunch-bicicleta-quieto.webp';
-import elevacionPiernas from '../../assets/ejercicios/elevacion-piernas.webp';
-import elevacionPiernasQuieto from '../../assets/ejercicios/elevacion-piernas-quieto.webp';
-import crunchPolea from '../../assets/ejercicios/crunch-polea.webp';
-import crunchPoleaQuieto from '../../assets/ejercicios/crunch-polea-quieto.webp';
-import ruedaAbdominal from '../../assets/ejercicios/rueda-abdominal.webp';
-import ruedaAbdominalQuieto from '../../assets/ejercicios/rueda-abdominal-quieto.webp';
-import russianTwist from '../../assets/ejercicios/russian-twist.webp';
-import russianTwistQuieto from '../../assets/ejercicios/russian-twist-quieto.webp';
-import mountainClimbers from '../../assets/ejercicios/mountain-climbers.webp';
-import mountainClimbersQuieto from '../../assets/ejercicios/mountain-climbers-quieto.webp';
-import sentadilla from '../../assets/ejercicios/sentadilla.webp';
-import sentadillaQuieto from '../../assets/ejercicios/sentadilla-quieto.webp';
-import sentadillaFrontal from '../../assets/ejercicios/sentadilla-frontal.webp';
-import sentadillaFrontalQuieto from '../../assets/ejercicios/sentadilla-frontal-quieto.webp';
-import sentadillaGoblet from '../../assets/ejercicios/sentadilla-goblet.webp';
-import sentadillaGobletQuieto from '../../assets/ejercicios/sentadilla-goblet-quieto.webp';
-import prensa from '../../assets/ejercicios/prensa.webp';
-import prensaQuieto from '../../assets/ejercicios/prensa-quieto.webp';
-import sentadillaHack from '../../assets/ejercicios/sentadilla-hack.webp';
-import sentadillaHackQuieto from '../../assets/ejercicios/sentadilla-hack-quieto.webp';
-import extensionCuadriceps from '../../assets/ejercicios/extension-cuadriceps.webp';
-import extensionCuadricepsQuieto from '../../assets/ejercicios/extension-cuadriceps-quieto.webp';
-import zancadas from '../../assets/ejercicios/zancadas.webp';
-import zancadasQuieto from '../../assets/ejercicios/zancadas-quieto.webp';
-import sentadillaBulgara from '../../assets/ejercicios/sentadilla-bulgara.webp';
-import sentadillaBulgaraQuieto from '../../assets/ejercicios/sentadilla-bulgara-quieto.webp';
-import sentadillas from '../../assets/ejercicios/sentadillas.webp';
-import sentadillasQuieto from '../../assets/ejercicios/sentadillas-quieto.webp';
-import sentadillaSalto from '../../assets/ejercicios/sentadilla-salto.webp';
-import sentadillaSaltoQuieto from '../../assets/ejercicios/sentadilla-salto-quieto.webp';
-import pesoMuertoRumano from '../../assets/ejercicios/peso-muerto-rumano.webp';
-import pesoMuertoRumanoQuieto from '../../assets/ejercicios/peso-muerto-rumano-quieto.webp';
-import curlFemoralTumbado from '../../assets/ejercicios/curl-femoral-tumbado.webp';
-import curlFemoralTumbadoQuieto from '../../assets/ejercicios/curl-femoral-tumbado-quieto.webp';
-import curlFemoralSentado from '../../assets/ejercicios/curl-femoral-sentado.webp';
-import curlFemoralSentadoQuieto from '../../assets/ejercicios/curl-femoral-sentado-quieto.webp';
-import hipThrust from '../../assets/ejercicios/hip-thrust.webp';
-import hipThrustQuieto from '../../assets/ejercicios/hip-thrust-quieto.webp';
-import patadaGluteoPolea from '../../assets/ejercicios/patada-gluteo-polea.webp';
-import patadaGluteoPoleaQuieto from '../../assets/ejercicios/patada-gluteo-polea-quieto.webp';
-import abductoresMaquina from '../../assets/ejercicios/abductores-maquina.webp';
-import abductoresMaquinaQuieto from '../../assets/ejercicios/abductores-maquina-quieto.webp';
-import puenteGluteo from '../../assets/ejercicios/puente-gluteo.webp';
-import puenteGluteoQuieto from '../../assets/ejercicios/puente-gluteo-quieto.webp';
-import elevacionGemelosPie from '../../assets/ejercicios/elevacion-gemelos-pie.webp';
-import elevacionGemelosPieQuieto from '../../assets/ejercicios/elevacion-gemelos-pie-quieto.webp';
-import elevacionGemelosSentado from '../../assets/ejercicios/elevacion-gemelos-sentado.webp';
-import elevacionGemelosSentadoQuieto from '../../assets/ejercicios/elevacion-gemelos-sentado-quieto.webp';
-import kettlebellSwing from '../../assets/ejercicios/kettlebell-swing.webp';
-import kettlebellSwingQuieto from '../../assets/ejercicios/kettlebell-swing-quieto.webp';
-import clean from '../../assets/ejercicios/clean.webp';
-import cleanQuieto from '../../assets/ejercicios/clean-quieto.webp';
-import thruster from '../../assets/ejercicios/thruster.webp';
-import thrusterQuieto from '../../assets/ejercicios/thruster-quieto.webp';
-import burpees from '../../assets/ejercicios/burpees.webp';
-import burpeesQuieto from '../../assets/ejercicios/burpees-quieto.webp';
-import corriendo from '../../assets/ejercicios/corriendo.webp';
-import corriendoQuieto from '../../assets/ejercicios/corriendo-quieto.webp';
-import cinta from '../../assets/ejercicios/cinta.webp';
-import cintaQuieto from '../../assets/ejercicios/cinta-quieto.webp';
-import bicicletaFija from '../../assets/ejercicios/bicicleta-fija.webp';
-import bicicletaFijaQuieto from '../../assets/ejercicios/bicicleta-fija-quieto.webp';
-import remoErgometro from '../../assets/ejercicios/remo-ergometro.webp';
-import remoErgometroQuieto from '../../assets/ejercicios/remo-ergometro-quieto.webp';
-import eliptica from '../../assets/ejercicios/eliptica.webp';
-import elipticaQuieto from '../../assets/ejercicios/eliptica-quieto.webp';
-import saltarSoga from '../../assets/ejercicios/saltar-soga.webp';
-import saltarSogaQuieto from '../../assets/ejercicios/saltar-soga-quieto.webp';
-
 import type { ImageRequireSource } from 'react-native';
+import type { AthleteSex } from './athlete';
+import malePressBanca from '../../assets/athletes/male-press-banca.webp';
+import malePressBancaCerrado from '../../assets/athletes/male-press-banca-cerrado.webp';
+import malePressBancaInclinado from '../../assets/athletes/male-press-banca-inclinado.webp';
+import malePressBancaDeclinado from '../../assets/athletes/male-press-banca-declinado.webp';
+import malePressMancuernas from '../../assets/athletes/male-press-mancuernas.webp';
+import malePressInclinadoMancuernas from '../../assets/athletes/male-press-inclinado-mancuernas.webp';
+import maleAperturasMancuernas from '../../assets/athletes/male-aperturas-mancuernas.webp';
+import maleCrucePoleas from '../../assets/athletes/male-cruce-poleas.webp';
+import malePressPechoMaquina from '../../assets/athletes/male-press-pecho-maquina.webp';
+import malePecDeck from '../../assets/athletes/male-pec-deck.webp';
+import maleFlexiones from '../../assets/athletes/male-flexiones.webp';
+import maleFlexionesDiamante from '../../assets/athletes/male-flexiones-diamante.webp';
+import maleFondosParalelas from '../../assets/athletes/male-fondos-paralelas.webp';
+import malePressMilitar from '../../assets/athletes/male-press-militar.webp';
+import malePesoMuerto from '../../assets/athletes/male-peso-muerto.webp';
+import malePesoMuertoRack from '../../assets/athletes/male-peso-muerto-rack.webp';
+import malePesoMuertoRumano from '../../assets/athletes/male-peso-muerto-rumano.webp';
+import maleRemoBarra from '../../assets/athletes/male-remo-barra.webp';
+import maleRemoT from '../../assets/athletes/male-remo-t.webp';
+import maleRemoMancuerna from '../../assets/athletes/male-remo-mancuerna.webp';
+import maleRemoPoleaBaja from '../../assets/athletes/male-remo-polea-baja.webp';
+import maleRemoMaquina from '../../assets/athletes/male-remo-maquina.webp';
+import maleJalonPecho from '../../assets/athletes/male-jalon-pecho.webp';
+import maleJalonAgarreCerrado from '../../assets/athletes/male-jalon-agarre-cerrado.webp';
+import malePulloverPolea from '../../assets/athletes/male-pullover-polea.webp';
+import maleDominadas from '../../assets/athletes/male-dominadas.webp';
+import maleDominadasSupinas from '../../assets/athletes/male-dominadas-supinas.webp';
+import maleColgarseBarra from '../../assets/athletes/male-colgarse-barra.webp';
+import maleRemoInvertido from '../../assets/athletes/male-remo-invertido.webp';
+import maleHiperextensiones from '../../assets/athletes/male-hiperextensiones.webp';
+import malePressHombrosMancuernas from '../../assets/athletes/male-press-hombros-mancuernas.webp';
+import malePressArnold from '../../assets/athletes/male-press-arnold.webp';
+import malePressHombrosMaquina from '../../assets/athletes/male-press-hombros-maquina.webp';
+import maleElevacionesLaterales from '../../assets/athletes/male-elevaciones-laterales.webp';
+import maleElevacionesLateralesPolea from '../../assets/athletes/male-elevaciones-laterales-polea.webp';
+import maleElevacionesFrontales from '../../assets/athletes/male-elevaciones-frontales.webp';
+import malePajaros from '../../assets/athletes/male-pajaros.webp';
+import maleFacePull from '../../assets/athletes/male-face-pull.webp';
+import maleRemoAlMenton from '../../assets/athletes/male-remo-al-menton.webp';
+import maleEncogimientos from '../../assets/athletes/male-encogimientos.webp';
+import maleCurlBarra from '../../assets/athletes/male-curl-barra.webp';
+import maleCurlBarraZ from '../../assets/athletes/male-curl-barra-z.webp';
+import maleCurlMancuernas from '../../assets/athletes/male-curl-mancuernas.webp';
+import maleCurlMartillo from '../../assets/athletes/male-curl-martillo.webp';
+import maleCurlPolea from '../../assets/athletes/male-curl-polea.webp';
+import maleCurlPredicador from '../../assets/athletes/male-curl-predicador.webp';
+import maleCurlConcentrado from '../../assets/athletes/male-curl-concentrado.webp';
+import malePressFrances from '../../assets/athletes/male-press-frances.webp';
+import maleExtensionTricepsPolea from '../../assets/athletes/male-extension-triceps-polea.webp';
+import maleExtensionTricepsCuerda from '../../assets/athletes/male-extension-triceps-cuerda.webp';
+import maleExtensionTricepsMancuerna from '../../assets/athletes/male-extension-triceps-mancuerna.webp';
+import malePatadaTriceps from '../../assets/athletes/male-patada-triceps.webp';
+import maleFondosBanco from '../../assets/athletes/male-fondos-banco.webp';
+import maleCurlMuneca from '../../assets/athletes/male-curl-muneca.webp';
+import malePlancha from '../../assets/athletes/male-plancha.webp';
+import malePlanchaLateral from '../../assets/athletes/male-plancha-lateral.webp';
+import maleAbdominales from '../../assets/athletes/male-abdominales.webp';
+import maleCrunchBicicleta from '../../assets/athletes/male-crunch-bicicleta.webp';
+import maleElevacionPiernas from '../../assets/athletes/male-elevacion-piernas.webp';
+import maleCrunchPolea from '../../assets/athletes/male-crunch-polea.webp';
+import maleRuedaAbdominal from '../../assets/athletes/male-rueda-abdominal.webp';
+import maleRussianTwist from '../../assets/athletes/male-russian-twist.webp';
+import maleMountainClimbers from '../../assets/athletes/male-mountain-climbers.webp';
+import maleSentadilla from '../../assets/athletes/male-sentadilla.webp';
+import maleSentadillaFrontal from '../../assets/athletes/male-sentadilla-frontal.webp';
+import maleSentadillaGoblet from '../../assets/athletes/male-sentadilla-goblet.webp';
+import maleSentadillas from '../../assets/athletes/male-sentadillas.webp';
+import maleSentadillaSalto from '../../assets/athletes/male-sentadilla-salto.webp';
+import maleSentadillaBulgara from '../../assets/athletes/male-sentadilla-bulgara.webp';
+import maleZancadas from '../../assets/athletes/male-zancadas.webp';
+import malePrensa from '../../assets/athletes/male-prensa.webp';
+import maleSentadillaHack from '../../assets/athletes/male-sentadilla-hack.webp';
+import maleExtensionCuadriceps from '../../assets/athletes/male-extension-cuadriceps.webp';
+import maleCurlFemoralSentado from '../../assets/athletes/male-curl-femoral-sentado.webp';
+import maleCurlFemoralTumbado from '../../assets/athletes/male-curl-femoral-tumbado.webp';
+import maleHipThrust from '../../assets/athletes/male-hip-thrust.webp';
+import malePuenteGluteo from '../../assets/athletes/male-puente-gluteo.webp';
+import malePatadaGluteoPolea from '../../assets/athletes/male-patada-gluteo-polea.webp';
+import maleElevacionGemelosPie from '../../assets/athletes/male-elevacion-gemelos-pie.webp';
+import maleElevacionGemelosSentado from '../../assets/athletes/male-elevacion-gemelos-sentado.webp';
+import maleKettlebellSwing from '../../assets/athletes/male-kettlebell-swing.webp';
+import maleClean from '../../assets/athletes/male-clean.webp';
+import maleThruster from '../../assets/athletes/male-thruster.webp';
+import maleBurpees from '../../assets/athletes/male-burpees.webp';
+import maleCinta from '../../assets/athletes/male-cinta.webp';
+import maleEliptica from '../../assets/athletes/male-eliptica.webp';
+import maleBicicletaFija from '../../assets/athletes/male-bicicleta-fija.webp';
+import maleRemoErgometro from '../../assets/athletes/male-remo-ergometro.webp';
+import maleSaltarSoga from '../../assets/athletes/male-saltar-soga.webp';
+import maleAbductoresMaquina from '../../assets/athletes/male-abductores-maquina.webp';
+import maleCorriendo from '../../assets/athletes/male-corriendo.webp';
+import femalePressBanca from '../../assets/athletes/female-press-banca.webp';
+import femalePressBancaCerrado from '../../assets/athletes/female-press-banca-cerrado.webp';
+import femalePressBancaInclinado from '../../assets/athletes/female-press-banca-inclinado.webp';
+import femalePressBancaDeclinado from '../../assets/athletes/female-press-banca-declinado.webp';
+import femalePressMancuernas from '../../assets/athletes/female-press-mancuernas.webp';
+import femalePressInclinadoMancuernas from '../../assets/athletes/female-press-inclinado-mancuernas.webp';
+import femaleAperturasMancuernas from '../../assets/athletes/female-aperturas-mancuernas.webp';
+import femaleCrucePoleas from '../../assets/athletes/female-cruce-poleas.webp';
+import femalePressPechoMaquina from '../../assets/athletes/female-press-pecho-maquina.webp';
+import femalePecDeck from '../../assets/athletes/female-pec-deck.webp';
+import femaleFlexiones from '../../assets/athletes/female-flexiones.webp';
+import femaleFlexionesDiamante from '../../assets/athletes/female-flexiones-diamante.webp';
+import femaleFondosParalelas from '../../assets/athletes/female-fondos-paralelas.webp';
+import femalePressMilitar from '../../assets/athletes/female-press-militar.webp';
+import femalePesoMuerto from '../../assets/athletes/female-peso-muerto.webp';
+import femalePesoMuertoRack from '../../assets/athletes/female-peso-muerto-rack.webp';
+import femalePesoMuertoRumano from '../../assets/athletes/female-peso-muerto-rumano.webp';
+import femaleRemoBarra from '../../assets/athletes/female-remo-barra.webp';
+import femaleRemoT from '../../assets/athletes/female-remo-t.webp';
+import femaleRemoMancuerna from '../../assets/athletes/female-remo-mancuerna.webp';
+import femaleRemoPoleaBaja from '../../assets/athletes/female-remo-polea-baja.webp';
+import femaleRemoMaquina from '../../assets/athletes/female-remo-maquina.webp';
+import femaleJalonPecho from '../../assets/athletes/female-jalon-pecho.webp';
+import femaleJalonAgarreCerrado from '../../assets/athletes/female-jalon-agarre-cerrado.webp';
+import femalePulloverPolea from '../../assets/athletes/female-pullover-polea.webp';
+import femaleDominadas from '../../assets/athletes/female-dominadas.webp';
+import femaleDominadasSupinas from '../../assets/athletes/female-dominadas-supinas.webp';
+import femaleColgarseBarra from '../../assets/athletes/female-colgarse-barra.webp';
+import femaleRemoInvertido from '../../assets/athletes/female-remo-invertido.webp';
+import femaleHiperextensiones from '../../assets/athletes/female-hiperextensiones.webp';
+import femalePressHombrosMancuernas from '../../assets/athletes/female-press-hombros-mancuernas.webp';
+import femalePressArnold from '../../assets/athletes/female-press-arnold.webp';
+import femalePressHombrosMaquina from '../../assets/athletes/female-press-hombros-maquina.webp';
+import femaleElevacionesLaterales from '../../assets/athletes/female-elevaciones-laterales.webp';
+import femaleElevacionesLateralesPolea from '../../assets/athletes/female-elevaciones-laterales-polea.webp';
+import femaleElevacionesFrontales from '../../assets/athletes/female-elevaciones-frontales.webp';
+import femalePajaros from '../../assets/athletes/female-pajaros.webp';
+import femaleFacePull from '../../assets/athletes/female-face-pull.webp';
+import femaleRemoAlMenton from '../../assets/athletes/female-remo-al-menton.webp';
+import femaleEncogimientos from '../../assets/athletes/female-encogimientos.webp';
+import femaleCurlBarra from '../../assets/athletes/female-curl-barra.webp';
+import femaleCurlBarraZ from '../../assets/athletes/female-curl-barra-z.webp';
+import femaleCurlMancuernas from '../../assets/athletes/female-curl-mancuernas.webp';
+import femaleCurlMartillo from '../../assets/athletes/female-curl-martillo.webp';
+import femaleCurlPolea from '../../assets/athletes/female-curl-polea.webp';
+import femaleCurlPredicador from '../../assets/athletes/female-curl-predicador.webp';
+import femaleCurlConcentrado from '../../assets/athletes/female-curl-concentrado.webp';
+import femalePressFrances from '../../assets/athletes/female-press-frances.webp';
+import femaleExtensionTricepsPolea from '../../assets/athletes/female-extension-triceps-polea.webp';
+import femaleExtensionTricepsCuerda from '../../assets/athletes/female-extension-triceps-cuerda.webp';
+import femaleExtensionTricepsMancuerna from '../../assets/athletes/female-extension-triceps-mancuerna.webp';
+import femalePatadaTriceps from '../../assets/athletes/female-patada-triceps.webp';
+import femaleFondosBanco from '../../assets/athletes/female-fondos-banco.webp';
+import femaleCurlMuneca from '../../assets/athletes/female-curl-muneca.webp';
+import femalePlancha from '../../assets/athletes/female-plancha.webp';
+import femalePlanchaLateral from '../../assets/athletes/female-plancha-lateral.webp';
+import femaleAbdominales from '../../assets/athletes/female-abdominales.webp';
+import femaleCrunchBicicleta from '../../assets/athletes/female-crunch-bicicleta.webp';
+import femaleElevacionPiernas from '../../assets/athletes/female-elevacion-piernas.webp';
+import femaleCrunchPolea from '../../assets/athletes/female-crunch-polea.webp';
+import femaleRuedaAbdominal from '../../assets/athletes/female-rueda-abdominal.webp';
+import femaleRussianTwist from '../../assets/athletes/female-russian-twist.webp';
+import femaleMountainClimbers from '../../assets/athletes/female-mountain-climbers.webp';
+import femaleSentadilla from '../../assets/athletes/female-sentadilla.webp';
+import femaleSentadillaFrontal from '../../assets/athletes/female-sentadilla-frontal.webp';
+import femaleSentadillaGoblet from '../../assets/athletes/female-sentadilla-goblet.webp';
+import femaleSentadillas from '../../assets/athletes/female-sentadillas.webp';
+import femaleSentadillaSalto from '../../assets/athletes/female-sentadilla-salto.webp';
+import femaleSentadillaBulgara from '../../assets/athletes/female-sentadilla-bulgara.webp';
+import femaleZancadas from '../../assets/athletes/female-zancadas.webp';
+import femalePrensa from '../../assets/athletes/female-prensa.webp';
+import femaleSentadillaHack from '../../assets/athletes/female-sentadilla-hack.webp';
+import femaleExtensionCuadriceps from '../../assets/athletes/female-extension-cuadriceps.webp';
+import femaleCurlFemoralSentado from '../../assets/athletes/female-curl-femoral-sentado.webp';
+import femaleCurlFemoralTumbado from '../../assets/athletes/female-curl-femoral-tumbado.webp';
+import femaleHipThrust from '../../assets/athletes/female-hip-thrust.webp';
+import femalePuenteGluteo from '../../assets/athletes/female-puente-gluteo.webp';
+import femalePatadaGluteoPolea from '../../assets/athletes/female-patada-gluteo-polea.webp';
+import femaleElevacionGemelosPie from '../../assets/athletes/female-elevacion-gemelos-pie.webp';
+import femaleElevacionGemelosSentado from '../../assets/athletes/female-elevacion-gemelos-sentado.webp';
+import femaleKettlebellSwing from '../../assets/athletes/female-kettlebell-swing.webp';
+import femaleClean from '../../assets/athletes/female-clean.webp';
+import femaleThruster from '../../assets/athletes/female-thruster.webp';
+import femaleBurpees from '../../assets/athletes/female-burpees.webp';
+import femaleCinta from '../../assets/athletes/female-cinta.webp';
+import femaleEliptica from '../../assets/athletes/female-eliptica.webp';
+import femaleBicicletaFija from '../../assets/athletes/female-bicicleta-fija.webp';
+import femaleRemoErgometro from '../../assets/athletes/female-remo-ergometro.webp';
+import femaleSaltarSoga from '../../assets/athletes/female-saltar-soga.webp';
+import femaleAbductoresMaquina from '../../assets/athletes/female-abductores-maquina.webp';
+import femaleCorriendo from '../../assets/athletes/female-corriendo.webp';
 
-export type ExerciseDrawing = {
-  still: ImageRequireSource;
-  sheet: ImageRequireSource;
-  /** El movimiento da la vuelta entera (pedalear) en vez de ir y volver (levantar). */
-  cycle?: true;
+export type ExerciseDrawing = Record<AthleteSex, ImageRequireSource> & {
+  columns: number;
+  rows: number;
+  cycle?: boolean;
 };
-
 export const exerciseDrawings: Record<string, ExerciseDrawing> = {
-  'press-banca': { still: pressBancaQuieto, sheet: pressBanca },
-  'press-banca-inclinado': { still: pressBancaInclinadoQuieto, sheet: pressBancaInclinado },
-  'press-banca-declinado': { still: pressBancaDeclinadoQuieto, sheet: pressBancaDeclinado },
-  'press-mancuernas': { still: pressMancuernasQuieto, sheet: pressMancuernas },
+  'press-banca': { columns: 2, rows: 1, male: malePressBanca, female: femalePressBanca },
+  'press-banca-inclinado': {
+    columns: 2,
+    rows: 1,
+    male: malePressBancaInclinado,
+    female: femalePressBancaInclinado,
+  },
+  'press-banca-declinado': {
+    columns: 2,
+    rows: 1,
+    male: malePressBancaDeclinado,
+    female: femalePressBancaDeclinado,
+  },
+  'press-mancuernas': {
+    columns: 2,
+    rows: 1,
+    male: malePressMancuernas,
+    female: femalePressMancuernas,
+  },
   'press-inclinado-mancuernas': {
-    still: pressInclinadoMancuernasQuieto,
-    sheet: pressInclinadoMancuernas,
+    columns: 2,
+    rows: 1,
+    male: malePressInclinadoMancuernas,
+    female: femalePressInclinadoMancuernas,
   },
-  'aperturas-mancuernas': { still: aperturasMancuernasQuieto, sheet: aperturasMancuernas },
-  'cruce-poleas': { still: crucePoleasQuieto, sheet: crucePoleas },
-  'press-pecho-maquina': { still: pressPechoMaquinaQuieto, sheet: pressPechoMaquina },
-  'pec-deck': { still: pecDeckQuieto, sheet: pecDeck },
-  flexiones: { still: flexionesQuieto, sheet: flexiones },
-  'flexiones-diamante': { still: flexionesDiamanteQuieto, sheet: flexionesDiamante },
-  'fondos-paralelas': { still: fondosParalelasQuieto, sheet: fondosParalelas },
-  'peso-muerto': { still: pesoMuertoQuieto, sheet: pesoMuerto },
-  'remo-barra': { still: remoBarraQuieto, sheet: remoBarra },
-  'remo-mancuerna': { still: remoMancuernaQuieto, sheet: remoMancuerna },
-  'remo-polea-baja': { still: remoPoleaBajaQuieto, sheet: remoPoleaBaja },
-  'remo-maquina': { still: remoMaquinaQuieto, sheet: remoMaquina },
-  'jalon-pecho': { still: jalonPechoQuieto, sheet: jalonPecho },
-  'jalon-agarre-cerrado': { still: jalonAgarreCerradoQuieto, sheet: jalonAgarreCerrado },
-  'pullover-polea': { still: pulloverPoleaQuieto, sheet: pulloverPolea },
-  'remo-t': { still: remoTQuieto, sheet: remoT },
-  'peso-muerto-rack': { still: pesoMuertoRackQuieto, sheet: pesoMuertoRack },
-  dominadas: { still: dominadasQuieto, sheet: dominadas },
-  'dominadas-supinas': { still: dominadasSupinasQuieto, sheet: dominadasSupinas },
-  'remo-invertido': { still: remoInvertidoQuieto, sheet: remoInvertido },
-  hiperextensiones: { still: hiperextensionesQuieto, sheet: hiperextensiones },
-  'press-militar': { still: pressMilitarQuieto, sheet: pressMilitar },
+  'aperturas-mancuernas': {
+    columns: 2,
+    rows: 1,
+    male: maleAperturasMancuernas,
+    female: femaleAperturasMancuernas,
+  },
+  'cruce-poleas': { columns: 2, rows: 1, male: maleCrucePoleas, female: femaleCrucePoleas },
+  'press-pecho-maquina': {
+    columns: 2,
+    rows: 1,
+    male: malePressPechoMaquina,
+    female: femalePressPechoMaquina,
+  },
+  'pec-deck': { columns: 2, rows: 1, male: malePecDeck, female: femalePecDeck },
+  flexiones: { columns: 2, rows: 1, male: maleFlexiones, female: femaleFlexiones },
+  'flexiones-diamante': {
+    columns: 2,
+    rows: 1,
+    male: maleFlexionesDiamante,
+    female: femaleFlexionesDiamante,
+  },
+  'fondos-paralelas': {
+    columns: 2,
+    rows: 1,
+    male: maleFondosParalelas,
+    female: femaleFondosParalelas,
+  },
+  'peso-muerto': { columns: 2, rows: 1, male: malePesoMuerto, female: femalePesoMuerto },
+  'remo-barra': { columns: 2, rows: 1, male: maleRemoBarra, female: femaleRemoBarra },
+  'remo-mancuerna': { columns: 2, rows: 1, male: maleRemoMancuerna, female: femaleRemoMancuerna },
+  'remo-polea-baja': { columns: 2, rows: 1, male: maleRemoPoleaBaja, female: femaleRemoPoleaBaja },
+  'remo-maquina': { columns: 2, rows: 1, male: maleRemoMaquina, female: femaleRemoMaquina },
+  'jalon-pecho': { columns: 2, rows: 1, male: maleJalonPecho, female: femaleJalonPecho },
+  'jalon-agarre-cerrado': {
+    columns: 2,
+    rows: 1,
+    male: maleJalonAgarreCerrado,
+    female: femaleJalonAgarreCerrado,
+  },
+  'pullover-polea': { columns: 2, rows: 1, male: malePulloverPolea, female: femalePulloverPolea },
+  'remo-t': { columns: 2, rows: 1, male: maleRemoT, female: femaleRemoT },
+  'peso-muerto-rack': {
+    columns: 2,
+    rows: 1,
+    male: malePesoMuertoRack,
+    female: femalePesoMuertoRack,
+  },
+  dominadas: { columns: 2, rows: 1, male: maleDominadas, female: femaleDominadas },
+  'dominadas-supinas': {
+    columns: 2,
+    rows: 1,
+    male: maleDominadasSupinas,
+    female: femaleDominadasSupinas,
+  },
+  'remo-invertido': { columns: 2, rows: 1, male: maleRemoInvertido, female: femaleRemoInvertido },
+  hiperextensiones: {
+    columns: 2,
+    rows: 1,
+    male: maleHiperextensiones,
+    female: femaleHiperextensiones,
+  },
+  'press-militar': { columns: 2, rows: 1, male: malePressMilitar, female: femalePressMilitar },
   'press-hombros-mancuernas': {
-    still: pressHombrosMancuernasQuieto,
-    sheet: pressHombrosMancuernas,
+    columns: 2,
+    rows: 1,
+    male: malePressHombrosMancuernas,
+    female: femalePressHombrosMancuernas,
   },
-  'press-arnold': { still: pressArnoldQuieto, sheet: pressArnold },
-  'elevaciones-laterales': { still: elevacionesLateralesQuieto, sheet: elevacionesLaterales },
+  'press-arnold': { columns: 2, rows: 1, male: malePressArnold, female: femalePressArnold },
+  'elevaciones-laterales': {
+    columns: 2,
+    rows: 1,
+    male: maleElevacionesLaterales,
+    female: femaleElevacionesLaterales,
+  },
   'elevaciones-laterales-polea': {
-    still: elevacionesLateralesPoleaQuieto,
-    sheet: elevacionesLateralesPolea,
+    columns: 2,
+    rows: 1,
+    male: maleElevacionesLateralesPolea,
+    female: femaleElevacionesLateralesPolea,
   },
-  'elevaciones-frontales': { still: elevacionesFrontalesQuieto, sheet: elevacionesFrontales },
-  pajaros: { still: pajarosQuieto, sheet: pajaros },
-  'face-pull': { still: facePullQuieto, sheet: facePull },
-  'remo-al-menton': { still: remoAlMentonQuieto, sheet: remoAlMenton },
-  'press-hombros-maquina': { still: pressHombrosMaquinaQuieto, sheet: pressHombrosMaquina },
-  encogimientos: { still: encogimientosQuieto, sheet: encogimientos },
-  'curl-barra': { still: curlBarraQuieto, sheet: curlBarra },
-  'curl-mancuernas': { still: curlMancuernasQuieto, sheet: curlMancuernas },
-  'curl-martillo': { still: curlMartilloQuieto, sheet: curlMartillo },
-  'curl-predicador': { still: curlPredicadorQuieto, sheet: curlPredicador },
-  'curl-polea': { still: curlPoleaQuieto, sheet: curlPolea },
-  'curl-concentrado': { still: curlConcentradoQuieto, sheet: curlConcentrado },
-  'curl-barra-z': { still: curlBarraZQuieto, sheet: curlBarraZ },
-  'press-frances': { still: pressFrancesQuieto, sheet: pressFrances },
-  'extension-triceps-polea': { still: extensionTricepsPoleaQuieto, sheet: extensionTricepsPolea },
+  'elevaciones-frontales': {
+    columns: 2,
+    rows: 1,
+    male: maleElevacionesFrontales,
+    female: femaleElevacionesFrontales,
+  },
+  pajaros: { columns: 2, rows: 1, male: malePajaros, female: femalePajaros },
+  'face-pull': { columns: 2, rows: 1, male: maleFacePull, female: femaleFacePull },
+  'remo-al-menton': { columns: 2, rows: 1, male: maleRemoAlMenton, female: femaleRemoAlMenton },
+  'press-hombros-maquina': {
+    columns: 2,
+    rows: 1,
+    male: malePressHombrosMaquina,
+    female: femalePressHombrosMaquina,
+  },
+  encogimientos: { columns: 2, rows: 1, male: maleEncogimientos, female: femaleEncogimientos },
+  'curl-barra': { columns: 2, rows: 1, male: maleCurlBarra, female: femaleCurlBarra },
+  'curl-mancuernas': {
+    columns: 2,
+    rows: 1,
+    male: maleCurlMancuernas,
+    female: femaleCurlMancuernas,
+  },
+  'curl-martillo': { columns: 2, rows: 1, male: maleCurlMartillo, female: femaleCurlMartillo },
+  'curl-predicador': {
+    columns: 2,
+    rows: 1,
+    male: maleCurlPredicador,
+    female: femaleCurlPredicador,
+  },
+  'curl-polea': { columns: 2, rows: 1, male: maleCurlPolea, female: femaleCurlPolea },
+  'curl-concentrado': {
+    columns: 2,
+    rows: 1,
+    male: maleCurlConcentrado,
+    female: femaleCurlConcentrado,
+  },
+  'curl-barra-z': { columns: 2, rows: 1, male: maleCurlBarraZ, female: femaleCurlBarraZ },
+  'press-frances': { columns: 2, rows: 1, male: malePressFrances, female: femalePressFrances },
+  'extension-triceps-polea': {
+    columns: 2,
+    rows: 1,
+    male: maleExtensionTricepsPolea,
+    female: femaleExtensionTricepsPolea,
+  },
   'extension-triceps-cuerda': {
-    still: extensionTricepsCuerdaQuieto,
-    sheet: extensionTricepsCuerda,
+    columns: 2,
+    rows: 1,
+    male: maleExtensionTricepsCuerda,
+    female: femaleExtensionTricepsCuerda,
   },
   'extension-triceps-mancuerna': {
-    still: extensionTricepsMancuernaQuieto,
-    sheet: extensionTricepsMancuerna,
+    columns: 2,
+    rows: 1,
+    male: maleExtensionTricepsMancuerna,
+    female: femaleExtensionTricepsMancuerna,
   },
-  'press-banca-cerrado': { still: pressBancaCerradoQuieto, sheet: pressBancaCerrado },
-  'patada-triceps': { still: patadaTricepsQuieto, sheet: patadaTriceps },
-  'fondos-banco': { still: fondosBancoQuieto, sheet: fondosBanco },
-  'curl-muneca': { still: curlMunecaQuieto, sheet: curlMuneca },
-  'colgarse-barra': { still: colgarseBarraQuieto, sheet: colgarseBarra },
-  plancha: { still: planchaQuieto, sheet: plancha },
-  'plancha-lateral': { still: planchaLateralQuieto, sheet: planchaLateral },
-  abdominales: { still: abdominalesQuieto, sheet: abdominales },
-  'crunch-bicicleta': { still: crunchBicicletaQuieto, sheet: crunchBicicleta },
-  'elevacion-piernas': { still: elevacionPiernasQuieto, sheet: elevacionPiernas },
-  'crunch-polea': { still: crunchPoleaQuieto, sheet: crunchPolea },
-  'rueda-abdominal': { still: ruedaAbdominalQuieto, sheet: ruedaAbdominal },
-  'russian-twist': { still: russianTwistQuieto, sheet: russianTwist },
-  'mountain-climbers': { still: mountainClimbersQuieto, sheet: mountainClimbers },
-  sentadilla: { still: sentadillaQuieto, sheet: sentadilla },
-  'sentadilla-frontal': { still: sentadillaFrontalQuieto, sheet: sentadillaFrontal },
-  'sentadilla-goblet': { still: sentadillaGobletQuieto, sheet: sentadillaGoblet },
-  prensa: { still: prensaQuieto, sheet: prensa },
-  'sentadilla-hack': { still: sentadillaHackQuieto, sheet: sentadillaHack },
-  'extension-cuadriceps': { still: extensionCuadricepsQuieto, sheet: extensionCuadriceps },
-  zancadas: { still: zancadasQuieto, sheet: zancadas },
-  'sentadilla-bulgara': { still: sentadillaBulgaraQuieto, sheet: sentadillaBulgara },
-  sentadillas: { still: sentadillasQuieto, sheet: sentadillas },
-  'sentadilla-salto': { still: sentadillaSaltoQuieto, sheet: sentadillaSalto },
-  'peso-muerto-rumano': { still: pesoMuertoRumanoQuieto, sheet: pesoMuertoRumano },
-  'curl-femoral-tumbado': { still: curlFemoralTumbadoQuieto, sheet: curlFemoralTumbado },
-  'curl-femoral-sentado': { still: curlFemoralSentadoQuieto, sheet: curlFemoralSentado },
-  'hip-thrust': { still: hipThrustQuieto, sheet: hipThrust },
-  'patada-gluteo-polea': { still: patadaGluteoPoleaQuieto, sheet: patadaGluteoPolea },
-  'abductores-maquina': { still: abductoresMaquinaQuieto, sheet: abductoresMaquina },
-  'puente-gluteo': { still: puenteGluteoQuieto, sheet: puenteGluteo },
-  'elevacion-gemelos-pie': { still: elevacionGemelosPieQuieto, sheet: elevacionGemelosPie },
+  'press-banca-cerrado': {
+    columns: 2,
+    rows: 1,
+    male: malePressBancaCerrado,
+    female: femalePressBancaCerrado,
+  },
+  'patada-triceps': { columns: 2, rows: 1, male: malePatadaTriceps, female: femalePatadaTriceps },
+  'fondos-banco': { columns: 2, rows: 1, male: maleFondosBanco, female: femaleFondosBanco },
+  'curl-muneca': { columns: 2, rows: 1, male: maleCurlMuneca, female: femaleCurlMuneca },
+  'colgarse-barra': { columns: 2, rows: 1, male: maleColgarseBarra, female: femaleColgarseBarra },
+  plancha: { columns: 2, rows: 1, male: malePlancha, female: femalePlancha },
+  'plancha-lateral': {
+    columns: 2,
+    rows: 1,
+    male: malePlanchaLateral,
+    female: femalePlanchaLateral,
+  },
+  abdominales: { columns: 2, rows: 1, male: maleAbdominales, female: femaleAbdominales },
+  'crunch-bicicleta': {
+    columns: 2,
+    rows: 1,
+    male: maleCrunchBicicleta,
+    female: femaleCrunchBicicleta,
+  },
+  'elevacion-piernas': {
+    columns: 2,
+    rows: 1,
+    male: maleElevacionPiernas,
+    female: femaleElevacionPiernas,
+  },
+  'crunch-polea': { columns: 2, rows: 1, male: maleCrunchPolea, female: femaleCrunchPolea },
+  'rueda-abdominal': {
+    columns: 2,
+    rows: 1,
+    male: maleRuedaAbdominal,
+    female: femaleRuedaAbdominal,
+  },
+  'russian-twist': { columns: 2, rows: 1, male: maleRussianTwist, female: femaleRussianTwist },
+  'mountain-climbers': {
+    columns: 2,
+    rows: 1,
+    male: maleMountainClimbers,
+    female: femaleMountainClimbers,
+  },
+  sentadilla: { columns: 2, rows: 1, male: maleSentadilla, female: femaleSentadilla },
+  'sentadilla-frontal': {
+    columns: 2,
+    rows: 1,
+    male: maleSentadillaFrontal,
+    female: femaleSentadillaFrontal,
+  },
+  'sentadilla-goblet': {
+    columns: 2,
+    rows: 1,
+    male: maleSentadillaGoblet,
+    female: femaleSentadillaGoblet,
+  },
+  prensa: { columns: 2, rows: 1, male: malePrensa, female: femalePrensa },
+  'sentadilla-hack': {
+    columns: 2,
+    rows: 1,
+    male: maleSentadillaHack,
+    female: femaleSentadillaHack,
+  },
+  'extension-cuadriceps': {
+    columns: 4,
+    rows: 1,
+    male: maleExtensionCuadriceps,
+    female: femaleExtensionCuadriceps,
+  },
+  zancadas: { columns: 2, rows: 1, male: maleZancadas, female: femaleZancadas },
+  'sentadilla-bulgara': {
+    columns: 2,
+    rows: 1,
+    male: maleSentadillaBulgara,
+    female: femaleSentadillaBulgara,
+  },
+  sentadillas: { columns: 2, rows: 1, male: maleSentadillas, female: femaleSentadillas },
+  'sentadilla-salto': {
+    columns: 2,
+    rows: 1,
+    male: maleSentadillaSalto,
+    female: femaleSentadillaSalto,
+  },
+  'peso-muerto-rumano': {
+    columns: 2,
+    rows: 1,
+    male: malePesoMuertoRumano,
+    female: femalePesoMuertoRumano,
+  },
+  'curl-femoral-tumbado': {
+    columns: 4,
+    rows: 1,
+    male: maleCurlFemoralTumbado,
+    female: femaleCurlFemoralTumbado,
+  },
+  'curl-femoral-sentado': {
+    columns: 4,
+    rows: 1,
+    male: maleCurlFemoralSentado,
+    female: femaleCurlFemoralSentado,
+  },
+  'hip-thrust': { columns: 4, rows: 1, male: maleHipThrust, female: femaleHipThrust },
+  'patada-gluteo-polea': {
+    columns: 4,
+    rows: 1,
+    male: malePatadaGluteoPolea,
+    female: femalePatadaGluteoPolea,
+  },
+  'abductores-maquina': {
+    columns: 4,
+    rows: 1,
+    male: maleAbductoresMaquina,
+    female: femaleAbductoresMaquina,
+  },
+  'puente-gluteo': { columns: 4, rows: 1, male: malePuenteGluteo, female: femalePuenteGluteo },
+  'elevacion-gemelos-pie': {
+    columns: 4,
+    rows: 1,
+    male: maleElevacionGemelosPie,
+    female: femaleElevacionGemelosPie,
+  },
   'elevacion-gemelos-sentado': {
-    still: elevacionGemelosSentadoQuieto,
-    sheet: elevacionGemelosSentado,
+    columns: 4,
+    rows: 1,
+    male: maleElevacionGemelosSentado,
+    female: femaleElevacionGemelosSentado,
   },
-  'kettlebell-swing': { still: kettlebellSwingQuieto, sheet: kettlebellSwing },
-  clean: { still: cleanQuieto, sheet: clean },
-  thruster: { still: thrusterQuieto, sheet: thruster },
-  burpees: { still: burpeesQuieto, sheet: burpees },
-  cinta: { still: cintaQuieto, sheet: cinta, cycle: true },
-  'bicicleta-fija': { still: bicicletaFijaQuieto, sheet: bicicletaFija, cycle: true },
-  'remo-ergometro': { still: remoErgometroQuieto, sheet: remoErgometro },
-  eliptica: { still: elipticaQuieto, sheet: eliptica, cycle: true },
-  'saltar-soga': { still: saltarSogaQuieto, sheet: saltarSoga, cycle: true },
-  /** Salir a correr no es un ejercicio del catálogo: es la figura de Territorio. */
-  corriendo: { still: corriendoQuieto, sheet: corriendo, cycle: true },
+  'kettlebell-swing': {
+    columns: 4,
+    rows: 1,
+    male: maleKettlebellSwing,
+    female: femaleKettlebellSwing,
+  },
+  clean: { columns: 4, rows: 1, male: maleClean, female: femaleClean },
+  thruster: { columns: 4, rows: 1, male: maleThruster, female: femaleThruster },
+  burpees: { columns: 4, rows: 1, male: maleBurpees, female: femaleBurpees, cycle: true },
+  cinta: { columns: 4, rows: 1, male: maleCinta, female: femaleCinta, cycle: true },
+  'bicicleta-fija': {
+    columns: 4,
+    rows: 1,
+    male: maleBicicletaFija,
+    female: femaleBicicletaFija,
+    cycle: true,
+  },
+  'remo-ergometro': { columns: 4, rows: 1, male: maleRemoErgometro, female: femaleRemoErgometro },
+  eliptica: { columns: 4, rows: 1, male: maleEliptica, female: femaleEliptica, cycle: true },
+  'saltar-soga': {
+    columns: 4,
+    rows: 1,
+    male: maleSaltarSoga,
+    female: femaleSaltarSoga,
+    cycle: true,
+  },
+  corriendo: { columns: 5, rows: 4, male: maleCorriendo, female: femaleCorriendo, cycle: true },
 };

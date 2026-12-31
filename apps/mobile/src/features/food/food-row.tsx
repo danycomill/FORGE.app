@@ -11,6 +11,7 @@ import { iconSize, iconStroke, radius, size, space } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-provider';
 import { Touch } from '@/ui/touch';
 
+import { foodImages } from './food-images';
 import { foodArt } from './food-art';
 import { amountLabel, foodLook, useEnergy } from './labels';
 
@@ -21,6 +22,7 @@ export function FoodTile({ food, size: side = 48 }: { food: Food; size?: number 
   const [failed, setFailed] = useState(false);
   const { icon: Icon, ink, paper } = foodLook(food);
   const art = food.source === 'recipe' || food.source === 'quick' ? null : foodArt(food.name);
+  const local = food.source === 'basic' ? foodImages[food.name] : undefined;
   const photo = food.imageUrl && !failed ? food.imageUrl : null;
   return (
     <View
@@ -45,6 +47,8 @@ export function FoodTile({ food, size: side = 48 }: { food: Food; size?: number 
           onError={() => setFailed(true)}
           style={{ width: side * 0.88, height: side * 0.88 }}
         />
+      ) : local ? (
+        <Image source={local} style={{ width: side, height: side, borderRadius: side * 0.32 }} />
       ) : art ? (
         <Drawing strokes={art.strokes} size={side * 0.72} />
       ) : (
@@ -79,14 +83,16 @@ export function FoodRow({ food, amount, onPress, right }: FoodRowProps) {
       >
         <FoodTile food={food} />
         <View style={styles.text}>
-          <Text variant="cardTitle" numberOfLines={1}>
+          <Text variant="cardTitle" numberOfLines={right ? 1 : 2}>
             {food.name}
           </Text>
           <Text variant="bodySm" tone="secondary" numberOfLines={1}>
             {detail}
           </Text>
         </View>
-        <Text variant="value">{energy.show(kcal)}</Text>
+        <Text variant="label" style={{ fontWeight: '700' }}>
+          {right ? energy.show(kcal) : energy.full(kcal)}
+        </Text>
       </Touch>
       {right}
     </View>

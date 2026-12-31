@@ -1,3 +1,4 @@
+import { Brasa } from '@/ui/brasa';
 import {
   ageOn,
   averageNutrition,
@@ -64,23 +65,26 @@ export default function ProgresoScreen() {
   }).length;
 
   return (
-    <Screen withTabBar={false} scroll>
+    <Screen withTabBar={false} scroll sky="field">
       <BackLink />
       <ScreenHeader title="Tu progreso" />
       <SegmentedControl options={ranges} value={range} onChange={setRange} />
       {average ? (
         <>
           <Plate>
-            <View>
-              <Text variant="label" tone="secondary">
-                En promedio, por día
-              </Text>
-              <View style={styles.energy}>
-                <Roll value={energy.show(average.kcal)} variant="timer" />
-                <Text variant="cardTitle" tone="secondary">
-                  {energy.unit}
+            <View style={styles.overview}>
+              <View style={{ flex: 1 }}>
+                <Text variant="label" tone="secondary">
+                  En promedio, por día
                 </Text>
+                <View style={styles.energy}>
+                  <Roll value={energy.show(average.kcal)} variant="timer" scale={0.79} />
+                  <Text variant="cardTitle" tone="secondary">
+                    {energy.unit}
+                  </Text>
+                </View>
               </View>
+              <Brasa pose="chef" heat="hot" size={78} playful />
             </View>
             <Bars list={list} goal={goal?.kcal ?? null} />
             <View style={styles.facts}>
@@ -252,7 +256,8 @@ function Nutrient({
 
 const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
-  energy: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  overview: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  energy: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   chart: { height: CHART, flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
   bar: { flex: 1, gap: 1, overflow: 'hidden', backgroundColor: colors.track },
   goal: { position: 'absolute', left: 0, right: 0, height: 0 },

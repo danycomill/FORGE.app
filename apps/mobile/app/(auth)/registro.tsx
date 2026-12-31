@@ -1,3 +1,6 @@
+import { AthletePicker } from '@/ui/athlete-picker';
+import { saveAthleteSex } from '@/lib/athlete';
+import { z } from 'zod';
 import { registerRequestSchema } from '@forge/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { openURL } from 'expo-linking';
@@ -18,6 +21,7 @@ import { ScreenHeader } from '@/ui/screen-header';
 import { Text } from '@/ui/text';
 import { TextField } from '@/ui/text-field';
 
+const registration = registerRequestSchema.extend({ sex: z.enum(['male', 'female']) });
 /** Registro: nombre, usuario, email y contraseña, validados con el schema de packages/shared. */
 export default function RegistroScreen() {
   // La brasa cierra los ojos mientras se escribe la contraseña.
@@ -29,13 +33,15 @@ export default function RegistroScreen() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(registerRequestSchema),
+    resolver: zodResolver(registration),
     defaultValues: { displayName: '', username: '', email: '', password: '' },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async ({ sex, ...values }) => {
     try {
       await register(values);
+      const id = useSession.getState().user?.id;
+      if (id) saveAthleteSex(id, sex);
     } catch (error) {
       const { field, message } = fieldForApiError(error);
       setError(field, { message });
@@ -46,12 +52,19 @@ export default function RegistroScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen withTabBar={false} scroll sky="ember">
         <BackLink />
-        <Brasa playful size={104} heat="hot" mood={secret ? 'asleep' : 'calm'} />
+        <Brasa playful size={74} heat="hot" mood={secret ? 'asleep' : 'calm'} />
         <ScreenHeader
           title="Crea tu cuenta"
           subtitle="En menos de un minuto estás listo para entrenar."
         />
 
+        <Controller
+          name="sex"
+          control={control}
+          render={({ field }) => (
+            <AthletePicker value={field.value} onChange={field.onChange} error={!!errors.sex} />
+          )}
+        />
         <Controller
           control={control}
           name="displayName"
@@ -128,7 +141,13 @@ export default function RegistroScreen() {
 
         {errors.root ? <Text tone="danger">{errors.root.message}</Text> : null}
 
+        {errors.sex && (
+          <Text tone="danger" variant="caption">
+            Falta seleccionar tu sexo al inicio del formulario.
+          </Text>
+        )}
         <PrimaryButton
+          heat
           label={isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
           onPress={() => void onSubmit()}
           busy={isSubmitting}

@@ -39,6 +39,7 @@ export default function SocialScreen() {
   return (
     <View style={styles.root}>
       <Screen
+        sky="league"
         style={styles.screen}
         header={
           <View style={styles.top}>
@@ -210,11 +211,6 @@ const useStyles = makeStyles(({ colors }) => ({
   header: { gap: space.xl, paddingHorizontal: space.xl, paddingBottom: space.xl },
   skeletons: { gap: space.xxl },
   inside: { paddingHorizontal: space.xl },
-  gap: {
-    height: 1,
-    marginVertical: space.xl,
-    marginHorizontal: space.xl,
-    backgroundColor: colors.border,
-  },
+  gap: { height: space.lg },
   end: { alignItems: 'flex-start', gap: space.md, paddingVertical: space.xl },
 }));

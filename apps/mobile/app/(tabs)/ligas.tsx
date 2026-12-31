@@ -1,3 +1,4 @@
+import { Ripples } from '@/ui/ripples';
 import {
   leaderboardMetricPeriods,
   resolveLeaderboardPeriod,
@@ -113,7 +114,7 @@ export default function LigasScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen sky="gold" style={styles.screen}>
+      <Screen sky="league" style={styles.screen}>
         <PagedList
           ref={list}
           pages={leaderboard}
@@ -352,17 +353,43 @@ function Context({ title, metric, period, onChangePeriod }: ContextProps) {
 
   return (
     <View style={styles.context}>
-      <View style={styles.flex}>
-        <Text variant="bodySm" tone="secondary">
-          {title} · {canChange ? current?.label.toLowerCase() : `semana ${weekNumber(today)}`}
+      {daysLeft === null ? null : (
+        <LinearGradient
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          colors={['#34205E', '#53339B', '#8553EB']}
+          style={styles.season}
+        >
+          <Ripples />
+          <View style={styles.flex}>
+            <Text
+              variant="caption"
+              style={{
+                color: '#fff',
+                textTransform: 'uppercase',
+                letterSpacing: 1,
+                fontWeight: '800',
+              }}
+            >
+              Temporada {season.number} / {season.name}
+            </Text>
+            <Text variant="title" style={{ color: '#fff' }}>
+              {daysLeft} {daysLeft === 1 ? 'día' : 'días'}
+            </Text>
+            <Text variant="label" style={{ color: '#FFE9B6' }}>
+              para subirte al podio
+            </Text>
+          </View>
+          <Emblem name="cup" size={98} bare />
+        </LinearGradient>
+      )}
+      <View style={styles.scopeLine}>
+        <Text variant="label" style={styles.flex}>
+          {title}
         </Text>
-        {/* Cuando la temporada termina, esta línea no está. */}
-        {daysLeft === null ? null : (
-          <Text variant="bodySm" tone="secondary">
-            Temporada {season.number} · {season.name}:{' '}
-            {daysLeft === 1 ? 'resta 1 día' : `restan ${daysLeft} días`} para subirte al podio
-          </Text>
-        )}
+        <Text variant="bodySm" tone="secondary">
+          {canChange ? current?.label : 'Semana ' + weekNumber(today)}
+        </Text>
       </View>
       {canChange && other ? (
         <TextLink label={other.label} onPress={() => onChangePeriod(other.value)} />
@@ -433,7 +460,24 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.control,
   },
   option: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md },
-  context: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.sm },
+  context: { alignItems: 'flex-end', gap: space.xs },
+  scopeLine: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: space.sm,
+    alignItems: 'center',
+    marginTop: space.sm,
+  },
+  season: {
+    overflow: 'hidden',
+    paddingVertical: 6,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: space.lg,
+    gap: space.md,
+    borderRadius: 22,
+  },
   rival: {
     alignSelf: 'stretch',
     minHeight: 56,

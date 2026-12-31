@@ -89,6 +89,7 @@ export default function LoginScreen() {
         {errors.root ? <Text tone="danger">{errors.root.message}</Text> : null}
 
         <PrimaryButton
+          heat
           label={isSubmitting ? 'Entrando…' : 'Entrar'}
           onPress={() => void onSubmit()}
           busy={isSubmitting}

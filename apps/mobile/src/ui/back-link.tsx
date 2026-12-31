@@ -11,7 +11,7 @@ import { Touch } from './touch';
 export const goBack = (): void => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Arriba de las pantallas que se abren sobre las tabs: volver y, a la derecha, sus acciones. */
-export function BackLink({ right }: { right?: ReactNode }) {
+export function BackLink({ right, heading }: { right?: ReactNode; heading?: ReactNode }) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -24,6 +24,7 @@ export function BackLink({ right }: { right?: ReactNode }) {
       >
         <ChevronLeft color={colors.text} size={iconSize.tab} />
       </Touch>
+      {heading ? <View style={{ flex: 1, marginHorizontal: space.sm }}>{heading}</View> : null}
       <View style={styles.right}>{right}</View>
     </View>
   );
